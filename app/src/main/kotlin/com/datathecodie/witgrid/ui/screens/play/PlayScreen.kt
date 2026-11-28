@@ -857,7 +857,7 @@ private fun klondikeSuitResource(suit: Suit): Int = when (suit) {
 }
 
 @Composable
-private fun PlayLoadingScreen(loadFailed: Boolean, onBack: () -> Unit) {
+internal fun PlayLoadingScreen(loadFailed: Boolean, onBack: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -929,4 +929,4 @@ internal fun gameNameResource(gameId: String): Int = when (gameId) {
 
 private const val MILLIS_PER_SECOND = 1_000L
 private const val SECONDS_PER_MINUTE = 60L
-private const val TIMER_REFRESH_MILLIS = 1_000L
+internal const val TIMER_REFRESH_MILLIS = 1_000L

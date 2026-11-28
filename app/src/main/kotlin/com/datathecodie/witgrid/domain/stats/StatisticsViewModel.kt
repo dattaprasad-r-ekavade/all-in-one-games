@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.domain.stats
 
 import com.datathecodie.witgrid.data.progress.DailyPuzzleCompletionRepository
 import com.datathecodie.witgrid.data.progress.GameProgressSummaryRepository
+import com.datathecodie.witgrid.games.MatchRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,10 +32,12 @@ class StatisticsViewModel(
                 .observeBetween(Long.MIN_VALUE, Long.MAX_VALUE)
                 .first()
             gameIds.map { gameId ->
-                calculator.calculate(
+                val progress = progressRepository.getProgressForGame(gameId)
+                val match = MatchRegistry.find(gameId)
+                if (match != null) calculator.calculateMatch(match, progress) else calculator.calculate(
                     gameId = gameId,
                     regularLevelIds = regularLevelIdsByGame[gameId].orEmpty(),
-                    levelProgress = progressRepository.getProgressForGame(gameId),
+                    levelProgress = progress,
                     dailyCompletions = dailyCompletions,
                 )
             }

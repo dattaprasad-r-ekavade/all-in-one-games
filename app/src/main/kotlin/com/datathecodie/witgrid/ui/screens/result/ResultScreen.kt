@@ -37,8 +37,10 @@ import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.data.progress.LevelProgress
 import com.datathecodie.witgrid.data.progress.ProgressRepository
+import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.LevelRef
+import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.components.IconActionButton
 import com.datathecodie.witgrid.ui.components.PrimaryButton
@@ -61,14 +63,21 @@ fun ResultScreenRoute(
     var progress by remember(levelRef) { mutableStateOf<LevelProgress?>(null) }
     var loaded by remember(levelRef) { mutableStateOf(false) }
     var boardState by remember(levelRef) { mutableStateOf<Any?>(null) }
+    var matchFinish by remember(levelRef) { mutableStateOf<MatchFinish?>(null) }
+    val matchModule = MatchRegistry.find(levelRef.gameId)
     LaunchedEffect(levelRef, progressRepository) {
         withContext(Dispatchers.IO) {
-            progress = progressRepository.getAttemptProgress(levelRef.gameId, levelRef.levelId, levelRef.levelNumber ?: 0)
-            boardState = progress?.let { saved ->
-                runCatching {
-                    GameRegistry.find(levelRef.gameId)?.decodeState(saved.stateBytes)
-                        ?: PlayRegistry.find(levelRef.gameId)?.decodeState(saved.stateBytes)
-                }.getOrNull()
+            val saved = progressRepository.getAttemptProgress(levelRef.gameId, levelRef.levelId, levelRef.levelNumber ?: 0)
+            progress = saved
+            if (saved != null) {
+                if (matchModule == null) {
+                    boardState = runCatching {
+                        GameRegistry.find(levelRef.gameId)?.decodeState(saved.stateBytes)
+                            ?: PlayRegistry.find(levelRef.gameId)?.decodeState(saved.stateBytes)
+                    }.getOrNull()
+                } else {
+                    matchFinish = matchModule.loadMatchFinish(levelRef, saved)
+                }
             }
         }
         loaded = true
@@ -81,6 +90,8 @@ fun ResultScreenRoute(
         levelRef = levelRef,
         hintsUsed = progress?.hintsUsed ?: 0,
         boardState = boardState,
+        matchOutcome = matchFinish?.outcome,
+        matchThumbnail = matchFinish?.thumbnail,
     )
 }
 
@@ -93,12 +104,20 @@ fun ResultScreen(
     levelRef: LevelRef? = null,
     hintsUsed: Int = 0,
     boardState: Any? = null,
+    matchOutcome: MatchOutcome? = null,
+    matchThumbnail: (@Composable (Modifier) -> Unit)? = null,
 ) {
     var advancing by remember(levelRef) { mutableStateOf(false) }
     FinishScreenFrame(onClose = onBackToPacks, enabled = !advancing) {
-        BoardThumbnail(boardState, Modifier.size(168.dp))
+        if (matchThumbnail == null) BoardThumbnail(boardState, Modifier.size(168.dp))
+        else matchThumbnail(Modifier.size(168.dp))
         Spacer(Modifier.height(14.dp))
-        Text(stringResource(R.string.result_solved), style = MaterialTheme.typography.displaySmall)
+        val title = if (matchOutcome != null || levelRef?.let { MatchRegistry.find(it.gameId) } != null) {
+            matchOutcomeResource(matchOutcome)
+        } else {
+            R.string.result_solved
+        }
+        Text(stringResource(title), style = MaterialTheme.typography.displaySmall)
         levelRef?.let { FinishLevelLabel(it) }
         Spacer(Modifier.height(12.dp))
         if (elapsedTimeMillis == null) CircularProgressIndicator() else {
@@ -182,11 +201,12 @@ internal fun FinishScreenFrame(
 
 @Composable
 internal fun FinishLevelLabel(level: LevelRef) {
-    val game = stringResource(gameNameResource(level.gameId))
+    val match = MatchRegistry.find(level.gameId)
+    val game = stringResource(match?.nameResourceId ?: gameNameResource(level.gameId))
     val pack = stringResource(packNameResource(level.pack))
     val label = when {
         level.daily -> stringResource(R.string.result_daily_label, game, pack)
-        level.isIntro -> stringResource(R.string.result_intro_label, game)
+        level.isIntro && match == null -> stringResource(R.string.result_intro_label, game)
         else -> stringResource(R.string.result_level_label, game, pack, requireNotNull(level.levelNumber))
     }
     Text(label, style = MaterialTheme.typography.bodyLarge, color = WitgridTheme.colors.mutedInk,

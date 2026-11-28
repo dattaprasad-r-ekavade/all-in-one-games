@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="match_result">Match result</string>
+    <string name="match_won">Won</string>
+    <string name="match_lost">Lost</string>
+    <string name="match_draw">Draw</string>
+    <string name="match_stats_wins">Wins</string>
+    <string name="match_stats_losses">Losses</string>
+    <string name="match_stats_draws">Draws</string>
+    <string name="match_computer_turn">Computer turn</string>
+    <string name="match_restart_message">Start this match again?</string>
+    <string name="match_failed_explanation">Take back your last move and the computer’s replies, or restart the match.</string>
+    <string name="match_continue_rewarded">Watch ad to take back a turn</string>
+    <string name="match_continue_credit">Continue with a saved turn credit</string>
+    <string name="match_retry">Retry</string>
+</resources>

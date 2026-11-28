@@ -19,6 +19,7 @@ import com.datathecodie.witgrid.ads.flow.PremiumOfferDialog
 import com.datathecodie.witgrid.ads.flow.RewardedActionButton
 import com.datathecodie.witgrid.billing.BillingUiState
 import com.datathecodie.witgrid.games.LevelRef
+import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.ui.components.SecondaryButton
 import com.datathecodie.witgrid.ui.screens.result.BoardThumbnail
 import com.datathecodie.witgrid.ui.screens.result.FinishLevelLabel
@@ -36,7 +37,9 @@ fun LevelFailedScreen(
     onRewardedContinue: suspend () -> AdShowResult = { AdShowResult.Unavailable },
     billingState: BillingUiState = BillingUiState(),
     onPurchasePremium: () -> Unit = {},
+    matchThumbnail: (@Composable (Modifier) -> Unit)? = null,
 ) {
+    val isMatch = levelRef?.let { MatchRegistry.find(it.gameId) } != null
     var showPremiumOffer by rememberSaveable { mutableStateOf(false) }
     if (showPremiumOffer) {
         PremiumOfferDialog(
@@ -48,14 +51,20 @@ fun LevelFailedScreen(
     }
 
     FinishScreenFrame(onClose) {
-        BoardThumbnail(boardState, Modifier.size(168.dp))
-        Text(stringResource(R.string.screen_level_failed), style = MaterialTheme.typography.headlineLarge)
+        if (matchThumbnail == null) BoardThumbnail(boardState, Modifier.size(168.dp))
+        else matchThumbnail(Modifier.size(168.dp))
+        Text(
+            stringResource(if (isMatch) R.string.match_lost else R.string.screen_level_failed),
+            style = MaterialTheme.typography.headlineLarge,
+        )
         levelRef?.let { FinishLevelLabel(it) }
-        Text(stringResource(failedExplanationResource(levelRef?.gameId)), style = MaterialTheme.typography.bodyLarge)
+        val explanation = if (isMatch) R.string.match_failed_explanation else failedExplanationResource(levelRef?.gameId)
+        Text(stringResource(explanation), style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.weight(1f))
         RewardedActionButton(
             titleResource = continueTitleResource(
                 gameId = levelRef?.gameId,
+                isMatch = isMatch,
                 premiumEnabled = premiumEnabled,
                 continueCreditAvailable = continueCreditAvailable,
             ),
@@ -86,6 +95,7 @@ private fun failedExplanationResource(gameId: String?): Int = when (gameId) {
 
 private fun continueTitleResource(
     gameId: String?,
+    isMatch: Boolean,
     premiumEnabled: Boolean,
     continueCreditAvailable: Boolean,
 ): Int {
@@ -95,9 +105,11 @@ private fun continueTitleResource(
         premiumEnabled && extraTube -> R.string.failed_continue_premium_tube
         premiumEnabled && extraUndo -> R.string.failed_continue_premium_undo
         premiumEnabled -> R.string.failed_continue_premium
+        continueCreditAvailable && isMatch -> R.string.match_continue_credit
         continueCreditAvailable && extraTube -> R.string.failed_continue_credit_tube
         continueCreditAvailable && extraUndo -> R.string.failed_continue_credit_undo
         continueCreditAvailable -> R.string.failed_continue_credit
+        isMatch -> R.string.match_continue_rewarded
         extraTube -> R.string.ads_continue_rewarded_tube
         extraUndo -> R.string.ads_continue_rewarded_undo
         else -> R.string.ads_continue_rewarded
