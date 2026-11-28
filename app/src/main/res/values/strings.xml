@@ -84,6 +84,11 @@
     <string name="home_play_daily">Play daily %1$s</string>
     <string name="home_daily_all_done">All daily puzzles solved today</string>
     <string name="home_games">Games</string>
+    <string name="home_category_logic">Logic</string>
+    <string name="home_category_sort_and_move">Sort and Move</string>
+    <string name="home_category_cards">Cards</string>
+    <string name="home_category_board">Board</string>
+    <string name="home_category_word">Word</string>
     <string name="game_packs">Packs</string>
     <string name="game_in_progress">In progress</string>
     <string name="game_ready">Ready to play</string>

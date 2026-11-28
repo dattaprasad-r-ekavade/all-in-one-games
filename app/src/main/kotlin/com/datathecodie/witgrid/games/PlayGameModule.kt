@@ -19,6 +19,7 @@ import java.io.InputStream
  */
 interface PlayGameModule<P : Any, S : Any, A : Any> {
     val id: String
+    val category: GameCategory
     val engine: PlayEngine<P, S, A>
 
     /** Finished levels between two interstitial ads for [level] (plan 8.1). */
@@ -84,6 +85,11 @@ class EnginePlayGameModule<P : Any, S : Any, A : Any>(
     override val engine: PlayEngine<P, S, A>,
     private val puzzleOf: (S) -> P,
     private val intro: GameIntro? = null,
+    override val category: GameCategory = when (engine.id) {
+        "coloursort", "arrows" -> GameCategory.SORT_AND_MOVE
+        "klondike" -> GameCategory.CARDS
+        else -> GameCategory.LOGIC
+    },
     private val interstitialRule: (GameLevel<P>) -> Int,
 ) : PlayGameModule<P, S, A> {
     private class BankEntry(val raw: String, val bankLine: PlayBankLine)
