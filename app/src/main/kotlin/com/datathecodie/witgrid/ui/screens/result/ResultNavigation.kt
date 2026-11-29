@@ -1,9 +1,16 @@
 package com.datathecodie.witgrid.ui.screens.result
 
 import com.datathecodie.witgrid.games.LevelRef
+import com.datathecodie.witgrid.games.MatchGameModule
+import com.datathecodie.witgrid.games.MatchRegistry
 
-internal fun nextResultLevel(current: LevelRef, packLevels: List<LevelRef>): LevelRef? {
+internal fun nextResultLevel(
+    current: LevelRef,
+    packLevels: List<LevelRef>,
+    matchModule: MatchGameModule<*, *, *>? = MatchRegistry.find(current.gameId),
+): LevelRef? {
     if (current.daily) return null
+    if (matchModule != null) return matchModule.nextLevelRef(current)
     val pack = packLevels.filter {
         it.gameId == current.gameId && it.pack == current.pack && !it.daily
     }

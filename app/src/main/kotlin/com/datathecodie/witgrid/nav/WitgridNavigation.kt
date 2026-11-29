@@ -56,6 +56,7 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.AssetBankSource
 import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.LevelRef
+import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.games.arrows.ArrowsBoardOptions
 import com.datathecodie.witgrid.games.arrows.LocalArrowsBoardOptions
@@ -91,7 +92,11 @@ import com.datathecodie.witgrid.ui.screens.game.GameRulesSheet
 import com.datathecodie.witgrid.ui.screens.home.HomeScreenRoute
 import com.datathecodie.witgrid.ui.screens.play.PlayScreenRoute
 import com.datathecodie.witgrid.ui.screens.play.PlayPersistenceScope
+import com.datathecodie.witgrid.ui.screens.play.MatchPacksScreenRoute
+import com.datathecodie.witgrid.ui.screens.play.MatchPlayScreenRoute
+import com.datathecodie.witgrid.ui.screens.result.MatchFinish
 import com.datathecodie.witgrid.ui.screens.result.ResultScreenRoute
+import com.datathecodie.witgrid.ui.screens.result.loadMatchFinish
 import com.datathecodie.witgrid.ui.screens.result.nextResultLevel
 import com.datathecodie.witgrid.ui.screens.stats.StatisticsScreenRoute
 import com.datathecodie.witgrid.ui.screens.welcome.WelcomeScreen
@@ -265,7 +270,8 @@ fun WitgridNavigation(navigator: AppNavigator) {
         mutableStateOf<suspend () -> Unit>({ navigator.goBack() })
     }
     var resultNextInProgress by remember { mutableStateOf(false) }
-    val allGameIds = remember { GameRegistry.games.map { it.id } + PlayRegistry.games.map { it.id } }
+    val dailyGameIds = remember { GameRegistry.games.map { it.id } + PlayRegistry.games.map { it.id } }
+    val allGameIds = remember(dailyGameIds) { dailyGameIds + MatchRegistry.games.map { it.id } }
     var catalog by remember { mutableStateOf<Map<String, List<LevelRef>>>(emptyMap()) }
     LaunchedEffect(bankSource) {
         val loaded = linkedMapOf<String, List<LevelRef>>()
@@ -395,18 +401,37 @@ fun WitgridNavigation(navigator: AppNavigator) {
                 onPurchasePremium = { activity?.let(billingService::launchPurchase) },
                 onSelectGame = { navigator.navigate(AppDestination.Game(it)) },
                 onPlayDaily = { gameId ->
-                    scope.launch {
-                        val dailyRef = withContext(Dispatchers.IO) {
-                            dailyRefFor(gameId, dailyProgressCoordinator.today().bankIndex, bankSource)
-                        }
-                        if (navigator.destination.value == currentDestination) {
-                            navigator.navigate(AppDestination.Play(dailyRef))
+                    if (gameId in dailyGameIds) {
+                        scope.launch {
+                            val dailyRef = withContext(Dispatchers.IO) {
+                                dailyRefFor(gameId, dailyProgressCoordinator.today().bankIndex, bankSource)
+                            }
+                            if (navigator.destination.value == currentDestination) {
+                                navigator.navigate(AppDestination.Play(dailyRef))
+                            }
                         }
                     }
                 },
             ) }
 
             is AppDestination.Game -> {
+                val match = MatchRegistry.find(currentDestination.gameId)
+                if (match != null) {
+                    MatchPacksScreenRoute(
+                        module = match,
+                        progressRepository = progressRepository,
+                        premiumEnabled = playerData.premiumEnabled,
+                        billingState = billingState,
+                        onPurchasePremium = { activity?.let(billingService::launchPurchase) },
+                        onEarnHintCredit = {
+                            activity?.let { rewardedAdFlow.grantReward(it, RewardType.HINT) }
+                                ?: AdShowResult.Unavailable
+                        },
+                        onPlay = { navigator.navigate(AppDestination.Play(it)) },
+                        onBack = goBack,
+                    )
+                    return@Box
+                }
                 var showGameRules by rememberSaveable(currentDestination.gameId) { mutableStateOf(false) }
                 val levelRefsByPack = remember(currentDestination.gameId, levelRefsByGame) {
                     Pack.entries.associateWith { pack ->
@@ -486,6 +511,51 @@ fun WitgridNavigation(navigator: AppNavigator) {
                 }
                 val matchingRestartRequest = restartRequest?.takeIf { it.levelRef == levelRef }
                 val matchingContinueRequest = continueRequest?.takeIf { it.levelRef == levelRef }
+                val matchModule = MatchRegistry.find(levelRef.gameId)
+                if (matchModule != null) {
+                    MatchPlayScreenRoute(
+                        levelRef = levelRef,
+                        module = matchModule,
+                        progressRepository = progressRepository,
+                        persistence = persistence,
+                        allowance = allowance,
+                        hintCredits = (playerData.rewardBalances[RewardType.HINT] ?: 0).toString(),
+                        restartRequestId = matchingRestartRequest?.id,
+                        onRestartRequestConsumed = { requestId ->
+                            if (restartRequest?.id == requestId) restartRequest = null
+                        },
+                        continueRequestId = matchingContinueRequest?.transactionId,
+                        onContinueRequestConsumed = { transactionId ->
+                            if (continueRequest?.transactionId == transactionId) continueRequest = null
+                        },
+                        onConsumeContinueTransaction = { transactionId ->
+                            rewardLedger.allowContinue(transactionId, ContinueReward.typeFor(levelRef.gameId))
+                        },
+                        onRegisterBackAction = { action -> activeBackAction = action },
+                        onCompleted = { recordCompletion ->
+                            persistence.scope.launch {
+                                try {
+                                    if (recordCompletion) interstitialTracker.recordLevelCompleted(levelRef.gameId)
+                                } catch (exception: CancellationException) {
+                                    throw exception
+                                } catch (_: Exception) {
+                                    // Tracking failures must not block the result of a saved match.
+                                }
+                                if (navigator.destination.value == currentDestination) {
+                                    navigator.goBack()
+                                    navigator.navigate(AppDestination.Result(levelRef))
+                                }
+                            }
+                        },
+                        onLost = {
+                            if (navigator.destination.value == currentDestination) {
+                                navigator.navigate(AppDestination.LevelFailed(levelRef))
+                            }
+                        },
+                        onBack = goBack,
+                    )
+                    return@Box
+                }
                 val onPlaySolved: (com.datathecodie.witgrid.play.LevelSolvedEvent) -> Unit = { solved ->
                     if (solved.levelRef.daily) {
                         persistence.scope.launch {
@@ -688,14 +758,26 @@ fun WitgridNavigation(navigator: AppNavigator) {
             )
 
             is AppDestination.LevelFailed -> {
+                val closeFailedLevel: () -> Unit = {
+                    navigator.returnHome()
+                    navigator.navigate(AppDestination.Game(currentDestination.levelRef.gameId))
+                }
+                if (MatchRegistry.find(currentDestination.levelRef.gameId) != null) {
+                    LaunchedEffect(currentDestination) { activeBackAction = { closeFailedLevel() } }
+                }
                 val failedBoardState by produceState<Any?>(null, currentDestination.levelRef) {
                     value = withContext(Dispatchers.IO) {
                         val ref = currentDestination.levelRef
                         val saved = progressRepository.getAttemptProgress(ref.gameId, ref.levelId, ref.levelNumber ?: 0)
                         saved?.let {
                             runCatching {
-                                GameRegistry.find(ref.gameId)?.decodeState(it.stateBytes)
-                                    ?: PlayRegistry.find(ref.gameId)?.decodeState(it.stateBytes)
+                                val match = MatchRegistry.find(ref.gameId)
+                                if (match != null) {
+                                    match.loadMatchFinish(ref, it)
+                                } else {
+                                    GameRegistry.find(ref.gameId)?.decodeState(it.stateBytes)
+                                        ?: PlayRegistry.find(ref.gameId)?.decodeState(it.stateBytes)
+                                }
                             }.getOrNull()
                         }
                     }
@@ -713,12 +795,10 @@ fun WitgridNavigation(navigator: AppNavigator) {
                         restartRequest = PlayRestartRequest(currentDestination.levelRef, nextRestartRequestId)
                         navigator.goBack()
                     },
-                    onClose = {
-                        navigator.returnHome()
-                        navigator.navigate(AppDestination.Game(currentDestination.levelRef.gameId))
-                    },
+                    onClose = closeFailedLevel,
                     levelRef = currentDestination.levelRef,
                     boardState = failedBoardState,
+                    matchThumbnail = (failedBoardState as? MatchFinish)?.thumbnail,
                     premiumEnabled = playerData.premiumEnabled,
                     continueCreditAvailable =
                         (playerData.rewardBalances[ContinueReward.typeFor(currentDestination.levelRef.gameId)] ?: 0) > 0,
@@ -741,7 +821,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
             ) { CalendarScreenRoute(
                 dailyProgress = dailyProgress,
                 completionRepository = dailyCompletionRepository,
-                gameIds = allGameIds,
+                gameIds = dailyGameIds,
                 premiumEnabled = playerData.premiumEnabled,
                 streakRepairCreditAvailable =
                     (playerData.rewardBalances[RewardType.STREAK_REPAIR] ?: 0) > 0,
@@ -867,10 +947,13 @@ private fun dailyRefFor(gameId: String, dayIndex: Int, bankSource: AssetBankSour
         ?: requireNotNull(PlayRegistry.find(gameId)) { "Unknown game: $gameId" }
             .dailyRef(dayIndex, bankSource)
 
-private fun loadLevelSize(levelRef: LevelRef, bankSource: AssetBankSource): Int =
-    GameRegistry.find(levelRef.gameId)?.loadLevel(levelRef, bankSource)?.size
+private fun loadLevelSize(levelRef: LevelRef, bankSource: AssetBankSource): Int {
+    // Match interstitial intervals are keyed by game ID and are independent of board size.
+    if (MatchRegistry.find(levelRef.gameId) != null) return 0
+    return GameRegistry.find(levelRef.gameId)?.loadLevel(levelRef, bankSource)?.size
         ?: requireNotNull(PlayRegistry.find(levelRef.gameId)) { "Unknown game: ${levelRef.gameId}" }
             .loadLevel(levelRef, bankSource).size
+}
 
 private fun gameTitleResource(gameId: String): Int = when (gameId) {
     "crowns" -> R.string.game_crowns

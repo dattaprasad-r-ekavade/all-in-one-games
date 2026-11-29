@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
+import com.datathecodie.witgrid.games.MatchGameModule
 import com.datathecodie.witgrid.ui.components.Chip
 import com.datathecodie.witgrid.ui.components.IconActionButton
 import com.datathecodie.witgrid.ui.components.ToolBarItem
@@ -77,19 +78,21 @@ internal fun PlayScreenLayout(
     onRestart: () -> Unit = {},
     hintCredits: String? = null,
     modeTools: (@Composable () -> Unit)? = null,
-    onSkipIntro: () -> Unit = {},
+    onSkipIntro: (() -> Unit)? = {},
+    matchModule: MatchGameModule<*, *, *>? = null,
 ) {
     var timerVisible by remember(levelRef) { mutableStateOf(true) }
     var rulesVisible by remember(levelRef) { mutableStateOf(false) }
     var restartVisible by remember(levelRef) { mutableStateOf(false) }
     val colors = WitgridTheme.colors
+    val gameName = stringResource(matchModule?.nameResourceId ?: gameNameResource(levelRef.gameId))
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = isLandscapeLayout(maxWidth, maxHeight)
         Scaffold(
             containerColor = colors.paper,
             contentColor = colors.ink,
             topBar = {
-                PlayHeader(levelRef, elapsedTimeMillis, timerVisible, enlargedBoardMode,
+                PlayHeader(levelRef, gameName, elapsedTimeMillis, timerVisible, enlargedBoardMode, matchModule == null,
                     onBack, { timerVisible = !timerVisible }, onToggleEnlargedBoard, { rulesVisible = true })
             },
             bottomBar = {
@@ -136,7 +139,9 @@ internal fun PlayScreenLayout(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            if (levelRef.isIntro) TextButton(onClick = onSkipIntro) { Text(stringResource(R.string.welcome_skip)) }
+                            if (levelRef.isIntro && onSkipIntro != null) {
+                                TextButton(onClick = onSkipIntro) { Text(stringResource(R.string.welcome_skip)) }
+                            }
                             introCoachLine?.let {
                                 Text(
                                     it,
@@ -167,7 +172,9 @@ internal fun PlayScreenLayout(
                         Modifier.fillMaxSize().widthIn(max = 840.dp).padding(horizontal = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        if (levelRef.isIntro) TextButton(onClick = onSkipIntro) { Text(stringResource(R.string.welcome_skip)) }
+                        if (levelRef.isIntro && onSkipIntro != null) {
+                            TextButton(onClick = onSkipIntro) { Text(stringResource(R.string.welcome_skip)) }
+                        }
                         introCoachLine?.let {
                             Text(it, Modifier.fillMaxWidth().padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
                         }
@@ -189,9 +196,10 @@ internal fun PlayScreenLayout(
     if (rulesVisible) {
         ModalBottomSheet(onDismissRequest = { rulesVisible = false }, containerColor = colors.card) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                Text(stringResource(R.string.play_rules_title, stringResource(gameNameResource(levelRef.gameId))),
+                Text(stringResource(R.string.play_rules_title, gameName),
                     style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(playRulesResource(levelRef.gameId)), Modifier.padding(top = 16.dp, bottom = 32.dp),
+                Text(stringResource(matchModule?.rulesResourceId ?: playRulesResource(levelRef.gameId)),
+                    Modifier.padding(top = 16.dp, bottom = 32.dp),
                     style = MaterialTheme.typography.bodyLarge)
             }
         }
@@ -200,7 +208,9 @@ internal fun PlayScreenLayout(
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { restartVisible = false },
             title = { Text(stringResource(R.string.button_restart)) },
-            text = { Text(stringResource(R.string.play_restart_message)) },
+            text = {
+                Text(stringResource(if (matchModule == null) R.string.play_restart_message else R.string.match_restart_message))
+            },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = { restartVisible = false; onRestart() }) {
                     Text(stringResource(R.string.button_restart))
@@ -333,12 +343,14 @@ private fun PlayMessages(coach: String?, status: String?, saveFailed: Boolean, e
 
 @Composable
 private fun PlayHeader(
-    levelRef: LevelRef, elapsed: Long, timerVisible: Boolean, enlarged: Boolean,
+    levelRef: LevelRef, gameName: String, elapsed: Long, timerVisible: Boolean, enlarged: Boolean,
+    showIntroSubtitle: Boolean,
     onBack: () -> Unit, onTimer: () -> Unit, onZoom: () -> Unit, onRules: () -> Unit,
 ) {
     val subtitle = when {
         levelRef.daily -> stringResource(R.string.play_daily_subtitle, stringResource(packNameResource(levelRef.pack)))
-        levelRef.isIntro -> stringResource(R.string.play_intro_subtitle, stringResource(packNameResource(levelRef.pack)))
+        levelRef.isIntro && showIntroSubtitle ->
+            stringResource(R.string.play_intro_subtitle, stringResource(packNameResource(levelRef.pack)))
         else -> stringResource(R.string.play_level_subtitle, stringResource(packNameResource(levelRef.pack)),
             levelRef.levelNumber ?: ((levelRef.bankIndex ?: 0) + 1L))
     }
@@ -348,7 +360,7 @@ private fun PlayHeader(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconActionButton(painterResource(R.drawable.ic_back), stringResource(R.string.button_back), onBack)
                 Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                    Text(stringResource(gameNameResource(levelRef.gameId)), Modifier.semantics { heading() },
+                    Text(gameName, Modifier.semantics { heading() },
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     if (!compact) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = WitgridTheme.colors.mutedInk)
                 }

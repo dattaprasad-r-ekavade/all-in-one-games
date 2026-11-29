@@ -27,6 +27,7 @@ import com.datathecodie.witgrid.data.progress.GameProgressSummaryRepository
 import com.datathecodie.witgrid.domain.stats.GameStatistics
 import com.datathecodie.witgrid.domain.stats.StatisticsViewModel
 import com.datathecodie.witgrid.games.LevelRef
+import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.ui.components.StatTile
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
@@ -95,11 +96,17 @@ fun StatisticsScreen(
 @Composable
 private fun GameStatisticsCard(game: GameStatistics) {
     WitgridCard(modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(gameNameResource(game.gameId)), style = MaterialTheme.typography.titleLarge)
+        val name = MatchRegistry.find(game.gameId)?.nameResourceId ?: gameNameResource(game.gameId)
+        Text(stringResource(name), style = MaterialTheme.typography.titleLarge)
         val fontScale = LocalDensity.current.fontScale
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val columns = if (maxWidth.value / fontScale >= 220) 2 else 1
-            val statistics = listOf(
+            val match = game.matchStatistics
+            val statistics = if (match != null) listOf(
+                match.wins.toString() to stringResource(R.string.match_stats_wins),
+                match.losses.toString() to stringResource(R.string.match_stats_losses),
+                match.draws.toString() to stringResource(R.string.match_stats_draws),
+            ) else listOf(
                 game.solvedRegularLevels.toString() to stringResource(R.string.stats_solved_label),
                 game.dailyCompletions.toString() to stringResource(R.string.stats_daily_label),
                 formatDuration(game.bestTimeMillis) to stringResource(R.string.result_best_label),
