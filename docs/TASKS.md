@@ -25,10 +25,10 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | H6 | Live ad units, staged rollout, weekly review | Human | — | — | H5, H7 | todo |
 | RN1 | Display renames: Number Link, Solitaire, Chess Puzzles, Towers | L | Claude (lead) | — | — | done |
 | **Expansion foundations** |||||||
-| F4 | Home at scale: category sections | M | Codex | Claude | — | ready |
-| F1 | Card kit out of Klondike | M | Codex | Claude | — | ready |
-| F2 | Family C `MatchEngine` contract | H | Codex | Claude + human | — | ready |
-| F3 | Opponent AI kit | H | Codex | Claude | F2 | todo |
+| F4 | Home at scale: category sections | M | Codex | Claude | — | done |
+| F1 | Card kit out of Klondike | M | Codex | Claude | — | done |
+| F2 | Family C `MatchEngine` contract | H | Codex | Claude + human | — | done |
+| F3 | Opponent AI kit | H | Codex | Claude | F2 | ready |
 | H8 | Pick the word list and licence | Human | — | — | — | ready |
 | F5 | Word list asset | M | Codex | Claude | H8 | todo |
 | **Wave 1 — Solo games** |||||||
@@ -68,11 +68,11 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | SHA | Shikaku board | M | Gemini | Codex | SH2 | todo |
 | SHB | Shikaku bank | L | Codex | Claude | SH3 | todo |
 | SHC | Shikaku intro, config, strings | L | Claude | Codex | SHA, SHB, F4 | todo |
-| SP1–SP3 | Spider Solitaire engine | see wave lane table | | | F1 | todo |
+| SP1–SP3 | Spider Solitaire engine | see wave lane table | | | F1 | ready |
 | SPA | Spider Solitaire board | M | Codex | Claude | SP1, F1 | todo |
 | SPB | Spider Solitaire winnable-deal bank | L | Codex | Claude | SP2 | todo |
 | SPC | Spider Solitaire intro, extra undo, config | L | Claude | Codex | SPA, SPB, F4 | todo |
-| FC1–FC3 | FreeCell engine | see wave lane table | | | F1 | todo |
+| FC1–FC3 | FreeCell engine | see wave lane table | | | F1 | ready |
 | FCA | FreeCell board | M | Codex | Claude | FC1, F1 | todo |
 | FCB | FreeCell winnable-deal bank | L | Codex | Claude | FC2 | todo |
 | FCC | FreeCell intro, extra undo, config | L | Claude | Codex | FCA, FCB, F4 | todo |

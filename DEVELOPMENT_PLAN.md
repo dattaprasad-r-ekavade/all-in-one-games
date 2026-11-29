@@ -11,15 +11,15 @@ This plan replaces the game design document (the GDD PDF in this folder) where t
 <!-- progress:start -->
 ## Progress
 
-Updated 27 Nov 2026 from the status column in `docs/TASKS.md`. Rebuild with `python scripts/progress.py`.
+Updated 29 Nov 2026 from the status column in `docs/TASKS.md`. Rebuild with `python scripts/progress.py`.
 
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ░░░░░░░░░░░░░░░░░░░░   1 %  (1 of 168 done)
+All tasks                         ░░░░░░░░░░░░░░░░░░░░   2 %  (4 of 168 done)
 
 Launch                            ██░░░░░░░░░░░░░░░░░░  10 %  (1 of 10 done)
-Expansion foundations             ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
+Expansion foundations             ██████████░░░░░░░░░░  50 %  (3 of 6 done)
 Wave 1 — Solo games               ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 68 done)
 Wave 2 — Against the computer     ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 71 done)
 Wave 3 — Word games               ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 13 done)
