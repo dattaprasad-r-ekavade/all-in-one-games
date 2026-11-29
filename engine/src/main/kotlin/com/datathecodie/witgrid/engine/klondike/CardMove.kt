@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.engine.klondike
 
+import com.datathecodie.witgrid.engine.cards.Suit
 /**
  * Family B player actions for standard Draw-1 Klondike.
  */

@@ -1,5 +1,7 @@
 package com.datathecodie.witgrid.engine.klondike
 
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Suit
 /**
  * In-progress Klondike play state: 7 tableau columns, 4 suit foundations, stock and waste.
  *

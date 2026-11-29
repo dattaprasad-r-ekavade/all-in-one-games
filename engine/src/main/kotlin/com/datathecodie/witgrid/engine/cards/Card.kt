@@ -1,4 +1,4 @@
-package com.datathecodie.witgrid.engine.klondike
+package com.datathecodie.witgrid.engine.cards
 
 enum class Suit(val symbol: Char) {
     CLUBS('C'),

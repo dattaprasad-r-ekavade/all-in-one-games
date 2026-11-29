@@ -1,5 +1,9 @@
 package com.datathecodie.witgrid.engine.klondike
 
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Deck
+import com.datathecodie.witgrid.engine.cards.Rank
+import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -169,7 +173,7 @@ class KlondikeSolverAndGeneratorTest {
             listOf(take(2, Suit.HEARTS, false), take(12, Suit.HEARTS, false), take(9, Suit.HEARTS, true)),
             listOf(take(2, Suit.CLUBS, false), take(9, Suit.DIAMONDS, true)),
         )
-        val remaining = KlondikeDeal.createStandardDeck()
+        val remaining = Deck.standard()
             .filter { (it.rank to it.suit) !in used }
             .map { it.copy(faceUp = false) }
         assertEquals(52, lockedTableau.sumOf { it.size } + remaining.size)
@@ -485,7 +489,7 @@ class KlondikeSolverAndGeneratorTest {
             listOf(take(4, Suit.DIAMONDS, false), take(8, Suit.CLUBS, true)),
             listOf(take(3, Suit.HEARTS, false), take(7, Suit.SPADES, true)),
         )
-        val stock1 = KlondikeDeal.createStandardDeck()
+        val stock1 = Deck.standard()
             .filter { (it.rank to it.suit) !in used }
             .map { it.copy(faceUp = false) }
         val state1 = KlondikeState(puzzle, tableauWithFoundationAndReveal, foundationsEmpty, stock1, emptyList(), moveCount = 1)
@@ -505,7 +509,7 @@ class KlondikeSolverAndGeneratorTest {
             listOf(take(3, Suit.HEARTS, false), take(7, Suit.SPADES, true)),
         )
         val wasteTop = take(12, Suit.CLUBS, true) // Could play onto 13D in col 3
-        val stock2 = KlondikeDeal.createStandardDeck()
+        val stock2 = Deck.standard()
             .filter { (it.rank to it.suit) !in used }
             .map { it.copy(faceUp = false) }
         val state2 = KlondikeState(puzzle, tableauWithRevealAndWaste, foundationsEmpty, stock2, listOf(wasteTop), moveCount = 1)
@@ -525,7 +529,7 @@ class KlondikeSolverAndGeneratorTest {
         )
         val buriedPlayable = take(12, Suit.CLUBS, true)
         val blockingWasteTop = take(6, Suit.CLUBS, true)
-        val stock3 = KlondikeDeal.createStandardDeck()
+        val stock3 = Deck.standard()
             .filter { (it.rank to it.suit) !in used }
             .map { it.copy(faceUp = false) }
         val state3 = KlondikeState(

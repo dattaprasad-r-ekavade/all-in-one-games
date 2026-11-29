@@ -1,5 +1,8 @@
 package com.datathecodie.witgrid.engine.klondike
 
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Rank
+import com.datathecodie.witgrid.engine.cards.Suit
 object KlondikeRules {
     const val KING_RANK = 13
     const val ACE_RANK = 1

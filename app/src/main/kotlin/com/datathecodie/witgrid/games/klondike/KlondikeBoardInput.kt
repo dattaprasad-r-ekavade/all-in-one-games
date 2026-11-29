@@ -1,10 +1,10 @@
 package com.datathecodie.witgrid.games.klondike
 
-import com.datathecodie.witgrid.engine.klondike.Card
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.klondike.CardMove
 import com.datathecodie.witgrid.engine.klondike.KlondikeRules
 import com.datathecodie.witgrid.engine.klondike.KlondikeState
-import com.datathecodie.witgrid.engine.klondike.Suit
 
 internal enum class KlondikeTapFeedback {
     NONE,
