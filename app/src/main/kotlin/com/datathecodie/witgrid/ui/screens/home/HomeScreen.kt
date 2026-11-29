@@ -117,7 +117,7 @@ fun HomeScreen(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        state.games.forEach { game ->
+                        state.dailyGames.forEach { game ->
                             val completed = game.gameId in completedDailyGameIds
                             Chip(stringResource(if (completed) R.string.home_daily_done else R.string.home_daily_ready,
                                 stringResource(gameNameResource(game.gameId))), highlighted = completed,
@@ -125,11 +125,11 @@ fun HomeScreen(
                         }
                     }
                     Spacer(Modifier.height(14.dp))
-                    val firstUnfinished = state.games.firstOrNull { it.gameId !in completedDailyGameIds }
+                    val firstUnfinished = state.dailyGames.firstOrNull { it.gameId !in completedDailyGameIds }
                     if (firstUnfinished != null) {
                         PrimaryButton(stringResource(R.string.home_play_daily, stringResource(gameNameResource(firstUnfinished.gameId))),
                             { onPlayDaily(firstUnfinished.gameId) }, Modifier.fillMaxWidth())
-                    } else if (state.games.isNotEmpty()) {
+                    } else if (state.dailyGames.isNotEmpty()) {
                         Text(stringResource(R.string.home_daily_all_done), color = colors.accent)
                     }
                 }

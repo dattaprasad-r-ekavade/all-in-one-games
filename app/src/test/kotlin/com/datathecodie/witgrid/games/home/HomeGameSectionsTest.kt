@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.games.home
 
 import com.datathecodie.witgrid.games.GameCategory
 import com.datathecodie.witgrid.games.GameRegistry
+import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.screens.home.HomeGameProgress
 import com.datathecodie.witgrid.ui.screens.home.HomeUiState
@@ -46,6 +47,16 @@ class HomeGameSectionsTest {
             ),
             state.sections.map { it.category to it.games.map { game -> game.gameId } },
         )
+    }
+
+    @Test
+    fun dailyRowKeepsEveryGameThatIsNotAMatchGame() {
+        val games = (GameRegistry.games.map { it.id } + PlayRegistry.games.map { it.id })
+            .map { HomeGameProgress(it, nextLevelRef = null) }
+        val state = HomeUiState(games = games, isLoading = false)
+
+        assertEquals(games, state.dailyGames)
+        assertTrue(state.dailyGames.none { MatchRegistry.find(it.gameId) != null })
     }
 
     @Test

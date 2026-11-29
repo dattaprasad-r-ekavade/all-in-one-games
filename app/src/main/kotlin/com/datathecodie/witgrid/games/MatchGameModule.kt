@@ -12,6 +12,8 @@ import com.datathecodie.witgrid.engine.core.SplitMix64
 interface MatchGameModule<P : Any, S : Any, A : Any> {
     val engine: MatchEngine<P, S, A>
     val id: String get() = engine.id
+    /** Most games against the computer are board games; card games such as Hearts override this. */
+    val category: GameCategory get() = GameCategory.BOARD
     @get:StringRes val nameResourceId: Int
     @get:StringRes val rulesResourceId: Int
     @get:StringRes val introCoachLineResourceId: Int? get() = null
