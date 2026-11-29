@@ -1,10 +1,11 @@
 package com.datathecodie.witgrid.engine.klondike.spec
 
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Rank
+import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.Pack
-import com.datathecodie.witgrid.engine.klondike.Card
 import com.datathecodie.witgrid.engine.klondike.KlondikePuzzle
 import com.datathecodie.witgrid.engine.klondike.KlondikeState
-import com.datathecodie.witgrid.engine.klondike.Suit
 
 /** Hand-made Klondike positions for the plan 12.5 spec tests. */
 object KlondikeSpecFixtures {

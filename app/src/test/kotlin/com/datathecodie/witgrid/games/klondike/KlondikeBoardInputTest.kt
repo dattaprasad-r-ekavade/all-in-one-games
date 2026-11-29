@@ -1,13 +1,13 @@
 package com.datathecodie.witgrid.games.klondike
 
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
-import com.datathecodie.witgrid.engine.klondike.Card
 import com.datathecodie.witgrid.engine.klondike.CardMove
 import com.datathecodie.witgrid.engine.klondike.KlondikeEngine
 import com.datathecodie.witgrid.engine.klondike.KlondikePuzzle
 import com.datathecodie.witgrid.engine.klondike.KlondikeState
-import com.datathecodie.witgrid.engine.klondike.Suit
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull

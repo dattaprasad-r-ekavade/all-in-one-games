@@ -1,9 +1,10 @@
 package com.datathecodie.witgrid.engine.klondike.spec
 
+import com.datathecodie.witgrid.engine.cards.Rank
+import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.klondike.CardMove
 import com.datathecodie.witgrid.engine.klondike.KlondikeEngine
 import com.datathecodie.witgrid.engine.klondike.KlondikeRules
-import com.datathecodie.witgrid.engine.klondike.Suit
 import com.datathecodie.witgrid.engine.klondike.spec.KlondikeSpecFixtures.down
 import com.datathecodie.witgrid.engine.klondike.spec.KlondikeSpecFixtures.piles
 import com.datathecodie.witgrid.engine.klondike.spec.KlondikeSpecFixtures.state

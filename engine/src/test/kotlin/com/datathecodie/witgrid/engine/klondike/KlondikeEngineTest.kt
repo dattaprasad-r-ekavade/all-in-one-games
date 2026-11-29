@@ -1,5 +1,8 @@
 package com.datathecodie.witgrid.engine.klondike
 
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Rank
+import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -20,27 +23,6 @@ class KlondikeEngineTest {
     )
 
     @Test
-    fun cardModelAndRanks() {
-        val aceOfSpades = Card(1, Suit.SPADES, faceUp = true)
-        assertEquals(Rank.ACE, aceOfSpades.rankEnum)
-        assertTrue(aceOfSpades.isBlack)
-        assertFalse(aceOfSpades.isRed)
-        assertTrue(aceOfSpades.faceUp)
-
-        val kingOfHearts = Card(Rank.KING, Suit.HEARTS)
-        assertEquals(13, kingOfHearts.rank)
-        assertTrue(kingOfHearts.isRed)
-        assertFalse(kingOfHearts.faceUp)
-
-        val flipped = kingOfHearts.withFaceUp(true)
-        assertTrue(flipped.faceUp)
-        assertEquals(kingOfHearts.withFaceUp(true), flipped)
-
-        assertThrows(IllegalArgumentException::class.java) { Card(0, Suit.CLUBS) }
-        assertThrows(IllegalArgumentException::class.java) { Card(14, Suit.DIAMONDS) }
-    }
-
-    @Test
     fun dealingIsDeterministicFromSeed() {
         val state1 = engine.initialState(testPuzzle)
         val state2 = engine.initialState(testPuzzle)
@@ -49,6 +31,30 @@ class KlondikeEngineTest {
         val otherSeedPuzzle = testPuzzle.copy(seed = 999L)
         val stateOther = engine.initialState(otherSeedPuzzle)
         assertNotEquals(state1.stock, stateOther.stock)
+    }
+
+    @Test
+    fun seededDealKeepsTheOriginalTableauAndStockDrawOrder() {
+        val state = engine.initialState(testPuzzle.copy(seed = 1L))
+        fun label(card: Card): String = "${card.rankEnum.symbol}${card.suit.symbol}"
+
+        assertEquals(
+            listOf(
+                "10H",
+                "9C 5S",
+                "AH 10C 4D",
+                "3S 4H QH KD",
+                "8H 3C 9H 9D QC",
+                "JD 5D 2D AS 8S JC",
+                "5C 6S 8C 7C 6C QD 2S",
+            ),
+            state.tableau.map { pile -> pile.joinToString(" ", transform = ::label) },
+        )
+        assertEquals(
+            "8D 10D 6D 4C KC 7D 5H AD 3D JS KS 7H " +
+                "6H 9S QS AC 2C JH 2H 3H KH 7S 4S 10S",
+            state.stock.asReversed().joinToString(" ", transform = ::label),
+        )
     }
 
     @Test

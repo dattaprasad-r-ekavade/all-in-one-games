@@ -1,33 +1,17 @@
 package com.datathecodie.witgrid.engine.klondike
 
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Deck
+import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
 
 object KlondikeDeal {
-    const val DECK_SIZE = 52
+    const val DECK_SIZE = Deck.STANDARD_SIZE
     const val TABLEAU_COLUMNS = 7
 
-    fun createStandardDeck(): List<Card> {
-        val suits = listOf(Suit.CLUBS, Suit.DIAMONDS, Suit.HEARTS, Suit.SPADES)
-        val deck = ArrayList<Card>(DECK_SIZE)
-        for (suit in suits) {
-            for (rank in 1..13) {
-                deck.add(Card(rank = rank, suit = suit, faceUp = false))
-            }
-        }
-        return deck
-    }
-
     fun deal(puzzle: KlondikePuzzle): KlondikeState {
-        val deck = createStandardDeck().toMutableList()
-        val rng = SplitMix64(puzzle.seed)
-        // Deterministic Fisher-Yates shuffle
-        for (index in deck.lastIndex downTo 1) {
-            val other = rng.nextInt(index + 1)
-            val temporary = deck[index]
-            deck[index] = deck[other]
-            deck[other] = temporary
-        }
+        val deck = Deck.shuffled(SplitMix64(puzzle.seed))
 
         // Deal 28 cards round-robin across 7 tableau columns
         val tableau = List(TABLEAU_COLUMNS) { ArrayList<Card>() }
