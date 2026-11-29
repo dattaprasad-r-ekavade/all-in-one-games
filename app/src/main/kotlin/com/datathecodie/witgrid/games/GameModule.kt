@@ -86,8 +86,17 @@ class AssetBankSource(private val assets: AssetManager) : BankSource {
     override fun open(path: String): InputStream = assets.open(path.removeSuffix(".gz"))
 }
 
+enum class GameCategory {
+    LOGIC,
+    SORT_AND_MOVE,
+    CARDS,
+    BOARD,
+    WORD,
+}
+
 interface GameModule<P : Any, S : Any> {
     val id: String
+    val category: GameCategory
     val engine: GameEngine<P, S>
 
     /** Finished levels between two interstitial ads for [level] (plan 8.1). */
@@ -141,6 +150,7 @@ class EngineGameModule<P : Any, S : Any>(
     override val engine: GameEngine<P, S>,
     private val puzzleOf: (S) -> P,
     private val intro: GameIntro? = null,
+    override val category: GameCategory = GameCategory.LOGIC,
     private val interstitialRule: (GameLevel<P>) -> Int,
 ) : GameModule<P, S> {
     private class BankEntry(val raw: String, val bankLine: BankLine)
