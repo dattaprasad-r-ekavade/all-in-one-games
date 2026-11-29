@@ -1,0 +1,298 @@
+package com.datathecodie.witgrid.engine.freecell
+
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Deck
+import com.datathecodie.witgrid.engine.cards.Suit
+import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.SplitMix64
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class FreeCellEngineTest {
+    private val engine = FreeCellEngine
+
+    private val testPuzzle = FreeCellPuzzle(
+        bankId = "fc-fixture-1",
+        pack = Pack.MEDIUM,
+        difficulty = "d1",
+        seed = 42L,
+    )
+
+    @Test
+    fun engineIdIsFreecell() {
+        assertEquals("freecell", engine.id)
+    }
+
+    @Test
+    fun dealingIsDeterministicFromSeed() {
+        val stateOne = engine.initialState(testPuzzle)
+        val stateTwo = engine.initialState(testPuzzle)
+        assertEquals(stateOne, stateTwo)
+
+        val otherState = engine.initialState(testPuzzle.copy(seed = 999L))
+        assertNotEquals(stateOne.tableau, otherState.tableau)
+    }
+
+    @Test
+    fun dealShapeAll52CardsFaceUpAnd4EmptyFreeCells() {
+        val state = engine.initialState(testPuzzle)
+        assertEquals(8, state.tableau.size)
+        for (column in 0..3) {
+            assertEquals(7, state.tableau[column].size)
+        }
+        for (column in 4..7) {
+            assertEquals(6, state.tableau[column].size)
+        }
+        assertEquals(4, state.freeCells.size)
+        assertTrue(state.freeCells.all { it == null })
+        assertEquals(4, state.emptyFreeCellCount)
+        assertEquals(0, state.emptyTableauColumnCount)
+        assertEquals(0, state.totalFoundationCards)
+        assertTrue(state.foundations.values.all { it.isEmpty() })
+
+        val allCards = state.tableau.flatten()
+        assertEquals(52, allCards.size)
+        assertTrue(allCards.all { it.faceUp })
+        assertEquals(52, allCards.map { it.rank to it.suit }.toSet().size)
+        assertEquals(52, FreeCellRules.totalCardCount(state))
+    }
+
+    @Test
+    fun seededDealMatchesDeckShuffledOrder() {
+        val state = FreeCellDeal.deal(testPuzzle.copy(seed = 1L))
+        val shuffled = Deck.shuffled(SplitMix64(1L))
+        fun label(card: Card): String = "${card.rankEnum.symbol}${card.suit.symbol}"
+
+        // Verify round-robin placement: first 8 shuffled cards sit at row 0 across columns 0..7.
+        val firstRow = state.tableau.map { column -> label(column.first()) }
+        assertEquals(listOf("10H", "9C", "AH", "3S", "8H", "JD", "5C", "5S"), firstRow)
+        assertEquals(listOf(7, 7, 7, 7, 6, 6, 6, 6), state.tableau.map { it.size })
+        for (index in shuffled.indices) {
+            assertEquals(shuffled[index].withFaceUp(true), state.tableau[index % 8][index / 8])
+        }
+    }
+
+    @Test
+    fun initialDealIsNotWonAndNotLost() {
+        val state = engine.initialState(testPuzzle)
+        assertFalse(engine.isWon(testPuzzle, state))
+        assertFalse(engine.isLost(testPuzzle, state))
+    }
+
+    @Test
+    fun freeCellMovesUpdateStateAndValidateBounds() {
+        val tableau = List(8) { column ->
+            when (column) {
+                0 -> listOf(Card(1, Suit.SPADES, true), Card(7, Suit.HEARTS, true))
+                1 -> listOf(Card(8, Suit.CLUBS, true))
+                else -> emptyList()
+            }
+        }
+        val state = FreeCellState(
+            puzzle = testPuzzle,
+            tableau = tableau,
+            freeCells = listOf(null, null, null, null),
+            foundations = Suit.entries.associateWith { emptyList() },
+        )
+
+        // Tableau -> FreeCell
+        val afterToFreeCell = engine.applyAction(state, CardMove.TableauToFreeCell(0, 2))
+        assertEquals(Card(7, Suit.HEARTS, true), afterToFreeCell.freeCells[2])
+        assertEquals(listOf(Card(1, Suit.SPADES, true)), afterToFreeCell.tableau[0])
+        assertEquals(1, afterToFreeCell.moveCount)
+
+        // Tableau -> Foundation
+        val afterToFoundation = engine.applyAction(afterToFreeCell, CardMove.TableauToFoundation(0))
+        assertTrue(afterToFoundation.tableau[0].isEmpty())
+        assertEquals(listOf(Card(1, Suit.SPADES, true)), afterToFoundation.foundations[Suit.SPADES])
+
+        // FreeCell -> FreeCell
+        val afterFreeCellTransfer = engine.applyAction(afterToFoundation, CardMove.FreeCellToFreeCell(2, 0))
+        assertNull(afterFreeCellTransfer.freeCells[2])
+        assertEquals(Card(7, Suit.HEARTS, true), afterFreeCellTransfer.freeCells[0])
+
+        // FreeCell -> Tableau (7H onto 8C)
+        val afterFreeCellToTableau = engine.applyAction(afterFreeCellTransfer, CardMove.FreeCellToTableau(0, 1))
+        assertNull(afterFreeCellToTableau.freeCells[0])
+        assertEquals(
+            listOf(Card(8, Suit.CLUBS, true), Card(7, Suit.HEARTS, true)),
+            afterFreeCellToTableau.tableau[1],
+        )
+
+        // FreeCell -> Foundation
+        val stateWithAceInFreeCell = afterFreeCellToTableau.copy(
+            freeCells = listOf(Card(1, Suit.HEARTS, true), null, null, null),
+        )
+        val afterFreeCellToFoundation = engine.applyAction(stateWithAceInFreeCell, CardMove.FreeCellToFoundation(0))
+        assertNull(afterFreeCellToFoundation.freeCells[0])
+        assertEquals(listOf(Card(1, Suit.HEARTS, true)), afterFreeCellToFoundation.foundations[Suit.HEARTS])
+    }
+
+    @Test
+    fun isWonWhenAll52CardsSitOnFoundations() {
+        val fullFoundations = Suit.entries.associateWith { suit ->
+            (1..13).map { rank -> Card(rank, suit, true) }
+        }
+        val wonState = FreeCellState(
+            puzzle = testPuzzle,
+            tableau = List(8) { emptyList() },
+            freeCells = List(4) { null },
+            foundations = fullFoundations,
+            moveCount = 52,
+        )
+        assertEquals(52, wonState.totalFoundationCards)
+        assertTrue(engine.isWon(testPuzzle, wonState))
+        assertFalse(engine.isLost(testPuzzle, wonState))
+    }
+
+    @Test
+    fun isLostFalseAtMoveZeroEvenWhenDeadlockedAndTrueAfterMove() {
+        val deadlockedTableau = listOf(
+            listOf(Card(2, Suit.SPADES, true)),
+            listOf(Card(2, Suit.CLUBS, true)),
+            listOf(Card(2, Suit.HEARTS, true)),
+            listOf(Card(2, Suit.DIAMONDS, true)),
+            listOf(Card(4, Suit.SPADES, true)),
+            listOf(Card(4, Suit.CLUBS, true)),
+            listOf(Card(4, Suit.HEARTS, true)),
+            listOf(Card(4, Suit.DIAMONDS, true)),
+        )
+        val occupiedFreeCells = listOf(
+            Card(6, Suit.SPADES, true),
+            Card(6, Suit.CLUBS, true),
+            Card(6, Suit.HEARTS, true),
+            Card(6, Suit.DIAMONDS, true),
+        )
+        val initialDeadlocked = FreeCellState(
+            puzzle = testPuzzle,
+            tableau = deadlockedTableau,
+            freeCells = occupiedFreeCells,
+            foundations = Suit.entries.associateWith { emptyList() },
+            moveCount = 0,
+        )
+        assertFalse(engine.isLost(testPuzzle, initialDeadlocked))
+
+        val movedDeadlocked = initialDeadlocked.copy(moveCount = 1)
+        assertTrue(engine.isLost(testPuzzle, movedDeadlocked))
+        assertFalse(engine.isWon(testPuzzle, movedDeadlocked))
+    }
+
+    @Test
+    fun continueRestoresPreviousStateAndClearsLoss() {
+        val beforeFatalMove = FreeCellState(
+            puzzle = testPuzzle,
+            tableau = listOf(
+                listOf(Card(2, Suit.SPADES, true), Card(6, Suit.DIAMONDS, true)),
+                listOf(Card(2, Suit.CLUBS, true)),
+                listOf(Card(2, Suit.HEARTS, true)),
+                listOf(Card(2, Suit.DIAMONDS, true)),
+                listOf(Card(4, Suit.SPADES, true)),
+                listOf(Card(4, Suit.CLUBS, true)),
+                listOf(Card(4, Suit.HEARTS, true)),
+                listOf(Card(4, Suit.DIAMONDS, true)),
+            ),
+            freeCells = listOf(
+                Card(6, Suit.SPADES, true),
+                Card(6, Suit.CLUBS, true),
+                Card(6, Suit.HEARTS, true),
+                null,
+            ),
+            foundations = Suit.entries.associateWith { emptyList() },
+            moveCount = 10,
+        )
+        val deadlocked = engine.applyAction(beforeFatalMove, CardMove.TableauToFreeCell(0, 3))
+        assertTrue(engine.isLost(testPuzzle, deadlocked))
+
+        val continued = engine.applyContinue(deadlocked)
+        assertFalse(engine.isLost(testPuzzle, continued))
+        assertEquals(beforeFatalMove.tableau, continued.tableau)
+        assertEquals(beforeFatalMove.freeCells, continued.freeCells)
+        assertEquals(1, continued.extraUndos)
+
+        val afterGraceMove = engine.applyAction(continued, CardMove.TableauToFreeCell(0, 3))
+        assertEquals(0, afterGraceMove.extraUndos)
+        assertTrue(engine.isLost(testPuzzle, afterGraceMove))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            engine.applyContinue(continued)
+        }
+    }
+
+    @Test
+    fun continueAfterSaveRestoresPositionBeforeFatalMove() {
+        val beforeFatalMove = FreeCellState(
+            puzzle = testPuzzle,
+            tableau = listOf(
+                listOf(Card(2, Suit.SPADES, true), Card(6, Suit.DIAMONDS, true)),
+                listOf(Card(2, Suit.CLUBS, true)),
+                listOf(Card(2, Suit.HEARTS, true)),
+                listOf(Card(2, Suit.DIAMONDS, true)),
+                listOf(Card(4, Suit.SPADES, true)),
+                listOf(Card(4, Suit.CLUBS, true)),
+                listOf(Card(4, Suit.HEARTS, true)),
+                listOf(Card(4, Suit.DIAMONDS, true)),
+            ),
+            freeCells = listOf(
+                Card(6, Suit.SPADES, true),
+                Card(6, Suit.CLUBS, true),
+                Card(6, Suit.HEARTS, true),
+                null,
+            ),
+            foundations = Suit.entries.associateWith { emptyList() },
+            moveCount = 4,
+        )
+        val deadlocked = engine.applyAction(beforeFatalMove, CardMove.TableauToFreeCell(0, 3))
+        val restored = engine.decodeState(engine.encodeState(deadlocked))
+        assertTrue(engine.isLost(testPuzzle, restored))
+
+        val continued = engine.applyContinue(restored)
+        assertEquals(beforeFatalMove.tableau, continued.tableau)
+        assertEquals(beforeFatalMove.freeCells, continued.freeCells)
+        assertEquals(1, continued.extraUndos)
+    }
+
+    @Test
+    fun bankCodecAndStateCodecRoundTripAndRejectMalformedInput() {
+        val encodedPuzzle = engine.encodePuzzle(testPuzzle)
+        assertEquals(testPuzzle, engine.decodePuzzle(encodedPuzzle))
+
+        val prefixedPuzzle = engine.decodePuzzle("fc-custom|52|seed=12345|HARD|d3")
+        assertEquals(12345L, prefixedPuzzle.seed)
+        assertEquals(Pack.HARD, prefixedPuzzle.pack)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            engine.decodePuzzle("fc-bad|51|12345|EASY|d1")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            engine.decodePuzzle("fc-bad|52|not-a-seed|EASY|d1")
+        }
+
+        val initial = engine.initialState(testPuzzle)
+        val afterMove = engine.applyAction(initial, CardMove.TableauToFreeCell(0, 0))
+        val encodedState = engine.encodeState(afterMove)
+        val decodedState = engine.decodeState(encodedState)
+        assertEquals(afterMove, decodedState)
+        assertEquals(afterMove.previousState, decodedState.previousState)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            engine.decodeState(byteArrayOf(1, 2, 3))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            engine.decodeState(encodedState + byteArrayOf(0))
+        }
+    }
+
+    @Test
+    fun hintAndGenerateAreDeferredToFc2() {
+        val state = engine.initialState(testPuzzle)
+        assertNull(engine.hintAction(testPuzzle, state))
+        assertThrows(UnsupportedOperationException::class.java) {
+            engine.generate(SplitMix64(1L), Pack.EASY)
+        }
+    }
+}
