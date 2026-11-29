@@ -28,16 +28,16 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | F4 | Home at scale: category sections | M | Codex | Claude | — | done |
 | F1 | Card kit out of Klondike | M | Codex | Claude | — | done |
 | F2 | Family C `MatchEngine` contract | H | Codex | Claude + human | — | done |
-| F3 | Opponent AI kit | H | Codex | Claude | F2 | ready |
+| F3 | Opponent AI kit | H | Codex | Claude | F2 | done |
 | H8 | Pick the word list and licence | Human | — | — | — | ready |
 | F5 | Word list asset | M | Codex | Claude | H8 | todo |
 | **Wave 1 — Solo games** |||||||
-| NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 ready |
-| NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | todo |
+| NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 ready |
+| NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | ready |
 | NBB | Nuts & Bolts bank | L | Codex | Claude | NB2 | todo |
 | NBC | Nuts & Bolts intro, extra bolt, config | L | Claude | Codex | NBA, NBB, F4 | todo |
-| MI1–MI3 | Minesweeper engine | see wave lane table | | | — | MI1 ready |
-| MIA | Minesweeper board | M | Gemini | Codex | MI1 | todo |
+| MI1–MI3 | Minesweeper engine | see wave lane table | | | — | MI1 done, MI2 ready |
+| MIA | Minesweeper board | M | Gemini | Codex | MI1 | ready |
 | MIB | Minesweeper bank | L | Codex | Claude | MI2 | todo |
 | MIC | Minesweeper intro, continue, config | L | Claude | Codex | MIA, MIB, F4 | todo |
 | MP1–MP3 | Maze Paint engine | see wave lane table | | | — | MP1 ready |
@@ -68,56 +68,56 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | SHA | Shikaku board | M | Gemini | Codex | SH2 | todo |
 | SHB | Shikaku bank | L | Codex | Claude | SH3 | todo |
 | SHC | Shikaku intro, config, strings | L | Claude | Codex | SHA, SHB, F4 | todo |
-| SP1–SP3 | Spider Solitaire engine | see wave lane table | | | F1 | ready |
-| SPA | Spider Solitaire board | M | Codex | Claude | SP1, F1 | todo |
+| SP1–SP3 | Spider Solitaire engine | see wave lane table | | | F1 | SP1 done, SP2 ready |
+| SPA | Spider Solitaire board | M | Codex | Claude | SP1, F1 | ready |
 | SPB | Spider Solitaire winnable-deal bank | L | Codex | Claude | SP2 | todo |
 | SPC | Spider Solitaire intro, extra undo, config | L | Claude | Codex | SPA, SPB, F4 | todo |
-| FC1–FC3 | FreeCell engine | see wave lane table | | | F1 | ready |
-| FCA | FreeCell board | M | Codex | Claude | FC1, F1 | todo |
+| FC1–FC3 | FreeCell engine | see wave lane table | | | F1 | FC1 done, FC2 ready |
+| FCA | FreeCell board | M | Codex | Claude | FC1, F1 | ready |
 | FCB | FreeCell winnable-deal bank | L | Codex | Claude | FC2 | todo |
 | FCC | FreeCell intro, extra undo, config | L | Claude | Codex | FCA, FCB, F4 | todo |
 | H9 | Hand-test Wave 1 games | Human | — | — | Wave 1 xC cards | todo |
 | **Wave 2 — Against the computer** |||||||
-| TT1–TT3 | Tic-Tac-Toe engine and AI | see wave lane table | | | F2, F3 | todo |
+| TT1–TT3 | Tic-Tac-Toe engine and AI | see wave lane table | | | F2, F3 | TT1 ready |
 | TTA | Tic-Tac-Toe board | M | Gemini | Codex | TT1 | todo |
 | TTC | Tic-Tac-Toe intro, config | L | Claude | Codex | TTA, TT2 | todo |
-| FR1–FR3 | Four in a Row engine and AI | see wave lane table | | | F2, F3 | todo |
+| FR1–FR3 | Four in a Row engine and AI | see wave lane table | | | F2, F3 | FR1 ready |
 | FRA | Four in a Row board | M | Gemini | Codex | FR1 | todo |
 | FRC | Four in a Row intro, config | L | Claude | Codex | FRA, FR2 | todo |
-| MA1–MA3 | Mancala engine and AI | see wave lane table | | | F2, F3 | todo |
+| MA1–MA3 | Mancala engine and AI | see wave lane table | | | F2, F3 | MA1 ready |
 | MAA | Mancala board | M | Gemini | Codex | MA1 | todo |
 | MAC | Mancala intro, config | L | Claude | Codex | MAA, MA2 | todo |
-| RV1–RV3 | Reversi engine and AI | see wave lane table | | | F2, F3 | todo |
+| RV1–RV3 | Reversi engine and AI | see wave lane table | | | F2, F3 | RV1 ready |
 | RVA | Reversi board | M | Gemini | Codex | RV1 | todo |
 | RVC | Reversi intro, config | L | Claude | Codex | RVA, RV2 | todo |
-| DB1–DB3 | Dots and Boxes engine and AI | see wave lane table | | | F2, F3 | todo |
+| DB1–DB3 | Dots and Boxes engine and AI | see wave lane table | | | F2, F3 | DB1 ready |
 | DBA | Dots and Boxes board | M | Gemini | Codex | DB1 | todo |
 | DBC | Dots and Boxes intro, config | L | Claude | Codex | DBA, DB2 | todo |
-| SB1–SB3 | Sea Battle engine and AI | see wave lane table | | | F2, F3 | todo |
+| SB1–SB3 | Sea Battle engine and AI | see wave lane table | | | F2, F3 | SB1 ready |
 | SBA | Sea Battle board | M | Gemini | Codex | SB1 | todo |
 | SBC | Sea Battle intro, config | L | Claude | Codex | SBA, SB2 | todo |
-| CK1–CK3 | Checkers engine and AI | see wave lane table | | | F2, F3 | todo |
+| CK1–CK3 | Checkers engine and AI | see wave lane table | | | F2, F3 | CK1 ready |
 | CKA | Checkers board | M | Gemini | Codex | CK1 | todo |
 | CKC | Checkers intro, config | L | Claude | Codex | CKA, CK2 | todo |
-| CH1–CH3 | Chain Burst engine and AI | see wave lane table | | | F2, F3 | todo |
+| CH1–CH3 | Chain Burst engine and AI | see wave lane table | | | F2, F3 | CH1 ready |
 | CHA | Chain Burst board | M | Gemini | Codex | CH1 | todo |
 | CHC | Chain Burst intro, config | L | Claude | Codex | CHA, CH2 | todo |
-| HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3 | todo |
+| HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3 | HE1 ready |
 | HEA | Hearts board | M | Codex | Claude | HE1 | todo |
 | HEC | Hearts intro, config | L | Claude | Codex | HEA, HE2 | todo |
-| SD1–SD3 | Spades engine and AI | see wave lane table | | | F1, F2, F3 | todo |
+| SD1–SD3 | Spades engine and AI | see wave lane table | | | F1, F2, F3 | SD1 ready |
 | SDA | Spades board | M | Codex | Claude | SD1 | todo |
 | SDC | Spades intro, config | L | Claude | Codex | SDA, SD2 | todo |
-| CE1–CE3 | Crazy Eights engine and AI | see wave lane table | | | F1, F2, F3 | todo |
+| CE1–CE3 | Crazy Eights engine and AI | see wave lane table | | | F1, F2, F3 | CE1 ready |
 | CEA | Crazy Eights board | M | Codex | Claude | CE1 | todo |
 | CEC | Crazy Eights intro, config | L | Claude | Codex | CEA, CE2 | todo |
-| DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3 | todo |
+| DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3 | DO1 ready |
 | DOA | Dominoes board | M | Gemini | Codex | DO1 | todo |
 | DOC | Dominoes intro, config | L | Claude | Codex | DOA, DO2 | todo |
-| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3 | todo |
+| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3 | LU1 ready |
 | LUA | Ludo board | M | Gemini | Codex | LU1 | todo |
 | LUC | Ludo intro, config | L | Claude | Codex | LUA, LU2 | todo |
-| CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | todo |
+| CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 ready |
 | CCA | Chess board | M | Codex | Claude | CC1 | todo |
 | CCC | Chess intro, config | L | Claude | Codex | CCA, CC2 | todo |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |

@@ -117,6 +117,22 @@ Done when: the tests compile and run. A failure that shows a real engine bug sta
 "@
 }
 
+# Wave lane cards have no section of their own; SP1 and FC1 needed this typed by hand (29 Nov 2026).
+$waveLanes = @('NB', 'MI', 'MP', 'NM', 'SL', 'ME', 'BE', 'YA', 'SH', 'SP', 'FC') + $familyC + @('WS', 'HM')
+if ($waveLanes -contains $lanePrefix -and $Task -match '^[A-Z]{2}[1-4ABC]$') {
+    $cardKind = $Task.Substring(2, 1)
+    $cardTable = if ($cardKind -match '[1-4]') { "the 'Engine cards' table row '| x$cardKind |' (use the column for this lane's Family) and the 'Done when (each engine card)' line" } else { "the 'App cards' paragraph 'x$cardKind'" }
+    $cardRules += @"
+
+CARD LOCATION: $Task has no section of its own. In docs/TASKS.md, section 'Waves 1 to 3', read:
+- the wave lane table row that starts '| $lanePrefix |' (engine id '$gameId', Family, actions, generator or AI, x2 tier);
+- $cardTable.
+Then read this game's part of DEVELOPMENT_PLAN.md section 17.3, 17.4 or 17.5 (the lane table 'Plan' column says which).
+Package: engine/…/$gameId/ and app/…/games/$gameId/. Earlier cards of this lane are already merged on main; build on them.
+Card games use the kit in engine/…/cards/ and app/…/games/cards/; games against the computer use engine/…/core/MatchEngine.kt and engine/…/ai/. Do not edit those shared folders.
+"@
+}
+
 $prompt = @"
 You are a build agent on the Witgrid project.
 Do task $Task from docs/TASKS.md, and only that task.

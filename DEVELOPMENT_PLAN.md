@@ -16,17 +16,17 @@ Updated 29 Nov 2026 from the status column in `docs/TASKS.md`. Rebuild with `pyt
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ░░░░░░░░░░░░░░░░░░░░   2 %  (4 of 168 done)
+All tasks                         █░░░░░░░░░░░░░░░░░░░   5 %  (9 of 168 done)
 
 Launch                            ██░░░░░░░░░░░░░░░░░░  10 %  (1 of 10 done)
-Expansion foundations             ██████████░░░░░░░░░░  50 %  (3 of 6 done)
-Wave 1 — Solo games               ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 68 done)
+Expansion foundations             █████████████░░░░░░░  67 %  (4 of 6 done)
+Wave 1 — Solo games               █░░░░░░░░░░░░░░░░░░░   6 %  (4 of 68 done)
 Wave 2 — Against the computer     ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 71 done)
 Wave 3 — Word games               ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 13 done)
 
 Expansion games, by lane
-  Nuts & Bolts                    ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
-  Minesweeper                     ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
+  Nuts & Bolts                    ███░░░░░░░░░░░░░░░░░  17 %  (1 of 6 done)
+  Minesweeper                     ███░░░░░░░░░░░░░░░░░  17 %  (1 of 6 done)
   Maze Paint                      ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
   Number Merge                    ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
   Sliding Puzzle                  ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
@@ -34,8 +34,8 @@ Expansion games, by lane
   Block Escape                    ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
   Yatzy                           ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
   Shikaku                         ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 7 done)
-  Spider Solitaire                ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
-  FreeCell                        ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
+  Spider Solitaire                ███░░░░░░░░░░░░░░░░░  17 %  (1 of 6 done)
+  FreeCell                        ███░░░░░░░░░░░░░░░░░  17 %  (1 of 6 done)
   Tic-Tac-Toe                     ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 5 done)
   Four in a Row                   ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 5 done)
   Mancala                         ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 5 done)
