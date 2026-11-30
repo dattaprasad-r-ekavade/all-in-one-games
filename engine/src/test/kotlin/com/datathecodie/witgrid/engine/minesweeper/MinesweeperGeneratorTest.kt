@@ -137,7 +137,7 @@ class MinesweeperGeneratorTest {
             }
             val message = requireNotNull(error.message)
             assertTrue(message.contains(pack.name), "Expected pack name in error: $message")
-            assertTrue(message.contains("0"), "Expected attempt count in error: $message")
+            assertTrue(message.contains("after 0 attempts"), "Expected attempt count in error: $message")
         }
     }
 

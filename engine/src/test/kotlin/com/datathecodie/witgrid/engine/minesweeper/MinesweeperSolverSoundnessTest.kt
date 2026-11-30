@@ -15,7 +15,10 @@ class MinesweeperSolverSoundnessTest {
         val board = MinesweeperBoard(4, 4)
         val cellCount = board.cellCount
 
-        for (seed in 1L..60L) {
+        // Counts claims, so a solver that deduces nothing cannot pass.
+        val deducedCells = linkedMapOf<String, Int>()
+
+        for (seed in 1L..200L) {
             val rng = SplitMix64(seed)
             val mineCount = 2 + rng.nextInt(4)
             val order = IntArray(cellCount) { it }
@@ -76,6 +79,8 @@ class MinesweeperSolverSoundnessTest {
                     maxTier = tier,
                 )
                 assertDeductionMatchesSummary(deduction, revealed, summary, tier, "seed=$seed,tier=$tier")
+                val claims = requireNotNull(deduction).let { it.safeCells.size + it.mineCells.size }
+                deducedCells.merge(tier.name, claims, Int::plus)
             }
 
             val bounded = MinesweeperSolver.deduceVisible(
@@ -92,7 +97,12 @@ class MinesweeperSolverSoundnessTest {
                 localClusterNodeBudget = 24,
             )
             assertDeductionMatchesSummary(bounded, revealed, summary, DeductionTier.CSP, "seed=$seed,bounded")
+            val boundedClaims = requireNotNull(bounded).let { it.safeCells.size + it.mineCells.size }
+            deducedCells.merge("bounded", boundedClaims, Int::plus)
         }
+
+        assertEquals(DeductionTier.entries.size + 1, deducedCells.size)
+        assertTrue(deducedCells.values.all { it >= 300 }, "Too few deductions: $deducedCells")
     }
 
     @Test
