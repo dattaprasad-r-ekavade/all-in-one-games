@@ -1,0 +1,120 @@
+package com.datathecodie.witgrid.engine.shikaku
+
+import com.datathecodie.witgrid.engine.core.Cell
+import com.datathecodie.witgrid.engine.core.Move
+import com.datathecodie.witgrid.engine.core.Pack
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class ShikakuTechniqueSolverTest {
+    @Test
+    fun singleFittingRectanglesSolveTheUniqueFixtureAndProduceAGrade() {
+        val puzzle = rowPartitionPuzzle()
+        assertEquals(1, ShikakuRules.countSolutions(puzzle, limit = 2))
+
+        var state = ShikakuState.initial(puzzle)
+        val steps = ArrayList<String>()
+        while (!ShikakuRules.isSolved(puzzle, state)) {
+            val step = requireNotNull(ShikakuTechniqueSolver.nextStep(puzzle, state))
+            assertEquals(step, ShikakuTechniqueSolver.nextStep(puzzle, state))
+            assertTrue(step.explanation.trim().endsWith('.'))
+            assertEquals(1, step.explanation.count { it == '.' || it == '!' || it == '?' })
+            steps.add(step.technique.id)
+            state = step.moves.fold(state, ShikakuState::withMove)
+            assertTrue(ShikakuRules.mistakes(puzzle, state).isEmpty())
+        }
+
+        assertTrue(ShikakuRules.isSolved(puzzle, state))
+        assertEquals(7, steps.size)
+        assertTrue(steps.all { it == "single-fitting-rectangle" })
+        val grade = ShikakuTechniqueSolver.grade(puzzle)
+        assertEquals(steps.size, grade.stepCount)
+        assertEquals("single-fitting-rectangle", grade.hardestTechnique?.id)
+        assertEquals(Pack.EASY, grade.pack)
+    }
+
+    @Test
+    fun ambiguousPuzzleStaysStuckAndCannotBeGraded() {
+        val puzzle = twoPartitionPuzzle()
+
+        assertEquals(2, ShikakuRules.countSolutions(puzzle, limit = 2))
+        assertNull(ShikakuTechniqueSolver.nextStep(puzzle, ShikakuState.initial(puzzle)))
+        assertThrows(IllegalArgumentException::class.java) {
+            ShikakuTechniqueSolver.grade(puzzle)
+        }
+    }
+
+    @Test
+    fun incorrectEntriesAndSolvedBoardsHaveNoHint() {
+        val puzzle = rowPartitionPuzzle()
+        val incorrect = ShikakuState.initial(puzzle).withMove(Move.SetDigit(Cell(1), 2))
+        val solved = puzzle.solution.indices
+            .filter { it !in puzzle.clueCellIndices }
+            .fold(ShikakuState.initial(puzzle)) { state, cell ->
+                state.withMove(Move.SetDigit(Cell(cell), puzzle.solution[cell]))
+            }
+
+        assertFalse(ShikakuRules.mistakes(puzzle, incorrect).isEmpty())
+        assertNull(ShikakuTechniqueSolver.nextStep(puzzle, incorrect))
+        assertTrue(ShikakuRules.isSolved(puzzle, solved))
+        assertNull(ShikakuTechniqueSolver.nextStep(puzzle, solved))
+    }
+
+    @Test
+    fun gradeCodecRoundTripsSupportedTechniquesAndRejectsMalformedValues() {
+        val grade = ShikakuTechniqueSolver.grade(rowPartitionPuzzle())
+        val encoded = ShikakuGradeCodec.encode(grade)
+
+        assertEquals("single-fitting-rectangle:7", encoded)
+        ShikakuGradeCodec.validate(encoded)
+        ShikakuGradeCodec.validate("none:0")
+        listOf("", "none", "none:1", "single-fitting-rectangle:0", "none:-1", "unknown:1", "none:0:1")
+            .forEach { value ->
+                assertThrows(IllegalArgumentException::class.java) {
+                    ShikakuGradeCodec.validate(value)
+                }
+            }
+    }
+
+    private fun rowPartitionPuzzle(): ShikakuPuzzle {
+        val clues = MutableList<Int?>(49) { null }
+        val solution = MutableList(49) { cell -> cell / 7 + 1 }
+        for (row in 0 until 7) clues[row * 7] = 7
+        return ShikakuPuzzle(
+            id = "row-partition",
+            size = 7,
+            clues = clues,
+            solution = solution,
+            pack = Pack.EASY,
+            storedGrade = "single-fitting-rectangle:7",
+        )
+    }
+
+    private fun twoPartitionPuzzle(): ShikakuPuzzle {
+        val clues = MutableList<Int?>(49) { 1 }
+        clues[0] = 2
+        clues[8] = 2
+        clues[1] = null
+        clues[7] = null
+        val clueIds = clues.indices.filter { clues[it] != null }
+            .mapIndexed { index, cell -> cell to (index + 1) }
+            .toMap()
+        val solution = MutableList(49) { cell -> clueIds[cell] ?: 0 }
+        solution[0] = 1
+        solution[1] = 1
+        solution[7] = 2
+        solution[8] = 2
+        return ShikakuPuzzle(
+            id = "two-partitions",
+            size = 7,
+            clues = clues,
+            solution = solution,
+            pack = Pack.EASY,
+            storedGrade = "single-fitting-rectangle:1",
+        )
+    }
+}

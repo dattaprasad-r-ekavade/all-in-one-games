@@ -7,6 +7,7 @@ object ShikakuCodec {
     /** Payload cells are `.` or a positive rectangle area; solution cells are one-based clue IDs. */
     fun decode(line: String): ShikakuPuzzle {
         val bankLine = BankLine.decode(line)
+        ShikakuGradeCodec.validate(bankLine.grade)
         require(bankLine.size in SHIKAKU_SUPPORTED_SIZES) {
             "Unsupported Shikaku board size: ${bankLine.size}"
         }
@@ -41,6 +42,7 @@ object ShikakuCodec {
 
     /** Encodes a valid puzzle as one canonical shared bank line. */
     fun encode(puzzle: ShikakuPuzzle): String {
+        ShikakuGradeCodec.validate(puzzle.storedGrade)
         require(ShikakuRules.isValidSolution(puzzle)) { "Shikaku stored solution violates rectangle rules" }
         return BankLine(
             id = puzzle.id,

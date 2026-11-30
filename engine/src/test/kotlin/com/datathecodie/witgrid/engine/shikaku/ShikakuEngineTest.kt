@@ -88,7 +88,7 @@ class ShikakuEngineTest {
             clues = clues,
             solution = ids,
             pack = Pack.EASY,
-            storedGrade = "easy",
+            storedGrade = "single-fitting-rectangle:1",
         )
     }
 
@@ -98,6 +98,6 @@ class ShikakuEngineTest {
         clues = List(49) { if (it == 0) 49 else null },
         solution = List(49) { 1 },
         pack = Pack.EASY,
-        storedGrade = "easy",
+        storedGrade = "single-fitting-rectangle:1",
     )
 }
