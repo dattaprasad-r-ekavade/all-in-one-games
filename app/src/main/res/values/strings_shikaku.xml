@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shikaku_cell_clue_accessibility">Row %1$d, column %2$d, clue %3$d</string>
+    <string name="shikaku_cell_assigned_accessibility">Row %1$d, column %2$d, rectangle %3$d</string>
+    <string name="shikaku_cell_empty_accessibility">Row %1$d, column %2$d, empty</string>
+</resources>

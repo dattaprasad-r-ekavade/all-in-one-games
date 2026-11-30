@@ -33,6 +33,40 @@ class ShikakuBoardPlayTest {
     }
 
     @Test
+    fun dragThatHoldsExactlyOneClueSelectsThatClue() {
+        val puzzle = horizontalStripFixture()
+        val state = ShikakuState.initial(puzzle)
+        val fullRow = listOf(Cell(6), Cell(0))
+
+        assertEquals(1, ShikakuBoardInput.dragRectangleId(state, fullRow, selectedRectangleId = 2))
+        val moves = ShikakuBoardInput.dragMoves(state, fullRow, selectedRectangleId = 2)
+        assertEquals(puzzle.size - 1, moves.size)
+        assertTrue(moves.all { it is Move.SetDigit && it.digit == 1 })
+
+        val twoClues = listOf(Cell(0), Cell(puzzle.size))
+        assertEquals(2, ShikakuBoardInput.dragRectangleId(state, twoClues, selectedRectangleId = 2))
+    }
+
+    @Test
+    fun talkBackLabelsDistinguishClueAssignedAndEmptyCells() {
+        val puzzle = horizontalStripFixture()
+        val state = ShikakuState.initial(puzzle)
+            .withMove(Move.SetDigit(Cell(1), 1))
+
+        val clue = ShikakuBoardInput.cellSpeech(state, Cell(0))
+        val assigned = ShikakuBoardInput.cellSpeech(state, Cell(1))
+        val empty = ShikakuBoardInput.cellSpeech(state, Cell(2))
+
+        assertEquals(ShikakuCellSpeech.CLUE, clue.kind)
+        assertEquals(puzzle.size, clue.value)
+        assertEquals(ShikakuCellSpeech.ASSIGNED, assigned.kind)
+        assertEquals(1, assigned.value)
+        assertEquals(ShikakuCellSpeech.EMPTY, empty.kind)
+        assertEquals(null, empty.value)
+        assertTrue(clue.kind != assigned.kind && assigned.kind != empty.kind)
+    }
+
+    @Test
     fun refusesWrongAreaAndOccupiedRectangleAndCanClearAnAssignment() {
         val puzzle = horizontalStripFixture()
         var state = ShikakuState.initial(puzzle)

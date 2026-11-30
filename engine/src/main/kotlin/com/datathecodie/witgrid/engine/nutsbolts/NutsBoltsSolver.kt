@@ -19,6 +19,12 @@ import java.util.PriorityQueue
 object NutsBoltsSolver {
     const val MAX_EXPLORED_STATES = 150_000
     const val MAX_GREEDY_EXPLORED_STATES = 50_000
+
+    /**
+     * Cap for the after-move loss search. It is small because that search runs on every move.
+     * Stopping at this cap is undecided, not a loss.
+     */
+    const val LOSS_SEARCH_NODE_LIMIT = 128
     private const val GREEDY_HEURISTIC_WEIGHT = 4
 
     /** Result of running a bounded Nuts & Bolts search, including the explored state count. */

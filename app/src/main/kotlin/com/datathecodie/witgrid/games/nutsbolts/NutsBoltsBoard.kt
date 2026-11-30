@@ -71,6 +71,7 @@ fun NutsBoltsBoard(
     var pendingMove by remember(state.puzzle.bankId) { mutableStateOf<PendingBoltMove?>(null) }
     val transferProgress = remember(state.puzzle.bankId) { Animatable(1f) }
     val latestOnAction = rememberUpdatedState(onAction)
+    val latestState = rememberUpdatedState(state)
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val colors = WitgridTheme.colors
     val highlightedBolts = LocalBoardHighlightCells.current.map { it.index }.toSet()
@@ -81,11 +82,20 @@ fun NutsBoltsBoard(
             selectedBolt = null
         }
     }
-    LaunchedEffect(pendingMove, options.reduceMotion) {
+    LaunchedEffect(pendingMove, state.bolts, options.reduceMotion) {
         val move = pendingMove ?: return@LaunchedEffect
+        // Undo (or any other board change) during the flight cancels the transfer.
+        if (!NutsBoltsBoardInput.transferStillValid(move.startBolts, latestState.value, move.action)) {
+            pendingMove = null
+            return@LaunchedEffect
+        }
         if (!options.reduceMotion) {
             transferProgress.snapTo(0f)
             transferProgress.animateTo(1f, tween(NutsBoltsMotion.transferDurationMillis(reduceMotion = false)))
+        }
+        if (!NutsBoltsBoardInput.transferStillValid(move.startBolts, latestState.value, move.action)) {
+            pendingMove = null
+            return@LaunchedEffect
         }
         latestOnAction.value(move.action)
         pendingMove = null
@@ -136,6 +146,7 @@ fun NutsBoltsBoard(
                                             result.action?.let { action ->
                                                 pendingMove = PendingBoltMove(
                                                     action = action,
+                                                    startBolts = state.bolts,
                                                     unitCount = NutsBoltsRules.moveUnits(
                                                         state.bolts,
                                                         action.from,
@@ -332,7 +343,7 @@ private fun DrawScope.drawHexNut(rect: androidx.compose.ui.geometry.Rect, fill: 
     drawCircle(ink.copy(alpha = 0.55f), radius = rect.height * 0.12f, center = rect.center)
 }
 
-private data class PendingBoltMove(val action: NutsBoltsAction, val unitCount: Int)
+private data class PendingBoltMove(val action: NutsBoltsAction, val startBolts: List<List<Int>>, val unitCount: Int)
 
 private fun DrawScope.drawMovingRun(
     state: NutsBoltsState,
@@ -352,7 +363,8 @@ private fun DrawScope.drawMovingRun(
     val unitHeight = boltHeightDp / capacity
     val nutWidth = boltWidthDp * 0.76f
     val nutHeight = unitHeight * 0.76f
-    val colour = state.bolts[move.action.from].last()
+    val colour = NutsBoltsBoardInput.movingRunColour(state, move.action) ?: return
+    if (move.action.from !in state.bolts.indices || move.action.to !in state.bolts.indices) return
 
     fun boltPosition(index: Int, level: Float): Offset {
         val rowIndex = rows.indexOfFirst { index in it }

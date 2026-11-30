@@ -72,6 +72,41 @@ class NutsBoltsBoardInputTest {
     }
 
     @Test
+    fun undoDuringTransferCancelsAMoveThatIsLegalOnBothBoards() {
+        val puzzle = NutsBoltsPuzzle(
+            bankId = "nb-undo-legal",
+            pack = Pack.EASY,
+            difficulty = "d1",
+            initialBolts = listOf(listOf(1, 2), listOf(2, 1), emptyList(), emptyList()),
+        )
+        val start = NutsBoltsEngine.initialState(puzzle)
+        val played = NutsBoltsEngine.applyAction(start, NutsBoltsAction(0, 3))
+        val pending = NutsBoltsAction(1, 2)
+
+        assertTrue(NutsBoltsBoardInput.transferStillValid(played.bolts, played, pending))
+        assertTrue(NutsBoltsBoardInput.transferStillValid(start.bolts, start, pending))
+        assertFalse(NutsBoltsBoardInput.transferStillValid(played.bolts, start, pending))
+    }
+
+    @Test
+    fun undoDuringTransferCancelsTheMoveAndDoesNotReadAnEmptyBolt() {
+        val puzzle = NutsBoltsPuzzle(
+            bankId = "nb-undo-transfer",
+            pack = Pack.EASY,
+            difficulty = "d1",
+            initialBolts = listOf(listOf(1, 2), listOf(2, 1), emptyList(), emptyList()),
+        )
+        val start = NutsBoltsEngine.initialState(puzzle)
+        val played = NutsBoltsEngine.applyAction(start, NutsBoltsAction(0, 3))
+        val pending = NutsBoltsAction(3, 2)
+
+        assertTrue(NutsBoltsBoardInput.transferStillValid(played.bolts, played, pending))
+        assertEquals(2, NutsBoltsBoardInput.movingRunColour(played, pending))
+        assertFalse(NutsBoltsBoardInput.transferStillValid(played.bolts, start, pending))
+        assertNull(NutsBoltsBoardInput.movingRunColour(start, pending))
+    }
+
+    @Test
     fun transferAnimationSnapsWhenMotionIsReduced() {
         assertEquals(220, NutsBoltsMotion.transferDurationMillis(reduceMotion = false))
         assertEquals(0, NutsBoltsMotion.transferDurationMillis(reduceMotion = true))

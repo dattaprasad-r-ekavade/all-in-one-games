@@ -82,9 +82,29 @@ object NutsBoltsRules {
         bolts.all { isBoltSorted(it, capacity) }
 
     /**
-     * PlayEngine requires [isLost] false on a fresh deal, even if that deal has no legal move.
-     * Loss is only entered after the player has made at least one legal move.
+     * PlayEngine requires loss to stay false on a fresh deal, even if that deal has no legal move.
+     * Loss starts only after the player has made at least one legal move.
      */
     fun isStuckAfterPlay(bolts: List<List<Int>>, moveCount: Int, capacity: Int): Boolean =
         moveCount > 0 && !isWon(bolts, capacity) && legalMoves(bolts, capacity).isEmpty()
+
+    /**
+     * A position is lost when play has started and the board is stuck, or when a bounded search
+     * proves it can never win. Reaching [NutsBoltsSolver.LOSS_SEARCH_NODE_LIMIT] stays in play:
+     * an unfinished search is not proof.
+     */
+    fun isLostPosition(
+        bolts: List<List<Int>>,
+        moveCount: Int,
+        capacity: Int,
+        maxExploredStates: Int = NutsBoltsSolver.LOSS_SEARCH_NODE_LIMIT,
+    ): Boolean {
+        if (moveCount <= 0 || isWon(bolts, capacity)) return false
+        if (legalMoves(bolts, capacity).isEmpty()) return true
+        return when (NutsBoltsSolver.solveShortest(bolts, capacity, maxExploredStates)) {
+            is NutsBoltsSolver.SolveResult.Unsolvable -> true
+            is NutsBoltsSolver.SolveResult.Solved -> false
+            is NutsBoltsSolver.SolveResult.LimitReached -> false
+        }
+    }
 }

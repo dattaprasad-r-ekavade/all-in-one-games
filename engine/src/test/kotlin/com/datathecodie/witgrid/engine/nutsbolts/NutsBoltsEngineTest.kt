@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.engine.nutsbolts
 
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
+import com.datathecodie.witgrid.engine.core.VersionedStateCodec
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -268,6 +269,75 @@ class NutsBoltsEngineTest {
         val mid = engine.applyAction(engine.initialState(easyFixture), NutsBoltsAction(2, 3))
         val restored = engine.decodeState(engine.encodeState(mid))
         assertEquals(mid, restored)
+    }
+
+    @Test
+    fun stateCodecRejectsAColourCountThatDiffersFromTheDeal() {
+        val tampered = VersionedStateCodec.encode(0x574E4253) { output ->
+            output.writeUTF(engine.encodePuzzle(easyFixture))
+            output.writeInt(4)
+            output.writeInt(4)
+            output.writeByte(1)
+            output.writeByte(1)
+            output.writeByte(1)
+            output.writeByte(2)
+            output.writeInt(4)
+            output.writeByte(2)
+            output.writeByte(2)
+            output.writeByte(3)
+            output.writeByte(3)
+            output.writeInt(4)
+            output.writeByte(3)
+            output.writeByte(3)
+            output.writeByte(1)
+            output.writeByte(1)
+            output.writeInt(0)
+            output.writeInt(0)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            engine.decodeState(tampered)
+        }
+    }
+
+    @Test
+    fun provenUnwinnablePositionIsLostButASearchLimitIsNot() {
+        val puzzle = easyFixture.copy(
+            bankId = "nb-forced-loop",
+            initialBolts = listOf(
+                emptyList(),
+                listOf(3, 2, 3, 2),
+                listOf(1, 1, 2, 3),
+                listOf(1, 1, 2, 3),
+            ),
+        )
+        val start = engine.initialState(puzzle)
+        assertEquals(0, start.moveCount)
+        assertFalse(engine.isLost(puzzle, start))
+        assertTrue(NutsBoltsSolver.LOSS_SEARCH_NODE_LIMIT < NutsBoltsSolver.MAX_EXPLORED_STATES)
+
+        val trapped = listOf(
+            NutsBoltsAction(2, 0),
+            NutsBoltsAction(1, 2),
+            NutsBoltsAction(1, 0),
+            NutsBoltsAction(2, 1),
+        ).fold(start) { state, action -> engine.applyAction(state, action) }
+
+        assertEquals(listOf(NutsBoltsAction(3, 0)), NutsBoltsRules.legalMoves(trapped.bolts, easyCapacity))
+        assertTrue(engine.isLost(puzzle, trapped))
+        assertFalse(
+            NutsBoltsRules.isLostPosition(
+                trapped.bolts,
+                trapped.moveCount,
+                easyCapacity,
+                maxExploredStates = 1,
+            ),
+        )
+
+        val continued = engine.applyContinue(trapped)
+        assertFalse(engine.isLost(puzzle, continued))
+        assertEquals(trapped.bolts.size + 1, continued.bolts.size)
+        assertTrue(continued.bolts.last().isEmpty())
+        assertEquals(0, continued.moveCount)
     }
 
     @Test

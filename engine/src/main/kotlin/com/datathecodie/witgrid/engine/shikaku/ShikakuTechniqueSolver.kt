@@ -173,6 +173,12 @@ object ShikakuTechniqueSolver {
                         ) {
                             continue
                         }
+                        // A partial assignment already claims cells for this rectangle. A candidate
+                        // that leaves any of them out is not a placement of that rectangle.
+                        val coversAssigned = state.rectangleIds.indices.all { cell ->
+                            state.rectangleIds[cell] != rectangleId || cell in cells
+                        }
+                        if (!coversAssigned) continue
                         placements.add(Placement(rectangleId, cells))
                     }
                 }

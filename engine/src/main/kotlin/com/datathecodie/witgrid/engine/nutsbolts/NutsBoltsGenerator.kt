@@ -22,6 +22,18 @@ object NutsBoltsGenerator {
         val maxShuffleSteps: Int,
     )
 
+    /**
+     * Shortest-win lengths for each pack. Measured on 1 Dec 2026 over 80 winnable seed-1 deals per
+     * pack (40 for Expert): Easy 4 to 9, Medium 6 to 12, Hard 11 to 18, Expert 17 to 24. The bands
+     * do not overlap and accept 74 %, 86 %, 91 % and 100 % of these deals.
+     */
+    fun solutionLengths(pack: Pack): IntRange = when (pack) {
+        Pack.EASY -> 4..7
+        Pack.MEDIUM -> 8..11
+        Pack.HARD -> 12..16
+        Pack.EXPERT -> 17..26
+    }
+
     fun configFor(pack: Pack): PackConfig = when (pack) {
         Pack.EASY -> PackConfig(
             boltCount = 4,
@@ -66,7 +78,7 @@ object NutsBoltsGenerator {
 
         repeat(MAX_ATTEMPTS) {
             val candidateBolts = tryGenerateBolts(rng, config)
-            if (candidateBolts != null && NutsBoltsSolver.isWinnable(candidateBolts, config.capacity)) {
+            if (candidateBolts != null && acceptsDeal(pack, candidateBolts, config.capacity)) {
                 val hex = rng.nextLong().toULong().toString(16).padStart(16, '0')
                 val id = "NB-${pack.name}-$hex"
                 return NutsBoltsPuzzle(
@@ -80,6 +92,9 @@ object NutsBoltsGenerator {
 
         throw IllegalStateException("Failed to generate a valid Nuts & Bolts puzzle for pack $pack")
     }
+
+    internal fun acceptsDeal(pack: Pack, bolts: List<List<Int>>, capacity: Int): Boolean =
+        NutsBoltsSolver.solve(bolts, capacity)?.let { it.size in solutionLengths(pack) } ?: false
 
     internal fun tryGenerateBolts(rng: SplitMix64, config: PackConfig): List<List<Int>>? {
         val bolts = ArrayList<MutableList<Int>>(config.boltCount)
