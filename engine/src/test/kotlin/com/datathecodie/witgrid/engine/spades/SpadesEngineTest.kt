@@ -21,7 +21,7 @@ class SpadesEngineTest {
         assertNotEquals(SpadesEngine.initialState(match).hands, SpadesEngine.initialState(match.copy(seed = 42L)).hands)
         val state = SpadesEngine.initialState(match)
         assertEquals(4, SpadesEngine.players(match).size)
-        assertEquals(13, state.hands.size)
+        assertEquals(4, state.hands.size)
         assertTrue(state.hands.all { it.size == 13 })
         assertEquals(Deck.standard().map { it.suit to it.rank }.toSet(), state.hands.flatten().map { it.suit to it.rank }.toSet())
         assertEquals(MatchOutcome.ONGOING, SpadesEngine.outcome(state))
@@ -88,17 +88,17 @@ class SpadesEngineTest {
 
     @Test
     fun completeHandGetsTerminalOutcomeAndNoFurtherActions() {
-        var state = SpadesEngine.initialState(SpadesEngine.newMatch(19L, Pack.EXPERT))
+        var state = SpadesEngine.initialState(SpadesEngine.newMatch(19L, Pack.MEDIUM))
         repeat(4) { state = SpadesEngine.applyAction(state, SpadesAction.Bid(0)) }
         while (SpadesEngine.outcome(state) == MatchOutcome.ONGOING) {
-            state = SpadesEngine.applyAction(state, requireNotNull(SpadesEngine.computerAction(state, Pack.EXPERT)))
+            state = SpadesEngine.applyAction(state, requireNotNull(SpadesEngine.computerAction(state, Pack.MEDIUM)))
         }
         assertEquals(13, state.completedTricks)
         assertEquals(13, state.tricksWon.sum())
         assertEquals(SpadesRules.scoreHand(state.bids, state.tricksWon), state.teamScores)
         assertTrue(SpadesEngine.legalActions(state).isEmpty())
         assertNull(SpadesEngine.sideToMove(state))
-        assertNull(SpadesEngine.computerAction(state, Pack.EXPERT))
+        assertNull(SpadesEngine.computerAction(state, Pack.MEDIUM))
         val decoded = SpadesEngine.decodeState(SpadesEngine.encodeState(state))
         assertEquals(state, decoded)
         assertEquals(SpadesEngine.outcome(state), SpadesEngine.outcome(decoded))

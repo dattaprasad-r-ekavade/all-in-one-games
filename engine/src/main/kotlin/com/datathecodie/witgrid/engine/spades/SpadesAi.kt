@@ -20,8 +20,24 @@ internal object SpadesAi {
     )
 
     /** Uses the match seed and action count, so the same saved position always gets the same move. */
-    fun chooseAction(state: SpadesState, pack: Pack): SpadesAction? =
-        search.chooseAction(state, AiStrength.forPack(pack), seedFor(state))
+    fun chooseAction(state: SpadesState, pack: Pack): SpadesAction? {
+        val strength = AiStrength.forPack(pack)
+        if (state.bids.any { it == null }) {
+            val legalBids = SpadesRules.legalActions(state).filterIsInstance<SpadesAction.Bid>()
+            if (legalBids.isEmpty()) return null
+            val estimated = estimatedBid(state.hands[state.turn])
+                .coerceIn(legalBids.minOf { it.tricks }, legalBids.maxOf { it.tricks })
+            val rng = SplitMix64(seedFor(state))
+            val selected = if (strength.weakerMovePercent > 0 && rng.nextInt(100) < strength.weakerMovePercent) {
+                val direction = if (rng.nextInt(2) == 0) -1 else 1
+                (estimated + direction).coerceIn(legalBids.minOf { it.tricks }, legalBids.maxOf { it.tricks })
+            } else {
+                estimated
+            }
+            return legalBids.firstOrNull { it.tricks == selected }
+        }
+        return search.chooseAction(state, strength, seedFor(state))
+    }
 
     internal fun determinise(
         state: SpadesState,
@@ -110,31 +126,35 @@ internal object SpadesAi {
         return state.tricksWon.indices.map { seat -> state.tricksWon[seat] + allocations[seat] }
     }
 
-    private fun handStrength(hand: List<Card>): Int {
+    internal fun handStrength(hand: List<Card>): Int {
         val suitCounts = Suit.entries.associateWith { suit -> hand.count { it.suit == suit } }
         val highCardPoints = hand.sumOf { card ->
-            val rankValue = when (card.rank) {
+            val cardStrength = SpadesRules.strength(card)
+            val rankValue = when (cardStrength) {
+                14 -> 8
                 13 -> 6
                 12 -> 4
                 11 -> 2
                 10 -> 1
                 else -> 0
             }
-            rankValue + if (card.suit == Suit.SPADES && card.rank >= 10) 2 else 0
+            rankValue + if (card.suit == Suit.SPADES && cardStrength >= 10) 2 else 0
         }
         val longSuitPoints = suitCounts.values.sumOf { maxOf(0, it - 3) }
         return 1 + highCardPoints + longSuitPoints * 2
     }
 
-    private fun estimatedBid(hand: List<Card>): Int {
+    internal fun estimatedBid(hand: List<Card>): Int {
         val highCardPoints = hand.sumOf { card ->
-            when (card.rank) {
+            val cardStrength = SpadesRules.strength(card)
+            when (cardStrength) {
+                14 -> 6
                 13 -> 5
                 12 -> 3
                 11 -> 2
                 10 -> 1
                 else -> 0
-            } + if (card.suit == Suit.SPADES && card.rank >= 10) 1 else 0
+            } + if (card.suit == Suit.SPADES && cardStrength >= 10) 1 else 0
         }
         val spadeLengthPoints = maxOf(0, hand.count { it.suit == Suit.SPADES } - 2) * 3
         return ((highCardPoints + spadeLengthPoints + 2) / BID_POINT_SCALE)

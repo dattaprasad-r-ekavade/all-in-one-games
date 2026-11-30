@@ -21,7 +21,8 @@ object SpadesRules {
         if (ledSuit == null && state.completedTricks == 0 && state.currentTrick.isEmpty()) {
             val openingCard = hand.filter { it.suit == Suit.CLUBS && it.rank == 2 }
             if (openingCard.isNotEmpty()) legalCards = openingCard
-        } else if (ledSuit == null && !state.spadesBroken) {
+        }
+        if (ledSuit == null && !state.spadesBroken) {
             val nonSpades = legalCards.filter { it.suit != Suit.SPADES }
             if (nonSpades.isNotEmpty()) legalCards = nonSpades
         }
@@ -38,13 +39,15 @@ object SpadesRules {
 
     fun isSpadesBroken(state: SpadesState): Boolean = state.spadesBroken
 
+    fun strength(card: Card): Int = if (card.rank == 1) 14 else card.rank
+
     fun trickWinner(trick: List<SpadesPlay>): Int {
         require(trick.size == SEAT_COUNT) { "A complete trick has four plays" }
         val ledSuit = trick.first().card.suit
         val trumpPlayed = trick.any { it.card.suit == Suit.SPADES }
         val winningSuit = if (trumpPlayed) Suit.SPADES else ledSuit
         return trick.filter { it.card.suit == winningSuit }
-            .maxWithOrNull(compareBy<SpadesPlay> { it.card.rank }.thenBy { -it.seat })!!
+            .maxWithOrNull(compareBy<SpadesPlay> { strength(it.card) }.thenBy { -it.seat })!!
             .seat
     }
 

@@ -179,7 +179,7 @@ class SpadesBiddingAndPlaySpecTest {
         // The club king is an off-suit discard and cannot win; the heart ten is the highest heart.
         val state = playState(
             hands = listOf(
-                listOf(card(10, Suit.HEARTS), card(2, Suit.CLUBS)),
+                listOf(card(10, Suit.HEARTS)),
                 listOf(card(13, Suit.CLUBS)),
                 listOf(card(9, Suit.HEARTS)),
                 listOf(card(8, Suit.HEARTS)),
@@ -199,8 +199,7 @@ class SpadesBiddingAndPlaySpecTest {
 
     @Test
     fun aceIsTheHighestCardOfItsSuit() {
-        // Standard Spades: the ace beats the king. The plan does not restate this, so the
-        // owner should confirm it. The engine compares raw rank values, where Ace is 1.
+        // Standard Spades ranks Ace above King even though the stored rank value is 1.
         val state = playState(
             hands = listOf(
                 listOf(card(10, Suit.HEARTS)),

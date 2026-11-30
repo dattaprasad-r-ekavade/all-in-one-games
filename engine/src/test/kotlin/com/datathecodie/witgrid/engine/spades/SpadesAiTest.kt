@@ -1,6 +1,8 @@
 package com.datathecodie.witgrid.engine.spades
 
+import com.datathecodie.witgrid.engine.cards.Card
 import com.datathecodie.witgrid.engine.cards.Deck
+import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.Pack
@@ -42,6 +44,20 @@ class SpadesAiTest {
             assertTrue(first != null && first in SpadesEngine.legalActions(state))
             assertEquals(first, second)
         }
+    }
+
+    @Test
+    fun biddingUsesTheHandEstimateAndAceHasHighCardValue() {
+        val hand = listOf(Card(1, Suit.HEARTS, true))
+        assertEquals(9, SpadesAi.handStrength(hand))
+        assertEquals(2, SpadesAi.estimatedBid(hand))
+
+        val state = SpadesEngine.initialState(SpadesEngine.newMatch(63L, Pack.EXPERT))
+        val firstBid = SpadesEngine.computerAction(state, Pack.EXPERT)
+        val repeatedBid = SpadesEngine.computerAction(state, Pack.EXPERT)
+        assertEquals(firstBid, repeatedBid)
+        assertTrue(firstBid is SpadesAction.Bid)
+        assertEquals(SpadesAi.estimatedBid(state.hands[state.turn]), (firstBid as SpadesAction.Bid).tricks)
     }
 
     @Test

@@ -461,4 +461,8 @@
     <string name="klondike_rank_jack">jack</string>
     <string name="klondike_rank_queen">queen</string>
     <string name="klondike_rank_king">king</string>
+    <string name="spades_seat_accessibility">Seat %1$d</string>
+    <string name="spades_bid_accessibility">Bid %1$s</string>
+    <string name="spades_tricks_accessibility">Tricks won: %1$d</string>
+    <string name="spades_bid_button_accessibility">Bid %1$d tricks</string>
 </resources>

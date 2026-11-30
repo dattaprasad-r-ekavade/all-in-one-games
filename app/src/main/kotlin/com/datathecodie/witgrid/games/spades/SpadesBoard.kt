@@ -72,11 +72,14 @@ fun SpadesBoard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             state.bids.forEachIndexed { seat, bid ->
+                val seatDescription = stringResource(R.string.spades_seat_accessibility, seat + 1)
+                val bidDescription = stringResource(R.string.spades_bid_accessibility, bid?.toString() ?: "-")
+                val tricksDescription = stringResource(R.string.spades_tricks_accessibility, state.tricksWon[seat])
                 Box(
                     modifier = Modifier
                         .testTag("spades-seat-$seat")
                         .semantics {
-                            contentDescription = "${seat + 1}, ${bid?.toString() ?: "-"}, ${state.tricksWon[seat]}"
+                            contentDescription = listOf(seatDescription, bidDescription, tricksDescription).joinToString(", ")
                         },
                 ) {
                     Canvas(modifier = Modifier.size(width = 52.dp, height = 34.dp)) {
@@ -149,13 +152,14 @@ private fun BidButton(
     onClick: () -> Unit,
 ) {
     val colors = WitgridTheme.colors
+    val description = stringResource(R.string.spades_bid_button_accessibility, action.tricks)
     Box(
         modifier = Modifier
             .size(width = 58.dp, height = 44.dp)
             .animateContentSize(tween(cardMoveDurationMillis(options.reduceMotion)))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics {
-                contentDescription = action.tricks.toString()
+                contentDescription = description
             },
         contentAlignment = Alignment.Center,
     ) {
