@@ -15,6 +15,6 @@
         When neither side can move, the side with more discs wins, and equal counts draw.
         On Easy the computer looks ahead the least and often picks a weaker move.
         Medium looks further ahead and picks weaker moves less often, Hard looks further still and rarely picks weaker moves, and Expert looks furthest and always picks the best move it finds.
-        A loss fails the level, and you can restart for free or use Continue with a saved credit, a rewarded ad, or Premium to take back your last turn and the computer\'s replies.
+        A loss fails the level, and you can restart for free or use Continue with a saved credit, a rewarded ad, or Premium to return to your last choice.
     </string>
 </resources>

@@ -9,7 +9,7 @@
         The first player to empty their hand wins and everyone else loses.
         At 300 actions, the player with the fewest cards wins, ties for fewest draw, and everyone else loses, while four passes in a row before the limit draw the match.
         Easy searches the least and often picks weaker moves, Medium and Hard each search more and pick weaker moves less often, and Expert searches the most and picks its best move.
-        A loss fails the level, and Continue takes back your last full turn.
+        A loss fails the level, and Continue returns you to your last choice.
     </string>
     <string name="crazyeights_hint_draw">Draw a card</string>
     <string name="crazyeights_hint_pass">Pass</string>

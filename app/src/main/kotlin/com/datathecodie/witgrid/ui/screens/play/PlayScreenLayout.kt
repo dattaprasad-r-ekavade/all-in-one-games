@@ -402,9 +402,11 @@ private val LANDSCAPE_SIDE_COLUMN_MIN = 240.dp
 internal fun isPlayHeaderCompact(maxWidth: Dp, fontScale: Float): Boolean =
     (maxWidth < 440.dp || fontScale > 1.1f) && maxWidth < 600.dp
 
-/** Card tables, swipe boards and boards that scroll have no zoom action. */
+/** Boards that do not read the viewport mode have no zoom action. */
 private val gamesWithoutZoom = setOf(
     "coloursort", "klondike", "spider", "freecell", "nutsbolts", "yatzy", "memory", "minesweeper", "numbermerge", "mazepaint",
+    "blockescape", "sliding", "shikaku", "fourinrow", "mancala", "reversi", "dotsboxes", "seabattle", "checkers", "chainburst",
+    "hearts", "spades", "crazyeights", "dominoes", "ludo", "chess",
 )
 
 private val gamesWithTallBoard = setOf(

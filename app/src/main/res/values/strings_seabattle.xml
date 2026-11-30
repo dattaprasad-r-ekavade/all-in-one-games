@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_seabattle">Sea Battle</string>
-    <string name="intro_coach_seabattle">Place your ships on your grid, then fire at one cell of the target grid.</string>
-    <string name="play_rules_seabattle">Place ships of lengths 5, 4, 3, 3 and 2 on your grid so they stay on the board and do not overlap, then take turns firing at one cell. You win when you hit every cell of the computer fleet, and you lose when the computer does the same to yours. There is no draw. Easy fires almost at random, Medium still chooses many random shots, Hard usually hunts from hits, and Expert always aims at the most likely ship cell. A loss fails the match: Continue takes back the last full turn after a rewarded ad, or for free with Premium, and Restart is free. The hint names one Expert shot.</string>
+    <string name="intro_coach_seabattle">Tap Place fleet, then fire at one cell of the target grid.</string>
+    <string name="play_rules_seabattle">Tap Place fleet to put your ships of lengths 5, 4, 3, 3 and 2 on your grid, then take turns firing at one cell of the target grid. You win when you hit every cell of the computer fleet, and you lose when the computer does the same to yours. There is no draw. Easy fires almost at random, Medium still chooses many random shots, Hard usually hunts from hits, and Expert always aims at the most likely ship cell. A loss fails the match: Continue returns you to your last choice after a rewarded ad, or for free with Premium, and Restart is free. The hint names one Expert shot.</string>
 </resources>

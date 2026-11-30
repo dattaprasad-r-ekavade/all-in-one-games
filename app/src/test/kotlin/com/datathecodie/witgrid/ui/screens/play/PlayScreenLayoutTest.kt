@@ -35,6 +35,9 @@ class PlayScreenLayoutTest {
     fun zoomIsHiddenForBoardlessCardAndTubeGames() {
         assertFalse(supportsBoardZoom("coloursort"))
         assertFalse(supportsBoardZoom("klondike"))
+        assertFalse(supportsBoardZoom("ludo"))
+        assertFalse(supportsBoardZoom("sliding"))
+        assertTrue(supportsBoardZoom("tictactoe"))
         assertTrue(supportsBoardZoom("crowns"))
         assertTrue(supportsBoardZoom("tactics"))
     }

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hint_nutsbolts">Move the top nuts from bolt %1$d to bolt %2$d.</string>
+    <string name="hint_minesweeper_open">Row %1$d, column %2$d is safe. Open it.</string>
+    <string name="hint_minesweeper_flag">Row %1$d, column %2$d is a mine. Flag it.</string>
+    <string name="hint_memory">Turn the card in row %1$d, column %2$d.</string>
+    <string name="hint_sliding">Slide tile %1$d.</string>
+    <string name="hint_spider_move">Move the marked cards from column %1$d to column %2$d.</string>
+    <string name="hint_spider_deal">Deal a new row from the stock.</string>
+    <string name="hint_freecell_columns">Move cards from column %1$d to column %2$d.</string>
+    <string name="hint_freecell_park">Park the top card of column %1$d in the marked free cell.</string>
+    <string name="hint_freecell_column_up">Move the top card of column %1$d to its foundation.</string>
+    <string name="hint_freecell_unpark">Move the card from free cell %1$d to column %2$d.</string>
+    <string name="hint_freecell_cell_up">Move the card from free cell %1$d to its foundation.</string>
+    <string name="hint_freecell_cells">Move the card from free cell %1$d to free cell %2$d.</string>
+    <string name="hint_blockescape_left">Slide the marked block left. Cells: %1$d.</string>
+    <string name="hint_blockescape_right">Slide the marked block right. Cells: %1$d.</string>
+    <string name="hint_blockescape_up">Slide the marked block up. Cells: %1$d.</string>
+    <string name="hint_blockescape_down">Slide the marked block down. Cells: %1$d.</string>
+    <string name="hint_blockescape_exit">Slide the marked block out through the exit.</string>
+    <string name="hint_yatzy_score">Score %1$s.</string>
+    <string name="hint_yatzy_roll_all">Roll all five dice.</string>
+    <string name="hint_yatzy_keep">Keep %1$s and roll the other dice.</string>
+    <string name="hint_sentence">%1$s.</string>
+</resources>

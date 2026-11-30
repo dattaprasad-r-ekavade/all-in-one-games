@@ -10,7 +10,7 @@
         If you take all the points in one hand, each opponent takes 26 points and you take zero.
         When anyone reaches 100 after a hand, the lowest score wins, a tie for lowest is a draw for those players, and higher scores lose.
         Easy searches the least and often picks weaker moves, Medium and Hard each search more and pick weaker moves less often, and Expert searches the most and picks its best move.
-        A loss fails the level, and Continue takes back your last full turn.
+        A loss fails the level, and Continue returns you to your last choice.
     </string>
     <string name="hearts_pass_left">Pass 3 cards left</string>
     <string name="hearts_pass_right">Pass 3 cards right</string>

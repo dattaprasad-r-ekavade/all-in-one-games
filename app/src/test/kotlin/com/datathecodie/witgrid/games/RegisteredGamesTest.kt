@@ -29,6 +29,11 @@ class RegisteredGamesTest {
             assertNotNull(module.introCoachLineResourceId, module.id)
         }
         assertEquals(matchGames.size, MatchRegistry.games.map { it.rulesResourceId }.toSet().size)
+        assertEquals(R.string.play_rules_spider, playRulesResource("spider"))
+        assertEquals(R.string.play_rules_freecell, playRulesResource("freecell"))
+        assertEquals(R.string.play_rules_yatzy, playRulesResource("yatzy"))
+        assertEquals(R.string.play_rules_shikaku, playRulesResource("shikaku"))
+        assertEquals(R.string.play_rules_memory, playRulesResource("memory"))
     }
 
     @Test

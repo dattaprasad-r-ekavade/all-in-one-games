@@ -550,7 +550,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                         is PlayActionHintResult.Available -> HintSessionResult.Available(
                             hint = result.action,
                             state = result.state,
-                            highlightedCells = hintCellsForAction(result.action),
+                            highlightedCells = hintCellsForAction(result.action, result.state),
                         )
                         PlayActionHintResult.NoStep -> HintSessionResult.NoStep
                         PlayActionHintResult.NotAllowed -> HintSessionResult.NotAllowed
@@ -624,7 +624,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
             introCells = emptySet()
             if (needsIntroSpotlight) {
                 val capturedState = snapshot.state
-                val cells = controller.hintAction(capturedState)?.let(::hintCellsForAction).orEmpty()
+                val cells = controller.hintAction(capturedState)?.let { hintCellsForAction(it, capturedState) }.orEmpty()
                 if (controller.snapshot.value.state == capturedState) {
                     introCells = cells
                 }
@@ -705,7 +705,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
     }
 }
 
-private fun hintCellsForAction(action: Any): Set<Cell> = when (action) {
+private fun hintCellsForAction(action: Any, state: Any): Set<Cell> = when (action) {
     is ArrowsAction -> setOf(action.cell)
     is ColourSortAction -> setOf(Cell(action.from), Cell(action.to))
     is CardMove.WasteToTableau -> setOf(Cell(1), Cell(7 + action.toColumn))
@@ -713,7 +713,7 @@ private fun hintCellsForAction(action: Any): Set<Cell> = when (action) {
     is CardMove.TableauToTableau -> setOf(Cell(7 + action.fromColumn), Cell(7 + action.toColumn))
     is CardMove.TableauToFoundation -> setOf(Cell(7 + action.fromColumn), Cell(3))
     is CardMove.FoundationToTableau -> setOf(Cell(3 + action.suit.ordinal), Cell(7 + action.toColumn))
-    else -> emptySet()
+    else -> expansionHintCells(action, state)
 }
 
 private suspend fun <P : Any, S : Any, A : Any> finalizePendingActionContinue(
@@ -745,7 +745,7 @@ private fun ActionHintDialog(
         }
         is ColourSortAction -> stringResource(R.string.hint_colour_sort_pour, action.from + 1, action.to + 1)
         is CardMove -> klondikeHintBody(action, state as? KlondikeState)
-        else -> stringResource(R.string.hint_play_action_body)
+        else -> expansionHintText(action, state) ?: stringResource(R.string.hint_play_action_body)
     }
     AlertDialog(
         onDismissRequest = onDismiss,

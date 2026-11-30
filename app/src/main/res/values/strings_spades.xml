@@ -10,7 +10,7 @@
         A zero bid earns 100 for taking no tricks or loses 100 if you take any, with each of those tricks counting as an extra trick instead of helping your partner make their bid.
         After a hand, the higher score wins and the lower loses once either team reaches 200 or falls to −200 or below, and tied teams play another hand.
         Easy searches the least and most often picks weaker plays or adjusts bids, Medium and Hard each search more and do so less often, and Expert searches the most and uses its best play or estimated bid.
-        A loss fails the level, and Continue takes back your last full turn.
+        A loss fails the level, and Continue returns you to your last choice.
     </string>
     <string name="spades_score_line">You %1$d (%2$d) · Opp %3$d (%4$d) · Goal %5$d</string>
     <string name="spades_score_line_accessibility">Your team %1$d points and %2$d bags, opponents %3$d points and %4$d bags, match to %5$d</string>

@@ -9,8 +9,8 @@
     <string name="match_stats_draws">Draws</string>
     <string name="match_computer_turn">Computer turn</string>
     <string name="match_restart_message">Start this match again?</string>
-    <string name="match_failed_explanation">Take back your last move and the computer’s replies, or restart the match.</string>
-    <string name="match_continue_rewarded">Watch ad to take back a turn</string>
+    <string name="match_failed_explanation">Return to your last choice, or restart the match.</string>
+    <string name="match_continue_rewarded">Watch an ad to return to your last choice</string>
     <string name="match_continue_credit">Continue with a saved turn credit</string>
     <string name="match_retry">Retry</string>
 </resources>

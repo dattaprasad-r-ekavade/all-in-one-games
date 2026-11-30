@@ -8,7 +8,7 @@
         Whoever first makes a line of four across, down or diagonally wins, and a full board without a winner is a draw.
         On Easy the computer looks ahead the least and often picks a weaker move.
         Medium looks further ahead and picks weaker moves less often, Hard looks further still and rarely picks weaker moves, and Expert looks furthest and always picks the best move it finds.
-        A loss fails the level, and you can restart for free or use Continue with a saved credit, a rewarded ad, or Premium to take back your last turn and the computer\'s replies.
+        A loss fails the level, and you can restart for free or use Continue with a saved credit, a rewarded ad, or Premium to return to your last choice.
     </string>
     <string name="fourinrow_hint_drop">Drop a disc in column %1$d.</string>
 </resources>

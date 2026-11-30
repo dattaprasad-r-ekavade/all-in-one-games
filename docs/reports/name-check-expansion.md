@@ -1,0 +1,12 @@
+# Display name check, expansion games
+
+Lead web search, 1 Dec 2026 (Google and Play Store results). This is not a trademark opinion. The owner decided on 18 Nov 2026 that no formal trademark check is required.
+
+| Name | Result |
+|---|---|
+| Nuts & Bolts | Several store games use the words "Nuts and Bolts" with "Sort" or "Puzzle". No single owner found. Crowded. |
+| Minesweeper | Many Play apps have this name. USPTO application 86864350 was abandoned in 2017. |
+| Yatzy | A different name from the Hasbro mark that AGENTS.md forbids. The search described Yatzy as a public-domain variant. |
+| Chain Burst | No game and no mark with this exact name found. CHAIN STRIKE is a registered mark for game software. |
+| Block Escape, Number Merge, Maze Paint | Similar descriptive titles exist. No mark found in the search. |
+| Other expansion names | Names of traditional games (Reversi, Checkers, Chess, Hearts, Spades, Dominoes, Ludo, Mancala and so on). Not searched one by one. |
