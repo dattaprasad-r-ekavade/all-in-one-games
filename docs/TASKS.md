@@ -43,7 +43,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | TF7 | Word list: adult and identity words | L | Claude (lead) | Codex | F5 | done |
 | R1A | Review fixes: shared hints and stale taps (Family B) | H | Gemini | Grok | — | done |
 | R1B | Review fixes: Continue checkpoint and match settings (Family C) | M | Grok | Gemini | — | done |
-| RF2 | Review fixes: Hearts, Spades | H | Gemini | Codex | — | review |
+| RF2 | Review fixes: Hearts, Spades | H | Gemini | Codex | — | done |
 | RF3 | Review fixes: Crazy Eights, Dominoes | H | Cursor | Gemini | — | review |
 | RF4 | Review fixes: Yatzy, Spider, FreeCell | H | Cursor | Gemini | — | review |
 | RF5 | Review fixes: Number Merge, Sliding Puzzle, Maze Paint | H | Cursor | Codex | — | active |
