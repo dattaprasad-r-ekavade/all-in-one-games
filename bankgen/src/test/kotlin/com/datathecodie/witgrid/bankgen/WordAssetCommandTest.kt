@@ -71,11 +71,19 @@ class WordAssetCommandTest {
         assertTrue(lists.isValid("aalii"))
         assertTrue(lists.isValid("cat"))
         assertFalse("aalii" in playable)
-        for (word in listOf("heroin", "suicide", "murder", "gay", "oriental", "catholic")) {
+        val validOnlyWords = listOf(
+            "heroin", "opiate", "suicide", "murder", "homicidal",
+            "gay", "oriental", "catholic", "atheist", "agnostic",
+        )
+        for (word in validOnlyWords) {
             assertFalse(word in playable, word)
             assertTrue(word in validity, word)
         }
-        for (word in listOf("jackass", "niggardly", "queer", "sex", "porn", "erotic", "masturbation", "coolie")) {
+        val removedWords = listOf(
+            "jackass", "niggardly", "queer", "coolie", "sex", "porn", "erotic", "masturbation",
+            "pederasty", "homoerotic", "postcoital",
+        )
+        for (word in removedWords) {
             assertFalse(word in playable, word)
             assertFalse(word in validity, word)
         }
