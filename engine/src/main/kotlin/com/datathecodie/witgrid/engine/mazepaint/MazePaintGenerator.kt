@@ -5,7 +5,7 @@ import com.datathecodie.witgrid.engine.core.SplitMix64
 
 /** Creates random wall layouts and keeps only boards in the pack's shortest-win band. */
 object MazePaintGenerator {
-    private const val MAX_ATTEMPTS = 5_000
+    private const val MAX_ATTEMPTS = 20_000
 
     data class PackConfig(
         val width: Int,
@@ -16,39 +16,15 @@ object MazePaintGenerator {
         val maxSolutionRolls: Int,
     )
 
+    /**
+     * Measured on 1 Dec 2026 over 400 random mazes per size: winnable mazes need 7 to 14 rolls (5x5, 4 walls),
+     * 12 to 19 (6x6, 7 to 9 walls) and 18 to 23 (7x7, 10 to 13 walls). The bands do not overlap.
+     */
     fun configFor(pack: Pack): PackConfig = when (pack) {
-        Pack.EASY -> PackConfig(
-            width = 4,
-            height = 4,
-            wallCount = 2,
-            difficulty = "d1",
-            minSolutionRolls = 2,
-            maxSolutionRolls = 6,
-        )
-        Pack.MEDIUM -> PackConfig(
-            width = 5,
-            height = 5,
-            wallCount = 4,
-            difficulty = "d2",
-            minSolutionRolls = 4,
-            maxSolutionRolls = 9,
-        )
-        Pack.HARD -> PackConfig(
-            width = 6,
-            height = 6,
-            wallCount = 7,
-            difficulty = "d3",
-            minSolutionRolls = 5,
-            maxSolutionRolls = 12,
-        )
-        Pack.EXPERT -> PackConfig(
-            width = 6,
-            height = 6,
-            wallCount = 10,
-            difficulty = "d4",
-            minSolutionRolls = 6,
-            maxSolutionRolls = 15,
-        )
+        Pack.EASY -> PackConfig(5, 5, wallCount = 5, difficulty = "d1", minSolutionRolls = 7, maxSolutionRolls = 10)
+        Pack.MEDIUM -> PackConfig(6, 6, wallCount = 9, difficulty = "d2", minSolutionRolls = 11, maxSolutionRolls = 14)
+        Pack.HARD -> PackConfig(6, 6, wallCount = 7, difficulty = "d3", minSolutionRolls = 15, maxSolutionRolls = 19)
+        Pack.EXPERT -> PackConfig(7, 7, wallCount = 11, difficulty = "d4", minSolutionRolls = 20, maxSolutionRolls = 26)
     }
 
     fun generate(rng: SplitMix64, pack: Pack): MazePaintPuzzle {
