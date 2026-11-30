@@ -249,11 +249,26 @@ class FreeCellEngineTest {
         val deadlocked = engine.applyAction(beforeFatalMove, CardMove.TableauToFreeCell(0, 3))
         val restored = engine.decodeState(engine.encodeState(deadlocked))
         assertTrue(engine.isLost(testPuzzle, restored))
+        assertTrue(restored.previousState != null)
+        assertEquals(beforeFatalMove.tableau, restored.previousState?.tableau)
+        assertEquals(beforeFatalMove.moveCount, restored.previousState?.moveCount)
+        assertNull(restored.previousState?.previousState)
 
         val continued = engine.applyContinue(restored)
         assertEquals(beforeFatalMove.tableau, continued.tableau)
         assertEquals(beforeFatalMove.freeCells, continued.freeCells)
         assertEquals(1, continued.extraUndos)
+
+        val failedAgain = engine.applyAction(continued, CardMove.TableauToFreeCell(0, 3))
+        assertTrue(engine.isLost(testPuzzle, failedAgain))
+        val failedAgainAfterSave = engine.decodeState(engine.encodeState(failedAgain))
+        assertEquals(continued.tableau, failedAgainAfterSave.previousState?.tableau)
+        assertNull(failedAgainAfterSave.previousState?.previousState)
+
+        val continuedAgain = engine.applyContinue(failedAgainAfterSave)
+        assertEquals(beforeFatalMove.tableau, continuedAgain.tableau)
+        assertEquals(beforeFatalMove.freeCells, continuedAgain.freeCells)
+        assertEquals(1, continuedAgain.extraUndos)
     }
 
     @Test
@@ -277,7 +292,9 @@ class FreeCellEngineTest {
         val encodedState = engine.encodeState(afterMove)
         val decodedState = engine.decodeState(encodedState)
         assertEquals(afterMove, decodedState)
+        assertTrue(decodedState.previousState != null)
         assertEquals(afterMove.previousState, decodedState.previousState)
+        assertNull(decodedState.previousState?.previousState)
 
         assertThrows(IllegalArgumentException::class.java) {
             engine.decodeState(byteArrayOf(1, 2, 3))
@@ -288,11 +305,52 @@ class FreeCellEngineTest {
     }
 
     @Test
-    fun hintAndGenerateAreDeferredToFc2() {
-        val state = engine.initialState(testPuzzle)
-        assertNull(engine.hintAction(testPuzzle, state))
-        assertThrows(UnsupportedOperationException::class.java) {
-            engine.generate(SplitMix64(1L), Pack.EASY)
+    fun hintsOnlyReachWinOnANearCompleteFixture() {
+        val nearWonState = FreeCellState(
+            puzzle = testPuzzle,
+            tableau = Suit.entries.map { suit -> listOf(Card(13, suit, true)) } +
+                List(4) { emptyList<Card>() },
+            freeCells = List(4) { null },
+            foundations = Suit.entries.associateWith { suit ->
+                (1..12).map { rank -> Card(rank, suit, true) }
+            },
+        )
+        var state = nearWonState
+        var hintCount = 0
+        while (!engine.isWon(testPuzzle, state)) {
+            val hint = engine.hintAction(testPuzzle, state)
+            assertTrue(hint != null)
+            state = engine.applyAction(state, requireNotNull(hint))
+            hintCount++
         }
+        assertEquals(4, hintCount)
+        assertNull(engine.hintAction(testPuzzle, state))
+    }
+
+    @Test
+    fun seedOneGeneratesTenVerifiedLevelsInEveryPack() {
+        for (pack in Pack.entries) {
+            val rng = SplitMix64(1L)
+            repeat(10) {
+                val generated = FreeCellGenerator.generateVerified(rng, pack)
+                val puzzle = generated.puzzle
+                assertEquals(pack, puzzle.pack)
+
+                var state = engine.initialState(puzzle)
+                for (action in generated.solution.moves) {
+                    state = engine.applyAction(state, action)
+                }
+                assertTrue(engine.isWon(puzzle, state))
+            }
+        }
+    }
+
+    @Test
+    fun engineGenerationReturnsACodecRoundTrippablePuzzle() {
+        val puzzle = engine.generate(SplitMix64(1L), Pack.EASY)
+        val replayedPuzzle = engine.generate(SplitMix64(1L), Pack.EASY)
+        assertEquals(Pack.EASY, puzzle.pack)
+        assertEquals(puzzle, replayedPuzzle)
+        assertEquals(puzzle, engine.decodePuzzle(engine.encodePuzzle(puzzle)))
     }
 }

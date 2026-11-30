@@ -30,12 +30,13 @@ object FreeCellEngine : PlayEngine<FreeCellPuzzle, FreeCellState, CardMove> {
         return FreeCellRules.isDeadlocked(state)
     }
 
-    /** Hints are deferred to FC2 (FreeCell solver and generator). */
-    override fun hintAction(puzzle: FreeCellPuzzle, state: FreeCellState): CardMove? = null
+    override fun hintAction(puzzle: FreeCellPuzzle, state: FreeCellState): CardMove? {
+        if (isWon(puzzle, state) || isLost(puzzle, state)) return null
+        return FreeCellSolver.solve(state)?.firstOrNull()
+    }
 
-    /** Puzzle generation is deferred to FC2 (FreeCell solver and generator). */
     override fun generate(rng: SplitMix64, pack: Pack): FreeCellPuzzle =
-        throw UnsupportedOperationException("FreeCell generator is implemented in FC2")
+        FreeCellGenerator.generate(rng, pack)
 
     override fun encodeState(state: FreeCellState): ByteArray = FreeCellStateCodec.encode(state)
 
@@ -43,13 +44,13 @@ object FreeCellEngine : PlayEngine<FreeCellPuzzle, FreeCellState, CardMove> {
 
     /**
      * Applies one rewarded Continue after failure by restoring [FreeCellState.previousState]
-     * and granting a one-action grace in [FreeCellState.extraUndos] so [isLost] clears for the next action.
+     * and setting [FreeCellState.extraUndos] to one so [isLost] clears for the next action.
      */
     override fun applyContinue(state: FreeCellState): FreeCellState {
         require(isLost(state.puzzle, state)) { "Continue only applies after failure" }
         val target = state.previousState ?: state
         return target.copy(
-            extraUndos = target.extraUndos + 1,
+            extraUndos = 1,
         )
     }
 }
