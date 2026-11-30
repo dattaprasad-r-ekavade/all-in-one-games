@@ -140,7 +140,7 @@ fun FreeCellBoard(
                 verticalArrangement = Arrangement.spacedBy(metrics.rowGapDp.dp),
             ) {
                 TopRow(state, selection, metrics, colors, textMeasurer, onHit, options.reduceMotion)
-                TableauRow(state, selection, metrics, colors, textMeasurer, onHit, options.reduceMotion)
+                TableauRow(state, selection, metrics, colors, textMeasurer, onHit, { selection = it }, options.reduceMotion)
             }
             if (dragPosition != null) {
                 CardRunOverlay(
@@ -238,6 +238,7 @@ private fun TableauRow(
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
     onHit: (FreeCellHit) -> Unit,
+    onSelect: (FreeCellSelection) -> Unit,
     reduceMotion: Boolean,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(metrics.columnGapDp.dp), verticalAlignment = Alignment.Top) {
@@ -272,8 +273,9 @@ private fun TableauRow(
                         contentDescription = description
                         customActions = suffixActions.map { (index, actionLabel) ->
                             CustomAccessibilityAction(actionLabel) {
-                                onHit(FreeCellHit.Tableau(column, index))
-                                true
+                                // Only selects: a tap could move the card that is already selected.
+                                val source = FreeCellBoardInput.selectionAt(state, FreeCellHit.Tableau(column, index))
+                                source?.let(onSelect) != null
                             }
                         }
                         onClick {

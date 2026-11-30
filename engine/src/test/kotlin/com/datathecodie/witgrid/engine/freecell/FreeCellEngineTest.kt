@@ -443,6 +443,38 @@ class FreeCellEngineTest {
     }
 
     @Test
+    fun aLossRightAfterContinueGoesBackFurtherAlsoAfterASave() {
+        val fullCells = listOf(Card(6, Suit.SPADES, true), Card(6, Suit.CLUBS, true), Card(6, Suit.HEARTS, true), null)
+        val lastChoice = FreeCellState(
+            puzzle = testPuzzle,
+            tableau = listOf(
+                listOf(Card(2, Suit.SPADES, true), Card(6, Suit.DIAMONDS, true)),
+                listOf(Card(2, Suit.CLUBS, true)),
+                listOf(Card(2, Suit.HEARTS, true)),
+                listOf(Card(2, Suit.DIAMONDS, true)),
+                listOf(Card(4, Suit.SPADES, true)),
+                listOf(Card(4, Suit.CLUBS, true)),
+                listOf(Card(4, Suit.HEARTS, true)),
+                listOf(Card(4, Suit.DIAMONDS, true)),
+            ),
+            freeCells = fullCells,
+            foundations = Suit.entries.associateWith { emptyList() },
+            moveCount = 10,
+        )
+        val earliest = lastChoice.copy(freeCells = fullCells.dropLast(2) + listOf(null, null), moveCount = 9)
+        val fatal = CardMove.TableauToFreeCell(0, 3)
+        val lost = engine.applyAction(lastChoice.copy(previousState = earliest), fatal)
+        val continued = engine.applyContinue(lost)
+        assertEquals(lastChoice.freeCells, continued.freeCells)
+
+        val lostAgain = engine.decodeState(engine.encodeState(engine.applyAction(continued, fatal)))
+        assertTrue(engine.isLost(testPuzzle, lostAgain))
+        val continuedAgain = engine.applyContinue(lostAgain)
+        assertEquals(earliest.freeCells, continuedAgain.freeCells)
+        assertEquals(1, continuedAgain.extraUndos)
+    }
+
+    @Test
     fun undoChainIsLimitedInPlayAndInSaves() {
         fun steps(state: FreeCellState): Int = generateSequence(state.previousState) { it.previousState }.count()
         var deep = engine.initialState(testPuzzle)
