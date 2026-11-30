@@ -80,7 +80,11 @@ object MinesweeperGenerator {
      * Generates one deterministic no-guess Minesweeper puzzle in [pack] from [rng].
      * Retries internally until a layout meets pack bounds and solves without guessing.
      */
-    fun generate(rng: SplitMix64, pack: Pack): MinesweeperPuzzle {
+    fun generate(rng: SplitMix64, pack: Pack): MinesweeperPuzzle =
+        generate(rng, pack, MAX_ATTEMPTS)
+
+    internal fun generate(rng: SplitMix64, pack: Pack, maxAttempts: Int): MinesweeperPuzzle {
+        require(maxAttempts >= 0) { "Max attempts must not be negative: $maxAttempts" }
         val config = configFor(pack)
         val expectedBoard = MinesweeperRules.boardFor(pack)
         require(config.rows == expectedBoard.rows && config.columns == expectedBoard.columns) {
@@ -90,7 +94,7 @@ object MinesweeperGenerator {
             "Pack $pack config mine count ${config.mineCount} does not match rules"
         }
 
-        repeat(MAX_ATTEMPTS) {
+        repeat(maxAttempts) {
             val candidateSeed = rng.nextLong()
             val openRow = 1 + rng.nextInt(config.rows - 2)
             val openCol = 1 + rng.nextInt(config.columns - 2)
@@ -116,7 +120,9 @@ object MinesweeperGenerator {
             }
         }
 
-        throw IllegalStateException("Failed to generate a valid Minesweeper puzzle for pack $pack")
+        throw IllegalStateException(
+            "Failed to generate a valid Minesweeper puzzle for pack $pack after $maxAttempts attempts",
+        )
     }
 
     private fun countHiddenSafe(state: MinesweeperState): Int {
