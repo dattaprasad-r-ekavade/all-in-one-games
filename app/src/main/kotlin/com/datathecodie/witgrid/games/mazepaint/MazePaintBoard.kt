@@ -6,7 +6,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -39,7 +38,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
-import com.datathecodie.witgrid.engine.mazepaint.MazePaintDirection
 import com.datathecodie.witgrid.engine.mazepaint.Roll
 import com.datathecodie.witgrid.engine.mazepaint.MazePaintState
 import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
@@ -75,7 +73,7 @@ fun MazePaintBoard(
         }
     }
 
-    BoxWithConstraints(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .semantics {
