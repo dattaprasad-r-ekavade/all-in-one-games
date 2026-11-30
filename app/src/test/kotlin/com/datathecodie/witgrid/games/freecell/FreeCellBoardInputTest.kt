@@ -43,7 +43,7 @@ class FreeCellBoardInputTest {
         val run = listOf(Card(7, Suit.CLUBS, true), Card(6, Suit.HEARTS, true))
         val state = FreeCellState(
             puzzle = puzzle,
-            tableau = listOf(run) + List(7) { emptyList() },
+            tableau = listOf(run) + List(7) { emptyList<Card>() },
             freeCells = List(4) { null },
             foundations = Suit.entries.associateWith { emptyList() },
         )

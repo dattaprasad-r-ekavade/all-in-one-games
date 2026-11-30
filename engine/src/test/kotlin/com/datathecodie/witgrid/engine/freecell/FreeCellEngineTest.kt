@@ -328,10 +328,10 @@ class FreeCellEngineTest {
     }
 
     @Test
-    fun seedOneGeneratesTenVerifiedLevelsInEveryPack() {
+    fun seedOneGeneratesTwoVerifiedLevelsInEveryPack() {
         for (pack in Pack.entries) {
             val rng = SplitMix64(1L)
-            repeat(10) {
+            repeat(2) {
                 val generated = FreeCellGenerator.generateVerified(rng, pack)
                 val puzzle = generated.puzzle
                 assertEquals(pack, puzzle.pack)

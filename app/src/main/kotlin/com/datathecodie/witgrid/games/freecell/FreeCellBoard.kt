@@ -264,7 +264,7 @@ private fun TableauRow(
                     }
                 } else {
                     pile.forEachIndexed { index, card ->
-                        val selected = run?.column == column && index >= run.cardIndex
+                        val selected = run != null && run.column == column && index >= run.cardIndex
                         val isLegalCard = legal && index == pile.lastIndex
                         Canvas(
                             Modifier.offset(y = geometry.cardTopsDp[index].dp)
@@ -294,13 +294,12 @@ private fun pileDescription(pile: FreeCellPile, card: Card?, selected: Boolean):
         )
     }
     val base = when (pile) {
-        is FreeCellPile.FreeCell -> "Free cell ${pile.index + 1}, $top"
+        is FreeCellPile.FreeCell -> stringResource(R.string.freecell_cell_accessibility, pile.index + 1, top)
         is FreeCellPile.Foundation -> stringResource(
             foundationLabelRes(pile.suit),
             top,
-            0,
         )
-        is FreeCellPile.Tableau -> stringResource(R.string.klondike_column_accessibility, pile.column + 1, top, 0)
+        is FreeCellPile.Tableau -> stringResource(R.string.freecell_column_accessibility, pile.column + 1, top)
     }
     return if (selected) stringResource(R.string.klondike_pile_selected_accessibility, base) else base
 }
@@ -330,10 +329,10 @@ private fun suitLabelRes(suit: Suit): Int = when (suit) {
 }
 
 private fun foundationLabelRes(suit: Suit): Int = when (suit) {
-    Suit.CLUBS -> R.string.klondike_foundation_clubs_accessibility
-    Suit.DIAMONDS -> R.string.klondike_foundation_diamonds_accessibility
-    Suit.HEARTS -> R.string.klondike_foundation_hearts_accessibility
-    Suit.SPADES -> R.string.klondike_foundation_spades_accessibility
+    Suit.CLUBS -> R.string.freecell_foundation_clubs_accessibility
+    Suit.DIAMONDS -> R.string.freecell_foundation_diamonds_accessibility
+    Suit.HEARTS -> R.string.freecell_foundation_hearts_accessibility
+    Suit.SPADES -> R.string.freecell_foundation_spades_accessibility
 }
 
 @Composable

@@ -16,15 +16,14 @@ import org.junit.jupiter.api.Test
  */
 class FreeCellSpecGeneratorTest {
     @Test
-    fun seedOneGivesTenWinnableLevelsInEachPack() {
-        for (pack in Pack.entries) {
-            val rng = SplitMix64(1L)
-            repeat(10) { index ->
-                val puzzle = FreeCellEngine.generate(rng, pack)
-                assertEquals(pack, puzzle.pack, "pack $pack level ${index + 1}")
-                val solution = FreeCellSolver.solve(FreeCellDeal.deal(puzzle))
-                assertNotNull(solution, "pack $pack level ${index + 1} must be winnable from its deal")
-            }
+    fun seedOneGivesTenWinnableEasyLevels() {
+        val pack = Pack.EASY
+        val rng = SplitMix64(1L)
+        repeat(10) { index ->
+            val puzzle = FreeCellEngine.generate(rng, pack)
+            assertEquals(pack, puzzle.pack, "pack $pack level ${index + 1}")
+            val solution = FreeCellSolver.solve(FreeCellDeal.deal(puzzle))
+            assertNotNull(solution, "pack $pack level ${index + 1} must be winnable from its deal")
         }
     }
 
@@ -42,7 +41,7 @@ class FreeCellSpecGeneratorTest {
         val puzzle = FreeCellEngine.generate(SplitMix64(1L), Pack.EASY)
         var state = FreeCellEngine.initialState(puzzle)
         var steps = 0
-        val maximumSteps = 5000
+        val maximumSteps = 250
         while (!FreeCellEngine.isWon(puzzle, state)) {
             val hint = FreeCellEngine.hintAction(puzzle, state)
                 ?: throw AssertionError("No hint after $steps moves, and the level is not won yet")

@@ -5,7 +5,7 @@ import com.datathecodie.witgrid.engine.core.SplitMix64
 
 /** Builds deterministic deals and keeps only candidates with a solver-found winning line. */
 internal object FreeCellGenerator {
-    private const val MAX_ATTEMPTS = 10_000
+    private const val MAX_ATTEMPTS = 200
 
     internal data class GeneratedDeal(
         val puzzle: FreeCellPuzzle,
@@ -15,6 +15,7 @@ internal object FreeCellGenerator {
     private data class PackRange(
         val minimumMoves: Int,
         val maximumMoves: Int,
+        val minimumFewestEmptyFreeCells: Int? = null,
         val maximumFewestEmptyFreeCells: Int? = null,
     )
 
@@ -42,13 +43,35 @@ internal object FreeCellGenerator {
                 solution = solution,
             )
         }
-        throw IllegalStateException("Failed to generate a winnable FreeCell deal for pack $pack")
+        throw IllegalStateException(
+            "Failed to generate a winnable FreeCell deal for pack $pack after $MAX_ATTEMPTS attempts",
+        )
     }
 
+    /**
+     * The deterministic priority solver is intended to return lines around 80-130 moves. Easy,
+     * Medium, and Hard split that expected range at 104 and 119 moves. Easy leaves one free cell
+     * available throughout; Medium uses two or three together; Hard uses at least one with the
+     * longest move band; Expert may need three or four. These resource thresholds keep each pack
+     * distinct by both solution length and free-cell pressure.
+     */
     private fun rangeFor(pack: Pack): PackRange = when (pack) {
-        Pack.EASY -> PackRange(minimumMoves = 0, maximumMoves = 95)
-        Pack.MEDIUM -> PackRange(minimumMoves = 96, maximumMoves = 120)
-        Pack.HARD -> PackRange(minimumMoves = 121, maximumMoves = Int.MAX_VALUE)
+        Pack.EASY -> PackRange(
+            minimumMoves = 0,
+            maximumMoves = 104,
+            minimumFewestEmptyFreeCells = 1,
+        )
+        Pack.MEDIUM -> PackRange(
+            minimumMoves = 105,
+            maximumMoves = 119,
+            minimumFewestEmptyFreeCells = 1,
+            maximumFewestEmptyFreeCells = 2,
+        )
+        Pack.HARD -> PackRange(
+            minimumMoves = 120,
+            maximumMoves = Int.MAX_VALUE,
+            maximumFewestEmptyFreeCells = 3,
+        )
         Pack.EXPERT -> PackRange(
             minimumMoves = 0,
             maximumMoves = Int.MAX_VALUE,
@@ -65,6 +88,8 @@ internal object FreeCellGenerator {
 
     private fun matchesRange(range: PackRange, solution: FreeCellSolver.SolveResult): Boolean =
         solution.moves.size in range.minimumMoves..range.maximumMoves &&
+            (range.minimumFewestEmptyFreeCells == null ||
+                solution.fewestEmptyFreeCells >= range.minimumFewestEmptyFreeCells) &&
             (range.maximumFewestEmptyFreeCells == null ||
                 solution.fewestEmptyFreeCells <= range.maximumFewestEmptyFreeCells)
 }
