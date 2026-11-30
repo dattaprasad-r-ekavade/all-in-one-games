@@ -49,13 +49,7 @@ object HeartsEngine : MatchEngine<HeartsMatch, HeartsState, HeartsAction> {
     /** x1 keeps a deterministic legal fallback; x2 replaces it with the seeded Monte Carlo AI. */
     override fun computerAction(state: HeartsState, strength: Pack): HeartsAction? {
         if (sideToMove(state) == null) return null
-        val actions = legalActions(state)
-        if (state.phase == HeartsPhase.PASSING) {
-            val pass = actions.filterIsInstance<HeartsAction.Pass>()
-                .maxByOrNull { action -> action.cards.sumOf { card -> card.rank + if (HeartsRules.isPointCard(card)) 20 else 0 } }
-            return pass
-        }
-        return actions.firstOrNull()
+        return HeartsAi.chooseAction(state, strength)
     }
 
     override fun encodeState(state: HeartsState): ByteArray = HeartsStateCodec.encode(state)
