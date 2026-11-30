@@ -91,26 +91,19 @@ if ($familyC -contains $lanePrefix -and $Task -match '^[A-Z]{2}B$') {
     throw "$Task is a Family C lane: it has no bank card. See docs/TASKS.md."
 }
 
-if ($gameId -and $Task -match '^[A-Z]{2}B$' -and $Agent -in @('claude', 'grok', 'cursor')) {
-    # Claude print mode and Grok acceptEdits mode have no shell, so they cannot run bankgen.
-    throw "$Task is a bank card and needs bankgen. Use -Agent codex or -Agent gemini."
+if ($gameId -and $Task -match '^[A-Z]{2}B$' -and $Agent -in @('claude', 'grok')) {
+    throw "$Task is a bank card. Use -Agent codex, -Agent gemini or -Agent cursor."
 }
 if ($gameId -and $Task -match '^[A-Z]{2}B$') {
     # Every bank card needs bankgen and the Registry; without this, agents stop and ask (SUB, 25 Nov 2026).
     $cardRules = @"
-LEAD AUTHORIZATION FOR BANK CARDS (this overrides the 'no bankgen' rule above for this card only):
-1. You MAY run bank generation and validation:
-   .\gradlew.bat :bankgen:run --args="generate --game $gameId --pack <easy|medium|hard|expert> --count <n> --seed <s>" --no-daemon -q
-   .\gradlew.bat :bankgen:run --args="generate --game $gameId --daily --seed <s>" --no-daemon -q
-   .\gradlew.bat :bankgen:run --args="validate --all" --no-daemon -q
-   Take the counts from the card and plan. Pick an unused seed block (see docs/reports/bank-*.md) and record every seed in the report.
-   If validate reports a duplicate across files (small boards), try the next daily seed and record the failed seeds.
+LEAD RULES FOR BANK CARDS (owner decision, 1 Dec 2026):
+1. Do NOT run bankgen. The lead generates the bank files, validates them and writes the report.
 2. Family A: you MAY edit engine/src/main/kotlin/com/datathecodie/witgrid/engine/Registry.kt and engine/src/test/kotlin/com/datathecodie/witgrid/engine/RegistryTest.kt.
    bankgen finds Family A games only through Registry.engines. Add this game's engine at the end of the list and update the id list and count in RegistryTest.
    Family B: you MAY edit bankgen/src/main/kotlin/com/datathecodie/witgrid/bankgen/FamilyBRegistry.kt and add a <Game>BankValidatorTest beside the existing ones
    (PlayEngineValidator(engine, difficulty) { canWin }, the Colour Sort pattern).
-3. Write docs/reports/bank-$gameId.md like docs/reports/bank-skyscrapers.md: seeds, counts, sizes, compressed bytes, grade histogram per pack,
-   and a spread line (distinct solution or clue patterns), so the lead can see whether the generator repeats itself.
+3. Do not create bank files or a report.
 "@
 } elseif ($gameId -and $Task -match '^[A-Z]{2}4$') {
     # x4 cards have no card of their own; agents could not find them (CT4, 25 Nov 2026).
