@@ -34,6 +34,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | AIF | AI kit: Monte Carlo budget and win distance | H | Codex | Claude | F3 | review |
 | H8 | Pick the word list and licence | Human | — | — | — | done |
 | F5 | Word list asset | M | Codex | Claude | H8 | active |
+| TF1 | Intake: correct wrong engine tests | M | Gemini | Claude | — | active |
+| TF2 | Intake: lint errors and Block Escape board test | M | Gemini | Claude | — | active |
+| TF3 | Intake: Hearts, Crazy Eights and Chain Burst failures | H | Codex | Claude | — | active |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 review |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | review |
@@ -282,6 +285,34 @@ Plan: 17.2, 17.4.
 Plan: 17.2, 17.5.
 **Do:** Choose an English word list with a licence that allows use in a paid app, for example a public-domain or permissive list. Record the source, version and licence in `docs/decisions/word-list.md`.
 **Lead completion note (30 Nov 2026):** Owner accepted option A: ENABLE2K as the validity pool and 12dicts 6.0.2 `American/2of12.txt` as playable words. Both public domain; credit Alan Beale and M. Cooper. Do not use Google 10k / Norvig / wordfreq. Memo: `docs/decisions/word-list.md`.
+
+### TF1 — Intake: correct wrong engine tests
+Tier M · Build Gemini · Review Claude
+**Owns:** only these test files under `engine/src/test/kotlin/com/datathecodie/witgrid/engine/`: `chainburst/ChainBurstEngineTest.kt`, `chainburst/spec/ChainBurstSpecTest.kt` (`criticalMassIsTheOrthogonalNeighbourCount` only), `fourinrow/FourInRowEngineTest.kt`, `fourinrow/spec/FourInRowSpecBoardTest.kt`, `nutsbolts/spec/NutsBoltsMoveSpecTest.kt`, `ludo/LudoEngineTest.kt`, `tictactoe/spec/TicTacToeSpecComputerTest.kt`.
+**Do:** Each test below fails on 30 Nov 2026 and the lead thinks the test is wrong. Check each one against plan 17.3 or 17.4 and the engine before you change it. If the engine is wrong, do not change the test; explain in the handoff. Correct only the fixture or the wrong expectation. Keep the rule that the test guards: never remove an assertion without an equal one.
+- Chain Burst: cell 30 of a 6x6 board is a corner, not an edge. `matchContractAndCodecPreserveTheCompletePosition` expects the wrong side to move after two moves.
+- Four in a Row: after two drops in one column, the second token is one row up (a different cell index). `matchHasTwoSeatsWithExactlyOneHumanAndStableIds` compares two different matches.
+- Nuts & Bolts: the "roomy" case moves a nut onto another colour; use the same colour, so that only capacity decides.
+- Ludo: `aComputerFinishingFirstIsALossForTheHuman` builds an illegal start position before `copy`.
+- Tic-Tac-Toe: `MatchOutcome` is from the human side, so "Expert never loses" means the outcome is never `WIN`. Do not change the 60 % strength test.
+**Done when:** `./gradlew :engine:test` passes for these classes.
+
+### TF2 — Intake: lint errors and Block Escape board test
+Tier M · Build Gemini · Review Claude
+**Owns:** `app/src/main/kotlin/com/datathecodie/witgrid/games/fourinrow/FourInRowBoard.kt`, `app/src/main/kotlin/com/datathecodie/witgrid/games/mazepaint/MazePaintBoard.kt`, `app/src/test/kotlin/com/datathecodie/witgrid/games/blockescape/BlockEscapeBoardTest.kt`, `app/src/main/kotlin/com/datathecodie/witgrid/games/blockescape/BlockEscapeBoardInput.kt`.
+**Do:** (1) Replace `BoxWithConstraints` with `Box` where its scope is not used (`FourInRowBoard.kt:44`, `MazePaintBoard.kt:122`), with the same look; fix imports. Do not suppress lint. (2) `dragAndAccessibleMovePlayFixtureToTheEnd` expects `SlideBlock(1, -1)` but gets null. Find whether the test or the input code is wrong (block 1 is vertical), and correct that one.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass.
+
+### TF3 — Intake: Hearts, Crazy Eights and Chain Burst failures
+Tier H · Build Codex (high) · Review Claude
+Plan: 17.4 (Hearts, Crazy Eights, Chain Burst).
+**Owns:** `engine/…/hearts/**`, `engine/…/crazyeights/**`, `app/…/games/crazyeights/**`, `engine/…/chainburst/**` main code and `chainburst/spec/ChainBurstSpecTest.kt` (`crowdedBoardStopsExplodingWhenTheOtherPlayerHasNoCells` only), their tests. Do not edit `core`, `cards` or `ai`.
+**Do:** Find the root cause of each failure, decide from the plan whether the game or the test is wrong, and correct that one. In the handoff give one line for each: cause, which side was wrong, the rule that decides it.
+- Hearts (5): `HeartsMatchSpecTest` codec, hint and 100-point tests; `HeartsRulesSpecTest` `threeCardsPassLeftThenRightThenAcross` and `twoOfClubsLeadsTheFirstTrickAfterPassing`. Four fail with "Illegal Hearts action: Pass(...)"; one fails with the wrong trick winner.
+- Crazy Eights (3): `CrazyEightsPlaySpecTest` `eightIsWild...` and `prismIsWild...` (next player expected 1, was 0); `CrazyEightsBoardTest.legalCardActionsPlayHandBuiltFixtureToTheEnd` (empty list).
+- Chain Burst (1): `crowdedBoardStopsExplodingWhenTheOtherPlayerHasNoCells`.
+Never remove an assertion without an equal one. Do not change AI strength tests or thresholds.
+**Done when:** the engine packages `hearts`, `crazyeights`, `chainburst` pass, except the Chain Burst tests that TF1 owns, and the app package `games.crazyeights` passes.
 
 ### F5 — Word list asset
 Tier M · Build Codex · Review Claude
