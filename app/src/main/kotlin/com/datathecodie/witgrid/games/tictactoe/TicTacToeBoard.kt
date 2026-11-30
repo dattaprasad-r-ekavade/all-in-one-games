@@ -3,7 +3,8 @@ package com.datathecodie.witgrid.games.tictactoe
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
@@ -14,18 +15,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -57,6 +64,10 @@ fun TicTacToeBoard(
     val highlightedCells = LocalBoardHighlightCells.current
     val viewportMode = LocalBoardViewportMode.current
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
+    val viewConfiguration = LocalViewConfiguration.current
+    val latestState = rememberUpdatedState(state)
+    val latestEnabled = rememberUpdatedState(enabled)
+    val latestOnAction = rememberUpdatedState(onAction)
     val gridSize = state.match.boardSize
     val solved = TicTacToeEngine.outcome(state) != MatchOutcome.ONGOING
     val waveProgress = remember { Animatable(1f) }
@@ -84,6 +95,73 @@ fun TicTacToeBoard(
         }
         val panEnabled = viewportMode.enlarged && contentSide > viewportSide
 
+        val tapModifier = Modifier.pointerInput(gridSize, panEnabled, haptics, viewConfiguration) {
+            awaitEachGesture {
+                val firstDown = awaitFirstDown(requireUnconsumed = false)
+                if (!panEnabled) firstDown.consume()
+
+                val boardWidth = size.width.toFloat()
+                val boardHeight = size.height.toFloat()
+                val startCellIndex = TicTacToeBoardInput.cellIndexAt(
+                    x = firstDown.position.x,
+                    y = firstDown.position.y,
+                    boardWidth = boardWidth,
+                    boardHeight = boardHeight,
+                    gridSize = gridSize,
+                )
+                val initialPositions = mutableMapOf(firstDown.id to firstDown.position)
+                var hasMoved = false
+                var isMultiTouch = false
+                var consumedByParent = false
+
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val activePointers = event.changes.filter { change -> change.pressed }
+                    event.changes.forEach { change ->
+                        val startPosition = initialPositions.getOrPut(change.id) { change.position }
+                        if ((change.position - startPosition).getDistance() > viewConfiguration.touchSlop) {
+                            hasMoved = true
+                        }
+                        if (panEnabled && change.isConsumed) {
+                            consumedByParent = true
+                        }
+                    }
+                    if (activePointers.size >= TWO_POINTER_COUNT && !hasMoved) {
+                        isMultiTouch = true
+                    }
+                    if (!panEnabled) {
+                        event.changes.forEach(PointerInputChange::consume)
+                    }
+                    if (activePointers.isEmpty()) {
+                        val upChange = event.changes.firstOrNull { change -> change.id == firstDown.id }
+                        if (!hasMoved && !isMultiTouch && !consumedByParent && startCellIndex != null && upChange != null) {
+                            val endCellIndex = TicTacToeBoardInput.cellIndexAt(
+                                x = upChange.position.x,
+                                y = upChange.position.y,
+                                boardWidth = boardWidth,
+                                boardHeight = boardHeight,
+                                gridSize = gridSize,
+                            )
+                            if (endCellIndex == startCellIndex) {
+                                TicTacToeBoardInput.tapAt(
+                                    state = latestState.value,
+                                    x = upChange.position.x,
+                                    y = upChange.position.y,
+                                    boardWidth = boardWidth,
+                                    boardHeight = boardHeight,
+                                    enabled = latestEnabled.value,
+                                )?.let { action ->
+                                    haptics.placement()
+                                    latestOnAction.value(action)
+                                }
+                            }
+                        }
+                        break
+                    }
+                }
+            }
+        }
+
         PannableBoardViewport(
             modifier = Modifier.fillMaxSize(),
             contentWidth = contentSide,
@@ -91,7 +169,7 @@ fun TicTacToeBoard(
             enabled = panEnabled,
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
+                Canvas(modifier = Modifier.fillMaxSize().then(tapModifier)) {
                     drawRect(colors.paper)
                     val cellWidth = size.width / gridSize
                     val cellHeight = size.height / gridSize
@@ -200,20 +278,17 @@ fun TicTacToeBoard(
                             } else {
                                 null
                             }
-                            val cellModifier = Modifier
-                                .semantics {
-                                    contentDescription = description
-                                }
-                                .let { base ->
-                                    if (action != null) {
-                                        base.clickable(role = Role.Button) {
-                                            haptics.placement()
-                                            onAction(action)
-                                        }
-                                    } else {
-                                        base
+                            val cellModifier = Modifier.semantics {
+                                contentDescription = description
+                                if (action != null) {
+                                    role = Role.Button
+                                    onClick {
+                                        haptics.placement()
+                                        latestOnAction.value(action)
+                                        true
                                     }
                                 }
+                            }
                             Spacer(cellModifier)
                         }
                     },
@@ -276,3 +351,4 @@ private const val WAVE_EDGE_WIDTH_DP = 4f
 private const val WAVE_WIDTH_DP = 28f
 private const val HINT_HIGHLIGHT_ALPHA = 0.28f
 private const val HINT_HIGHLIGHT_STROKE_DP = 3f
+private const val TWO_POINTER_COUNT = 2

@@ -183,6 +183,31 @@ class ChessEngineTest {
     }
 
     @Test
+    fun repetitionIgnoresPinnedEnPassant() {
+        val match = ChessMatch(13L, Pack.EASY)
+        val pinnedEpBoard = TacticsBoard.fromFen("4k1n1/4p3/8/K2P3r/8/8/8/6N1 b - -")
+        var pinnedEpState = ChessEngine.applyAction(
+            state(match, pinnedEpBoard),
+            Move(Cell(12), Cell(28)), // 1... e5 (d5xe6 would expose Ka5 to Rh5)
+        )
+        assertEquals(Cell(20), pinnedEpState.board.enPassant)
+        assertFalse(Move(Cell(27), Cell(20)) in ChessEngine.legalActions(pinnedEpState))
+        assertTrue(pinnedEpState.positionHistory.last().endsWith(" -"))
+
+        val knightCycle = listOf(
+            Move(Cell(62), Cell(45)), // Ng1-f3
+            Move(Cell(6), Cell(21)),  // Ng8-f6
+            Move(Cell(45), Cell(62)), // Nf3-g1
+            Move(Cell(21), Cell(6)),  // Nf6-g8
+        )
+        knightCycle.forEach { move -> pinnedEpState = ChessEngine.applyAction(pinnedEpState, move) }
+        assertEquals(MatchOutcome.ONGOING, ChessEngine.outcome(pinnedEpState))
+
+        knightCycle.forEach { move -> pinnedEpState = ChessEngine.applyAction(pinnedEpState, move) }
+        assertEquals(MatchOutcome.DRAW, ChessEngine.outcome(pinnedEpState))
+    }
+
+    @Test
     fun enPassantResetsHalfmoveClockAndCheckmateOverridesFiftyMoveDraw() {
         val match = ChessMatch(17L, Pack.EASY)
         val epBoard = TacticsBoard.fromFen("4k3/8/8/3Pp3/8/8/8/4K3 w - e6")

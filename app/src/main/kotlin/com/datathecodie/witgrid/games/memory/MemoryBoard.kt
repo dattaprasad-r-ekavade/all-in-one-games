@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.games.memory
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,19 +65,13 @@ fun MemoryBoard(
                     val isMatched = state.matched[cell]
                     val canFlip = !isMatched && onlyVisibleCell != cell &&
                         !MemoryRules.isWon(state) && !MemoryRules.isLost(state)
-                    val label = when {
-                        isMatched -> stringResource(
-                            R.string.memory_card_matched_accessibility_label,
-                            cell + 1,
-                            symbols[cell] + 1,
-                        )
-                        isFaceUp -> stringResource(
-                            R.string.memory_card_face_up_accessibility_label,
-                            cell + 1,
-                            symbols[cell] + 1,
-                        )
-                        else -> stringResource(R.string.memory_card_face_down_accessibility_label, cell + 1)
-                    }
+                    val cardLabel = memoryCardLabel(
+                        cellIndex = cell,
+                        symbol = symbols[cell],
+                        isFaceUp = isFaceUp,
+                        isMatched = isMatched,
+                    )
+                    val label = stringResource(cardLabel.stringResId, *cardLabel.args.toTypedArray())
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -180,4 +175,29 @@ private fun polygon(
         if (point == 0) moveTo(x, y) else lineTo(x, y)
     }
     close()
+}
+
+internal data class MemoryCardLabel(
+    @StringRes val stringResId: Int,
+    val args: List<Int>,
+)
+
+internal fun memoryCardLabel(
+    cellIndex: Int,
+    symbol: Int,
+    isFaceUp: Boolean,
+    isMatched: Boolean,
+): MemoryCardLabel = when {
+    isMatched -> MemoryCardLabel(
+        stringResId = R.string.memory_card_matched_accessibility_label,
+        args = listOf(cellIndex + 1, symbol + 1),
+    )
+    isFaceUp -> MemoryCardLabel(
+        stringResId = R.string.memory_card_face_up_accessibility_label,
+        args = listOf(cellIndex + 1, symbol + 1),
+    )
+    else -> MemoryCardLabel(
+        stringResId = R.string.memory_card_face_down_accessibility_label,
+        args = listOf(cellIndex + 1),
+    )
 }
