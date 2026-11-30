@@ -1,0 +1,63 @@
+package com.datathecodie.witgrid.engine.reversi
+
+import com.datathecodie.witgrid.engine.ai.compareStrengths
+import com.datathecodie.witgrid.engine.core.MatchEngine
+import com.datathecodie.witgrid.engine.core.Pack
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.api.Test
+
+class ReversiAiHarnessTest {
+    @Test
+    fun adjacentStrengthsPlayOneHundredGamesAndExpertMovesStayWithinTheBudget() {
+        assumeTrue(System.getenv(HARNESS_ENVIRONMENT_VARIABLE) == HARNESS_ENABLED)
+        var slowestExpertMoveNanos = 0L
+        val timedEngine = object : MatchEngine<ReversiMatch, ReversiState, ReversiAction> by ReversiEngine {
+            override fun computerAction(state: ReversiState, strength: Pack): ReversiAction? {
+                val startedAt = System.nanoTime()
+                return try {
+                    ReversiEngine.computerAction(state, strength)
+                } finally {
+                    if (strength == Pack.EXPERT) {
+                        slowestExpertMoveNanos = maxOf(
+                            slowestExpertMoveNanos,
+                            System.nanoTime() - startedAt,
+                        )
+                    }
+                }
+            }
+        }
+
+        for ((weaker, stronger) in Pack.entries.zipWithNext()) {
+            val report = mutableListOf<String>()
+            val result = compareStrengths(
+                engine = timedEngine,
+                first = stronger,
+                second = weaker,
+                games = GAMES_PER_PAIR,
+                seed = HARNESS_SEED + stronger.ordinal,
+                printLine = report::add,
+            )
+
+            println(report.single())
+            assertEquals(GAMES_PER_PAIR, result.firstWins + result.secondWins + result.draws)
+            assertTrue(result.firstWins > MINIMUM_STRONGER_WINS) { report.single() }
+        }
+
+        println("Slowest Reversi Expert move: ${slowestExpertMoveNanos / NANOS_PER_MILLISECOND} ms")
+        assertTrue(slowestExpertMoveNanos in 1 until NANOS_PER_SECOND) {
+            "Expert must choose each move in under one second"
+        }
+    }
+
+    private companion object {
+        const val HARNESS_ENVIRONMENT_VARIABLE = "WITGRID_REVERSI_AI_HARNESS"
+        const val HARNESS_ENABLED = "1"
+        const val GAMES_PER_PAIR = 100
+        const val MINIMUM_STRONGER_WINS = 60
+        const val HARNESS_SEED = 42L
+        const val NANOS_PER_MILLISECOND = 1_000_000L
+        const val NANOS_PER_SECOND = 1_000_000_000L
+    }
+}

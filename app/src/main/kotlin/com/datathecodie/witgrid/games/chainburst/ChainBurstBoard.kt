@@ -1,17 +1,18 @@
 package com.datathecodie.witgrid.games.chainburst
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.chainburst.ChainBurstRules
@@ -32,12 +33,23 @@ fun ChainBurstBoard(
 ) {
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
+    val countStyle = remember(colors.ink) {
+        TextStyle(color = colors.ink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+    }
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val cellLabel: @Composable (Cell) -> String = { cell ->
+        val accessibility = chainBurstCellAccessibility(state, cell.index)
+        val ownerLabel = when (accessibility.owner) {
+            ChainBurstCellOwner.EMPTY -> stringResource(R.string.chainburst_owner_empty)
+            ChainBurstCellOwner.HUMAN -> stringResource(R.string.chainburst_owner_human)
+            ChainBurstCellOwner.COMPUTER -> stringResource(R.string.chainburst_owner_computer)
+        }
         stringResource(
-            R.string.board_cell_accessibility_label,
+            R.string.chainburst_cell_accessibility_label,
             cell.index / ChainBurstRules.COLUMNS + 1,
             cell.index % ChainBurstRules.COLUMNS + 1,
+            ownerLabel,
+            accessibility.orbCount,
         )
     }
 
@@ -46,7 +58,7 @@ fun ChainBurstBoard(
         cellDescription = cellLabel,
         solved = false,
         reduceMotion = options.reduceMotion,
-        hapticsEnabled = options.hapticsEnabled,
+        hapticsEnabled = options.hapticsEnabled && enabled,
         dragPaintEnabled = false,
         drawCell = { cell, bounds ->
             val owner = state.owners[cell.index]
@@ -56,7 +68,8 @@ fun ChainBurstBoard(
                 owner = owner,
                 humanColor = colors.accent,
                 computerColor = colors.mutedInk,
-                textColor = colors.ink,
+                highlightColor = colors.ink,
+                countStyle = countStyle,
                 textMeasurer = textMeasurer,
                 highlighted = suggestedAction?.cell == cell.index,
             )
@@ -80,12 +93,13 @@ private fun DrawScope.drawChainBurstCell(
     owner: Int,
     humanColor: Color,
     computerColor: Color,
-    textColor: Color,
+    highlightColor: Color,
+    countStyle: TextStyle,
     textMeasurer: TextMeasurer,
     highlighted: Boolean,
 ) {
     if (highlighted) {
-        drawCircle(textColor, bounds.width * 0.45f, bounds.center, style = Stroke(bounds.width * 0.035f))
+        drawCircle(highlightColor, bounds.width * 0.45f, bounds.center, style = Stroke(bounds.width * 0.035f))
     }
     if (orbCount == 0) return
     val fill = if (owner == ChainBurstRules.HUMAN_PLAYER_ID) humanColor else computerColor
@@ -100,6 +114,30 @@ private fun DrawScope.drawChainBurstCell(
         )
     }
     positions.forEach { center -> drawCircle(fill, radius, center) }
-    val countStyle = TextStyle(color = textColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
     drawText(textMeasurer.measure(orbCount.toString(), countStyle), topLeft = Offset(bounds.left + 2f, bounds.top + 2f))
+}
+
+internal fun chainBurstCellAccessibility(
+    state: ChainBurstState,
+    cell: Int,
+): ChainBurstCellAccessibility {
+    require(cell in state.owners.indices && cell in state.orbs.indices)
+    val owner = when (state.owners[cell]) {
+        0 -> ChainBurstCellOwner.EMPTY
+        ChainBurstRules.HUMAN_PLAYER_ID -> ChainBurstCellOwner.HUMAN
+        ChainBurstRules.COMPUTER_PLAYER_ID -> ChainBurstCellOwner.COMPUTER
+        else -> throw IllegalArgumentException("Invalid Chain Burst owner")
+    }
+    return ChainBurstCellAccessibility(owner, state.orbs[cell])
+}
+
+internal data class ChainBurstCellAccessibility(
+    val owner: ChainBurstCellOwner,
+    val orbCount: Int,
+)
+
+internal enum class ChainBurstCellOwner {
+    EMPTY,
+    HUMAN,
+    COMPUTER,
 }

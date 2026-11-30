@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.games.reversi
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -8,7 +9,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -18,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -47,81 +52,147 @@ fun ReversiBoard(
     val legalCells = remember(state) {
         ReversiEngine.legalActions(state).filterIsInstance<ReversiAction.Place>().map { it.cell }.toSet()
     }
-    val forcedPass = remember(state) { ReversiEngine.legalActions(state) == listOf(ReversiAction.Pass) }
+    val forcedPass = remember(state) { shouldShowReversiPass(state) }
+    val isHumanTurn = state.currentPlayerId == HUMAN_PLAYER_ID
     val suggestedCell = (suggestedAction as? ReversiAction.Place)?.cell
+    val passHinted = isReversiPassHinted(forcedPass, suggestedAction)
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1f)
             .clip(RoundedCornerShape(8.dp)),
-        verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
-        repeat(BOARD_SIZE) { row ->
-            Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-                repeat(BOARD_SIZE) { column ->
-                    val cell = row * BOARD_SIZE + column
-                    val disc = state.board[cell]
-                    val legal = cell in legalCells
-                    val passCell = forcedPass && cell == 0
-                    val hinted = cell == suggestedCell
-                    val label = stringResource(R.string.board_cell_accessibility_label, row + 1, column + 1)
-                    val accessibleLabel = if (hinted) {
-                        stringResource(R.string.board_highlighted_cell_accessibility, label)
-                    } else {
-                        label
-                    }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .semantics {
-                                contentDescription = accessibleLabel
-                                selected = hinted
-                            }
-                            .clickable(
-                                enabled = enabled && (legal || passCell),
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                role = Role.Button,
-                            ) {
-                                haptics.placement()
-                                onAction(if (passCell) ReversiAction.Pass else ReversiAction.Place(cell))
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Canvas(Modifier.fillMaxWidth().aspectRatio(1f)) {
-                            drawRect(colors.card)
-                            drawRect(colors.ink.copy(alpha = 0.58f), style = Stroke(1.dp.toPx()))
-                            if (disc != ReversiDisc.EMPTY) {
-                                drawCircle(
-                                    color = discColor(disc, colors),
-                                    radius = size.minDimension * 0.37f,
-                                    style = if (disc == ReversiDisc.WHITE) Stroke(1.5.dp.toPx()) else Stroke(0.5.dp.toPx()),
-                                )
-                                if (disc == ReversiDisc.BLACK) {
-                                    drawCircle(discColor(disc, colors), radius = size.minDimension * 0.34f)
-                                } else {
-                                    drawCircle(colors.paper, radius = size.minDimension * 0.34f)
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
+        ) {
+            repeat(BOARD_SIZE) { row ->
+                Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+                    repeat(BOARD_SIZE) { column ->
+                        val cell = row * BOARD_SIZE + column
+                        val disc = state.board[cell]
+                        val legal = enabled && isHumanTurn && cell in legalCells
+                        val hinted = cell == suggestedCell
+                        val contentLabel = when (reversiSquareContent(disc, legal)) {
+                            ReversiSquareContent.EMPTY -> stringResource(R.string.reversi_square_empty)
+                            ReversiSquareContent.LEGAL_MOVE -> stringResource(R.string.reversi_square_empty_legal_move)
+                            ReversiSquareContent.BLACK -> stringResource(R.string.reversi_square_black_disc)
+                            ReversiSquareContent.WHITE -> stringResource(R.string.reversi_square_white_disc)
+                        }
+                        val label = stringResource(
+                            R.string.reversi_square_accessibility,
+                            row + 1,
+                            column + 1,
+                            contentLabel,
+                        )
+                        val accessibleLabel = if (hinted) {
+                            stringResource(R.string.board_highlighted_cell_accessibility, label)
+                        } else {
+                            label
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .semantics {
+                                    contentDescription = accessibleLabel
+                                    selected = hinted
                                 }
-                            } else if (legal && enabled) {
-                                drawCircle(colors.accent.copy(alpha = 0.82f), radius = size.minDimension * 0.1f)
-                            }
-                            if (hinted) {
-                                drawCircle(colors.accent, radius = size.minDimension * 0.44f, style = Stroke(2.dp.toPx()))
-                            }
-                            if (disc == ReversiDisc.WHITE) {
-                                drawCircle(colors.ink, radius = size.minDimension * 0.34f, style = Stroke(1.dp.toPx()))
+                                .clickable(
+                                    enabled = legal,
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    role = Role.Button,
+                                ) {
+                                    haptics.placement()
+                                    onAction(ReversiAction.Place(cell))
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Canvas(Modifier.fillMaxWidth().aspectRatio(1f)) {
+                                drawRect(colors.card)
+                                drawRect(colors.ink.copy(alpha = 0.58f), style = Stroke(1.dp.toPx()))
+                                if (disc != ReversiDisc.EMPTY) {
+                                    drawCircle(
+                                        color = discColor(disc, colors),
+                                        radius = size.minDimension * 0.37f,
+                                        style = if (disc == ReversiDisc.WHITE) Stroke(1.5.dp.toPx()) else Stroke(0.5.dp.toPx()),
+                                    )
+                                    if (disc == ReversiDisc.BLACK) {
+                                        drawCircle(discColor(disc, colors), radius = size.minDimension * 0.34f)
+                                    } else {
+                                        drawCircle(colors.paper, radius = size.minDimension * 0.34f)
+                                    }
+                                } else if (legal) {
+                                    drawCircle(colors.accent.copy(alpha = 0.82f), radius = size.minDimension * 0.1f)
+                                }
+                                if (hinted) {
+                                    drawCircle(colors.accent, radius = size.minDimension * 0.44f, style = Stroke(2.dp.toPx()))
+                                }
+                                if (disc == ReversiDisc.WHITE) {
+                                    drawCircle(colors.ink, radius = size.minDimension * 0.34f, style = Stroke(1.dp.toPx()))
+                                }
                             }
                         }
                     }
                 }
             }
         }
+
+        if (forcedPass) {
+            val passLabel = stringResource(R.string.reversi_pass)
+            val accessiblePassLabel = if (passHinted) {
+                stringResource(R.string.board_highlighted_cell_accessibility, passLabel)
+            } else {
+                passLabel
+            }
+            Button(
+                onClick = {
+                    haptics.placement()
+                    onAction(ReversiAction.Pass)
+                },
+                enabled = enabled,
+                border = if (passHinted) BorderStroke(3.dp, colors.accent) else null,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .semantics {
+                        contentDescription = accessiblePassLabel
+                        selected = passHinted
+                    }
+                    .testTag("reversi-pass"),
+            ) {
+                Text(passLabel)
+            }
+        }
     }
 }
 
+internal fun isReversiForcedPass(state: ReversiState): Boolean =
+    ReversiEngine.legalActions(state) == listOf(ReversiAction.Pass)
+
+internal fun shouldShowReversiPass(state: ReversiState): Boolean =
+    state.currentPlayerId == HUMAN_PLAYER_ID && isReversiForcedPass(state)
+
+internal fun isReversiPassHinted(forcedPass: Boolean, suggestedAction: ReversiAction?): Boolean =
+    forcedPass && suggestedAction == ReversiAction.Pass
+
+internal fun reversiSquareContent(disc: ReversiDisc, legal: Boolean): ReversiSquareContent = when {
+    disc == ReversiDisc.BLACK -> ReversiSquareContent.BLACK
+    disc == ReversiDisc.WHITE -> ReversiSquareContent.WHITE
+    legal -> ReversiSquareContent.LEGAL_MOVE
+    else -> ReversiSquareContent.EMPTY
+}
+
+internal enum class ReversiSquareContent {
+    EMPTY,
+    LEGAL_MOVE,
+    BLACK,
+    WHITE,
+}
+
 private const val BOARD_SIZE = 8
+private const val HUMAN_PLAYER_ID = 0
 
 private fun discColor(disc: ReversiDisc, colors: WitgridColors): Color =
     if (disc == ReversiDisc.BLACK) colors.ink else colors.paper

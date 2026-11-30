@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reversi_pass">Pass</string>
+    <string name="reversi_square_accessibility">Row %1$d, column %2$d, %3$s</string>
+    <string name="reversi_square_empty">empty</string>
+    <string name="reversi_square_empty_legal_move">empty, legal move</string>
+    <string name="reversi_square_black_disc">black disc</string>
+    <string name="reversi_square_white_disc">white disc</string>
+</resources>

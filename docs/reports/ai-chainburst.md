@@ -13,11 +13,7 @@ for every pack and verify the hint matches the Expert action.
 
 ## Harness results
 
-Win rates and slowest-move time are **not measured**. This coding machine has no JDK, and the task
-instructions prohibit running build or test commands here. Do not treat the AI as meeting the x2
-strength or under-one-second criteria until these measurements are recorded on the harness PC.
-
-On the harness PC, run the engine tests and compare adjacent strengths over 100 games each using
-`compareStrengths(ChainBurstEngine, Pack.EASY, Pack.MEDIUM, games = 100, seed = 4102)`, then repeat
-for Medium/Hard and Hard/Expert with distinct seeds. Record the returned first/second wins and draws.
-Time every `computerAction` call in the same matches and record the slowest duration and its strength.
+`ChainBurstAiHarnessTest` compares adjacent strengths over 100 games each and times every Expert
+move when `WITGRID_CHAINBURST_AI_HARNESS=1`. Win rates and slowest-move time are **not measured**;
+R9 owns running the harness and recording its output. Do not treat the AI as meeting the x2 strength
+or under-one-second criteria until those measurements are recorded.

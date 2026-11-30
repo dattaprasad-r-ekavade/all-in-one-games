@@ -24,8 +24,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.ludo.LudoAction
+import com.datathecodie.witgrid.engine.ludo.LudoEngine
 import com.datathecodie.witgrid.engine.ludo.LudoState
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -57,7 +59,6 @@ fun LudoBoard(
             .padding(8.dp),
     ) {
         val cellWidth = maxWidth / LudoBoardGeometry.GRID_SIZE
-        val tokenSize = cellWidth * 0.82f
         Box(Modifier.fillMaxSize()) {
             Canvas(Modifier.fillMaxSize()) {
                 val cellSize = size.width / LudoBoardGeometry.GRID_SIZE
@@ -125,42 +126,89 @@ fun LudoBoard(
                 }
             }
 
-            for (player in 0..3) {
-                for (token in 0..3) {
-                    val tokenDescription = stringResource(R.string.ludo_token_accessibility, player + 1, token + 1)
-                    val point = LudoBoardGeometry.tokenPosition(player, token, state.tokenProgress[player][token])
-                    val isLegal = enabled && state.currentPlayer == player &&
-                        state.pendingRoll != null && LudoAction.MoveToken(token) in
-                        com.datathecodie.witgrid.engine.ludo.LudoEngine.legalActions(state)
-                    val isSuggested = suggestedAction == LudoAction.MoveToken(token) && player == state.currentPlayer
-                    val tokenColor = playerColors[player]
-                    Box(
-                        modifier = Modifier
-                            .offset(x = cellWidth * point.x - tokenSize / 2, y = cellWidth * point.y - tokenSize / 2)
-                            .size(tokenSize)
-                            .clip(CircleShape)
-                            .background(if (isSuggested) colors.accent else tokenColor)
-                            .clickable(enabled = isLegal) {
-                                haptics.placement()
-                                onAction(LudoAction.MoveToken(token))
-                            }
-                            .semantics {
-                                role = Role.Button
-                                contentDescription = tokenDescription
-                            }
-                            .testTag("ludo-token-$player-$token"),
-                    ) {
-                        Canvas(Modifier.fillMaxSize().padding(2.dp)) {
-                            drawCircle(colors.ink, style = Stroke(width = 1.5.dp.toPx()))
-                            if (isSuggested) {
-                                drawCircle(colors.onAccent, style = Stroke(width = 2.dp.toPx()))
-                            }
+            val legalTokens = if (enabled && state.pendingRoll != null) {
+                LudoEngine.legalActions(state)
+                    .filterIsInstance<LudoAction.MoveToken>()
+                    .map { it.token }
+                    .toSet()
+            } else {
+                emptySet()
+            }
+            val tokenLayouts = orderLudoTokenLayoutsForDrawing(
+                layouts = LudoBoardGeometry.layoutTokens(state.tokenProgress),
+                currentPlayer = state.currentPlayer,
+                legalTokens = legalTokens,
+                suggestedAction = suggestedAction,
+            )
+            tokenLayouts.forEach { layout ->
+                val player = layout.player
+                val token = layout.token
+                val progress = state.tokenProgress[player][token]
+                val isLegal = player == state.currentPlayer && token in legalTokens
+                val isSuggested = suggestedAction == LudoAction.MoveToken(token) && player == state.currentPlayer
+                val locationDescription = ludoTokenLocationDescription(
+                    LudoBoardGeometry.tokenLocation(player, progress),
+                )
+                val movementDescription = stringResource(
+                    if (isLegal) R.string.ludo_token_movable else R.string.ludo_token_not_movable,
+                )
+                val tokenDescription = stringResource(
+                    R.string.ludo_token_accessibility_with_location,
+                    player + 1,
+                    token + 1,
+                    locationDescription,
+                    movementDescription,
+                )
+                val tokenColor = playerColors[player]
+                val tokenSize = cellWidth * layout.sizeFraction
+                Box(
+                    modifier = Modifier
+                        .offset(
+                            x = cellWidth * layout.point.x - tokenSize / 2,
+                            y = cellWidth * layout.point.y - tokenSize / 2,
+                        )
+                        .size(tokenSize)
+                        .zIndex(
+                            ludoTokenDrawPriority(
+                                layout,
+                                state.currentPlayer,
+                                legalTokens,
+                                suggestedAction,
+                            ).toFloat(),
+                        )
+                        .clip(CircleShape)
+                        .background(if (isSuggested) colors.accent else tokenColor)
+                        .clickable(enabled = isLegal) {
+                            haptics.placement()
+                            onAction(LudoAction.MoveToken(token))
+                        }
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = tokenDescription
+                        }
+                        .testTag("ludo-token-$player-$token"),
+                ) {
+                    Canvas(Modifier.fillMaxSize().padding(2.dp)) {
+                        drawCircle(colors.ink, style = Stroke(width = 1.5.dp.toPx()))
+                        if (isSuggested) {
+                            drawCircle(colors.onAccent, style = Stroke(width = 2.dp.toPx()))
                         }
                     }
                 }
             }
 
-            if (state.pendingRoll == null && enabled) {
+            ludoDisplayedDieValue(state)?.let { roll ->
+                val dieDescription = stringResource(R.string.ludo_die_value_accessibility, roll)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .size(cellWidth * 1.5f)
+                        .semantics { contentDescription = dieDescription }
+                        .testTag("ludo-die"),
+                )
+            }
+
+            if (shouldShowLudoRoll(state, enabled)) {
                 val rollDescription = stringResource(R.string.ludo_roll_accessibility)
                 Box(
                     modifier = Modifier
@@ -194,4 +242,37 @@ fun LudoBoard(
             }
         }
     }
+}
+
+@Composable
+private fun ludoTokenLocationDescription(location: LudoTokenLocation): String = when (location) {
+    LudoTokenLocation.Yard -> stringResource(R.string.ludo_token_location_yard)
+    is LudoTokenLocation.Track -> stringResource(R.string.ludo_token_location_track, location.square)
+    is LudoTokenLocation.HomeLane -> stringResource(R.string.ludo_token_location_home_lane, location.step)
+    LudoTokenLocation.Finished -> stringResource(R.string.ludo_token_location_finished)
+}
+
+internal fun shouldShowLudoRoll(state: LudoState, enabled: Boolean): Boolean =
+    enabled && state.winner == null && state.pendingRoll == null
+
+internal fun ludoDisplayedDieValue(state: LudoState): Int? = state.pendingRoll
+
+internal fun orderLudoTokenLayoutsForDrawing(
+    layouts: List<LudoTokenLayout>,
+    currentPlayer: Int,
+    legalTokens: Set<Int>,
+    suggestedAction: LudoAction?,
+): List<LudoTokenLayout> = layouts.sortedBy { layout ->
+    ludoTokenDrawPriority(layout, currentPlayer, legalTokens, suggestedAction)
+}
+
+private fun ludoTokenDrawPriority(
+    layout: LudoTokenLayout,
+    currentPlayer: Int,
+    legalTokens: Set<Int>,
+    suggestedAction: LudoAction?,
+): Int = when {
+    layout.player == currentPlayer && suggestedAction == LudoAction.MoveToken(layout.token) -> 2
+    layout.player == currentPlayer && layout.token in legalTokens -> 1
+    else -> 0
 }

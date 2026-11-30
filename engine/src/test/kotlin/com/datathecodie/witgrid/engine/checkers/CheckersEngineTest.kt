@@ -64,6 +64,28 @@ class CheckersEngineTest {
     }
 
     @Test
+    fun kingsCaptureBackwardsIncludingFourJumpCyclesBackToOrigin() {
+        val cycle = position(
+            pieces = mapOf(
+                42 to CheckersPiece.HUMAN_KING,
+                35 to CheckersPiece.COMPUTER_MAN,
+                19 to CheckersPiece.COMPUTER_MAN,
+                17 to CheckersPiece.COMPUTER_MAN,
+                33 to CheckersPiece.COMPUTER_MAN,
+            ),
+        )
+
+        val legal = CheckersEngine.legalActions(cycle)
+        assertEquals(
+            setOf(listOf(42, 28, 10, 24, 42), listOf(42, 24, 10, 28, 42)),
+            legal.map { it.path }.toSet(),
+        )
+        val after = CheckersEngine.applyAction(cycle, CheckersMove(listOf(42, 28, 10, 24, 42)))
+        assertEquals(CheckersPiece.HUMAN_KING, after.board[42])
+        assertEquals(MatchOutcome.WIN, CheckersEngine.outcome(after))
+    }
+
+    @Test
     fun noLegalMoveLosesAndQuietKingMovesDrawAtEightyPlies() {
         val blocked = position(
             pieces = mapOf(10 to CheckersPiece.HUMAN_MAN, 1 to CheckersPiece.COMPUTER_MAN,

@@ -33,7 +33,9 @@ fun CheckersBoard(
     val legalMoves = remember(state) { CheckersEngine.legalActions(state) }
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
-    val selectableSquares = remember(legalMoves) { legalMoves.map { it.path.first() }.toSet() }
+    val selectableSquares = remember(legalMoves, state.turn, enabled) {
+        if (enabled && state.turn.isHuman) legalMoves.map { it.path.first() }.toSet() else emptySet()
+    }
     val reachableSquares = remember(legalMoves, selectedPath) {
         if (selectedPath.isEmpty()) emptySet() else legalMoves
             .filter { it.path.size > selectedPath.size && it.path.take(selectedPath.size) == selectedPath }
@@ -47,7 +49,7 @@ fun CheckersBoard(
         modifier = modifier,
         solved = false,
         reduceMotion = options.reduceMotion,
-        hapticsEnabled = options.hapticsEnabled,
+        hapticsEnabled = options.hapticsEnabled && enabled,
         dragPaintEnabled = false,
         drawCell = { cell, bounds ->
             drawCheckersSquare(
@@ -90,14 +92,14 @@ private fun describeSquare(state: CheckersPosition, cell: Cell): String {
     val column = cell.index % BOARD_WIDTH
     val piece = state.board[cell.index]
     val pieceLabel = when (piece) {
-        null -> stringResource(R.string.tactics_square_empty)
-        CheckersPiece.HUMAN_MAN -> stringResource(R.string.tactics_white_pawn)
-        CheckersPiece.HUMAN_KING -> stringResource(R.string.tactics_white_king)
-        CheckersPiece.COMPUTER_MAN -> stringResource(R.string.tactics_black_pawn)
-        CheckersPiece.COMPUTER_KING -> stringResource(R.string.tactics_black_king)
+        null -> stringResource(R.string.checkers_square_empty)
+        CheckersPiece.HUMAN_MAN -> stringResource(R.string.checkers_human_man)
+        CheckersPiece.HUMAN_KING -> stringResource(R.string.checkers_human_king)
+        CheckersPiece.COMPUTER_MAN -> stringResource(R.string.checkers_computer_man)
+        CheckersPiece.COMPUTER_KING -> stringResource(R.string.checkers_computer_king)
     }
     return stringResource(
-        R.string.tactics_cell_accessibility_label,
+        R.string.checkers_cell_accessibility_label,
         row + 1,
         column + 1,
         "${'a' + column}${BOARD_WIDTH - row}",

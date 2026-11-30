@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ludo_die_value_accessibility">Rolled %1$d</string>
+    <string name="ludo_token_accessibility_with_location">Player %1$d, token %2$d, %3$s, %4$s</string>
+    <string name="ludo_token_location_yard">in the yard</string>
+    <string name="ludo_token_location_track">on track square %1$d</string>
+    <string name="ludo_token_location_home_lane">on home lane space %1$d</string>
+    <string name="ludo_token_location_finished">finished</string>
+    <string name="ludo_token_movable">movable</string>
+    <string name="ludo_token_not_movable">not movable</string>
+</resources>
