@@ -24,6 +24,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | H7 | Hand-test the launch catalog | Human | — | — | — | ready |
 | H6 | Live ad units, staged rollout, weekly review | Human | — | — | H5, H7 | todo |
 | RN1 | Display renames: Number Link, Solitaire, Chess Puzzles, Towers | L | Claude (lead) | — | — | done |
+| CSF | Colour Sort hints: shortest-win search and search limit | M | Gemini | Claude | — | active |
 | **Expansion foundations** |||||||
 | F4 | Home at scale: category sections | M | Codex | Claude | — | done |
 | F1 | Card kit out of Klondike | M | Codex | Claude | — | done |
@@ -37,8 +38,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | NBB | Nuts & Bolts bank | L | Codex | Claude | NB2 | todo |
 | NBC | Nuts & Bolts intro, extra bolt, config | L | Claude | Codex | NBA, NBB, F4 | todo |
 | MI1–MI3 | Minesweeper engine | see wave lane table | | | — | MI1 done, MI2 ready |
+| MIF | Minesweeper solver: safety check, soundness test, file split | M | Gemini | Claude | MI2 | active |
 | MIA | Minesweeper board | M | Gemini | Codex | MI1 | ready |
-| MIB | Minesweeper bank | L | Codex | Claude | MI2 | todo |
+| MIB | Minesweeper bank | L | Codex | Claude | MIF | todo |
 | MIC | Minesweeper intro, continue, config | L | Claude | Codex | MIA, MIB, F4 | todo |
 | MP1–MP3 | Maze Paint engine | see wave lane table | | | — | MP1 ready |
 | MPA | Maze Paint board | M | Gemini | Codex | MP1 | todo |
@@ -216,6 +218,20 @@ Plan: 12, 13.
 ## Expansion foundations
 
 Plan 17.2. F4 must merge before the first Wave 1 xC card registers a game.
+
+### CSF — Colour Sort hints: shortest-win search and search limit
+Tier M · Build Gemini · Review Claude
+Plan: 12.2, 14 ("Hints that never finish").
+**Owns:** `engine/src/main/kotlin/com/datathecodie/witgrid/engine/coloursort/ColourSortSolver.kt`, `ColourSortEngine.kt` (`hintAction` only), `engine/src/test/kotlin/com/datathecodie/witgrid/engine/coloursort/ColourSortEngineTest.kt`.
+**Do:** `max(boundaries, spread)` is not admissible, because a won level can have one colour in several tubes. Use `boundaries` only for the shortest-win search. Tell "unsolvable" and "limit reached" apart. On a limit, use a second bounded greedy search that returns a verified winning path; `isWinnable` and hints use it too. Remove the mutable global counters; return the explored count in a result. Follow `nutsbolts/NutsBoltsSolver.kt`, but do not import from it. Do not change rules, generator, codec or bank files.
+**Done when:** A test compares the solution length with a plain breadth-first search (full legal move set) on at least 100 small seeded boards, with split-colour boards. A test covers the limit path. Same seed still gives the same levels. `./gradlew :engine:test` and `./gradlew :bankgen:run --args="validate --all"` pass with no bank change.
+
+### MIF — Minesweeper solver: safety check, soundness test, file split
+Tier M · Build Gemini · Review Claude
+Plan: 17.3 (Minesweeper), 7.3.
+**Owns:** `engine/…/minesweeper/**` and its tests.
+**Do:** (1) In `solveFromState`, `check` that a deduced safe cell is not a mine. (2) Add a test that compares `deduceVisible` at each tier with enumeration of every mine layout on small boards from `SplitMix64` seeds: each safe cell and each mine cell must hold in every consistent layout. Also cover the bounded-probe and local-cluster paths. To reach them on small boards, pass the limits as internal parameters whose defaults are the current values. (3) Split `MinesweeperSolver.kt` into small files (AGENTS.md section 6) with no behaviour change. (4) Name the pack and the attempt count in the generator error.
+**Done when:** `./gradlew :engine:test` passes. Seed 1 gives the same 10 levels in each pack as before the split (pin them in a test first).
 
 ### F4 — Home at scale: category sections
 Tier M · Build Codex · Review Claude

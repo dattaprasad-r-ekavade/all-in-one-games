@@ -737,7 +737,7 @@ Legend: 🔥 top-chart genre, ▲ popular, ● niche. Effort: S mostly reuse, M 
 
 **FreeCell.** 8 columns, 4 free cells, 4 foundations, all cards face up. Move one card (or a run up to the free-space limit). Packs by solver length and free cells needed: Easy, Medium, Hard, Expert (fewest free cells at the end). Generator: seed deal, solver must win. Almost every deal is winnable; reject the rest.
 
-**Nuts & Bolts.** Copy the Colour Sort engine as a new package (do not edit `coloursort`). Bolts hold coloured nuts; move the top run of nuts onto a bolt with the same top colour or an empty bolt. Packs: 4, 6, 8, 10 bolts; capacity 4 (Easy) to 5 (Expert). Board: vertical bolts with threaded lines and hex nuts; a nut spins up and across unless reduce-motion.
+**Nuts & Bolts.** Copy the Colour Sort engine as a new package (do not edit `coloursort`). Bolts hold coloured nuts; move the top run of nuts onto a bolt with the same top colour or an empty bolt. Win when every bolt is empty or holds one colour; a colour may be on more than one bolt (same rule as Colour Sort). Packs: 4, 6, 8, 10 bolts; capacity 4 (Easy, Medium) or 5 (Hard, Expert). Board: vertical bolts with threaded lines and hex nuts; a nut spins up and across unless reduce-motion.
 
 **Minesweeper.** No-guess: each level opens with a given safe area, and a deduction solver must clear the board with no guess. Packs: Easy 8x8 10 mines, Medium 12x12 25, Hard 16x16 45, Expert 16x24 80 [Estimate]. Actions: Reveal, Flag (long-press or mode switch, same as Nonogram Fill/Cross). Reuse the Mosaic neighbour-count code where it fits. Bank stores the seed and the opening cell.
 
