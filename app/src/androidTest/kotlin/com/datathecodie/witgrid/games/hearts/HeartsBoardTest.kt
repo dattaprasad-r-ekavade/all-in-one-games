@@ -4,8 +4,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.datathecodie.witgrid.engine.cards.Card
@@ -53,6 +55,22 @@ class HeartsBoardTest {
         composeRule.onNodeWithContentDescription("2 of clubs").performClick()
 
         composeRule.runOnIdle { assertEquals(HeartsPhase.COMPLETE, state.phase) }
+    }
+
+    @Test
+    fun passingPhaseDisplaysThePassDirectionForTheRound() {
+        var state by mutableStateOf(HeartsEngine.initialState(HeartsEngine.newMatch(21L, Pack.EASY)))
+        composeRule.setContent {
+            WitgridTheme {
+                HeartsBoard(state = state, enabled = true, suggestedAction = null, onAction = {})
+            }
+        }
+
+        composeRule.onNodeWithText("Pass 3 cards left").assertIsDisplayed()
+        composeRule.runOnIdle { state = state.copy(round = 1) }
+        composeRule.onNodeWithText("Pass 3 cards right").assertIsDisplayed()
+        composeRule.runOnIdle { state = state.copy(round = 2) }
+        composeRule.onNodeWithText("Pass 3 cards across").assertIsDisplayed()
     }
 
     private fun finalTrickFixture(): HeartsState {

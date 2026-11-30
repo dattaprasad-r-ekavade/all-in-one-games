@@ -161,4 +161,53 @@ class HeartsRulesSpecTest {
         assertFalse(HeartsRules.isPointCard(specCard("KS")))
         assertFalse(HeartsRules.isPointCard(specCard("QC")))
     }
+
+    @Test
+    fun trickZeroForbidsPointCardsWhenNonPointLegalCardsExist() {
+        val canAvoidPoints = specState(
+            hands = listOf(
+                emptyList(),
+                specHand("3D 5H QS 4S"),
+                emptyList(),
+                emptyList(),
+            ),
+            turn = 1,
+            trick = listOf(com.datathecodie.witgrid.engine.hearts.HeartsPlayedCard(0, specCard("2C"))),
+            tricksPlayed = 0,
+        )
+        assertEquals(setOf(specCard("3D"), specCard("4S")), specLegalCards(canAvoidPoints).toSet())
+
+        val onlyPointsRemain = specState(
+            hands = listOf(
+                emptyList(),
+                specHand("5H QS AH"),
+                emptyList(),
+                emptyList(),
+            ),
+            turn = 1,
+            trick = listOf(com.datathecodie.witgrid.engine.hearts.HeartsPlayedCard(0, specCard("2C"))),
+            tricksPlayed = 0,
+        )
+        assertEquals(specHand("5H QS AH").toSet(), specLegalCards(onlyPointsRemain).toSet())
+    }
+
+    @Test
+    fun fourthRoundSkipsPassingAndBeginsWithTwoOfClubs() {
+        var state = specState(
+            phase = HeartsPhase.PLAYING,
+            hands = listOf(
+                listOf(specCard("2C")),
+                listOf(specCard("3C")),
+                listOf(specCard("4C")),
+                listOf(specCard("5C")),
+            ),
+            tricksPlayed = 12,
+            round = 2,
+        )
+        repeat(4) { state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first()) }
+
+        assertEquals(3, state.round)
+        assertEquals(HeartsPhase.PLAYING, state.phase)
+        assertEquals(listOf(HeartsAction.Play(specCard("2C"))), HeartsEngine.legalActions(state))
+    }
 }

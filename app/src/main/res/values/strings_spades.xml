@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spades_score_line">You %1$d (%2$d) · Opp %3$d (%4$d) · Goal %5$d</string>
+    <string name="spades_score_line_accessibility">Your team %1$d points and %2$d bags, opponents %3$d points and %4$d bags, match to %5$d</string>
+    <string name="spades_hand_number">Hand %1$d</string>
+    <string name="spades_bid_prompt">Choose your bid</string>
+</resources>

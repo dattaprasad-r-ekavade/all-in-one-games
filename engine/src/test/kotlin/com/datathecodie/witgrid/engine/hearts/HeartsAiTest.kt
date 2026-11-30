@@ -91,7 +91,119 @@ class HeartsAiTest {
 
         assertEquals(MatchOutcome.WIN, HeartsAi.outcomeFor(win, MatchPlayer(0, true)))
         assertEquals(MatchOutcome.LOSS, HeartsAi.outcomeFor(win, MatchPlayer(1, false)))
-        assertEquals(MatchOutcome.DRAW, HeartsAi.outcomeFor(draw, MatchPlayer(3, false)))
+        assertEquals(MatchOutcome.DRAW, HeartsAi.outcomeFor(draw, MatchPlayer(0, true)))
+        assertEquals(MatchOutcome.DRAW, HeartsAi.outcomeFor(draw, MatchPlayer(1, false)))
+        assertEquals(MatchOutcome.LOSS, HeartsAi.outcomeFor(draw, MatchPlayer(3, false)))
+
+        val opponentTie = completed(match, listOf(90, 80, 80, 114))
+        assertEquals(MatchOutcome.LOSS, HeartsAi.outcomeFor(opponentTie, MatchPlayer(0, true)))
+        assertEquals(MatchOutcome.DRAW, HeartsAi.outcomeFor(opponentTie, MatchPlayer(1, false)))
+        assertEquals(MatchOutcome.DRAW, HeartsAi.outcomeFor(opponentTie, MatchPlayer(2, false)))
+        assertEquals(MatchOutcome.LOSS, HeartsAi.outcomeFor(opponentTie, MatchPlayer(3, false)))
+    }
+
+    @Test
+    fun swappingHiddenHandsAndOtherSeatsPrivatePassesDoesNotLeakIntoSearchOrHints() {
+        val opening = HeartsEngine.initialState(HeartsEngine.newMatch(104, Pack.HARD))
+        val swappedOpening = opening.copy(
+            hands = listOf(opening.hands[0], opening.hands[2], opening.hands[1], opening.hands[3]),
+        )
+        val human = MatchPlayer(0, true)
+
+        assertEquals(
+            HeartsAi.determinise(opening, human, SplitMix64(99)),
+            HeartsAi.determinise(swappedOpening, human, SplitMix64(99)),
+        )
+        assertEquals(HeartsEngine.hintAction(opening), HeartsEngine.hintAction(swappedOpening))
+        assertEquals(
+            HeartsEngine.computerAction(opening, Pack.HARD),
+            HeartsEngine.computerAction(swappedOpening, Pack.HARD),
+        )
+
+        val afterHumanPass = HeartsEngine.applyAction(opening, HeartsEngine.legalActions(opening).first())
+        val afterSeatOnePass = HeartsEngine.applyAction(
+            afterHumanPass,
+            HeartsEngine.legalActions(afterHumanPass).first(),
+        )
+        val altPassState = afterSeatOnePass.copy(
+            hands = listOf(
+                afterSeatOnePass.hands[1],
+                afterSeatOnePass.hands[0],
+                afterSeatOnePass.hands[2],
+                afterSeatOnePass.hands[3],
+            ),
+            passSelections = listOf(
+                afterSeatOnePass.hands[1].drop(2).take(HeartsRules.PASS_COUNT),
+                afterSeatOnePass.hands[0].drop(4).take(HeartsRules.PASS_COUNT),
+                null,
+                null,
+            ),
+        )
+        val seatTwo = MatchPlayer(2, false)
+        assertEquals(
+            HeartsAi.determinise(afterSeatOnePass, seatTwo, SplitMix64(123)),
+            HeartsAi.determinise(altPassState, seatTwo, SplitMix64(123)),
+        )
+        assertEquals(
+            HeartsEngine.computerAction(afterSeatOnePass, Pack.EXPERT),
+            HeartsEngine.computerAction(altPassState, Pack.EXPERT),
+        )
+
+        var playing = opening
+        while (playing.phase == HeartsPhase.PASSING) {
+            playing = HeartsEngine.applyAction(playing, HeartsEngine.legalActions(playing).first())
+        }
+        val firstPlay = HeartsEngine.applyAction(playing, HeartsEngine.legalActions(playing).single())
+        val actor = firstPlay.turn
+        val otherSeats = (0 until HeartsRules.PLAYER_COUNT).filter { it != actor }
+        val equalSizeSeats = otherSeats.filter { candidate ->
+            otherSeats.any { other -> other != candidate && firstPlay.hands[other].size == firstPlay.hands[candidate].size }
+        }
+        val swapA = equalSizeSeats[0]
+        val swapB = equalSizeSeats.first { it != swapA && firstPlay.hands[it].size == firstPlay.hands[swapA].size }
+        val swappedPlayHands = firstPlay.hands.toMutableList().also { list ->
+            val tmp = list[swapA]
+            list[swapA] = list[swapB]
+            list[swapB] = tmp
+        }
+        val swappedPlay = firstPlay.copy(hands = swappedPlayHands)
+        assertEquals(
+            HeartsEngine.computerAction(firstPlay, Pack.HARD),
+            HeartsEngine.computerAction(swappedPlay, Pack.HARD),
+        )
+    }
+
+    @Test
+    fun lateHandPlayoutStopsAtHandBoundaryWithoutInspectingNextDeal() {
+        val state = HeartsState(
+            match = HeartsMatch(55L, Pack.EXPERT),
+            hands = listOf(
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                listOf(Card(5, Suit.CLUBS)),
+            ),
+            scores = listOf(12, 18, 25, 30),
+            roundStartScores = listOf(0, 0, 0, 0),
+            phase = HeartsPhase.PLAYING,
+            round = 0,
+            turn = 3,
+            passSelections = List(HeartsRules.PLAYER_COUNT) { null },
+            trick = listOf(
+                HeartsPlayedCard(0, Card(2, Suit.CLUBS)),
+                HeartsPlayedCard(1, Card(3, Suit.CLUBS)),
+                HeartsPlayedCard(2, Card(4, Suit.CLUBS)),
+            ),
+            tricksPlayed = 12,
+            heartsBroken = true,
+        )
+
+        val boundary = HeartsAi.applyPlayoutAction(state, HeartsAction.Play(Card(5, Suit.CLUBS)), SplitMix64(1L))
+
+        assertEquals(1, boundary.round)
+        assertTrue(boundary.hands.all { it.isEmpty() })
+        assertEquals(listOf(12, 18, 25, 30), boundary.scores)
+        assertEquals(6, HeartsAi.estimate(boundary, MatchPlayer(0, true)))
     }
 
     @Test

@@ -77,28 +77,71 @@ object HeartsStateCodec {
         trick: List<HeartsPlayedCard>,
         tricksPlayed: Int,
     ) {
-        require(hands.flatten().size + trick.size == 52 - tricksPlayed * HeartsRules.PLAYER_COUNT) {
-            "Card count does not match the trick number"
-        }
         val visibleCards = hands.flatten() + trick.map { it.card }
         require(visibleCards.distinctBy { it.suit to it.rank }.size == visibleCards.size) {
             "A card appears more than once"
         }
-        if (phase == HeartsPhase.PASSING) {
-            require(round % 4 != 3) { "A no-pass round cannot be in the passing phase" }
-            selections.forEachIndexed { seat, cards ->
-                if (cards != null) {
-                    require(cards.size == HeartsRules.PASS_COUNT && cards.distinct().size == cards.size)
-                    require(cards.all { it in hands[seat] })
+        require(trick.map { it.playerId }.distinct().size == trick.size) {
+            "A seat appears more than once in the current trick"
+        }
+        when (phase) {
+            HeartsPhase.PASSING -> {
+                require(round % 4 != 3) { "A no-pass round cannot be in the passing phase" }
+                require(trick.isEmpty() && tricksPlayed == 0) {
+                    "Passing phase cannot have played tricks"
+                }
+                require(hands.all { it.size == HeartsRules.CARDS_PER_HAND }) {
+                    "Each hand must hold ${HeartsRules.CARDS_PER_HAND} cards during passing"
+                }
+                require(selections[turn] == null) {
+                    "Acting seat cannot already have passed"
+                }
+                selections.forEachIndexed { seat, cards ->
+                    if (cards != null) {
+                        require(cards.size == HeartsRules.PASS_COUNT && cards.distinct().size == cards.size) {
+                            "Invalid pass selection size for seat $seat"
+                        }
+                        require(cards.all { it in hands[seat] }) {
+                            "Pass selection contains card not in seat $seat's hand"
+                        }
+                    }
                 }
             }
-            require(trick.isEmpty() && tricksPlayed == 0)
-        } else {
-            require(selections.all { it == null }) { "Pass selections remain outside the passing phase" }
-        }
-        if (phase == HeartsPhase.COMPLETE) require(tricksPlayed == HeartsRules.CARDS_PER_HAND)
-        if (phase == HeartsPhase.PLAYING && trick.isNotEmpty()) {
-            require(trick.last().playerId == (turn + HeartsRules.PLAYER_COUNT - 1) % HeartsRules.PLAYER_COUNT)
+            HeartsPhase.PLAYING -> {
+                require(tricksPlayed < HeartsRules.CARDS_PER_HAND) {
+                    "Live play cannot have ${HeartsRules.CARDS_PER_HAND} completed tricks"
+                }
+                require(selections.all { it == null }) {
+                    "Pass selections remain outside the passing phase"
+                }
+                for (seat in 0 until HeartsRules.PLAYER_COUNT) {
+                    val playedInTrick = if (trick.any { it.playerId == seat }) 1 else 0
+                    val expectedSize = HeartsRules.CARDS_PER_HAND - tricksPlayed - playedInTrick
+                    require(hands[seat].size == expectedSize) {
+                        "Seat $seat hand size ${hands[seat].size} does not match expected $expectedSize"
+                    }
+                }
+                if (trick.isNotEmpty()) {
+                    val lead = trick.first().playerId
+                    require(trick.indices.all { index ->
+                        trick[index].playerId == (lead + index) % HeartsRules.PLAYER_COUNT
+                    }) { "Current trick seat order is invalid" }
+                    require(turn == (trick.last().playerId + 1) % HeartsRules.PLAYER_COUNT) {
+                        "Turn does not follow the last play in the trick"
+                    }
+                }
+            }
+            HeartsPhase.COMPLETE -> {
+                require(tricksPlayed == HeartsRules.CARDS_PER_HAND) {
+                    "Completed match must have ${HeartsRules.CARDS_PER_HAND} tricks played"
+                }
+                require(trick.isEmpty() && hands.all { it.isEmpty() }) {
+                    "Completed match must have empty hands and trick"
+                }
+                require(selections.all { it == null }) {
+                    "Pass selections remain outside the passing phase"
+                }
+            }
         }
     }
 

@@ -4,6 +4,8 @@ import com.datathecodie.witgrid.engine.cards.Card
 import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.VersionedStateCodec
+import java.io.DataOutputStream
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -100,10 +102,12 @@ class HeartsEngineTest {
         val match = HeartsMatch(1, Pack.EXPERT)
         val humanWin = completed(match, listOf(20, 35, 45, 51))
         val humanLoss = completed(match, listOf(40, 20, 35, 51))
+        val opponentTieLoss = completed(match, listOf(90, 80, 80, 114))
         val draw = completed(match, listOf(20, 20, 35, 51))
 
         assertEquals(MatchOutcome.WIN, HeartsEngine.outcome(humanWin))
         assertEquals(MatchOutcome.LOSS, HeartsEngine.outcome(humanLoss))
+        assertEquals(MatchOutcome.LOSS, HeartsEngine.outcome(opponentTieLoss))
         assertEquals(MatchOutcome.DRAW, HeartsEngine.outcome(draw))
         assertNull(HeartsEngine.sideToMove(humanWin))
         assertNull(HeartsEngine.computerAction(humanWin, Pack.EXPERT))
@@ -113,6 +117,76 @@ class HeartsEngineTest {
         assertThrows(IllegalArgumentException::class.java) {
             HeartsEngine.decodeState(encoded.copyOf(encoded.size - 1))
         }
+    }
+
+    @Test
+    fun codecRejectsInvalidPhasesAndMismatchedPerSeatHandSizes() {
+        val start = HeartsEngine.initialState(HeartsEngine.newMatch(9L, Pack.EASY))
+
+        val liveAtTrickThirteen = encodeCustomState(
+            seed = start.match.seed,
+            hands = List(HeartsRules.PLAYER_COUNT) { emptyList() },
+            phase = HeartsPhase.PLAYING,
+            tricksPlayed = HeartsRules.CARDS_PER_HAND,
+        )
+        assertThrows(IllegalArgumentException::class.java) { HeartsEngine.decodeState(liveAtTrickThirteen) }
+
+        val unevenPlayingHands = encodeCustomState(
+            seed = start.match.seed,
+            hands = listOf(
+                start.hands[0].drop(1),
+                start.hands[1] + start.hands[0].first(),
+                start.hands[2],
+                start.hands[3],
+            ),
+            phase = HeartsPhase.PLAYING,
+            tricksPlayed = 0,
+        )
+        assertThrows(IllegalArgumentException::class.java) { HeartsEngine.decodeState(unevenPlayingHands) }
+
+        val unevenPassingHands = encodeCustomState(
+            seed = start.match.seed,
+            hands = listOf(
+                start.hands[0].drop(1),
+                start.hands[1] + start.hands[0].first(),
+                start.hands[2],
+                start.hands[3],
+            ),
+            phase = HeartsPhase.PASSING,
+            tricksPlayed = 0,
+        )
+        assertThrows(IllegalArgumentException::class.java) { HeartsEngine.decodeState(unevenPassingHands) }
+    }
+
+    private fun encodeCustomState(
+        seed: Long,
+        hands: List<List<Card>>,
+        phase: HeartsPhase,
+        tricksPlayed: Int,
+    ): ByteArray = VersionedStateCodec.encode(0x57485453) { output: DataOutputStream ->
+        output.writeLong(seed)
+        output.writeByte(Pack.EASY.ordinal)
+        output.writeInt(hands.size)
+        hands.forEach { hand ->
+            output.writeInt(hand.size)
+            hand.forEach { card ->
+                output.writeByte(card.rank)
+                output.writeByte(card.suit.ordinal)
+                output.writeBoolean(card.faceUp)
+            }
+        }
+        output.writeInt(HeartsRules.PLAYER_COUNT)
+        repeat(HeartsRules.PLAYER_COUNT) { output.writeInt(0) }
+        output.writeInt(HeartsRules.PLAYER_COUNT)
+        repeat(HeartsRules.PLAYER_COUNT) { output.writeInt(0) }
+        output.writeByte(phase.ordinal)
+        output.writeInt(0)
+        output.writeInt(0)
+        output.writeInt(HeartsRules.PLAYER_COUNT)
+        repeat(HeartsRules.PLAYER_COUNT) { output.writeBoolean(false) }
+        output.writeInt(0)
+        output.writeInt(tricksPlayed)
+        output.writeBoolean(false)
     }
 
     private fun completed(match: HeartsMatch, scores: List<Int>) = HeartsState(

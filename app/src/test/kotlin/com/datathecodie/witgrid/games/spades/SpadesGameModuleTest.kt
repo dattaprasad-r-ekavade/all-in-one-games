@@ -6,25 +6,32 @@ import com.datathecodie.witgrid.engine.spades.SpadesAction
 import com.datathecodie.witgrid.engine.spades.SpadesEngine
 import com.datathecodie.witgrid.engine.spades.SpadesRules
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class SpadesGameModuleTest {
     @Test
-    fun boardInputOffersLegalBidsAndCards() {
+    fun boardInputOffersLegalBidsAndKeepsHandAvailableDuringBidding() {
         val match = SpadesEngine.newMatch(seed = 714L, strength = Pack.EASY)
         val initial = SpadesEngine.initialState(match)
 
+        assertTrue(SpadesBoardInput.isBiddingPhase(initial))
+        assertEquals(13, SpadesBoardInput.displayedHand(initial).size)
         assertEquals(14, SpadesBoardInput.bidActions(initial).size)
         assertNotNull(SpadesBoardInput.actionForBid(initial, 0))
 
         val afterHumanBid = SpadesEngine.applyAction(initial, SpadesAction.Bid(0))
+        assertTrue(SpadesBoardInput.isBiddingPhase(afterHumanBid))
+        assertEquals(13, SpadesBoardInput.displayedHand(afterHumanBid).size)
         assertTrue(SpadesBoardInput.playableCards(afterHumanBid).isEmpty())
+
         var state = afterHumanBid
         while (state.bids.any { it == null }) {
             state = SpadesEngine.applyAction(state, SpadesEngine.legalActions(state).first())
         }
+        assertFalse(SpadesBoardInput.isBiddingPhase(state))
         val humanTurn = state.copy(turn = SpadesRules.HUMAN_SEAT, leader = SpadesRules.HUMAN_SEAT)
         val legalCards = SpadesBoardInput.playableCards(humanTurn)
         assertTrue(legalCards.isNotEmpty())
@@ -32,18 +39,20 @@ class SpadesGameModuleTest {
     }
 
     @Test
-    fun fixedLegalActionFixtureCompletesAHand() {
+    fun fixedLegalActionFixtureCompletesAMatch() {
         var state = SpadesEngine.initialState(SpadesEngine.newMatch(seed = 92L, strength = Pack.EASY))
         var actionsApplied = 0
 
         while (SpadesEngine.outcome(state) == MatchOutcome.ONGOING) {
+            check(actionsApplied < 1_000) { "Match did not end within 1000 actions" }
             val action = SpadesEngine.legalActions(state).first()
             state = SpadesEngine.applyAction(state, action)
             actionsApplied++
         }
 
         assertEquals(SpadesRules.TRICKS_PER_HAND, state.completedTricks)
-        assertEquals(56, actionsApplied)
+        assertTrue(SpadesRules.isMatchOver(state.teamScores))
+        assertTrue(actionsApplied >= 56 && actionsApplied % 56 == 0)
         assertTrue(SpadesEngine.legalActions(state).isEmpty())
     }
 }

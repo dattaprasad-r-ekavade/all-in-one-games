@@ -1,14 +1,17 @@
 package com.datathecodie.witgrid.engine.spades.spec
 
+import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.spades.SpadesAction
 import com.datathecodie.witgrid.engine.spades.SpadesEngine
+import com.datathecodie.witgrid.engine.spades.SpadesRules
 import com.datathecodie.witgrid.engine.spades.SpadesState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -40,7 +43,7 @@ class SpadesComputerAndCodecSpecTest {
             val computerSeatsThatActed = mutableSetOf<Int>()
             var steps = 0
             while (SpadesEngine.sideToMove(state) != null) {
-                assertTrue(steps++ < 80, "A hand must end within 4 bids and 52 plays")
+                assertTrue(steps++ < 1_000, "A match must finish within 1,000 actions")
                 val seat = requireNotNull(SpadesEngine.sideToMove(state))
                 val legal = SpadesEngine.legalActions(state)
                 val action: SpadesAction = if (seat.isHuman) {
@@ -55,6 +58,7 @@ class SpadesComputerAndCodecSpecTest {
             }
             assertEquals(setOf(1, 2, 3), computerSeatsThatActed)
             assertEquals(13, state.completedTricks)
+            assertTrue(SpadesRules.isMatchOver(state.teamScores))
             assertNotEquals(MatchOutcome.ONGOING, SpadesEngine.outcome(state))
             assertTrue(SpadesEngine.legalActions(state).isEmpty())
         }
@@ -104,5 +108,51 @@ class SpadesComputerAndCodecSpecTest {
         assertEquals(state.currentTrick, restored.currentTrick)
         assertEquals(bytes.toList(), SpadesEngine.encodeState(restored).toList())
         assertEquals(state.hands.map { it.size }, restored.hands.map { it.size })
+
+        assertThrows(IllegalArgumentException::class.java) {
+            SpadesEngine.decodeState(bytes.copyOf(bytes.size - 1))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            SpadesEngine.decodeState(bytes.copyOf().apply { this[4] = 1 })
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            SpadesEngine.encodeState(
+                opening.copy(
+                    hands = listOf(
+                        opening.hands[0].map { it.withFaceUp(false) },
+                        opening.hands[1],
+                        opening.hands[2],
+                        opening.hands[3],
+                    ),
+                ),
+            ).let(SpadesEngine::decodeState)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            SpadesEngine.encodeState(
+                opening.copy(
+                    hands = listOf(
+                        opening.hands[0].drop(1) + opening.hands[1].first(),
+                        opening.hands[1],
+                        opening.hands[2],
+                        opening.hands[3],
+                    ),
+                ),
+            ).let(SpadesEngine::decodeState)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            SpadesEngine.encodeState(
+                opening.copy(
+                    hands = listOf(
+                        opening.hands[0].drop(2),
+                        opening.hands[1],
+                        opening.hands[2].drop(1),
+                        opening.hands[3].drop(1),
+                    ),
+                    bids = listOf(2, 3, 4, 4),
+                    tricksWon = listOf(1, 0, 0, 0),
+                    completedTricks = 1,
+                ),
+            ).let(SpadesEngine::decodeState)
+        }
     }
 }

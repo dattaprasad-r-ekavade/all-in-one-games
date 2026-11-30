@@ -12,7 +12,9 @@ import com.datathecodie.witgrid.engine.hearts.HeartsRules.cardOrder
 
 object HeartsEngine : MatchEngine<HeartsMatch, HeartsState, HeartsAction> {
     override val id: String = "hearts"
-    private val seats = (0 until HeartsRules.PLAYER_COUNT).map { MatchPlayer(it, it == 0) }
+    private val seats = (0 until HeartsRules.PLAYER_COUNT).map {
+        MatchPlayer(it, it == HeartsRules.HUMAN_SEAT)
+    }
 
     override fun newMatch(seed: Long, strength: Pack): HeartsMatch = HeartsMatch(seed, strength)
 
@@ -40,16 +42,8 @@ object HeartsEngine : MatchEngine<HeartsMatch, HeartsState, HeartsAction> {
         }
     }
 
-    override fun outcome(state: HeartsState): MatchOutcome {
-        if (state.phase != HeartsPhase.COMPLETE) return MatchOutcome.ONGOING
-        val lowest = state.scores.minOrNull() ?: return MatchOutcome.DRAW
-        val winners = state.scores.indices.filter { state.scores[it] == lowest }
-        return when {
-            winners.size != 1 -> MatchOutcome.DRAW
-            winners.single() == 0 -> MatchOutcome.WIN
-            else -> MatchOutcome.LOSS
-        }
-    }
+    override fun outcome(state: HeartsState): MatchOutcome =
+        HeartsRules.outcomeFor(state, HeartsRules.HUMAN_SEAT)
 
     /** x1 keeps a deterministic legal fallback; x2 replaces it with the seeded Monte Carlo AI. */
     override fun computerAction(state: HeartsState, strength: Pack): HeartsAction? {

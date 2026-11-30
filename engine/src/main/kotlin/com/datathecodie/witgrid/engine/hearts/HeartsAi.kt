@@ -33,6 +33,7 @@ internal object HeartsAi {
         terminalOutcome = ::outcomeFor,
         stepCap = { state, _ -> minOf(PLAYOUT_STEP_CAP, remainingRoundActions(state)) },
         estimate = ::estimate,
+        applyAction = ::applyPlayoutAction,
     )
 
     /** Uses a reproducible seed derived from the match and the acting seat's observed position. */
@@ -41,59 +42,56 @@ internal object HeartsAi {
         return search.chooseAction(state, AiStrength.forPack(strength), actionSeed(state, player.id))
     }
 
+    internal fun applyPlayoutAction(state: HeartsState, action: HeartsAction, rng: SplitMix64): HeartsState {
+        val next = HeartsEngine.applyAction(state, action)
+        // Stop at the nonterminal hand boundary so rollouts never inspect undealt next-round hands.
+        if (next.phase != HeartsPhase.COMPLETE && next.round > state.round) {
+            return next.copy(
+                hands = List(HeartsRules.PLAYER_COUNT) { emptyList() },
+                passSelections = List(HeartsRules.PLAYER_COUNT) { null },
+                trick = emptyList(),
+                tricksPlayed = HeartsRules.CARDS_PER_HAND,
+            )
+        }
+        return next
+    }
+
     internal fun determinise(state: HeartsState, player: MatchPlayer, rng: SplitMix64): HeartsState {
         require(player.id in state.hands.indices)
         val actorHand = state.hands[player.id]
         val hiddenCards = state.hands.indices
             .filter { it != player.id }
             .flatMap { state.hands[it] }
+            .sortedWith(cardOrder)
             .toMutableList()
-        val hiddenHumanPass = state.phase == HeartsPhase.PASSING && player.id != 0 &&
-            state.passSelections[0] != null
-        val reservedPasses = List(HeartsRules.PLAYER_COUNT) { seat ->
-            if (state.phase == HeartsPhase.PASSING && seat != player.id && !(seat == 0 && hiddenHumanPass)) {
-                state.passSelections[seat].orEmpty()
-            } else {
-                emptyList()
-            }
-        }
-        reservedPasses.forEachIndexed { seat, cards ->
-            cards.forEach { card -> check(hiddenCards.remove(card)) { "A selected card is not in seat $seat's hand" } }
-        }
         shuffle(hiddenCards, rng)
 
         val hands = state.hands.toMutableList()
         var nextCard = 0
         for (seat in state.hands.indices) {
             if (seat == player.id) continue
-            val reserved = reservedPasses[seat]
-            val unknownCount = state.hands[seat].size - reserved.size
-            val sampled = hiddenCards.subList(nextCard, nextCard + unknownCount)
-            hands[seat] = (reserved + sampled).sortedWith(cardOrder)
+            val unknownCount = state.hands[seat].size
+            hands[seat] = hiddenCards.subList(nextCard, nextCard + unknownCount).sortedWith(cardOrder)
             nextCard += unknownCount
         }
         check(nextCard == hiddenCards.size)
         hands[player.id] = actorHand
+
         val passSelections = state.passSelections.toMutableList()
-        if (hiddenHumanPass) {
-            val humanCards = hands[0].toMutableList()
-            shuffle(humanCards, rng)
-            val humanSelection = humanCards.take(HeartsRules.PASS_COUNT).sortedWith(cardOrder)
-            passSelections[0] = humanSelection
+        if (state.phase == HeartsPhase.PASSING) {
+            for (seat in state.hands.indices) {
+                if (seat != player.id && passSelections[seat] != null) {
+                    val seatCards = hands[seat].toMutableList()
+                    shuffle(seatCards, rng)
+                    passSelections[seat] = seatCards.take(HeartsRules.PASS_COUNT).sortedWith(cardOrder)
+                }
+            }
         }
         return state.copy(hands = hands, passSelections = passSelections)
     }
 
-    internal fun outcomeFor(state: HeartsState, player: MatchPlayer): MatchOutcome {
-        if (state.phase != HeartsPhase.COMPLETE) return MatchOutcome.ONGOING
-        val lowestScore = state.scores.minOrNull() ?: return MatchOutcome.DRAW
-        val winners = state.scores.indices.filter { state.scores[it] == lowestScore }
-        return when {
-            winners.size != 1 -> MatchOutcome.DRAW
-            winners.single() == player.id -> MatchOutcome.WIN
-            else -> MatchOutcome.LOSS
-        }
-    }
+    internal fun outcomeFor(state: HeartsState, player: MatchPlayer): MatchOutcome =
+        HeartsRules.outcomeFor(state, player.id)
 
     internal fun estimate(state: HeartsState, player: MatchPlayer): Int {
         val burdens = state.scores.indices.map { seat ->

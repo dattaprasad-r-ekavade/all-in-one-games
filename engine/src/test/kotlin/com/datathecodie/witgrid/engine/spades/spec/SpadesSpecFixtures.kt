@@ -29,6 +29,9 @@ internal fun playState(
     teamScores: List<Int> = listOf(0, 0),
     spadesBroken: Boolean = false,
     bids: List<Int?> = listOf(1, 1, 1, 1),
+    teamBags: List<Int> = listOf(0, 0),
+    handNumber: Int = 0,
+    voidSuits: List<Set<Suit>> = List(4) { emptySet() },
 ): SpadesState = SpadesState(
     match = SpadesMatch(seed = 1L, strength = Pack.EASY),
     hands = hands,
@@ -40,4 +43,7 @@ internal fun playState(
     completedTricks = completedTricks,
     teamScores = teamScores,
     spadesBroken = spadesBroken,
+    teamBags = teamBags,
+    handNumber = handNumber,
+    voidSuits = voidSuits,
 )

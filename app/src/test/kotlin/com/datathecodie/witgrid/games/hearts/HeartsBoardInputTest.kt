@@ -84,4 +84,13 @@ class HeartsBoardInputTest {
         assertEquals(HeartsAction.Pass(listOf(hand[0], hand[1], hand[2])), passAction)
         assertTrue(passAction in HeartsRules.legalActions(state))
     }
+
+    @Test
+    fun passDirectionRotatesLeftRightAcrossHoldAcrossRounds() {
+        assertEquals(HeartsPassDirection.LEFT, HeartsBoardInput.passDirection(0))
+        assertEquals(HeartsPassDirection.RIGHT, HeartsBoardInput.passDirection(1))
+        assertEquals(HeartsPassDirection.ACROSS, HeartsBoardInput.passDirection(2))
+        assertEquals(HeartsPassDirection.HOLD, HeartsBoardInput.passDirection(3))
+        assertEquals(HeartsPassDirection.LEFT, HeartsBoardInput.passDirection(4))
+    }
 }

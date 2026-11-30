@@ -5,6 +5,7 @@ import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.spades.SpadesAction
 import com.datathecodie.witgrid.engine.spades.SpadesEngine
+import com.datathecodie.witgrid.engine.spades.SpadesRules
 import com.datathecodie.witgrid.engine.spades.SpadesState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -15,20 +16,16 @@ import org.junit.jupiter.api.Test
 /**
  * Seats 0 and 2 are one partnership (the human and the seat opposite); seats 1 and 3 are the other.
  *
- * Plan 17.4 says only "Partners and bidding; 3 computer players". It names no target score, no bags
- * and no nil rule, so the scoring tests below use standard partnership Spades: a made contract scores
- * 10 per bid trick plus 1 per overtrick, and a set scores minus 10 per bid trick. The owner must
- * confirm these numbers, and must add the target score and bag rules, before the card is closed.
- * The match in this engine is one hand, so "match end" here means the hand is finished.
+ * Plan 17.4 specifies a match to 200 points with bags: made contracts score 10 per bid trick plus
+ * 1 per overtrick (1 bag each), sets score -10 per bid trick, 10 accumulated bags penalise -100,
+ * Nil tricks do not count toward the partner's contract and count as bags with -100 for a failed
+ * nil (+100 made), a team at -200 or below loses, and a tie at the target plays another hand.
  */
 class SpadesScoringSpecTest {
     @Test
-    fun humanPartnershipScoresMadeContractWithOvertrickAndWinsTheHand() {
-        // Bids: seat0 5, seat1 3, seat2 4, seat3 1. Human side (seats 0 and 2) bid 9; the other side bid 4.
-        // Tricks before the last: seat0 5, seat1 2, seat2 4, seat3 1 (12 total). Seat 0 takes the last trick.
-        // Human side takes 6 + 4 = 10 tricks: made 9, one overtrick, score 9 * 10 + 1 = 91.
-        // Other side takes 2 + 1 = 3 tricks against a bid of 4: set, score -40. Human side wins.
-        // The human partner (seat 2) must count toward the human side, or the contract is set.
+    fun firstHandBelowTargetCarriesScoresAndBagsIntoNextSeededDeal() {
+        // Bids: seat0 5, seat1 3, seat2 4, seat3 1. Human side bid 9, takes 10 (91 pts, 1 bag).
+        // Opponent side bid 4, takes 3 (-40 pts, 0 bags). Below 200, so hand 1 is dealt.
         val state = playState(
             hands = listOf(
                 listOf(card(13, Suit.HEARTS)),
@@ -41,9 +38,35 @@ class SpadesScoringSpecTest {
             tricksWon = listOf(5, 2, 4, 1),
             bids = listOf(5, 3, 4, 1),
         )
+        val nextHand = lastTrick(state)
+        assertEquals(listOf(91, -40), nextHand.teamScores)
+        assertEquals(listOf(1, 0), nextHand.teamBags)
+        assertEquals(1, nextHand.handNumber)
+        assertEquals(0, nextHand.completedTricks)
+        assertTrue(nextHand.hands.all { it.size == 13 })
+        assertTrue(nextHand.bids.all { it == null })
+        assertEquals(MatchOutcome.ONGOING, SpadesEngine.outcome(nextHand))
+    }
+
+    @Test
+    fun humanPartnershipWinsMatchWhenReachingTwoHundredPoints() {
+        val state = playState(
+            hands = listOf(
+                listOf(card(13, Suit.HEARTS)),
+                listOf(card(2, Suit.HEARTS)),
+                listOf(card(3, Suit.HEARTS)),
+                listOf(card(4, Suit.HEARTS)),
+            ),
+            leader = 0,
+            completedTricks = 12,
+            tricksWon = listOf(5, 2, 4, 1),
+            bids = listOf(5, 3, 4, 1),
+            teamScores = listOf(150, 20),
+        )
         val finished = lastTrick(state)
         assertEquals(listOf(6, 2, 4, 1), finished.tricksWon)
-        assertEquals(listOf(91, -40), finished.teamScores)
+        assertEquals(listOf(241, -20), finished.teamScores)
+        assertEquals(listOf(1, 0), finished.teamBags)
         assertEquals(MatchOutcome.WIN, SpadesEngine.outcome(finished))
         assertTrue(SpadesEngine.legalActions(finished).isEmpty())
         assertNull(SpadesEngine.sideToMove(finished))
@@ -51,9 +74,7 @@ class SpadesScoringSpecTest {
     }
 
     @Test
-    fun humanPartnershipIsSetWhenItTakesFewerTricksThanItBid() {
-        // Same bids as above. Human side takes 2 + 2 = 4 tricks against 9 bid: set, -90.
-        // Other side takes 6 + 3 = 9 tricks against 4 bid: made, 4 * 10 + 5 overtricks = 45. Human side loses.
+    fun humanPartnershipLosesWhenSetToMinusTwoHundredOrBelow() {
         val state = playState(
             hands = listOf(
                 listOf(card(4, Suit.HEARTS)),
@@ -66,13 +87,71 @@ class SpadesScoringSpecTest {
             completedTricks = 12,
             tricksWon = listOf(2, 5, 2, 3),
             bids = listOf(5, 3, 4, 1),
+            teamScores = listOf(-120, 50),
         )
         val finished = lastTrick(state)
         assertEquals(listOf(2, 6, 2, 3), finished.tricksWon)
-        assertEquals(listOf(-90, 45), finished.teamScores)
+        assertEquals(listOf(-210, 95), finished.teamScores)
         assertEquals(MatchOutcome.LOSS, SpadesEngine.outcome(finished))
         assertTrue(SpadesEngine.legalActions(finished).isEmpty())
         assertNull(SpadesEngine.sideToMove(finished))
+    }
+
+    @Test
+    fun tieAtTwoHundredOrHigherPlaysOneMoreHandAndHigherScoreWinsOtherwise() {
+        val tieState = playState(
+            hands = listOf(
+                listOf(card(13, Suit.HEARTS)),
+                listOf(card(2, Suit.HEARTS)),
+                listOf(card(3, Suit.HEARTS)),
+                listOf(card(4, Suit.HEARTS)),
+            ),
+            leader = 0,
+            completedTricks = 12,
+            tricksWon = listOf(5, 2, 4, 1),
+            bids = listOf(5, 3, 4, 1),
+            teamScores = listOf(109, 240),
+        )
+        val afterTie = lastTrick(tieState)
+        assertEquals(listOf(200, 200), afterTie.teamScores)
+        assertEquals(1, afterTie.handNumber)
+        assertEquals(MatchOutcome.ONGOING, SpadesEngine.outcome(afterTie))
+
+        val bothOverTwoHundred = tieState.copy(teamScores = listOf(120, 260))
+        val afterBothOver = lastTrick(bothOverTwoHundred)
+        assertEquals(listOf(211, 220), afterBothOver.teamScores)
+        assertEquals(MatchOutcome.LOSS, SpadesEngine.outcome(afterBothOver))
+    }
+
+    @Test
+    fun tenAccumulatedBagsPenaliseOneHundredPoints() {
+        val state = playState(
+            hands = listOf(
+                listOf(card(13, Suit.HEARTS)),
+                listOf(card(2, Suit.HEARTS)),
+                listOf(card(3, Suit.HEARTS)),
+                listOf(card(4, Suit.HEARTS)),
+            ),
+            leader = 0,
+            completedTricks = 12,
+            tricksWon = listOf(5, 2, 4, 1),
+            bids = listOf(5, 3, 4, 1),
+            teamScores = listOf(150, 0),
+            teamBags = listOf(9, 0),
+        )
+        val afterBags = lastTrick(state)
+        // 9 carried bags + 1 overtrick = 10 bags -> -100 penalty, leaving 150 + 91 - 100 = 141 and 0 bags.
+        assertEquals(listOf(141, -40), afterBags.teamScores)
+        assertEquals(listOf(0, 0), afterBags.teamBags)
+        assertEquals(1, afterBags.handNumber)
+        assertEquals(MatchOutcome.ONGOING, SpadesEngine.outcome(afterBags))
+    }
+
+    @Test
+    fun failedNilTricksDoNotHelpPartnerContractAndCountAsBags() {
+        assertEquals(listOf(-139, 72), SpadesRules.scoreHand(listOf(0, 3, 4, 4), listOf(1, 4, 3, 5)))
+        assertEquals(listOf(60, 73), SpadesRules.scoreHand(listOf(0, 3, 4, 4), listOf(0, 4, 3, 6)))
+        assertEquals(listOf(-57, -70), SpadesRules.scoreHand(listOf(0, 3, 4, 4), listOf(2, 4, 5, 2)))
     }
 
     @Test
