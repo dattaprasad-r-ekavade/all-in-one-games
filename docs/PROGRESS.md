@@ -5,12 +5,12 @@ Updated 01 Dec 2026 from the status column in `docs/TASKS.md`. Rebuild with `pyt
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         █████████████████▒░░  85 %  (162 of 190 done, 11 in progress)
+All tasks                         ██████████████████░░  89 %  (170 of 190 done, 4 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
-Expansion foundations             ███████████████████░  96 %  (23 of 24 done)
+Expansion foundations             ████████████████████ 100 %  (24 of 24 done)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
-Wave 2 — Against the computer     █████████████████▒▒▒  83 %  (59 of 71 done, 11 in progress)
+Wave 2 — Against the computer     ███████████████████▒  93 %  (66 of 71 done, 4 in progress)
 Wave 3 — Word games               █████████████░░░░░░░  67 %  (10 of 15 done)
 
 Expansion games, by lane
@@ -25,29 +25,29 @@ Expansion games, by lane
   Shikaku                         ████████████████████ 100 %  (7 of 7 done)
   Spider Solitaire                ████████████████████ 100 %  (6 of 6 done)
   FreeCell                        ████████████████████ 100 %  (6 of 6 done)
-  Tic-Tac-Toe                     ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
+  Tic-Tac-Toe                     ████████████████████ 100 %  (5 of 5 done)
   Four in a Row                   ████████████████████ 100 %  (5 of 5 done)
   Mancala                         ████████████████████ 100 %  (5 of 5 done)
-  Reversi                         ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
+  Reversi                         ████████████████████ 100 %  (5 of 5 done)
   Dots and Boxes                  ████████████████████ 100 %  (5 of 5 done)
-  Sea Battle                      ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
-  Checkers                        ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
-  Chain Burst                     ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
+  Sea Battle                      ████████████████████ 100 %  (5 of 5 done)
+  Checkers                        ████████████████████ 100 %  (5 of 5 done)
+  Chain Burst                     ████████████████████ 100 %  (5 of 5 done)
   Hearts                          ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
   Spades                          ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
   Crazy Eights                    ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
-  Dominoes                        ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
+  Dominoes                        ████████████████████ 100 %  (5 of 5 done)
   Ludo                            ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
-  Chess                           ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
+  Chess                           ████████████████████ 100 %  (5 of 5 done)
   Word Search                     ██████████████░░░░░░  71 %  (5 of 7 done)
   Secret Word                     ██████████████░░░░░░  71 %  (5 of 7 done)
 
-Games playable                    ██████████████░░░░░░  68 %  (28 of 41 ready)
+Games playable                    █████████████████░░░  85 %  (35 of 41 ready)
 ```
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11.
 
-## Review fixes: 9 of 10 merged
+## Review fixes: 10 of 10 merged
 
 These cards fix the problems that the lane reviews found on 30 Nov 2026.
 
@@ -61,7 +61,7 @@ RF5  ████████████  merged                  Number Merge,
 RF6  ████████████  merged                  Nuts & Bolts, Minesweeper, Shikaku (Cursor)
 R7   ████████████  merged                  Ludo, Reversi, Checkers, Chain Burst (Gemini)
 R8   ████████████  merged                  Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess (Gemini)
-R9   ░░░░░░░░░░░░  waiting                 AI strength runs and reports (Claude (lead))
+R9   ████████████  merged                  AI strength runs and reports (Claude (lead))
 ```
 
 A game is playable when its engine, board, bank (solo games) and registration cards are done.

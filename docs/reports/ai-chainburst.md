@@ -11,9 +11,16 @@ the current move count, so a saved position makes the same choice on every devic
 Hints call the same engine hook at Expert strength. Engine tests cover legal and repeatable choices
 for every pack and verify the hint matches the Expert action.
 
-## Harness results
+## Results
 
-`ChainBurstAiHarnessTest` compares adjacent strengths over 100 games each and times every Expert
-move when `WITGRID_CHAINBURST_AI_HARNESS=1`. Win rates and slowest-move time are **not measured**;
-R9 owns running the harness and recording its output. Do not treat the AI as meeting the x2 strength
-or under-one-second criteria until those measurements are recorded.
+Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
+
+| Comparison | Stronger wins | Weaker wins | Draws |
+|---|---:|---:|---:|
+| Medium vs Easy | 97 | 3 | 0 |
+| Hard vs Medium | 85 | 15 | 0 |
+| Expert vs Hard | 97 | 3 | 0 |
+
+Slowest Expert move: 24 ms.
+
+Result: Pass.

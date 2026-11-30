@@ -16,8 +16,16 @@ feedback.
 adjacent strength pair through the standard 100-match harness (seed `52001`) and requires the
 stronger pack to win more than 60 matches. The test also exercises the seeded seat swap.
 
-## Measurements
+## Results
 
-Not measured in this environment: it has no JDK, and the task instructions prohibit running the
-build or tests. Record the three harness win rates and the slowest `computerAction` time here when
-the owner runs the engine tests on the harness PC.
+Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
+
+| Comparison | Stronger wins | Weaker wins | Draws |
+|---|---:|---:|---:|
+| Medium vs Easy | 90 | 10 | 0 |
+| Hard vs Medium | 70 | 30 | 0 |
+| Expert vs Hard | 73 | 27 | 0 |
+
+Slowest Expert move: 1 ms.
+
+Result: Pass.

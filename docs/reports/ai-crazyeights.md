@@ -12,17 +12,18 @@ A match ends when a hand is empty, when four seats pass in a row, or after 300 a
 actions the seat with the fewest cards wins. A tie for that fewest count that includes the human
 is a draw. The action count is stored in save format version 2.
 
-The 100-match harness is in
-`engine/src/test/kotlin/com/datathecodie/witgrid/engine/crazyeights/CrazyEightsAiTest.kt`. It
-compares adjacent strengths with two seats per strength, alternates the seats, and prints each
-strength team's win count and the slowest Expert move time. A match that is still ongoing when
-the harness stops is a failure. The rates below are not measured yet; R9 records them.
+`CrazyEightsAiTest` compares adjacent strengths with two seats per strength and alternates the seats. A match that is still ongoing when the harness stops is a failure.
 
-| Comparison | Stronger wins / 100 | Slowest move |
-|---|---:|---:|
-| Medium vs Easy | Not measured | Not measured |
-| Hard vs Medium | Not measured | Not measured |
-| Expert vs Hard | Not measured | Not measured |
+## Results
 
-This report has no measured rates or timings yet. R9 runs the harness and fills the table, including
-the slowest Expert move printed by the test.
+Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
+
+| Comparison | Stronger wins | Weaker wins | Draws |
+|---|---:|---:|---:|
+| Medium vs Easy | 52 | 48 | 0 |
+| Hard vs Medium | Not run | Not run | Not run |
+| Expert vs Hard | Not run | Not run | Not run |
+
+Slowest Expert move: not measured (no Expert game ran).
+
+Result: **Fail:** Medium wins 52 of 100 against Easy; more than 60 is necessary. The harness stopped there.

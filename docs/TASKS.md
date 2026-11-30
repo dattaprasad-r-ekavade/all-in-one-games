@@ -50,7 +50,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | RF6 | Review fixes: Nuts & Bolts, Minesweeper, Shikaku | M | Cursor | Codex | — | done |
 | R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | done |
 | R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Gemini | Codex | — | done |
-| R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | todo |
+| R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | done |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 done |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | done |
@@ -99,7 +99,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | FCC | FreeCell intro, extra undo, config | L | Codex (XCC) | Claude | FCA, FCB, F4 | done |
 | H9 | Hand-test Wave 1 games | Human | — | — | Wave 1 xC cards | todo |
 | **Wave 2 — Against the computer** |||||||
-| TT1–TT3 | Tic-Tac-Toe engine and AI | see wave lane table | | | F2, F3 | TT1 done, TT2 review, TT3 done |
+| TT1–TT3 | Tic-Tac-Toe engine and AI | see wave lane table | | | F2, F3 | TT1 done, TT2 done, TT3 done |
 | TTA | Tic-Tac-Toe board | M | Gemini | Codex | TT1 | done |
 | TTC | Tic-Tac-Toe intro, config | L | Codex (XCD) | Claude | TTA, TT2 | done |
 | FR1–FR3 | Four in a Row engine and AI | see wave lane table | | | F2, F3 | FR1 done, FR2 done, FR3 done |
@@ -108,19 +108,19 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | MA1–MA3 | Mancala engine and AI | see wave lane table | | | F2, F3 | MA1 done, MA2 done, MA3 done |
 | MAA | Mancala board | M | Gemini | Codex | MA1 | done |
 | MAC | Mancala intro, config | L | Codex (XCD) | Claude | MAA, MA2 | done |
-| RV1–RV3 | Reversi engine and AI | see wave lane table | | | F2, F3 | RV1 done, RV2 review, RV3 done |
+| RV1–RV3 | Reversi engine and AI | see wave lane table | | | F2, F3 | RV1 done, RV2 done, RV3 done |
 | RVA | Reversi board | M | Gemini | Codex | RV1 | done |
 | RVC | Reversi intro, config | L | Codex (XCD) | Claude | RVA, RV2 | done |
 | DB1–DB3 | Dots and Boxes engine and AI | see wave lane table | | | F2, F3 | DB1 done, DB2 done, DB3 done |
 | DBA | Dots and Boxes board | M | Gemini | Codex | DB1 | done |
 | DBC | Dots and Boxes intro, config | L | Codex (XCD) | Claude | DBA, DB2 | done |
-| SB1–SB3 | Sea Battle engine and AI | see wave lane table | | | F2, F3 | SB1 done, SB2 review, SB3 done |
+| SB1–SB3 | Sea Battle engine and AI | see wave lane table | | | F2, F3 | SB1 done, SB2 done, SB3 done |
 | SBA | Sea Battle board | M | Gemini | Codex | SB1 | done |
 | SBC | Sea Battle intro, config | L | Cursor (XCE) | Claude | SBA, SB2 | done |
-| CK1–CK3 | Checkers engine and AI | see wave lane table | | | F2, F3 | CK1 done, CK2 review, CK3 done |
+| CK1–CK3 | Checkers engine and AI | see wave lane table | | | F2, F3 | CK1 done, CK2 done, CK3 done |
 | CKA | Checkers board | M | Gemini | Codex | CK1 | done |
 | CKC | Checkers intro, config | L | Cursor (XCE) | Claude | CKA, CK2 | done |
-| CH1–CH3 | Chain Burst engine and AI | see wave lane table | | | F2, F3 | CH1 done, CH2 review, CH3 done |
+| CH1–CH3 | Chain Burst engine and AI | see wave lane table | | | F2, F3 | CH1 done, CH2 done, CH3 done |
 | CHA | Chain Burst board | M | Gemini | Codex | CH1 | done |
 | CHC | Chain Burst intro, config | L | Cursor (XCE) | Claude | CHA, CH2 | done |
 | HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | HE1 done, HE2 review, HE3 done |
@@ -132,13 +132,13 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | CE1–CE3 | Crazy Eights engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | CE1 done, CE2 review, CE3 done |
 | CEA | Crazy Eights board | M | Codex | Claude | CE1 | done |
 | CEC | Crazy Eights intro, config | L | Codex (XCF) | Claude | CEA, CE2 | done |
-| DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | DO1 done, DO2 review, DO3 done |
+| DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | DO1 done, DO2 done, DO3 done |
 | DOA | Dominoes board | M | Gemini | Codex | DO1 | done |
 | DOC | Dominoes intro, config | L | Codex (XCF) | Claude | DOA, DO2 | done |
 | LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | LU1 done, LU2 review, LU3 done |
 | LUA | Ludo board | M | Gemini | Codex | LU1 | done |
 | LUC | Ludo intro, config | L | Cursor (XCE) | Claude | LUA, LU2 | done |
-| CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 done, CC2 review, CC3 done |
+| CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 done, CC2 done, CC3 done |
 | CCA | Chess board | M | Codex | Claude | CC1 | done |
 | CCC | Chess intro, config | L | Cursor (XCE) | Claude | CCA, CC2 | done |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |

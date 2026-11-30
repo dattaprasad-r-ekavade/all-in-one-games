@@ -4,19 +4,18 @@ The Checkers x2 AI uses the shared iterative-deepening alpha-beta search with de
 move ordering and a position-derived seed. Its evaluation scores material, man advancement,
 and central control. Hints use the same Expert search as the computer move hook.
 
-## Strength comparison
+Family C lead note: do not claim that Expert never loses a won position.
 
-Harness status: to be measured. The gated harness test runs 100 games for each adjacent strength pair, using
-`compareStrengths(CheckersEngine, stronger, weaker, games = 100, seed = 42)`. The lead review
-note for Family C says not to claim that Expert never loses a won position for Checkers.
+## Results
+
+Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
 
 | Comparison | Stronger wins | Weaker wins | Draws |
 |---|---:|---:|---:|
-| Medium vs Easy | Not measured | Not measured | Not measured |
-| Hard vs Medium | Not measured | Not measured | Not measured |
-| Expert vs Hard | Not measured | Not measured | Not measured |
+| Medium vs Easy | 94 | 4 | 2 |
+| Hard vs Medium | 90 | 10 | 0 |
+| Expert vs Hard | 95 | 4 | 1 |
 
-## Move time
+Slowest Expert move: 25 ms.
 
-Slowest Expert move: not measured. This environment has no JDK, so the owner must run the
-harness on the harness PC and record the comparison rates and slowest Expert move time here.
+Result: Pass.

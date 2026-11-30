@@ -11,18 +11,19 @@ board cell, so weaker-move selection is repeatable for a saved position.
 The hint returns the same action as an Expert computer move on a human turn. A forced pass is
 available as both a move and a hint.
 
-## Harness measurements
+## Results
 
-`ReversiAiHarnessTest` compares each adjacent pair for 100 games and records the slowest Expert
-move when `WITGRID_REVERSI_AI_HARNESS=1`. R9 owns running that harness and recording its output.
+Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
 
 | Comparison | Stronger wins | Weaker wins | Draws |
 |---|---:|---:|---:|
-| Medium vs Easy | Pending | Pending | Pending |
-| Hard vs Medium | Pending | Pending | Pending |
-| Expert vs Hard | Pending | Pending | Pending |
+| Medium vs Easy | 82 | 15 | 3 |
+| Hard vs Medium | 80 | 15 | 5 |
+| Expert vs Hard | 93 | 6 | 1 |
 
-Slowest Expert move: pending R9 harness run.
+Slowest Expert move: 104 ms.
+
+Result: Pass.
 
 Do not claim that Reversi Expert never loses a won position; the task notes exclude Reversi from
 that claim because a win may lie beyond the node budget.

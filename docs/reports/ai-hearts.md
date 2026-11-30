@@ -12,19 +12,19 @@ $env:WITGRID_HEARTS_AI_HARNESS = "1"
 .\gradlew.bat :engine:test --tests "com.datathecodie.witgrid.engine.hearts.HeartsAiHarnessTest"
 ```
 
-## Harness results
+## Results
 
-Not measured in this worktree. The requested machine constraint forbids running Gradle or tests, so
-the 100-game strength comparisons and slowest-move timing remain pending for the owner's build PC.
+Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
 
-| Comparison | Higher-strength wins out of 100 | Slowest move |
-|---|---:|---:|
-| Medium vs Easy | Pending | Pending |
-| Hard vs Medium | Pending | Pending |
-| Expert vs Hard | Pending | Pending |
+| Comparison | Stronger wins | Weaker wins | Draws |
+|---|---:|---:|---:|
+| Medium vs Easy | 90 | Not recorded | Not recorded |
+| Hard vs Medium | Not run | Not run | Not run |
+| Expert vs Hard | Not run | Not run | Not run |
 
-The target is more than 60 wins in each 100-game comparison and a slowest move below 1 second on
-the harness PC.
+Slowest move: 5,661 ms (Medium against Easy).
+
+Result: **Fail:** a move took more than one second. The harness stopped there, so the other pairs have no result.
 
 ## Implementation notes
 

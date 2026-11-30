@@ -24,20 +24,18 @@ turn, so a pass by the other seat does not make the sample invalid.
 
 ## Harness
 
-`DominoesAiTest.mediumBeatsEasyInOneHundredHarnessGames` compares Easy and Medium over 100 games
-with seed 61 in the normal test run. The full ladder is guarded by `WITGRID_SLOW_TESTS` and compares
-each adjacent strength pair over 100 games. Both report their win, loss, and draw counts and fail if
-the stronger tier wins 60 or fewer games. A match that is still ongoing at the move limit is a
-failure. The ladder also records the slowest Expert move. The rates and that time are not measured
-yet; R9 records them.
+`DominoesAiTest` runs Medium against Easy in each test run. `WITGRID_SLOW_TESTS` enables all pairs. A match that is still ongoing at the move limit is a failure.
+
+## Results
+
+Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
 
 | Comparison | Stronger wins | Weaker wins | Draws |
 |---|---:|---:|---:|
-| Medium vs Easy | Not measured | Not measured | Not measured |
-| Hard vs Medium | Not measured | Not measured | Not measured |
-| Expert vs Hard | Not measured | Not measured | Not measured |
+| Medium vs Easy | 74 | 26 | 0 |
+| Hard vs Medium | 63 | 37 | 0 |
+| Expert vs Hard | 61 | 38 | 1 |
 
-Slowest Expert move: **Not measured**.
+Slowest Expert move: 810 ms with no other heavy job on the PC (1,096 ms in an earlier run beside other jobs).
 
-The rates and the slowest Expert move are left for R9. Run the full ladder with `WITGRID_SLOW_TESTS`
-set and replace the pending values with the printed results.
+Result: Pass, with little margin: Expert against Hard is one win above the limit, and the slowest move is close to one second. Measure the move time on a phone.

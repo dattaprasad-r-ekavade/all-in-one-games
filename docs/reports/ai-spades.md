@@ -21,15 +21,14 @@ $env:WITGRID_SPADES_AI_HARNESS = "1"
 
 ## Results
 
-Not measured in this worktree: the task environment explicitly prohibits running Gradle or tests.
-Run the opt-in harness on the owner's build PC and replace the pending cells with its printed
-results before closing the performance review.
+Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
 
-| Stronger pack | Weaker pack | Stronger wins | Slowest move |
-|---|---|---:|---:|
-| Medium | Easy | Pending owner run | Pending owner run |
-| Hard | Medium | Pending owner run | Pending owner run |
-| Expert | Hard | Pending owner run | Pending owner run |
+| Comparison | Stronger wins | Weaker wins | Draws |
+|---|---:|---:|---:|
+| Medium vs Easy | 57 | Not recorded | Not recorded |
+| Hard vs Medium | Not run | Not run | Not run |
+| Expert vs Hard | Not run | Not run | Not run |
 
-The target is more than 60 wins in each 100-game comparison and a slowest move below 1 second on
-the harness PC.
+Slowest move: 69 ms (Medium against Easy).
+
+Result: **Fail:** Medium wins 57 of 100 against Easy; more than 60 is necessary. The harness stopped there.

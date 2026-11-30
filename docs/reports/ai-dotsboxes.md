@@ -6,17 +6,16 @@ boxes when no safe edge remains. Move ordering checks box captures before lines 
 three-sided boxes. The tie-break seed is the match seed xor the turn count, so a saved match keeps
 the same search choice.
 
-## Harness results
+## Results
 
-Not measured on the DB2 machine because it has no JDK and this task explicitly forbids running
-build or test commands. The owner should run the 100-game `compareStrengths` harness for each
-adjacent pack pair and record the first-strength win rate below. Each comparison should use a
-fixed board size for both strengths; the harness `setupStrength` parameter controls that size.
+Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
 
-| Stronger vs weaker | Board size | Stronger wins / 100 | Result |
-|---|---:|---:|---|
-| Medium vs Easy | pending | pending | pending |
-| Hard vs Medium | pending | pending | pending |
-| Expert vs Hard | pending | pending | pending |
+| Comparison | Stronger wins | Weaker wins | Draws |
+|---|---:|---:|---:|
+| Medium vs Easy | 70 | 30 | 0 |
+| Hard vs Medium | 84 | 16 | 0 |
+| Expert vs Hard | 96 | 1 | 3 |
 
-Slowest Expert move on the harness PC: pending measurement.
+Slowest Expert move: 72 ms.
+
+Result: Pass. Each pair uses the stronger pack's board size.
