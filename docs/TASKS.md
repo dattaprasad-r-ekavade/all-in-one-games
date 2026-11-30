@@ -37,10 +37,10 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | TF1 | Intake: correct wrong engine tests | M | Gemini | Claude | — | done |
 | TF2 | Intake: lint errors and Block Escape board test | M | Gemini | Claude | — | done |
 | TF3 | Intake: Hearts, Crazy Eights and Chain Burst failures | H | Codex | Claude | — | done |
-| TF4 | Intake: Spider generator | H | Codex | Claude | — | active |
-| TF5 | Intake: FreeCell generator | H | Gemini | Claude | — | active |
-| TF6 | Intake: Tic-Tac-Toe strength rule and Yatzy targets | M | Claude (lead) | Codex | — | active |
-| TF7 | Word list: adult and identity words | L | Claude (lead) | Codex | F5 | active |
+| TF4 | Intake: Spider generator | H | Codex | Claude | — | done |
+| TF5 | Intake: FreeCell generator | H | Gemini | Claude | — | done |
+| TF6 | Intake: Tic-Tac-Toe strength rule and Yatzy targets | M | Claude (lead) | Codex | — | done |
+| TF7 | Word list: adult and identity words | L | Claude (lead) | Codex | F5 | done |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 review |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | review |
@@ -138,8 +138,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | WSB | Word Search bank | L | Codex | Claude | WS2 | todo |
 | WSC | Word Search intro, config | L | Claude | Codex | WSA, WSB, F4 | todo |
 | HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | review |
-| WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | active |
-| HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | active |
+| WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | done |
+| HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | done |
 | HMA | Secret Word board | M | Gemini | Codex | HM1 | todo |
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | todo |
 | HMC | Secret Word intro, continue, config | L | Claude | Codex | HMA, HMB, F4 | todo |
@@ -336,7 +336,7 @@ Plan: 17.3 (Spider Solitaire), 6.5, 7.3.
 Tier H · Build Gemini · Review Claude
 Plan: 17.3 (FreeCell).
 **Owns:** `engine/…/freecell/**` and its tests.
-**Do:** Medium finds no deal in 200 attempts. The pack ranges were guesses. The lead gives the measured distribution of solver move count and fewest empty free cells. Set ranges from it so that each pack accepts at least 1 candidate in 10, Easy to Expert still get harder, and the packs do not overlap fully. Record the numbers in the KDoc. Never remove an assertion without an equal one.
+**Do:** Medium finds no deal in 200 attempts. The pack ranges were guesses. The lead gives the measured distribution of solver move count and fewest empty free cells. The measurement showed that the old solver wins only 18 % of deals, so the lead extended the card to the solver and hints. Set ranges from it so that each pack accepts at least 1 candidate in 10, Easy to Expert still get harder, and the packs do not overlap fully. Record the numbers in the KDoc. Never remove an assertion without an equal one.
 **Done when:** `./gradlew :engine:test --tests "*engine.freecell.*"` passes.
 
 ### TF6 — Intake: Tic-Tac-Toe strength rule and Yatzy targets
