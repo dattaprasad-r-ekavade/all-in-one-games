@@ -59,4 +59,15 @@ class SpiderSolverTest {
         )
         assertFalse(SpiderEngine.isLost(puzzle, state.copy(moveCount = 1)))
     }
+
+    @Test
+    fun aDeadlockedPositionHasAProvenLossVerdict() {
+        val state = oneMoveFromWin().copy(
+            tableau = List(10) { listOf(Card(13, Suit.SPADES, true)) },
+            moveCount = 1,
+        )
+        assertEquals(SpiderSolver.SolveVerdict.ProvenLoss, SpiderSolver.solveVerdict(state))
+        assertTrue(SpiderEngine.isLost(puzzle, state))
+        assertNull(SpiderSolver.hintAction(state))
+    }
 }
