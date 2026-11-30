@@ -4,6 +4,8 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -427,13 +429,433 @@ class NutsBoltsEngineTest {
     }
 
     @Test
-    fun hintActionAndGenerateThrowUntilNb2() {
+    fun hintActionOnEasyFixture() {
         val start = engine.initialState(easyFixture)
-        assertThrows(UnsupportedOperationException::class.java) {
-            engine.hintAction(easyFixture, start)
+        val hint = engine.hintAction(easyFixture, start)
+        assertNotNull(hint)
+        assertTrue(NutsBoltsRules.isMoveLegal(easyFixture.initialBolts, hint!!.from, hint.to, easyCapacity))
+        val nextState = engine.applyAction(start, hint)
+        assertTrue(NutsBoltsSolver.isWinnable(nextState.bolts, easyCapacity))
+    }
+
+    @Test
+    fun hintActionReturnsNullWhenWonOrLost() {
+        val wonBolts = listOf(
+            listOf(1, 1, 1, 1),
+            listOf(2, 2, 2, 2),
+            listOf(3, 3, 3, 3),
+            emptyList(),
+        )
+        val wonState = NutsBoltsState(easyFixture, wonBolts, moveCount = 4)
+        assertTrue(engine.isWon(easyFixture, wonState))
+        assertNull(engine.hintAction(easyFixture, wonState))
+
+        val deadlockedState = NutsBoltsState(
+            easyFixture,
+            listOf(
+                listOf(1, 2, 4, 5),
+                listOf(2, 3, 5, 1),
+                listOf(4, 5, 3),
+                listOf(4, 5, 2, 2),
+            ),
+            moveCount = 1,
+        )
+        assertTrue(engine.isLost(easyFixture, deadlockedState))
+        assertNull(engine.hintAction(easyFixture, deadlockedState))
+    }
+
+    @Test
+    fun hintActionPicksFirstMoveOfShortestWin() {
+        val puzzle = easyFixture.copy(
+            initialBolts = listOf(
+                listOf(1, 1, 2),
+                listOf(1, 1),
+                listOf(2, 2),
+                emptyList(),
+            ),
+        )
+        val start = engine.initialState(puzzle)
+        val hint = engine.hintAction(puzzle, start)
+        assertEquals(NutsBoltsAction(from = 0, to = 2), hint)
+        val next = engine.applyAction(start, hint!!)
+        assertTrue(engine.isWon(puzzle, next))
+    }
+
+    @Test
+    fun tenWinnableLevelsPerPackWithSameSeedSameOutput() {
+        for (pack in Pack.entries) {
+            val config = NutsBoltsGenerator.configFor(pack)
+            val rng1 = SplitMix64(1)
+            val puzzles1 = (1..10).map { engine.generate(rng1, pack) }
+
+            assertEquals(10, puzzles1.size)
+            puzzles1.forEach { puzzle ->
+                assertEquals(pack, puzzle.pack)
+                assertEquals(NutsBoltsCodec.expectedBoltCount(pack), puzzle.initialBolts.size)
+                assertEquals(config.difficulty, puzzle.difficulty)
+                assertEquals(puzzle, engine.decodePuzzle(engine.encodePuzzle(puzzle)))
+                assertTrue(NutsBoltsSolver.isWinnable(puzzle.initialBolts, config.capacity))
+
+                val emptyCount = puzzle.initialBolts.count { it.isEmpty() }
+                assertEquals(config.emptyBoltCount, emptyCount)
+
+                puzzle.initialBolts.filter { it.isNotEmpty() }.forEach { bolt ->
+                    assertEquals(config.capacity, bolt.size)
+                    assertFalse(NutsBoltsRules.isBoltSorted(bolt, config.capacity))
+                }
+
+                // Every colour 1..colorCount must appear exactly capacity times (one full bolt per colour).
+                val counts = puzzle.initialBolts.flatten().groupingBy { it }.eachCount()
+                assertEquals((1..config.colorCount).toSet(), counts.keys)
+                assertTrue(counts.values.all { it == config.capacity })
+            }
+
+            val rng2 = SplitMix64(1)
+            val puzzles2 = (1..10).map { engine.generate(rng2, pack) }
+            assertEquals(puzzles1, puzzles2)
         }
-        assertThrows(UnsupportedOperationException::class.java) {
-            engine.generate(SplitMix64(1), Pack.EASY)
+    }
+
+    @Test
+    fun generatorConfigMatchesPacks() {
+        val easy = NutsBoltsGenerator.configFor(Pack.EASY)
+        assertEquals(4, easy.boltCount)
+        assertEquals(3, easy.colorCount)
+        assertEquals(1, easy.emptyBoltCount)
+        assertEquals(4, easy.capacity)
+        assertEquals("d1", easy.difficulty)
+
+        val medium = NutsBoltsGenerator.configFor(Pack.MEDIUM)
+        assertEquals(6, medium.boltCount)
+        assertEquals(4, medium.colorCount)
+        assertEquals(2, medium.emptyBoltCount)
+        assertEquals(4, medium.capacity)
+        assertEquals("d2", medium.difficulty)
+
+        val hard = NutsBoltsGenerator.configFor(Pack.HARD)
+        assertEquals(8, hard.boltCount)
+        assertEquals(6, hard.colorCount)
+        assertEquals(2, hard.emptyBoltCount)
+        assertEquals(5, hard.capacity)
+        assertEquals("d3", hard.difficulty)
+
+        val expert = NutsBoltsGenerator.configFor(Pack.EXPERT)
+        assertEquals(10, expert.boltCount)
+        assertEquals(8, expert.colorCount)
+        assertEquals(2, expert.emptyBoltCount)
+        assertEquals(5, expert.capacity)
+        assertEquals("d4", expert.difficulty)
+    }
+
+    @Test
+    fun solverDistinguishesUnsolvableFromLimitReachedAndHintFallsBackToGreedy() {
+        val unsolvable = listOf(
+            listOf(1, 2, 4, 5),
+            listOf(2, 3, 5, 1),
+            listOf(4, 5, 3),
+            listOf(4, 5, 2, 2),
+        )
+        assertFalse(NutsBoltsSolver.isWinnable(unsolvable, easyCapacity))
+        assertNull(NutsBoltsSolver.solve(unsolvable, easyCapacity))
+        val unsolvableResult = NutsBoltsSolver.solveShortest(unsolvable, easyCapacity)
+        assertTrue(unsolvableResult is NutsBoltsSolver.SolveResult.Unsolvable)
+        assertNull(NutsBoltsSolver.hintAction(unsolvable, easyCapacity, maxShortestExploredStates = 2))
+
+        val mediumPuzzle = engine.generate(SplitMix64(1), Pack.MEDIUM)
+        val mediumCapacity = NutsBoltsRules.capacityFor(Pack.MEDIUM)
+        val smallLimit = 3
+        val limitedShortest = NutsBoltsSolver.solveShortest(
+            mediumPuzzle.initialBolts,
+            mediumCapacity,
+            maxExploredStates = smallLimit,
+        )
+        assertEquals(NutsBoltsSolver.SolveResult.LimitReached(exploredStates = smallLimit), limitedShortest)
+
+        val hintResult = NutsBoltsSolver.hintSearch(
+            mediumPuzzle.initialBolts,
+            mediumCapacity,
+            maxShortestExploredStates = smallLimit,
+        )
+        assertTrue(hintResult is NutsBoltsSolver.HintResult.Found)
+        val found = hintResult as NutsBoltsSolver.HintResult.Found
+        assertEquals(smallLimit, found.shortestExploredStates)
+        assertTrue(found.greedyExploredStates > 0)
+
+        var state = engine.initialState(mediumPuzzle)
+        var moves = 0
+        while (!engine.isWon(mediumPuzzle, state) && moves < 100) {
+            val hint = engine.hintAction(mediumPuzzle, state, maxShortestExploredStates = smallLimit)
+            assertNotNull(hint, "hintAction must not return null when shortest search hits limit at move $moves")
+            state = engine.applyAction(state, hint!!)
+            moves++
         }
+        assertTrue(engine.isWon(mediumPuzzle, state), "Greedy fallback hints must reach a win")
+    }
+
+    @Test
+    fun heuristicIsAdmissibleOnSplitColourBoard() {
+        val splitBoard = listOf(
+            listOf(1),
+            listOf(1),
+            listOf(1),
+            listOf(2, 3),
+            emptyList(),
+        )
+        assertEquals(1, NutsBoltsSolver.heuristic(splitBoard))
+        val result = NutsBoltsSolver.solveShortest(splitBoard, easyCapacity)
+        assertTrue(result is NutsBoltsSolver.SolveResult.Solved)
+        val solved = result as NutsBoltsSolver.SolveResult.Solved
+        assertEquals(1, solved.actions.size)
+        assertEquals(NutsBoltsAction(from = 3, to = 4), solved.actions.single())
+    }
+
+    @Test
+    fun shortestSolutionMatchesPlainBfsOnSeededRandomBoardsIncludingSplitColours() {
+        val rng = SplitMix64(20261130L)
+        var testedBoards = 0
+        var solvableBoards = 0
+        var splitColourBoards = 0
+
+        for (index in 0 until 120) {
+            val capacity = if (index % 2 == 0) 3 else 4
+            val boltCount = if (index % 3 == 0) 3 else 4
+            val colourCount = if (index % 4 == 0) 2 else 3
+            val bolts = randomSmallBoard(rng, boltCount, capacity, colourCount)
+
+            if (hasSplitColour(bolts)) {
+                splitColourBoards++
+            }
+
+            val bfsLength = bfsShortestWinLength(bolts, capacity)
+            val result = NutsBoltsSolver.solveShortest(bolts, capacity)
+
+            if (bfsLength == null) {
+                assertTrue(
+                    result is NutsBoltsSolver.SolveResult.Unsolvable,
+                    "Board $index ($bolts, cap=$capacity) should be Unsolvable, was $result",
+                )
+            } else {
+                solvableBoards++
+                assertTrue(
+                    result is NutsBoltsSolver.SolveResult.Solved,
+                    "Board $index ($bolts, cap=$capacity) should be Solved, was $result",
+                )
+                val solved = result as NutsBoltsSolver.SolveResult.Solved
+                assertEquals(
+                    bfsLength,
+                    solved.actions.size,
+                    "Shortest length mismatch on board $index ($bolts, cap=$capacity)",
+                )
+
+                var replay = bolts
+                for (action in solved.actions) {
+                    assertTrue(NutsBoltsRules.isMoveLegal(replay, action.from, action.to, capacity))
+                    replay = NutsBoltsRules.applyMove(replay, action.from, action.to, capacity)
+                }
+                assertTrue(NutsBoltsRules.isWon(replay, capacity))
+            }
+            testedBoards++
+        }
+
+        assertTrue(testedBoards >= 100)
+        assertTrue(solvableBoards >= 30, "Expected at least 30 solvable boards, got $solvableBoards")
+        assertTrue(splitColourBoards >= 30, "Expected at least 30 split-colour boards, got $splitColourBoards")
+    }
+
+    @Test
+    fun hintSolvesFirstTenLevelsOfEveryPackWithinThreeHundredMoves() {
+        for (pack in Pack.entries) {
+            val rng = SplitMix64(1)
+            val capacity = NutsBoltsRules.capacityFor(pack)
+            val puzzles = (1..10).map { engine.generate(rng, pack) }
+
+            for ((index, puzzle) in puzzles.withIndex()) {
+                var state = engine.initialState(puzzle)
+                assertFalse(engine.isWon(puzzle, state), "$pack level $index should not start won")
+
+                val initialHint = NutsBoltsSolver.hintSearch(state.bolts, capacity)
+                assertTrue(
+                    initialHint is NutsBoltsSolver.HintResult.Found,
+                    "hintSearch should succeed at deal for $pack level $index, was $initialHint",
+                )
+
+                var moves = 0
+                while (!engine.isWon(puzzle, state) && moves < 300) {
+                    val hint = engine.hintAction(puzzle, state)
+                    assertNotNull(hint, "hintAction returned null at move $moves for $pack level $index")
+                    state = engine.applyAction(state, hint!!)
+                    moves++
+                }
+
+                assertTrue(
+                    engine.isWon(puzzle, state),
+                    "$pack level $index should be won within 300 moves (took $moves)",
+                )
+            }
+        }
+    }
+
+    @Test
+    fun midGameExpertStateHintIsNonNull() {
+        val rng = SplitMix64(1)
+        val expertPuzzle = engine.generate(rng, Pack.EXPERT)
+        var state = engine.initialState(expertPuzzle)
+        val expertCapacity = NutsBoltsRules.capacityFor(Pack.EXPERT)
+
+        repeat(5) {
+            val hint = engine.hintAction(expertPuzzle, state)
+            assertNotNull(hint, "Hint should be non-null during play")
+            state = engine.applyAction(state, hint!!)
+        }
+
+        assertEquals(5, state.moveCount)
+        assertFalse(engine.isWon(expertPuzzle, state))
+        assertFalse(engine.isLost(expertPuzzle, state))
+
+        val midGameHint = engine.hintAction(expertPuzzle, state)
+        assertNotNull(midGameHint, "hintAction should be non-null in mid-game Expert state")
+        assertTrue(NutsBoltsRules.isMoveLegal(state.bolts, midGameHint!!.from, midGameHint.to, expertCapacity))
+    }
+
+    @Test
+    fun expertLevelsHintExploresWithinStateLimit() {
+        val rng = SplitMix64(1)
+        val expertCapacity = NutsBoltsRules.capacityFor(Pack.EXPERT)
+        val puzzles = (1..10).map { engine.generate(rng, Pack.EXPERT) }
+
+        for ((index, puzzle) in puzzles.withIndex()) {
+            val hintResult = NutsBoltsSolver.hintSearch(puzzle.initialBolts, expertCapacity)
+            assertTrue(
+                hintResult is NutsBoltsSolver.HintResult.Found,
+                "Expert level $index hint should succeed, was $hintResult",
+            )
+            val found = hintResult as NutsBoltsSolver.HintResult.Found
+            assertTrue(
+                found.shortestExploredStates in 1..NutsBoltsSolver.MAX_EXPLORED_STATES,
+                "Expert level $index shortest search explored ${found.shortestExploredStates} states",
+            )
+            assertTrue(
+                found.greedyExploredStates <= NutsBoltsSolver.MAX_GREEDY_EXPLORED_STATES,
+                "Expert level $index greedy search explored ${found.greedyExploredStates} states",
+            )
+            assertTrue(
+                NutsBoltsRules.isMoveLegal(puzzle.initialBolts, found.action.from, found.action.to, expertCapacity),
+            )
+        }
+    }
+
+    @Test
+    fun solverAndHintWorkAfterContinueAddsExtraBolt() {
+        val deadlockDeal = easyFixture.copy(
+            initialBolts = listOf(
+                listOf(1, 1, 2, 3),
+                listOf(2, 2, 1, 3),
+                listOf(3, 3, 2, 1),
+                emptyList(),
+            ),
+        )
+        val lost = engine.applyAction(engine.initialState(deadlockDeal), NutsBoltsAction(from = 2, to = 3))
+        assertTrue(engine.isLost(deadlockDeal, lost))
+        assertNull(engine.hintAction(deadlockDeal, lost))
+
+        var state = engine.applyContinue(lost)
+        assertEquals(5, state.bolts.size)
+        var moves = 0
+        while (!engine.isWon(deadlockDeal, state) && moves < 50) {
+            val hint = engine.hintAction(deadlockDeal, state)
+            assertNotNull(hint, "Hint after Continue must solve the board")
+            state = engine.applyAction(state, hint!!)
+            moves++
+        }
+        assertTrue(engine.isWon(deadlockDeal, state))
+    }
+
+    @Test
+    fun canonicalKeySeesEveryBoltAfterManyContinues() {
+        val base = List(12) { listOf(1, 2, 1, 2) }
+        val first = base + listOf(listOf(3))
+        val second = base + listOf(listOf(4))
+        assertNotEquals(NutsBoltsSolver.canonicalKey(first, 4), NutsBoltsSolver.canonicalKey(second, 4))
+        assertEquals(
+            NutsBoltsSolver.canonicalKey(first, 4),
+            NutsBoltsSolver.canonicalKey(listOf(listOf(3)) + base, 4),
+        )
+
+        val capacityFiveFirst = listOf(listOf(1, 2, 3, 4, 5), listOf(5))
+        val capacityFiveSecond = listOf(listOf(1, 2, 3, 4, 4), listOf(5))
+        assertNotEquals(
+            NutsBoltsSolver.canonicalKey(capacityFiveFirst, 5),
+            NutsBoltsSolver.canonicalKey(capacityFiveSecond, 5),
+        )
+    }
+
+    @Test
+    fun solveReturnsEmptyListWhenAlreadyWonAndRejectsInvalidCapacity() {
+        val wonBolts = listOf(
+            listOf(1, 1, 1, 1),
+            listOf(2, 2, 2, 2),
+            emptyList(),
+            emptyList(),
+        )
+        assertEquals(emptyList<NutsBoltsAction>(), NutsBoltsSolver.solve(wonBolts, easyCapacity))
+        assertTrue(NutsBoltsSolver.isWinnable(wonBolts, easyCapacity))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            NutsBoltsSolver.solve(wonBolts, 0)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            NutsBoltsSolver.solve(wonBolts, 8)
+        }
+    }
+
+    private fun randomSmallBoard(
+        rng: SplitMix64,
+        boltCount: Int,
+        capacity: Int,
+        colourCount: Int,
+    ): List<List<Int>> {
+        val bolts = List(boltCount) { mutableListOf<Int>() }
+        val totalSlots = boltCount * capacity
+        val maxNuts = maxOf(1, totalSlots - capacity)
+        val nutCount = 1 + rng.nextInt(maxNuts)
+        repeat(nutCount) {
+            val candidates = bolts.indices.filter { bolts[it].size < capacity }
+            val chosenBolt = candidates[rng.nextInt(candidates.size)]
+            val colour = 1 + rng.nextInt(colourCount)
+            bolts[chosenBolt].add(colour)
+        }
+        return bolts.map { it.toList() }
+    }
+
+    private fun hasSplitColour(bolts: List<List<Int>>): Boolean {
+        val colourBolts = HashMap<Int, Int>()
+        for (bolt in bolts) {
+            for (colour in bolt.toSet()) {
+                colourBolts[colour] = (colourBolts[colour] ?: 0) + 1
+            }
+        }
+        return colourBolts.values.any { it > 1 }
+    }
+
+    private fun bfsShortestWinLength(bolts: List<List<Int>>, capacity: Int): Int? {
+        if (NutsBoltsRules.isWon(bolts, capacity)) return 0
+        val queue = ArrayDeque<Pair<List<List<Int>>, Int>>()
+        val visited = HashSet<List<List<Int>>>()
+        queue.addLast(bolts to 0)
+        visited.add(bolts)
+
+        while (queue.isNotEmpty()) {
+            val (current, dist) = queue.removeFirst()
+            for (action in NutsBoltsRules.legalMoves(current, capacity)) {
+                val next = NutsBoltsRules.applyMove(current, action.from, action.to, capacity)
+                if (NutsBoltsRules.isWon(next, capacity)) {
+                    return dist + 1
+                }
+                if (visited.add(next)) {
+                    queue.addLast(next to (dist + 1))
+                }
+            }
+        }
+        return null
     }
 }
