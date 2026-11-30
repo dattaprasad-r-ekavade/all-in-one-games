@@ -259,15 +259,19 @@ class MinesweeperEngineTest {
         val start = engine.initialState(easyFixture)
         assertTrue(start.revealed.any { it })
         val hidden = "0".repeat(start.puzzle.cellCount)
-        val bytes = VersionedStateCodec.encode(0x574D5357) { output ->
+        fun save(revealed: String) = VersionedStateCodec.encode(0x574D5357) { output ->
             output.writeUTF(engine.encodePuzzle(easyFixture))
-            output.writeUTF(hidden)
+            output.writeUTF(revealed)
             output.writeUTF(hidden)
             output.writeInt(-1)
         }
-        assertThrows(IllegalArgumentException::class.java) {
-            engine.decodeState(bytes)
-        }
+        val flood = start.revealed.joinToString("") { if (it) "1" else "0" }
+        val otherCell = start.revealed.indices.first { start.revealed[it] && it != start.puzzle.opening.index }
+        val oneHidden = flood.replaceRange(otherCell, otherCell + 1, "0")
+
+        assertEquals(start, engine.decodeState(save(flood)))
+        assertThrows(IllegalArgumentException::class.java) { engine.decodeState(save(hidden)) }
+        assertThrows(IllegalArgumentException::class.java) { engine.decodeState(save(oneHidden)) }
         assertEquals(start, engine.decodeState(engine.encodeState(start)))
     }
 

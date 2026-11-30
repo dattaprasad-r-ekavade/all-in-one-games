@@ -65,8 +65,9 @@ internal object NutsBoltsBoardInput {
     fun movingRunColour(state: NutsBoltsState, action: NutsBoltsAction): Int? =
         state.bolts.getOrNull(action.from)?.lastOrNull()
 
-    /** False after the board changes underneath a transfer, so the action is not dispatched. */
-    fun transferStillLegal(state: NutsBoltsState, action: NutsBoltsAction): Boolean {
+    /** False after the board changes underneath a transfer, even when the same move is legal there. */
+    fun transferStillValid(startBolts: List<List<Int>>, state: NutsBoltsState, action: NutsBoltsAction): Boolean {
+        if (state.bolts != startBolts) return false
         if (action.from !in state.bolts.indices || action.to !in state.bolts.indices) return false
         val capacity = NutsBoltsRules.capacityFor(state.puzzle.pack)
         return NutsBoltsRules.isMoveLegal(state.bolts, action.from, action.to, capacity)

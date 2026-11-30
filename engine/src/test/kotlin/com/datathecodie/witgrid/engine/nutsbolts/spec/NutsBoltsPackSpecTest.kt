@@ -5,6 +5,7 @@ import com.datathecodie.witgrid.engine.core.SplitMix64
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsCodec
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsGenerator
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsRules
+import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsSolver
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -49,16 +50,18 @@ class NutsBoltsPackSpecTest {
     }
 
     @Test
-    fun shortestSolutionBandsDoNotOverlapAndAreToBeMeasured() {
-        val bands = listOf(Pack.EASY, Pack.MEDIUM, Pack.HARD, Pack.EXPERT)
-            .map { NutsBoltsGenerator.solutionLengthBand(it) }
-        for (band in bands) {
-            assertTrue(band.minLength >= 1)
-            assertTrue(band.minLength <= band.maxLength)
-            assertTrue(!band.measured)
-        }
+    fun shortestSolutionLengthsDoNotOverlapAndTenDealsStayInTheirBand() {
+        val bands = Pack.entries.map(NutsBoltsGenerator::solutionLengths)
         for (index in 0 until bands.lastIndex) {
-            assertTrue(bands[index].maxLength < bands[index + 1].minLength)
+            assertTrue(bands[index].last < bands[index + 1].first)
+        }
+        for (pack in Pack.entries) {
+            val rng = SplitMix64(1L)
+            repeat(10) {
+                val puzzle = NutsBoltsGenerator.generate(rng, pack)
+                val shortest = NutsBoltsSolver.solve(puzzle.initialBolts, NutsBoltsRules.capacityFor(pack))
+                assertTrue(shortest!!.size in NutsBoltsGenerator.solutionLengths(pack))
+            }
         }
     }
 }

@@ -85,7 +85,7 @@ fun NutsBoltsBoard(
     LaunchedEffect(pendingMove, state.bolts, options.reduceMotion) {
         val move = pendingMove ?: return@LaunchedEffect
         // Undo (or any other board change) during the flight cancels the transfer.
-        if (!NutsBoltsBoardInput.transferStillLegal(latestState.value, move.action)) {
+        if (!NutsBoltsBoardInput.transferStillValid(move.startBolts, latestState.value, move.action)) {
             pendingMove = null
             return@LaunchedEffect
         }
@@ -93,7 +93,7 @@ fun NutsBoltsBoard(
             transferProgress.snapTo(0f)
             transferProgress.animateTo(1f, tween(NutsBoltsMotion.transferDurationMillis(reduceMotion = false)))
         }
-        if (!NutsBoltsBoardInput.transferStillLegal(latestState.value, move.action)) {
+        if (!NutsBoltsBoardInput.transferStillValid(move.startBolts, latestState.value, move.action)) {
             pendingMove = null
             return@LaunchedEffect
         }
@@ -146,6 +146,7 @@ fun NutsBoltsBoard(
                                             result.action?.let { action ->
                                                 pendingMove = PendingBoltMove(
                                                     action = action,
+                                                    startBolts = state.bolts,
                                                     unitCount = NutsBoltsRules.moveUnits(
                                                         state.bolts,
                                                         action.from,
@@ -342,7 +343,7 @@ private fun DrawScope.drawHexNut(rect: androidx.compose.ui.geometry.Rect, fill: 
     drawCircle(ink.copy(alpha = 0.55f), radius = rect.height * 0.12f, center = rect.center)
 }
 
-private data class PendingBoltMove(val action: NutsBoltsAction, val unitCount: Int)
+private data class PendingBoltMove(val action: NutsBoltsAction, val startBolts: List<List<Int>>, val unitCount: Int)
 
 private fun DrawScope.drawMovingRun(
     state: NutsBoltsState,

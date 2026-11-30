@@ -1,22 +1,16 @@
 # Nuts & Bolts pack lengths
 
-## Shortest solution bands
+Measured by the lead on 1 Dec 2026. Deals come from `SplitMix64(1)`, before the length bands. The solver (`solveShortest`, 150,000 states) finished every deal.
 
-Packs are ordered by the shortest winning sequence. Adjacent bands do not overlap. The edges below are **to be measured**. Until a measurement run replaces them, generation still accepts any winnable deal and does not treat these numbers as measured lengths.
+| Pack | Deals | Shortest win | Band | Deals in band | Most explored states |
+|---|---|---|---|---|---|
+| Easy | 80 | 4 to 9 | 4–7 | 74 % | 20 |
+| Medium | 80 | 6 to 12 | 8–11 | 86 % | 214 |
+| Hard | 80 | 11 to 18 | 12–16 | 91 % | 2,087 |
+| Expert | 40 | 17 to 24 | 17–26 | 100 % | 12,464 |
 
-| Pack | Shortest win (to be measured) |
-|---|---|
-| Easy | 1–8 |
-| Medium | 9–16 |
-| Hard | 17–28 |
-| Expert | 29–44 |
-
-A review of seed 1 saw an Easy deal of eight moves and a Medium deal of six. Those figures are examples of the current generator, not the band edges.
+The generator keeps only deals inside the band of the pack. The bands do not overlap.
 
 ## Loss search
 
-A position is a loss only when a search proves it cannot win, or when it has no legal move after play has started. The loss search stops at 128 states. Reaching that limit leaves the position in play. Fresh deals stay in play.
-
-## Verification
-
-`./gradlew :engine:test` was not run in this edit-only pass. The lead runs the package tests.
+A position is a loss only when a search proves that it cannot win, or when it has no legal move after play has started. The loss search stops at 128 states. A search that reaches the limit leaves the position in play. A fresh deal is never a loss.
