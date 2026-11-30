@@ -1,0 +1,213 @@
+package com.datathecodie.witgrid.engine.seabattle
+
+import com.datathecodie.witgrid.engine.core.MatchEngine
+import com.datathecodie.witgrid.engine.core.MatchOutcome
+import com.datathecodie.witgrid.engine.core.MatchPlayer
+import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.SplitMix64
+import com.datathecodie.witgrid.engine.core.VersionedStateCodec
+import java.io.DataInputStream
+import java.io.DataOutputStream
+
+/** Hidden-fleet match rules for a 10 by 10 hunt-and-fire game. */
+object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAction> {
+    override val id: String = "seabattle"
+
+    override fun newMatch(seed: Long, strength: Pack): SeaBattleMatch = SeaBattleMatch(seed, strength)
+
+    override fun initialState(match: SeaBattleMatch): SeaBattleState =
+        SeaBattleState(match = match, computerFleet = createFleet(match.seed))
+
+    override fun matchOf(state: SeaBattleState): SeaBattleMatch = state.match
+
+    override fun players(match: SeaBattleMatch): List<MatchPlayer> = listOf(HUMAN, COMPUTER)
+
+    override fun sideToMove(state: SeaBattleState): MatchPlayer? = when (outcome(state)) {
+        MatchOutcome.ONGOING -> if (state.humanToMove) HUMAN else COMPUTER
+        MatchOutcome.WIN, MatchOutcome.LOSS, MatchOutcome.DRAW -> null
+    }
+
+    override fun legalActions(state: SeaBattleState): List<SeaBattleAction> {
+        if (outcome(state) != MatchOutcome.ONGOING) return emptyList()
+        if (state.humanFleet == null) {
+            check(state.humanToMove)
+            return listOf(SeaBattleAction.PlaceFleet(DEFAULT_HUMAN_FLEET))
+        }
+        val fired = if (state.humanToMove) state.humanShots else state.computerShots
+        return (0 until SeaBattleState.BOARD_CELLS)
+            .filterNot(fired::contains)
+            .map { cell -> SeaBattleAction.Fire(cell) }
+    }
+
+    override fun applyAction(state: SeaBattleState, action: SeaBattleAction): SeaBattleState {
+        require(outcome(state) == MatchOutcome.ONGOING) { "Match has ended" }
+        return when (action) {
+            is SeaBattleAction.PlaceFleet -> {
+                require(state.humanFleet == null && state.humanToMove) { "Fleet is already placed" }
+                val cells = placementCells(action.ships)
+                state.copy(humanFleet = cells)
+            }
+            is SeaBattleAction.Fire -> {
+                require(state.humanFleet != null) { "Place the fleet before firing" }
+                require(action.cell in 0 until SeaBattleState.BOARD_CELLS) { "Cell is outside the board" }
+                if (state.humanToMove) {
+                    require(action.cell !in state.humanShots) { "Cell has already been fired on" }
+                    state.copy(humanShots = state.humanShots + action.cell, humanToMove = false)
+                } else {
+                    require(action.cell !in state.computerShots) { "Cell has already been fired on" }
+                    state.copy(computerShots = state.computerShots + action.cell, humanToMove = true)
+                }
+            }
+        }
+    }
+
+    override fun outcome(state: SeaBattleState): MatchOutcome {
+        if (state.computerFleet.isNotEmpty() && state.computerFleet.all(state.humanShots::contains)) {
+            return MatchOutcome.WIN
+        }
+        val humanFleet = state.humanFleet ?: return MatchOutcome.ONGOING
+        if (humanFleet.isNotEmpty() && humanFleet.all(state.computerShots::contains)) return MatchOutcome.LOSS
+        return MatchOutcome.ONGOING
+    }
+
+    /** Returns a legal deterministic shot until the dedicated hunt-and-target AI is added in x2. */
+    override fun computerAction(state: SeaBattleState, strength: Pack): SeaBattleAction? {
+        if (sideToMove(state)?.isHuman != false) return null
+        return legalActions(state).firstOrNull()
+    }
+
+    override fun hintAction(state: SeaBattleState): SeaBattleAction? =
+        if (sideToMove(state)?.isHuman == true) legalActions(state).firstOrNull() else null
+
+    override fun encodeState(state: SeaBattleState): ByteArray = VersionedStateCodec.encode(MAGIC) { output ->
+        output.writeLong(state.match.seed)
+        output.writeByte(state.match.strength.ordinal)
+        writeCells(output, state.computerFleet)
+        output.writeBoolean(state.humanFleet != null)
+        state.humanFleet?.let { writeCells(output, it) }
+        writeCells(output, state.humanShots)
+        writeCells(output, state.computerShots)
+        output.writeBoolean(state.humanToMove)
+    }
+
+    override fun decodeState(bytes: ByteArray): SeaBattleState = VersionedStateCodec.decode(bytes, MAGIC) { input ->
+        val seed = input.readLong()
+        val strength = Pack.entries.getOrNull(input.readUnsignedByte())
+            ?: throw IllegalArgumentException("Invalid match strength")
+        val computerFleet = readCells(input)
+        val humanFleet = if (input.readBoolean()) readCells(input) else null
+        val humanShots = readCells(input)
+        val computerShots = readCells(input)
+        val humanToMove = input.readBoolean()
+        validateDecodedState(computerFleet, humanFleet, humanShots, computerShots, humanToMove)
+        SeaBattleState(SeaBattleMatch(seed, strength), computerFleet, humanFleet, humanShots, computerShots, humanToMove)
+    }
+
+    private fun createFleet(seed: Long): Set<Int> {
+        val candidates = mutableListOf<ShipPlacement>()
+        for (length in SeaBattleState.SHIP_LENGTHS) {
+            for (cell in 0 until SeaBattleState.BOARD_CELLS) {
+                candidates += ShipPlacement(length, cell, ShipOrientation.HORIZONTAL)
+                candidates += ShipPlacement(length, cell, ShipOrientation.VERTICAL)
+            }
+        }
+        val rng = SplitMix64(seed)
+        for (index in candidates.lastIndex downTo 1) {
+            val swap = rng.nextInt(index + 1)
+            val placement = candidates[index]
+            candidates[index] = candidates[swap]
+            candidates[swap] = placement
+        }
+        val fleet = placeShips(SeaBattleState.SHIP_LENGTHS, candidates, 0, emptySet())
+        checkNotNull(fleet)
+        return fleet
+    }
+
+    private fun placeShips(
+        lengths: List<Int>,
+        candidates: List<ShipPlacement>,
+        shipIndex: Int,
+        occupied: Set<Int>,
+    ): Set<Int>? {
+        if (shipIndex == lengths.size) return occupied
+        val length = lengths[shipIndex]
+        for (placement in candidates) {
+            if (placement.length != length) continue
+            val cells = cellsFor(placement) ?: continue
+            if (cells.any(occupied::contains)) continue
+            val result = placeShips(lengths, candidates, shipIndex + 1, occupied + cells)
+            if (result != null) return result
+        }
+        return null
+    }
+
+    private fun placementCells(ships: List<ShipPlacement>): Set<Int> {
+        require(ships.map(ShipPlacement::length).sorted() == SeaBattleState.SHIP_LENGTHS.sorted()) {
+            "Fleet must contain ships of lengths 2, 3, 3, 4 and 5"
+        }
+        val occupied = mutableSetOf<Int>()
+        for (ship in ships) {
+            val cells = cellsFor(ship) ?: throw IllegalArgumentException("Ship extends beyond the board")
+            require(cells.none(occupied::contains)) { "Ships cannot overlap" }
+            occupied.addAll(cells)
+        }
+        return occupied
+    }
+
+    private fun cellsFor(placement: ShipPlacement): Set<Int>? {
+        if (placement.length <= 0 || placement.startCell !in 0 until SeaBattleState.BOARD_CELLS) return null
+        val row = placement.startCell / SeaBattleState.BOARD_SIZE
+        val column = placement.startCell % SeaBattleState.BOARD_SIZE
+        val endRow = row + if (placement.orientation == ShipOrientation.VERTICAL) placement.length - 1 else 0
+        val endColumn = column + if (placement.orientation == ShipOrientation.HORIZONTAL) placement.length - 1 else 0
+        if (endRow >= SeaBattleState.BOARD_SIZE || endColumn >= SeaBattleState.BOARD_SIZE) return null
+        return (0 until placement.length).mapTo(mutableSetOf()) { offset ->
+            if (placement.orientation == ShipOrientation.HORIZONTAL) placement.startCell + offset
+            else placement.startCell + offset * SeaBattleState.BOARD_SIZE
+        }
+    }
+
+    private fun writeCells(output: DataOutputStream, cells: Set<Int>) {
+        output.writeByte(cells.size)
+        cells.sorted().forEach(output::writeByte)
+    }
+
+    private fun readCells(input: DataInputStream): Set<Int> {
+        val count = input.readUnsignedByte()
+        require(count <= SeaBattleState.BOARD_CELLS) { "Too many cells in save" }
+        val cells = (0 until count).mapTo(mutableSetOf()) { input.readUnsignedByte() }
+        require(cells.size == count && cells.all { it in 0 until SeaBattleState.BOARD_CELLS }) {
+            "Invalid cells in save"
+        }
+        return cells
+    }
+
+    private fun validateDecodedState(
+        computerFleet: Set<Int>,
+        humanFleet: Set<Int>?,
+        humanShots: Set<Int>,
+        computerShots: Set<Int>,
+        humanToMove: Boolean,
+    ) {
+        val expectedFleetCells = SeaBattleState.SHIP_LENGTHS.sum()
+        require(computerFleet.size == expectedFleetCells) { "Invalid computer fleet in save" }
+        require(humanFleet == null || humanFleet.size == expectedFleetCells) { "Invalid human fleet in save" }
+        require(humanFleet != null || (humanShots.isEmpty() && computerShots.isEmpty() && humanToMove)) {
+            "Shots cannot precede fleet placement"
+        }
+        require(humanShots.all { it in 0 until SeaBattleState.BOARD_CELLS })
+        require(computerShots.all { it in 0 until SeaBattleState.BOARD_CELLS })
+    }
+
+    private val HUMAN = MatchPlayer(id = 0, isHuman = true)
+    private val COMPUTER = MatchPlayer(id = 1, isHuman = false)
+    private val DEFAULT_HUMAN_FLEET = listOf(
+        ShipPlacement(5, 0, ShipOrientation.HORIZONTAL),
+        ShipPlacement(4, 10, ShipOrientation.HORIZONTAL),
+        ShipPlacement(3, 20, ShipOrientation.HORIZONTAL),
+        ShipPlacement(3, 30, ShipOrientation.HORIZONTAL),
+        ShipPlacement(2, 40, ShipOrientation.HORIZONTAL),
+    )
+
+    private const val MAGIC = 0x53425431
+}
