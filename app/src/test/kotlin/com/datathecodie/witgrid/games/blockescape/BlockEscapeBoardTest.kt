@@ -30,7 +30,7 @@ class BlockEscapeBoardTest {
         assertNull(BlockEscapeBoardInput.blockAt(state, 0, 0))
         val cellPx = 50f
 
-        val blockerMove = BlockEscapeBoardInput.actionForDrag(state, 1, -cellPx, 0f, cellPx)
+        val blockerMove = BlockEscapeBoardInput.actionForDrag(state, 1, 0f, -cellPx, cellPx)
         assertEquals(SlideBlock(1, -1), blockerMove)
         state = BlockEscapeEngine.applyAction(state, blockerMove!!)
 
