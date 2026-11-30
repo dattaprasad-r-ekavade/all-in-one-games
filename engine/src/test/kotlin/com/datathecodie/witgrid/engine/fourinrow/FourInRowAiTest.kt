@@ -14,8 +14,8 @@ class FourInRowAiTest {
         val winningPosition = stateAfter(listOf(6, 0, 6, 1, 5, 2, 4))
         assertEquals(FourInRowAction.Drop(3), FourInRowEngine.computerAction(winningPosition, Pack.EXPERT))
 
-        val blockingPosition = stateAfter(listOf(3, 6, 2, 6, 1, 5, 4))
-        assertEquals(FourInRowAction.Drop(0), FourInRowEngine.computerAction(blockingPosition, Pack.EXPERT))
+        val blockingPosition = stateAfter(listOf(1, 0, 2, 6, 3))
+        assertEquals(FourInRowAction.Drop(4), FourInRowEngine.computerAction(blockingPosition, Pack.EXPERT))
     }
 
     @Test

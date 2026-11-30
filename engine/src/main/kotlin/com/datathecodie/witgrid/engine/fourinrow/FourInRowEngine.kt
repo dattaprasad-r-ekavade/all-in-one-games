@@ -14,10 +14,14 @@ data class FourInRowState(
     val match: FourInRowMatch,
     val cells: List<Int>,
     val turn: MatchPlayer,
-)
+) {
+    internal var knownOutcome: MatchOutcome? = null
+}
 
 sealed interface FourInRowAction {
-    data class Drop(val column: Int) : FourInRowAction
+    val column: Int
+
+    data class Drop(override val column: Int) : FourInRowAction
 }
 
 /** Rules for a standard seven-column, six-row Four in a Row match. */
@@ -32,6 +36,7 @@ object FourInRowEngine : MatchEngine<FourInRowMatch, FourInRowState, FourInRowAc
         MatchPlayer(id = 0, isHuman = true),
         MatchPlayer(id = 1, isHuman = false),
     )
+    private val lineDirections = listOf(1 to 0, 0 to 1, 1 to 1, 1 to -1)
 
     private val search = AlphaBeta(
         engine = this,
@@ -44,7 +49,9 @@ object FourInRowEngine : MatchEngine<FourInRowMatch, FourInRowState, FourInRowAc
     override fun newMatch(seed: Long, strength: Pack): FourInRowMatch = FourInRowMatch(seed, strength)
 
     override fun initialState(match: FourInRowMatch): FourInRowState =
-        FourInRowState(match, List(CELL_COUNT) { EMPTY }, seats.first())
+        FourInRowState(match, List(CELL_COUNT) { EMPTY }, seats.first()).apply {
+            knownOutcome = MatchOutcome.ONGOING
+        }
 
     override fun matchOf(state: FourInRowState): FourInRowMatch = state.match
 
@@ -62,21 +69,35 @@ object FourInRowEngine : MatchEngine<FourInRowMatch, FourInRowState, FourInRowAc
 
     override fun applyAction(state: FourInRowState, action: FourInRowAction): FourInRowState {
         require(outcome(state) == MatchOutcome.ONGOING) { "The match has ended" }
-        require(action in legalActions(state)) { "Illegal action: $action" }
+        require(action.column in 0 until COLUMNS) { "Illegal action: $action" }
+        require(state.cells[columnIndex(action.column, ROWS - 1)] == EMPTY) { "Illegal action: $action" }
         val row = (0 until ROWS).first { state.cells[columnIndex(action.column, it)] == EMPTY }
         val cells = state.cells.toMutableList()
-        cells[columnIndex(action.column, row)] = state.turn.id
-        return FourInRowState(state.match, cells.toList(), seats[1 - state.turn.id])
+        val index = columnIndex(action.column, row)
+        cells[index] = state.turn.id
+        val nextCells = cells.toList()
+        val nextOutcome = when {
+            hasFourThroughCell(nextCells, state.turn.id, action.column, row) ->
+                if (state.turn.isHuman) MatchOutcome.WIN else MatchOutcome.LOSS
+            nextCells.none { it == EMPTY } -> MatchOutcome.DRAW
+            else -> MatchOutcome.ONGOING
+        }
+        return FourInRowState(state.match, nextCells, seats[1 - state.turn.id]).apply {
+            knownOutcome = nextOutcome
+        }
     }
 
-    override fun outcome(state: FourInRowState): MatchOutcome {
-        val humanWon = hasFour(state.cells, seats[0].id)
-        val computerWon = hasFour(state.cells, seats[1].id)
+    override fun outcome(state: FourInRowState): MatchOutcome =
+        state.knownOutcome ?: calculateOutcome(state.cells)
+
+    private fun calculateOutcome(cells: List<Int>): MatchOutcome {
+        val humanWon = hasFour(cells, seats[0].id)
+        val computerWon = hasFour(cells, seats[1].id)
         check(!(humanWon && computerWon)) { "Both players cannot win in one position" }
         return when {
             humanWon -> MatchOutcome.WIN
             computerWon -> MatchOutcome.LOSS
-            state.cells.none { it == EMPTY } -> MatchOutcome.DRAW
+            cells.none { it == EMPTY } -> MatchOutcome.DRAW
             else -> MatchOutcome.ONGOING
         }
     }
@@ -134,6 +155,34 @@ object FourInRowEngine : MatchEngine<FourInRowMatch, FourInRowState, FourInRowAc
             }
         }
         return false
+    }
+
+    private fun hasFourThroughCell(cells: List<Int>, player: Int, column: Int, row: Int): Boolean {
+        return lineDirections.any { (columnStep, rowStep) ->
+            1 + countInDirection(cells, player, column, row, columnStep, rowStep) +
+                countInDirection(cells, player, column, row, -columnStep, -rowStep) >= 4
+        }
+    }
+
+    private fun countInDirection(
+        cells: List<Int>,
+        player: Int,
+        column: Int,
+        row: Int,
+        columnStep: Int,
+        rowStep: Int,
+    ): Int {
+        var count = 0
+        var nextColumn = column + columnStep
+        var nextRow = row + rowStep
+        while (nextColumn in 0 until COLUMNS && nextRow in 0 until ROWS &&
+            cells[columnIndex(nextColumn, nextRow)] == player
+        ) {
+            count++
+            nextColumn += columnStep
+            nextRow += rowStep
+        }
+        return count
     }
 
     private fun hasLine(

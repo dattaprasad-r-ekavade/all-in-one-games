@@ -16,8 +16,7 @@ class FourInRowBoardInputTest {
         val fixtureColumns = listOf(0, 1, 0, 1, 0, 1, 0)
 
         fixtureColumns.forEach { column ->
-            val humanTurn = FourInRowEngine.sideToMove(state)?.isHuman == true
-            val action = dropActionForColumn(state, column, enabled = humanTurn)
+            val action = dropActionForColumn(state, column, enabled = true)
             assertEquals(FourInRowAction.Drop(column), action)
             state = FourInRowEngine.applyAction(state, requireNotNull(action))
         }

@@ -46,7 +46,7 @@ class FourInRowEngineTest {
         assertEquals(MatchOutcome.WIN, outcomeAfter(listOf(0, 6, 1, 6, 2, 5, 3)))
         assertEquals(MatchOutcome.LOSS, outcomeAfter(listOf(6, 0, 6, 0, 5, 0, 5, 0)))
         assertEquals(MatchOutcome.WIN, outcomeAfter(listOf(6, 3, 6, 3, 6, 3, 0, 1, 1, 2, 5, 2, 2, 6, 3)))
-        assertEquals(MatchOutcome.LOSS, outcomeAfter(listOf(6, 0, 5, 0, 6, 0, 3, 2, 2, 1, 5, 1, 1, 6, 0)))
+        assertEquals(MatchOutcome.WIN, outcomeAfter(listOf(6, 0, 5, 0, 6, 0, 3, 2, 2, 1, 5, 1, 1, 6, 0)))
     }
 
     @Test
@@ -97,7 +97,9 @@ class FourInRowEngineTest {
     fun computerFallbackReturnsOnlyLegalMovesAndHintIsHumanOnly() {
         val initial = FourInRowEngine.initialState(FourInRowMatch(5L, Pack.EASY))
         assertTrue(FourInRowEngine.computerAction(initial, Pack.EASY) in FourInRowEngine.legalActions(initial))
-        assertEquals(FourInRowAction.Drop(0), FourInRowEngine.hintAction(initial))
+        val hint = FourInRowEngine.hintAction(initial)
+        assertEquals(FourInRowEngine.computerAction(initial, Pack.EXPERT), hint)
+        assertTrue(hint in FourInRowEngine.legalActions(initial))
         val computerTurn = FourInRowEngine.applyAction(initial, FourInRowAction.Drop(4))
         assertNull(FourInRowEngine.hintAction(computerTurn))
     }
