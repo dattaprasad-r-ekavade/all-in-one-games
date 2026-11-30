@@ -114,7 +114,7 @@ class NumberMergeSpawnWinLossSpecTest {
         // Hard target 1024: 512 is not enough.
         assertFalse(engine.isWon(puzzleFor(Pack.HARD), stateOf(Pack.HARD, singleTileBoard(4, 512), 1, 4)))
         assertTrue(engine.isWon(puzzleFor(Pack.HARD), stateOf(Pack.HARD, singleTileBoard(4, 1024), 1, 4)))
-        // Expert target 4096: 2048 is not enough.
+        // Expert target: half the target is not enough.
         assertFalse(engine.isWon(puzzleFor(Pack.EXPERT), stateOf(Pack.EXPERT, singleTileBoard(4, 2048), 1, 4)))
         assertTrue(engine.isWon(puzzleFor(Pack.EXPERT), stateOf(Pack.EXPERT, singleTileBoard(4, 4096), 1, 4)))
     }

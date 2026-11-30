@@ -62,7 +62,7 @@ class NumberMergeGeneratorSpecTest {
     }
 
     @Test
-    fun seedOneGivesTenLevelsPerPackThatHintsWin() {
+    fun seedOneGivesTenLevelsPerPackThatNeedThreeSwipesAndHintsWin() {
         for (pack in Pack.values()) {
             val rng = SplitMix64(1)
             repeat(10) {
@@ -71,12 +71,13 @@ class NumberMergeGeneratorSpecTest {
                 assertFalse(engine.isLost(puzzle, state), "A deal start must not be lost")
                 var steps = 0
                 while (!engine.isWon(puzzle, state)) {
-                    assertTrue(steps < 5000, "Hints must reach a win within 5000 swipes for ${pack.name}")
+                    assertTrue(steps < 3, "Hints must reach a win within three swipes for ${pack.name}")
                     val hint = engine.hintAction(puzzle, state)
                     assertNotNull(hint, "A hint must exist until the ${pack.name} level is won")
                     state = engine.applyAction(state, requireNotNull(hint))
                     steps += 1
                 }
+                assertTrue(steps >= 3, "Generated ${pack.name} level must not win in fewer than three swipes")
             }
         }
     }

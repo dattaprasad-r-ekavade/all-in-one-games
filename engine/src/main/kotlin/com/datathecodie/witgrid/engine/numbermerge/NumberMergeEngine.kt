@@ -48,16 +48,27 @@ object NumberMergeEngine : PlayEngine<NumberMergePuzzle, NumberMergeState, Numbe
 
     override fun generate(rng: SplitMix64, pack: Pack): NumberMergePuzzle {
         val size = NumberMergeCodec.boardSize(pack)
-        val mergeValue = NumberMergeCodec.targetTile(pack) / 2
-        val lane = rng.nextInt(size)
+        val target = NumberMergeCodec.targetTile(pack)
+        val mergeLane = rng.nextInt(size)
         val vertical = rng.nextInt(2) == 1
         val startingTiles = List(size) { MutableList(size) { 0 } }
+        val highTiles = listOf(target / 2, target / 4, target / 8, target / 8)
         if (vertical) {
-            startingTiles[0][lane] = mergeValue
-            startingTiles[1][lane] = mergeValue
+            highTiles.forEachIndexed { offset, value -> startingTiles[offset][mergeLane] = value }
         } else {
-            startingTiles[lane][0] = mergeValue
-            startingTiles[lane][1] = mergeValue
+            highTiles.forEachIndexed { offset, value -> startingTiles[mergeLane][offset] = value }
+        }
+        repeat(2) {
+            val emptyCells = startingTiles.indices.flatMap { row ->
+                startingTiles[row].indices
+                    .filter { column ->
+                        val outsideMergeLane = if (vertical) column != mergeLane else row != mergeLane
+                        startingTiles[row][column] == 0 && outsideMergeLane
+                    }
+                    .map { column -> row to column }
+            }
+            val cell = emptyCells[rng.nextInt(emptyCells.size)]
+            startingTiles[cell.first][cell.second] = if (rng.nextInt(10) == 0) 4 else 2
         }
         return NumberMergePuzzle(
             bankId = "nm-seed-${rng.nextLong()}",

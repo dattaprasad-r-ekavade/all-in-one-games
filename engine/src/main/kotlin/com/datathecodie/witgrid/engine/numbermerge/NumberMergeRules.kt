@@ -94,7 +94,7 @@ internal object NumberMergeRules {
         val visited = HashSet<Pair<List<List<Int>>, Int>>()
         pending.addLast(SearchNode(state, null, 0))
         visited += state.tiles to state.randomDrawCount
-        val maximumDepth = 8
+        val maximumDepth = 12
         while (pending.isNotEmpty()) {
             val node = pending.removeFirst()
             if (node.depth == maximumDepth) continue

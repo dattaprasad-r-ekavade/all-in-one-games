@@ -180,13 +180,18 @@ class NumberMergeEngineTest {
     }
 
     @Test
-    fun hintChoosesImmediateWinAndReturnsNullAtTerminalStates() {
+    fun generatedLevelHintWinsAndReturnsNullAtTerminalStates() {
         val puzzle = engine.generate(SplitMix64(9), Pack.HARD)
-        val start = engine.initialState(puzzle)
-        val hint = engine.hintAction(puzzle, start)
-        assertTrue(hint == NumberMergeAction.LEFT || hint == NumberMergeAction.RIGHT ||
-            hint == NumberMergeAction.UP || hint == NumberMergeAction.DOWN)
-        assertTrue(engine.isWon(puzzle, engine.applyAction(start, requireNotNull(hint))))
+        var state = engine.initialState(puzzle)
+        var steps = 0
+        while (!engine.isWon(puzzle, state)) {
+            val hint = engine.hintAction(puzzle, state)
+            assertTrue(hint == NumberMergeAction.LEFT || hint == NumberMergeAction.RIGHT ||
+                hint == NumberMergeAction.UP || hint == NumberMergeAction.DOWN)
+            state = engine.applyAction(state, requireNotNull(hint))
+            steps++
+            assertTrue(steps <= 3, "A generated level must be winnable within its three-swipe merge chain")
+        }
         val won = NumberMergeState(fixture.copy(pack = Pack.HARD), boardWith(1024), moveCount = 1, randomDrawCount = 4)
         assertNull(engine.hintAction(won.puzzle, won))
     }
