@@ -23,9 +23,9 @@ class WordAssetCommandTest {
         val themeWords = curation("themes.txt").flatMap { it.substringAfter('=').split(' ') }.toSet()
         Files.write(
             playable,
-            themeWords + listOf("cat", "to", "Alice", "ice-cream", "inconspicuous", blocked, "sex"),
+            themeWords + listOf("cat", "to", "Alice", "ice-cream", "inconspicuous", blocked, "sex", "murder", "gay"),
         )
-        Files.write(validity, listOf("aalii", "CAT", "ab", blocked, "fuckery", "sex"))
+        Files.write(validity, listOf("aalii", "CAT", "ab", blocked, "fuckery", "sex", "murder", "gay"))
         val errors = StringBuilder()
         val cli = BankgenCommandLine(BankgenService(emptyList(), directory), StringBuilder(), errors)
         val arguments = arrayOf("words", playable.toString(), validity.toString(), destination.toString())
@@ -35,7 +35,7 @@ class WordAssetCommandTest {
         val playableWords = lists.playableByLength.values.flatten().toSet()
         val validityWords = lists.validityByLength.values.flatten().toSet()
         assertEquals(themeWords, playableWords)
-        assertEquals(themeWords + setOf("aalii", "sex"), validityWords)
+        assertEquals(themeWords + setOf("aalii", "murder", "gay"), validityWords)
         assertFalse("fuckery" in validityWords)
         assertEquals(themeWords, lists.themes.values.flatten().toSet())
         assertTrue(playableWords.all { it in validityWords })
@@ -71,10 +71,11 @@ class WordAssetCommandTest {
         assertTrue(lists.isValid("aalii"))
         assertTrue(lists.isValid("cat"))
         assertFalse("aalii" in playable)
-        for (word in listOf("sex", "heroin", "suicide", "murder")) {
+        for (word in listOf("heroin", "suicide", "murder", "gay", "oriental", "catholic")) {
             assertFalse(word in playable, word)
+            assertTrue(word in validity, word)
         }
-        for (word in listOf("jackass", "niggardly", "queer")) {
+        for (word in listOf("jackass", "niggardly", "queer", "sex", "porn", "erotic", "masturbation", "coolie")) {
             assertFalse(word in playable, word)
             assertFalse(word in validity, word)
         }

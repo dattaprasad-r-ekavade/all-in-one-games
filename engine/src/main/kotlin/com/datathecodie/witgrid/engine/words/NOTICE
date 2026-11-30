@@ -19,9 +19,10 @@ Import with the bankgen words command, passing the extracted 2of12.txt
 and WORD.LST paths in that order. The default destination is
 app/src/main/assets/words/english.txt.gz. The importer keeps lowercase
 ASCII words of length 3–12. The exact-match block list and unambiguous
-prefix stems are stripped from both pools. Sexual, drug, self-harm and
-violence spellings are stripped from the playable pool only; they may
-remain in validity, which is never shown as an answer. Every remaining
+prefix stems (profanity, slurs and sexual terms) are stripped from both
+pools. Drug, self-harm, violence, suggestive and identity spellings are
+stripped from the playable pool only; they may remain in validity, which
+is never shown as an answer. Every remaining
 playable word is copied into validity so an "is this a word?" check
 accepts Secret Word answers. Themes are checked against the filtered
 playable pool.
