@@ -30,14 +30,15 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | F1 | Card kit out of Klondike | M | Codex | Claude | — | done |
 | F2 | Family C `MatchEngine` contract | H | Codex | Claude + human | — | done |
 | F3 | Opponent AI kit | H | Codex | Claude | F2 | done |
+| AIF | AI kit: Monte Carlo budget and win distance | H | Codex | Claude | F3 | ready |
 | H8 | Pick the word list and licence | Human | — | — | — | ready |
 | F5 | Word list asset | M | Codex | Claude | H8 | todo |
 | **Wave 1 — Solo games** |||||||
-| NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 ready |
+| NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 ready |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | ready |
-| NBB | Nuts & Bolts bank | L | Codex | Claude | NB2 | todo |
+| NBB | Nuts & Bolts bank | L | Codex | Claude | NB2 | ready |
 | NBC | Nuts & Bolts intro, extra bolt, config | L | Claude | Codex | NBA, NBB, F4 | todo |
-| MI1–MI3 | Minesweeper engine | see wave lane table | | | — | MI1 done, MI2 ready |
+| MI1–MI3 | Minesweeper engine | see wave lane table | | | — | MI1 done, MI2 done, MI3 ready |
 | MIF | Minesweeper solver: safety check, soundness test, file split | M | Gemini | Claude | MI2 | active |
 | MIA | Minesweeper board | M | Gemini | Codex | MI1 | ready |
 | MIB | Minesweeper bank | L | Codex | Claude | MIF | todo |
@@ -104,19 +105,19 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | CH1–CH3 | Chain Burst engine and AI | see wave lane table | | | F2, F3 | CH1 ready |
 | CHA | Chain Burst board | M | Gemini | Codex | CH1 | todo |
 | CHC | Chain Burst intro, config | L | Claude | Codex | CHA, CH2 | todo |
-| HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3 | HE1 ready |
+| HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | HE1 ready |
 | HEA | Hearts board | M | Codex | Claude | HE1 | todo |
 | HEC | Hearts intro, config | L | Claude | Codex | HEA, HE2 | todo |
-| SD1–SD3 | Spades engine and AI | see wave lane table | | | F1, F2, F3 | SD1 ready |
+| SD1–SD3 | Spades engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | SD1 ready |
 | SDA | Spades board | M | Codex | Claude | SD1 | todo |
 | SDC | Spades intro, config | L | Claude | Codex | SDA, SD2 | todo |
-| CE1–CE3 | Crazy Eights engine and AI | see wave lane table | | | F1, F2, F3 | CE1 ready |
+| CE1–CE3 | Crazy Eights engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | CE1 ready |
 | CEA | Crazy Eights board | M | Codex | Claude | CE1 | todo |
 | CEC | Crazy Eights intro, config | L | Claude | Codex | CEA, CE2 | todo |
-| DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3 | DO1 ready |
+| DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | DO1 ready |
 | DOA | Dominoes board | M | Gemini | Codex | DO1 | todo |
 | DOC | Dominoes intro, config | L | Claude | Codex | DOA, DO2 | todo |
-| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3 | LU1 ready |
+| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | LU1 ready |
 | LUA | Ludo board | M | Gemini | Codex | LU1 | todo |
 | LUC | Ludo intro, config | L | Claude | Codex | LUA, LU2 | todo |
 | CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 ready |
@@ -261,6 +262,21 @@ Plan: 17.2, 17.4.
 **Do:** (1) Alpha-beta with iterative deepening, move ordering and an integer evaluation function supplied by the game. (2) Determinised Monte Carlo playouts for hidden-card and dice games, `SplitMix64` only. Both stop on a **node budget**, never on a clock, so a seed gives the same move on every machine. Strength levels Easy, Medium, Hard, Expert = budget plus a chance to pick a weaker move. A harness plays strength against strength for N games and prints win rates.
 **Done when:** `./gradlew :engine:test` passes. With the F2 fake game, Expert never loses a won position, and each strength beats the one below in more than 60 % of 100 harness games.
 
+### AIF — AI kit: Monte Carlo budget and win distance
+Tier H · Build Codex (high) · Review Claude
+Plan: 17.2, 17.4.
+**Owns:** `engine/…/ai/**` and its tests. Do not change `core/MatchEngine.kt`.
+**Why (lead review, 30 Nov 2026):** F3 passes its card with Nim, but two faults show up in real games.
+1. `DeterminisedMonteCarlo.chooseAction` splits `nodeBudget` evenly across root actions and drops any playout that does not finish inside its share. With about 20 legal actions and playouts of 30 to 100 steps (Hearts, Spades, Crazy Eights, Dominoes, Ludo), Easy gets 1 node per action, Medium 6 and Hard 25. No playout finishes, so all three play `legal.first()` and the strength ladder fails.
+2. `AlphaBeta` scores every win as `WIN_SCORE` and every loss as `-WIN_SCORE`, whatever the depth. Weaker strengths do not prefer a short win, and no strength delays a loss.
+**Do:**
+- (1) Monte Carlo: give each playout a game-supplied step cap. At the cap, score the position with a game-supplied integer estimate, so every playout counts. Sample root actions round-robin (one playout per action per round) until the budget ends, so every action gets samples. Use the same determinisation for every action in a round (common random numbers). Keep `SplitMix64` only, integer maths and deterministic tie-breaks. If you have to change the Monte Carlo budgets in `AiStrength`, keep the alpha-beta budgets as they are.
+- (2) Alpha-beta: score a win as `WIN_SCORE - ply` and a loss as `-WIN_SCORE + ply`, so a shorter win and a longer loss score better.
+- (3) Weaker move: choose from the next-best candidates (for example the second or third best), not uniformly from all lower moves.
+- (4) KDoc on the public entry points: the seed passed to `chooseAction` must come from the match state (for example match seed xor move count), never a constant. Family C x2 cards follow this.
+- Add a small hidden-information fake game in the tests (for example a 3-card high-card trick game, or Nim with a hidden pile) whose playouts are long enough to need the step cap.
+**Done when:** `./gradlew :engine:test` passes. With the new fake game, each Monte Carlo strength beats the one below in more than 60 % of 100 harness games. A test shows that alpha-beta at Easy picks a win in 1 over a win in 3. All existing F3 tests still pass, or the handoff explains each changed expectation.
+
 ### H8 — Pick the word list and licence (Human)
 Plan: 17.2, 17.5.
 **Do:** Choose an English word list with a licence that allows use in a paid app, for example a public-domain or permissive list. Record the source, version and licence in `docs/decisions/word-list.md`.
@@ -309,6 +325,15 @@ Plan 17.3, 17.4, 17.5. Same lane pattern as the v1 launch catalog (`docs/archive
 | CC | `chess` | C | 17.4 | `Move(from, to)` | Reuse `tactics` move rules (read-only; do not edit `tactics`). F3 alpha-beta with a node budget. | H |
 | WS | `wordsearch` | B | 17.5 | `Select(start, end)` | F5 theme lists. Words in allowed directions, filler letters with no extra block-list words. | M |
 | HM | `hangman` | B | 17.5 | `Guess(letter)` | F5 word bands by pack. Six wrong letters fail. | L |
+
+### Lead review notes (30 Nov 2026)
+
+The cards named here must also do these items.
+
+- **SP2, FC2:** The state codec saves `previousState` only one level deep, so after a save and load a second Continue in a row has no earlier position. Make Continue legal several times in a row (plan: the policy is the limit): either save the chain the Continue needs, or keep a snapshot without a chain as FreeCell does now. Spider chains every earlier state in memory; make it match FreeCell. In the round-trip tests, assert `previousState`, because `equals` ignores it. Make `hintAction` and `generate` follow the same pattern in both games.
+- **MIB:** The bank line stores only the seed and the opening cell. `validate` must re-prove that every level can be solved from its opening with no guess (`isSolvable`), not just decode it. Record the Expert generation time in the report.
+- **MI3:** Add a test that makes random safe reveals, then asserts that the hint is not null while a safe cell is still hidden.
+- **Family C x2 (all lanes):** Build the AI seed from the match state, never a constant (see AIF). "Expert never loses a won position" holds only when the win is inside the node budget. Do not claim it for large games (RV, CK, CC). Monte Carlo lanes (HE, SD, CE, DO, LU) start x2 only after AIF merges.
 
 ### Engine cards
 
