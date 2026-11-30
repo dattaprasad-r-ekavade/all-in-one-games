@@ -1,13 +1,21 @@
 package com.datathecodie.witgrid.engine.mancala
 
+import com.datathecodie.witgrid.engine.ai.AiStrength
+import com.datathecodie.witgrid.engine.ai.AlphaBeta
 import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.Pack
 
-/** Kalah match engine. The bounded F3 opponent search is added in MA2. */
+/** Kalah match engine with bounded F3 opponent search. */
 object MancalaEngine : MatchEngine<MancalaMatch, MancalaState, MancalaAction> {
     override val id: String = "mancala"
+
+    private val search = AlphaBeta(
+        engine = this,
+        evaluate = MancalaAi::evaluate,
+        movePriority = MancalaAi::movePriority,
+    )
 
     override fun newMatch(seed: Long, strength: Pack): MancalaMatch = MancalaMatch(seed, strength)
 
@@ -37,9 +45,13 @@ object MancalaEngine : MatchEngine<MancalaMatch, MancalaState, MancalaAction> {
         }
     }
 
-    /** Placeholder legal play; MA2 replaces this with the four F3 search strengths. */
+    /** Chooses a bounded, deterministic F3 move from the current match position. */
     override fun computerAction(state: MancalaState, strength: Pack): MancalaAction? =
-        legalActions(state).firstOrNull()
+        search.chooseAction(
+            state = state,
+            strength = AiStrength.forPack(strength),
+            seed = MancalaAi.searchSeed(state),
+        )
 
     override fun encodeState(state: MancalaState): ByteArray = MancalaStateCodec.encode(state)
 

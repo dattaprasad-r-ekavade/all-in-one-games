@@ -25,7 +25,7 @@ class MancalaEngineTest {
         assertEquals(0, engine.sideToMove(state)?.id)
         assertEquals(MatchOutcome.ONGOING, engine.outcome(state))
         assertEquals(listOf(true, false), engine.players(match).map { it.isHuman })
-        assertEquals(MancalaAction(0), engine.computerAction(state, Pack.EXPERT))
+        assertTrue(checkNotNull(engine.computerAction(state, Pack.EXPERT)) in engine.legalActions(state))
     }
 
     @Test
