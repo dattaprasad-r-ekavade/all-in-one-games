@@ -10,6 +10,9 @@ import com.datathecodie.witgrid.engine.klondike.KlondikeDeal
 import com.datathecodie.witgrid.engine.klondike.KlondikeEngine
 import com.datathecodie.witgrid.engine.klondike.KlondikeGenerator
 import com.datathecodie.witgrid.engine.klondike.KlondikeSolver
+import com.datathecodie.witgrid.engine.minesweeper.MinesweeperEngine
+import com.datathecodie.witgrid.engine.minesweeper.MinesweeperGenerator
+import com.datathecodie.witgrid.engine.minesweeper.MinesweeperSolver
 
 internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
     PlayEngineValidator(
@@ -24,6 +27,10 @@ internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
         KlondikeEngine,
         { KlondikeGenerator.configFor(it.pack).difficulty },
     ) { KlondikeSolver.isWinnable(KlondikeDeal.deal(it)) },
+    PlayEngineValidator(
+        MinesweeperEngine,
+        { MinesweeperGenerator.configFor(it.pack).difficulty },
+    ) { MinesweeperSolver.isSolvable(it) },
 )
 
 /**
