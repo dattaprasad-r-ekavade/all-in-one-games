@@ -5,6 +5,8 @@ import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.Pack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -167,6 +169,10 @@ class SpiderEngineTest {
 
         val restored = engine.decodeState(engine.encodeState(afterDeal))
         assertEquals(afterDeal, restored)
+        assertNotNull(restored.previousState)
+        assertEquals(beforeFatalDeal.tableau, restored.previousState?.tableau)
+        assertEquals(beforeFatalDeal.stock, restored.previousState?.stock)
+        assertNull(restored.previousState?.previousState)
         assertTrue(engine.isLost(testPuzzle, restored))
 
         val continued = engine.applyContinue(restored)
@@ -174,10 +180,18 @@ class SpiderEngineTest {
         assertEquals(beforeFatalDeal.tableau, continued.tableau)
         assertEquals(beforeFatalDeal.stock, continued.stock)
         assertEquals(1, continued.extraUndos)
+        assertNull(continued.previousState)
 
         // Next action consumes extraUndos.
         val afterGraceAction = engine.applyAction(continued, SpiderAction.DealRow)
         assertEquals(0, afterGraceAction.extraUndos)
+        assertTrue(engine.isLost(testPuzzle, afterGraceAction))
+        assertNotNull(afterGraceAction.previousState)
+        assertNull(afterGraceAction.previousState?.previousState)
+
+        val secondContinue = engine.applyContinue(afterGraceAction)
+        assertFalse(engine.isLost(testPuzzle, secondContinue))
+        assertEquals(2, secondContinue.extraUndos)
 
         // Continue throws if not lost.
         assertThrows(IllegalArgumentException::class.java) {
@@ -211,5 +225,43 @@ class SpiderEngineTest {
         assertThrows(IllegalArgumentException::class.java) {
             engine.decodeState(byteArrayOf(1, 2, 3, 4))
         }
+    }
+
+    @Test
+    fun eachMoveKeepsOnlyOnePreviousStateAcrossSaveRoundTrip() {
+        val initial = SpiderState(
+            puzzle = testPuzzle,
+            tableau = listOf(
+                listOf(Card(8, Suit.SPADES, true)),
+                listOf(Card(9, Suit.HEARTS, true)),
+                listOf(Card(7, Suit.CLUBS, true)),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+            ),
+            completedRuns = emptyList(),
+            stock = emptyList(),
+        )
+        val afterFirst = engine.applyAction(
+            initial,
+            SpiderAction.CardMove(fromColumn = 0, toColumn = 1),
+        )
+        val afterSecond = engine.applyAction(
+            afterFirst,
+            SpiderAction.CardMove(fromColumn = 2, toColumn = 1),
+        )
+
+        assertNotNull(afterSecond.previousState)
+        assertEquals(afterFirst.tableau, afterSecond.previousState?.tableau)
+        assertNull(afterSecond.previousState?.previousState)
+
+        val restored = engine.decodeState(engine.encodeState(afterSecond))
+        assertNotNull(restored.previousState)
+        assertEquals(afterFirst.tableau, restored.previousState?.tableau)
+        assertNull(restored.previousState?.previousState)
     }
 }

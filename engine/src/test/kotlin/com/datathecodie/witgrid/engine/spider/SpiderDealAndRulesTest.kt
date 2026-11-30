@@ -4,7 +4,6 @@ import com.datathecodie.witgrid.engine.cards.Card
 import com.datathecodie.witgrid.engine.cards.Rank
 import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.Pack
-import com.datathecodie.witgrid.engine.core.SplitMix64
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -210,13 +209,10 @@ class SpiderDealAndRulesTest {
     }
 
     @Test
-    fun hintAndGenerateThrowNotImplementedInSp1() {
-        val state = SpiderEngine.initialState(puzzle())
-        assertThrows(NotImplementedError::class.java) {
-            SpiderEngine.hintAction(puzzle(), state)
-        }
-        assertThrows(NotImplementedError::class.java) {
-            SpiderEngine.generate(SplitMix64(1L), Pack.EASY)
-        }
+    fun generatorUsesTheConfiguredDifficultyForEachPack() {
+        assertEquals("d1", SpiderGenerator.configFor(Pack.EASY).difficulty)
+        assertEquals("d2", SpiderGenerator.configFor(Pack.MEDIUM).difficulty)
+        assertEquals("d3", SpiderGenerator.configFor(Pack.HARD).difficulty)
+        assertEquals("d4", SpiderGenerator.configFor(Pack.EXPERT).difficulty)
     }
 }
