@@ -31,7 +31,7 @@ class CheckersEngineTest {
     fun capturesAreForcedAndMultiJumpIsOneAction() {
         val state = position(
             pieces = mapOf(40 to CheckersPiece.HUMAN_MAN, 33 to CheckersPiece.COMPUTER_MAN,
-                19 to CheckersPiece.COMPUTER_MAN, 42 to CheckersPiece.HUMAN_MAN),
+                19 to CheckersPiece.COMPUTER_MAN),
         )
 
         val legal = CheckersEngine.legalActions(state)

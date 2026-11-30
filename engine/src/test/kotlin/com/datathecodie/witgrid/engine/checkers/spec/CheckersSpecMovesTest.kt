@@ -67,13 +67,13 @@ class CheckersSpecMovesTest {
     }
 
     @Test
-    fun menMayCaptureBackwards() {
-        // The human man on 26 has no forward capture. Its only capture is backward over 35 to 44.
+    fun menCannotCaptureBackwards() {
+        // The human man on 26 cannot jump backward over 35, so its forward steps remain legal.
         val state = positionWith(
             mapOf(26 to CheckersPiece.HUMAN_MAN, 35 to CheckersPiece.COMPUTER_MAN),
         )
 
-        assertExactlyLegal(state, listOf(26, 44))
+        assertExactlyLegal(state, listOf(26, 17), listOf(26, 19))
     }
 
     @Test

@@ -29,7 +29,7 @@ fun CheckersBoard(
     modifier: Modifier = Modifier,
     options: CheckersBoardOptions = LocalCheckersBoardOptions.current,
 ) {
-    var selectedPath by remember(state) { mutableStateOf(emptyList()) }
+    var selectedPath by remember(state) { mutableStateOf(emptyList<Int>()) }
     val legalMoves = remember(state) { CheckersEngine.legalActions(state) }
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)

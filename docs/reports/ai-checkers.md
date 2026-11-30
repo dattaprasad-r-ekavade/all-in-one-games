@@ -6,7 +6,7 @@ and central control. Hints use the same Expert search as the computer move hook.
 
 ## Strength comparison
 
-The required harness comparison is 100 games for each adjacent strength pair, using
+Harness status: to be measured. The gated harness test runs 100 games for each adjacent strength pair, using
 `compareStrengths(CheckersEngine, stronger, weaker, games = 100, seed = 42)`. The lead review
 note for Family C says not to claim that Expert never loses a won position for Checkers.
 

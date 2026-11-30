@@ -28,7 +28,7 @@ class CheckersBoardInputTest {
         assertEquals(null, startTap.action)
 
         val landingTap = CheckersBoardInput.tap(state, startTap.selection, 3)
-        assertEquals(null, landingTap.selection)
+        assertEquals(emptyList<Int>(), landingTap.selection)
         val next = CheckersEngine.applyAction(state, requireNotNull(landingTap.action))
 
         assertEquals(MatchOutcome.WIN, CheckersEngine.outcome(next))

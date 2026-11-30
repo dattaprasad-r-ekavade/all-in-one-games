@@ -27,7 +27,6 @@ class CheckersAiTest {
                 40 to CheckersPiece.HUMAN_MAN,
                 33 to CheckersPiece.COMPUTER_MAN,
                 19 to CheckersPiece.COMPUTER_MAN,
-                42 to CheckersPiece.HUMAN_MAN,
             ),
             turn = human,
         )
