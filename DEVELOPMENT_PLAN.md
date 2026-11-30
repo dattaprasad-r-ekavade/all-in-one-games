@@ -747,7 +747,7 @@ Legend: 🔥 top-chart genre, ▲ popular, ● niche. Effort: S mostly reuse, M 
 
 **Number Merge.** 4x4 board (Easy 5x5). Swipe merges equal tiles. New tiles come from the state's `SplitMix64`, so a level replays the same. Win when a tile reaches the pack target (Easy 256, Medium 512, Hard 1024, Expert 4096). Fail when no swipe can move. Never name the game or a pack after a number.
 
-**Yatzy.** Solo score attack with five dice and three rolls per turn. 15 categories (Scandinavian rules, upper bonus at 63). Win when the final score reaches the pack target (Easy 150, Medium 190, Hard 220, Expert 250) [Estimate; tune with a simulation in YA2]. Dice from the state's `SplitMix64`. Code-drawn dice. Never "Yahtzee".
+**Yatzy.** Solo score attack with five dice and three rolls per turn. 15 categories (Scandinavian rules, upper bonus at 63). Win when the final score reaches the pack target (Easy 150, Medium 190, Hard 210, Expert 250). The generator keeps only levels that the hint line wins. Dice from the state's `SplitMix64`. Code-drawn dice. Never "Yahtzee".
 
 **Sliding Puzzle.** 3x3 (Easy) to 6x6 (Expert) numbered tiles. Generator: random solvable permutation (parity check), pack by optimal or bounded move count. Picture tiles are a later option.
 
@@ -759,7 +759,7 @@ Legend: 🔥 top-chart genre, ▲ popular, ● niche. Effort: S mostly reuse, M 
 
 | Lane | Display name | Engine id | Popularity | Effort | Notes |
 |---|---|---|---|---|---|
-| TT | Tic-Tac-Toe | `tictactoe` | ▲ recognised, low value | S | First user of F2 and F3. Packs: 3x3, then 5x5 four-in-line, 7x7 five-in-line. |
+| TT | Tic-Tac-Toe | `tictactoe` | ▲ recognised, low value | S | First user of F2 and F3. Packs: 3x3, then 5x5 four-in-line, 7x7 five-in-line. Expert never loses on 3x3 and wins more games than Hard; the 60 % rule applies to the lower strengths only. |
 | FR | Four in a Row | `fourinrow` | ▲ | S–M | 7x6 board, alpha-beta. Never "Connect Four". |
 | MA | Mancala | `mancala` | ▲ | S–M | Kalah rules, 6 pits, 4 seeds. |
 | RV | Reversi | `reversi` | ▲ | M | 8x8, alpha-beta with a position table. Never "Othello". |
