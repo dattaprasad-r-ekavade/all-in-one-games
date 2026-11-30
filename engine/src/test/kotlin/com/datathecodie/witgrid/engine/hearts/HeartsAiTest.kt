@@ -29,7 +29,7 @@ class HeartsAiTest {
     }
 
     @Test
-    fun sampledHandsPreserveTheActingHandAndAlreadySelectedPassCards() {
+    fun sampledHandsPreserveActingHandAndResampleHumanPassSelection() {
         val match = HeartsEngine.newMatch(91, Pack.MEDIUM)
         val opening = HeartsEngine.initialState(match)
         val firstPass = HeartsEngine.legalActions(opening).first()
@@ -39,12 +39,21 @@ class HeartsAiTest {
         val sampled = HeartsAi.determinise(afterFirstPass, actingPlayer, SplitMix64(99))
 
         assertEquals(afterFirstPass.hands[actingPlayer.id], sampled.hands[actingPlayer.id])
-        assertEquals(afterFirstPass.passSelections, sampled.passSelections)
-        val firstPlayerSelection = checkNotNull(afterFirstPass.passSelections.first())
+        val firstPlayerSelection = checkNotNull(sampled.passSelections.first())
+        assertEquals(HeartsRules.PASS_COUNT, firstPlayerSelection.size)
         assertTrue(firstPlayerSelection.all { it in sampled.hands.first() })
         assertTrue(sampled.hands.all { it.size == HeartsRules.CARDS_PER_HAND })
         assertEquals(52, sampled.hands.flatten().distinct().size)
         assertEquals(afterFirstPass.trick, sampled.trick)
+
+        val alternativeHumanPass = afterFirstPass.copy(
+            passSelections = afterFirstPass.passSelections.toMutableList().also {
+                it[0] = afterFirstPass.hands[0].drop(3).take(HeartsRules.PASS_COUNT)
+            },
+        )
+        val sampledAlternative = HeartsAi.determinise(alternativeHumanPass, actingPlayer, SplitMix64(99))
+        assertEquals(sampled.hands, sampledAlternative.hands)
+        assertEquals(sampled.passSelections, sampledAlternative.passSelections)
 
         var playing = opening
         while (playing.phase == HeartsPhase.PASSING) {

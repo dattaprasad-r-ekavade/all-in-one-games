@@ -49,6 +49,15 @@ class HeartsEngineTest {
     }
 
     @Test
+    fun reversedPassCardsAreNormalisedToHandOrder() {
+        val state = HeartsEngine.initialState(HeartsEngine.newMatch(72, Pack.EASY))
+        val selected = state.hands[state.turn].take(HeartsRules.PASS_COUNT)
+        val afterPass = HeartsEngine.applyAction(state, HeartsAction.Pass(selected.reversed()))
+
+        assertEquals(selected.sortedWith(compareBy<Card>({ it.suit.ordinal }, { it.rank })), afterPass.passSelections[state.turn])
+    }
+
+    @Test
     fun pointCardsAndPassDirectionsFollowTheRules() {
         assertEquals(14, HeartsRules.points(listOf(Card(1, Suit.HEARTS), Card(12, Suit.SPADES))))
         assertTrue(HeartsRules.isPointCard(Card(12, Suit.SPADES)))
@@ -57,6 +66,33 @@ class HeartsEngineTest {
         assertEquals(3, HeartsRules.passingTarget(0, 1))
         assertEquals(2, HeartsRules.passingTarget(0, 2))
         assertEquals(0, HeartsRules.passingTarget(0, 3))
+        assertEquals(14, HeartsRules.strength(Card(1, Suit.CLUBS)))
+        assertEquals(13, HeartsRules.strength(Card(13, Suit.CLUBS)))
+    }
+
+    @Test
+    fun aceOfLedSuitWinsTheTrick() {
+        val state = HeartsState(
+            match = HeartsMatch(7, Pack.EASY),
+            hands = listOf(emptyList(), emptyList(), emptyList(), listOf(Card(1, Suit.CLUBS))),
+            scores = List(4) { 0 },
+            roundStartScores = List(4) { 0 },
+            phase = HeartsPhase.PLAYING,
+            round = 0,
+            turn = 3,
+            passSelections = List(4) { null },
+            trick = listOf(
+                HeartsPlayedCard(0, Card(13, Suit.CLUBS)),
+                HeartsPlayedCard(1, Card(2, Suit.CLUBS)),
+                HeartsPlayedCard(2, Card(3, Suit.DIAMONDS)),
+            ),
+            tricksPlayed = 0,
+            heartsBroken = false,
+        )
+
+        val afterTrick = HeartsEngine.applyAction(state, HeartsAction.Play(Card(1, Suit.CLUBS)))
+
+        assertEquals(3, afterTrick.turn)
     }
 
     @Test

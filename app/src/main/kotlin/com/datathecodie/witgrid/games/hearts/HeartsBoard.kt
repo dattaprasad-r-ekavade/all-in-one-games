@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.cards.Card
 import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.hearts.HeartsAction
@@ -74,13 +76,16 @@ fun HeartsBoard(
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             state.hands.indices.filter { it != 0 }.forEach { player ->
-                OpponentPile(cardCount = state.hands[player].size, label = "Opponent ${player + 1}")
+                OpponentPile(
+                    cardCount = state.hands[player].size,
+                    label = stringResource(R.string.hearts_opponent_label, player + 1),
+                )
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             state.trick.forEach { played ->
                 PlayingCard(
-                    card = played.card,
+                    card = played.card.withFaceUp(true),
                     selected = false,
                     highlighted = suggestedAction == HeartsAction.Play(played.card),
                     enabled = false,
@@ -91,7 +96,11 @@ fun HeartsBoard(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             state.scores.forEachIndexed { player, score ->
-                ScoreChip(label = if (player == 0) "You" else "P${player + 1}", score = score)
+                ScoreChip(
+                    label = if (player == 0) stringResource(R.string.hearts_score_you)
+                    else stringResource(R.string.hearts_score_player, player + 1),
+                    score = score,
+                )
             }
         }
         Row(
@@ -104,7 +113,7 @@ fun HeartsBoard(
                 val isSuggested = suggestedAction == HeartsAction.Play(card) ||
                     (suggestedAction is HeartsAction.Pass && card in suggestedAction.cards)
                 PlayingCard(
-                    card = card,
+                    card = card.withFaceUp(true),
                     selected = isSelected,
                     highlighted = isSuggested,
                     enabled = isHumanTurn && when (state.phase) {
@@ -118,7 +127,7 @@ fun HeartsBoard(
                             selectedCards = HeartsBoardInput.toggleSelection(selectedCards, card)
                             haptics.mark()
                             if (selectedCards.size == HeartsRules.PASS_COUNT) {
-                                onAction(HeartsAction.Pass(selectedCards))
+                                onAction(HeartsAction.Pass(selectedCards.sortedWith(cardOrder)))
                                 selectedCards = emptyList()
                                 haptics.placement()
                             }
@@ -162,10 +171,11 @@ private fun PlayingCard(
 private fun OpponentPile(cardCount: Int, label: String) {
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
+    val description = stringResource(R.string.hearts_pile_accessibility, label, cardCount)
     Canvas(
         modifier = Modifier
             .size(36.dp, 50.dp)
-            .semantics { contentDescription = "$label, $cardCount cards" },
+            .semantics { contentDescription = description },
     ) {
         drawEmptySlot(colors, suit = null, legalDest = false)
         if (cardCount > 0) drawCardFace(Card(1, Suit.SPADES, false), false, false, colors, textMeasurer)
@@ -175,10 +185,11 @@ private fun OpponentPile(cardCount: Int, label: String) {
 @Composable
 private fun ScoreChip(label: String, score: Int) {
     val colors = WitgridTheme.colors
+    val description = stringResource(R.string.hearts_score_accessibility, label, score)
     Canvas(
         modifier = Modifier
             .size(42.dp, 34.dp)
-            .semantics { contentDescription = "$label score $score" },
+            .semantics { contentDescription = description },
     ) {
         drawContext.canvas.nativeCanvas.drawText(
             "$label $score",
@@ -204,4 +215,18 @@ internal fun HeartsThumbnail(state: HeartsState, modifier: Modifier) {
     }
 }
 
-private fun cardDescription(card: Card): String = "${card.rankEnum.symbol} of ${card.suit.name.lowercase()}"
+private val cardOrder = compareBy<Card>({ it.suit.ordinal }, { it.rank })
+
+@Composable
+private fun cardDescription(card: Card): String = stringResource(
+    R.string.hearts_card_accessibility,
+    card.rankEnum.symbol,
+    stringResource(
+        when (card.suit) {
+            Suit.CLUBS -> R.string.klondike_suit_clubs
+            Suit.DIAMONDS -> R.string.klondike_suit_diamonds
+            Suit.HEARTS -> R.string.klondike_suit_hearts
+            Suit.SPADES -> R.string.klondike_suit_spades
+        },
+    ),
+)

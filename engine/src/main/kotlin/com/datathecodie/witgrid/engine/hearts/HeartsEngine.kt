@@ -28,10 +28,14 @@ object HeartsEngine : MatchEngine<HeartsMatch, HeartsState, HeartsAction> {
 
     override fun applyAction(state: HeartsState, action: HeartsAction): HeartsState {
         require(state.phase != HeartsPhase.COMPLETE) { "Match has ended" }
-        require(action in legalActions(state)) { "Illegal Hearts action: $action" }
-        return when (action) {
-            is HeartsAction.Pass -> applyPass(state, action.cards)
-            is HeartsAction.Play -> applyPlay(state, action.card)
+        val normalizedAction = when (action) {
+            is HeartsAction.Pass -> action.copy(cards = action.cards.sortedWith(cardOrder))
+            is HeartsAction.Play -> action
+        }
+        require(normalizedAction in legalActions(state)) { "Illegal Hearts action: $action" }
+        return when (normalizedAction) {
+            is HeartsAction.Pass -> applyPass(state, normalizedAction.cards)
+            is HeartsAction.Play -> applyPlay(state, normalizedAction.card)
         }
     }
 
@@ -92,7 +96,7 @@ object HeartsEngine : MatchEngine<HeartsMatch, HeartsState, HeartsAction> {
         }
 
         val leadSuit = trick.first().card.suit
-        val winner = trick.filter { it.card.suit == leadSuit }.maxBy { it.card.rank }.playerId
+        val winner = trick.filter { it.card.suit == leadSuit }.maxBy { HeartsRules.strength(it.card) }.playerId
         val roundPoints = HeartsRules.points(trick.map { it.card })
         val completedTricks = state.tricksPlayed + 1
         val nextScores = state.scores.toMutableList()

@@ -6,9 +6,11 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.hearts.HeartsAction
 import com.datathecodie.witgrid.engine.hearts.HeartsMatch
 import com.datathecodie.witgrid.engine.hearts.HeartsPhase
+import com.datathecodie.witgrid.engine.hearts.HeartsRules
 import com.datathecodie.witgrid.engine.hearts.HeartsState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HeartsBoardInputTest {
@@ -48,5 +50,38 @@ class HeartsBoardInputTest {
 
         assertEquals(HeartsAction.Play(legalCard), HeartsBoardInput.actionForCard(state, legalCard, emptyList()))
         assertNull(HeartsBoardInput.actionForCard(state, Card(3, Suit.HEARTS), emptyList()))
+    }
+
+    @Test
+    fun reversePassSelectionOrderProducesALegalAction() {
+        val hand = listOf(
+            Card(2, Suit.CLUBS),
+            Card(3, Suit.CLUBS),
+            Card(4, Suit.DIAMONDS),
+            Card(5, Suit.DIAMONDS),
+        )
+        val state = HeartsState(
+            match = HeartsMatch(5L, Pack.EASY),
+            hands = listOf(hand, emptyList(), emptyList(), emptyList()),
+            scores = List(4) { 0 },
+            roundStartScores = List(4) { 0 },
+            phase = HeartsPhase.PASSING,
+            round = 0,
+            turn = 0,
+            passSelections = List(4) { null },
+            trick = emptyList(),
+            tricksPlayed = 0,
+            heartsBroken = false,
+        )
+        var selected = emptyList<Card>()
+        var action: HeartsAction? = null
+        listOf(hand[1], hand[0], hand[2]).forEach { card ->
+            action = HeartsBoardInput.actionForCard(state, card, selected)
+            selected = HeartsBoardInput.toggleSelection(selected, card)
+        }
+
+        val passAction = checkNotNull(action)
+        assertEquals(HeartsAction.Pass(listOf(hand[0], hand[1], hand[2])), passAction)
+        assertTrue(passAction in HeartsRules.legalActions(state))
     }
 }

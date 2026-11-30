@@ -10,6 +10,8 @@ object HeartsRules {
     const val POINTS_TO_END = 100
     private val twoOfClubs = Card(2, Suit.CLUBS)
 
+    fun strength(card: Card): Int = if (card.rank == 1) 14 else card.rank
+
     fun passingTarget(playerId: Int, round: Int): Int {
         require(playerId in 0 until PLAYER_COUNT)
         require(round >= 0)

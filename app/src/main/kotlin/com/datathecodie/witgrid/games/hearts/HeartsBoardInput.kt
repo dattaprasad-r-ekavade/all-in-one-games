@@ -10,7 +10,11 @@ internal object HeartsBoardInput {
     fun actionForCard(state: HeartsState, card: Card, selectedCards: List<Card>): HeartsAction? {
         if (state.phase == HeartsPhase.PASSING) {
             val selected = if (card in selectedCards) selectedCards - card else selectedCards + card
-            return if (selected.size == HeartsRules.PASS_COUNT) HeartsAction.Pass(selected) else null
+            return if (selected.size == HeartsRules.PASS_COUNT) {
+                HeartsAction.Pass(selected.sortedWith(cardOrder))
+            } else {
+                null
+            }
         }
         return HeartsAction.Play(card).takeIf { it in HeartsRules.legalActions(state) }
     }
@@ -20,4 +24,6 @@ internal object HeartsBoardInput {
         cards.size < HeartsRules.PASS_COUNT -> cards + card
         else -> cards
     }
+
+    private val cardOrder = compareBy<Card>({ it.suit.ordinal }, { it.rank })
 }

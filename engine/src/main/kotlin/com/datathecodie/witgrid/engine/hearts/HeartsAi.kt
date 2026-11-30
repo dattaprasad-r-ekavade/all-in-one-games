@@ -48,8 +48,10 @@ internal object HeartsAi {
             .filter { it != player.id }
             .flatMap { state.hands[it] }
             .toMutableList()
+        val hiddenHumanPass = state.phase == HeartsPhase.PASSING && player.id != 0 &&
+            state.passSelections[0] != null
         val reservedPasses = List(HeartsRules.PLAYER_COUNT) { seat ->
-            if (state.phase == HeartsPhase.PASSING && seat != player.id) {
+            if (state.phase == HeartsPhase.PASSING && seat != player.id && !(seat == 0 && hiddenHumanPass)) {
                 state.passSelections[seat].orEmpty()
             } else {
                 emptyList()
@@ -72,7 +74,14 @@ internal object HeartsAi {
         }
         check(nextCard == hiddenCards.size)
         hands[player.id] = actorHand
-        return state.copy(hands = hands)
+        val passSelections = state.passSelections.toMutableList()
+        if (hiddenHumanPass) {
+            val humanCards = hands[0].toMutableList()
+            shuffle(humanCards, rng)
+            val humanSelection = humanCards.take(HeartsRules.PASS_COUNT).sortedWith(cardOrder)
+            passSelections[0] = humanSelection
+        }
+        return state.copy(hands = hands, passSelections = passSelections)
     }
 
     internal fun outcomeFor(state: HeartsState, player: MatchPlayer): MatchOutcome {
@@ -94,7 +103,7 @@ internal object HeartsAi {
             val leadSuit = state.trick.first().card.suit
             val provisionalWinner = state.trick
                 .filter { it.card.suit == leadSuit }
-                .maxBy { it.card.rank }
+                .maxBy { HeartsRules.strength(it.card) }
                 .playerId
             burdens[provisionalWinner] += HeartsRules.points(state.trick.map { it.card })
         }
@@ -132,8 +141,9 @@ internal object HeartsAi {
 
     private fun cardDanger(card: Card): Int {
         val pointRisk = HeartsRules.points(listOf(card)) * POINT_RISK_WEIGHT
-        val highCardRisk = if (card.rank >= 10) (card.rank - 9) * HIGH_CARD_RISK_WEIGHT else 0
-        val spadeControlRisk = if (card.suit == Suit.SPADES && card.rank >= 10) SPADES_RISK_BONUS else 0
+        val high = HeartsRules.strength(card)
+        val highCardRisk = if (high >= 10) (high - 9) * HIGH_CARD_RISK_WEIGHT else 0
+        val spadeControlRisk = if (card.suit == Suit.SPADES && high >= 12) SPADES_RISK_BONUS else 0
         return pointRisk + highCardRisk + spadeControlRisk
     }
 
