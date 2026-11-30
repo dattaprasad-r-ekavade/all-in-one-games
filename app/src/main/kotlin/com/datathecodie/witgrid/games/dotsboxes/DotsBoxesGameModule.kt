@@ -14,8 +14,9 @@ import com.datathecodie.witgrid.games.MatchGameModule
 /** Match module for the code-drawn dots-and-boxes board. */
 object DotsBoxesGameModule : MatchGameModule<DotsBoxesMatch, DotsBoxesState, DrawLine> {
     override val engine = DotsBoxesEngine
-    override val nameResourceId = R.string.game_unknown
-    override val rulesResourceId = R.string.play_rules
+    override val nameResourceId = R.string.game_dotsboxes
+    override val rulesResourceId = R.string.play_rules_dotsboxes
+    override val introCoachLineResourceId = R.string.intro_coach_dotsboxes
 
     @Composable
     override fun Board(
