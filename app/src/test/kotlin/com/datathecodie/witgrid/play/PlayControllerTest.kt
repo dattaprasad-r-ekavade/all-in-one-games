@@ -17,24 +17,34 @@ import com.datathecodie.witgrid.games.EngineGameModule
 import com.datathecodie.witgrid.games.GameLevel
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.minisudoku.MiniSudokuGameModule
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeoutOrNull
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class PlayControllerTest {
     @Test
@@ -642,6 +652,202 @@ class PlayControllerTest {
         assertEquals(0, loop.snapshot.value.hintsUsed)
     }
 
+    @Test
+    fun hintSearchRunsOnBackgroundDispatcherAndDoesNotBlockMovesUndoRestartOrPause() = runBlocking {
+        val callerThread = Thread.currentThread()
+        val background = NamedTestDispatcher("play-hint-bg")
+        try {
+            val repository = FakeProgressRepository()
+            val searchStarted = CountDownLatch(1)
+            val releaseSearch = CountDownLatch(1)
+            var searchThread: Thread? = null
+            var capturedStateBySearch: TestState? = null
+            val module = EngineGameModule(
+                object : GameEngine<TestPuzzle, TestState> by TestEngine {
+                    override fun nextStep(puzzle: TestPuzzle, state: TestState): HintStep? {
+                        searchThread = Thread.currentThread()
+                        capturedStateBySearch = state
+                        searchStarted.countDown()
+                        assertTrue(releaseSearch.await(5, TimeUnit.SECONDS))
+                        return TestEngine.nextStep(puzzle, state)
+                    }
+                },
+                TestState::puzzle,
+            ) { 1 }
+            val controller = PlayController.open(
+                gameModule = module,
+                level = fourCellTestLevel,
+                progressRepository = repository,
+                clock = FakeClock(10_000),
+                hintDispatcher = background,
+            )
+            val allowance = RecordingAllowance()
+
+            var result: PlayHintResult<TestState>? = null
+            val hintJob = launch(start = CoroutineStart.UNDISPATCHED) { result = controller.requestHint(allowance) }
+            assertTrue(searchStarted.await(5, TimeUnit.SECONDS))
+
+            assertTrue(controller.applyMove(Move.SetMark(Cell(0), Mark.FILLED)))
+            assertTrue(controller.undo())
+            controller.pauseForBackground()
+            controller.resumeFromBackground()
+            controller.restart()
+
+            releaseSearch.countDown()
+            withTimeout(5_000) { hintJob.join() }
+
+            assertNotEquals(callerThread, searchThread)
+            assertEquals(List(4) { Mark.EMPTY }, capturedStateBySearch?.marks)
+            assertEquals(PlayHintResult.Stale, result)
+            assertEquals(0, allowance.hintKeys.size)
+            assertEquals(0, controller.snapshot.value.hintsUsed)
+        } finally {
+            background.close()
+        }
+    }
+
+    @Test
+    fun hintOnStateThatChangedDuringSearchIsNotShownAndNotCharged() = runBlocking {
+        val background = NamedTestDispatcher("play-stale-hint-bg")
+        try {
+            val repository = FakeProgressRepository()
+            val searchStarted = CountDownLatch(1)
+            val releaseSearch = CountDownLatch(1)
+            val module = EngineGameModule(
+                object : GameEngine<TestPuzzle, TestState> by TestEngine {
+                    override fun nextStep(puzzle: TestPuzzle, state: TestState): HintStep? {
+                        searchStarted.countDown()
+                        assertTrue(releaseSearch.await(5, TimeUnit.SECONDS))
+                        return TestEngine.nextStep(puzzle, state)
+                    }
+                },
+                TestState::puzzle,
+            ) { 1 }
+            val controller = PlayController.open(
+                gameModule = module,
+                level = fourCellTestLevel,
+                progressRepository = repository,
+                clock = FakeClock(10_000),
+                hintDispatcher = background,
+            )
+            val allowance = RecordingAllowance()
+
+            var result: PlayHintResult<TestState>? = null
+            val hintJob = launch(start = CoroutineStart.UNDISPATCHED) { result = controller.requestHint(allowance) }
+            assertTrue(searchStarted.await(5, TimeUnit.SECONDS))
+
+            assertTrue(controller.applyMove(Move.SetMark(Cell(0), Mark.FILLED)))
+            val writesBeforeRelease = repository.writes.size
+            releaseSearch.countDown()
+            withTimeout(5_000) { hintJob.join() }
+
+            assertEquals(PlayHintResult.Stale, result)
+            assertEquals(0, allowance.hintKeys.size)
+            assertEquals(0, controller.snapshot.value.hintsUsed)
+            assertEquals(writesBeforeRelease, repository.writes.size)
+        } finally {
+            background.close()
+        }
+    }
+
+    @Test
+    fun applyRevealedHintFromOldStateReturnsFalseWithoutSearchingAndSameStateHasNoSecondSearch() = runBlocking {
+        val background = NamedTestDispatcher("play-apply-hint-bg")
+        try {
+            val repository = FakeProgressRepository()
+            val searchCount = AtomicInteger(0)
+            val module = EngineGameModule(
+                object : GameEngine<TestPuzzle, TestState> by TestEngine {
+                    override fun nextStep(puzzle: TestPuzzle, state: TestState): HintStep? {
+                        searchCount.incrementAndGet()
+                        return TestEngine.nextStep(puzzle, state)
+                    }
+                },
+                TestState::puzzle,
+            ) { 1 }
+            val controller = PlayController.open(
+                gameModule = module,
+                level = fourCellTestLevel,
+                progressRepository = repository,
+                clock = FakeClock(10_000),
+                hintDispatcher = background,
+            )
+            val allowance = RecordingAllowance()
+
+            val revealed = controller.requestHint(allowance) as PlayHintResult.Available
+            val step = (revealed.hint as HintUi.Step).hintStep
+            assertEquals(1, searchCount.get())
+            assertEquals(1, controller.snapshot.value.hintsUsed)
+
+            assertTrue(controller.applyRevealedHint(step, expectedState = revealed.state))
+            assertEquals(1, searchCount.get())
+            assertEquals(1, controller.snapshot.value.hintsUsed)
+            assertEquals(Mark.FILLED, controller.snapshot.value.state.marks[0])
+
+            val secondRevealed = controller.requestHint(allowance) as PlayHintResult.Available
+            val secondStep = (secondRevealed.hint as HintUi.Step).hintStep
+            assertEquals(2, searchCount.get())
+            assertTrue(controller.applyMove(Move.SetMark(Cell(2), Mark.FILLED)))
+            val writesBeforeStaleApply = repository.writes.size
+
+            assertFalse(controller.applyRevealedHint(secondStep, expectedState = secondRevealed.state))
+            assertEquals(2, searchCount.get())
+            assertEquals(writesBeforeStaleApply, repository.writes.size)
+            assertEquals(Mark.EMPTY, controller.snapshot.value.state.marks[1])
+        } finally {
+            background.close()
+        }
+    }
+
+    @Test
+    fun requestHintKeepsMistakePriorityAndAllowanceRules() = runBlocking {
+        val repository = FakeProgressRepository()
+        val searchCount = AtomicInteger(0)
+        val module = EngineGameModule(
+            object : GameEngine<TestPuzzle, TestState> by TestEngine {
+                override fun nextStep(puzzle: TestPuzzle, state: TestState): HintStep? {
+                    searchCount.incrementAndGet()
+                    return TestEngine.nextStep(puzzle, state)
+                }
+            },
+            TestState::puzzle,
+        ) { 1 }
+        val controller = PlayController.open(
+            gameModule = module,
+            level = fourCellTestLevel,
+            progressRepository = repository,
+            clock = FakeClock(10_000),
+        )
+
+        assertTrue(controller.applyMove(Move.SetMark(Cell(0), Mark.CROSSED)))
+        val mistakeResult = controller.requestHint(RecordingAllowance())
+        assertEquals(
+            PlayHintResult.Available(HintUi.Mistake(listOf(Cell(0))), controller.snapshot.value.state),
+            mistakeResult,
+        )
+        assertEquals(0, searchCount.get())
+        assertEquals(1, controller.snapshot.value.hintsUsed)
+
+        assertTrue(controller.undo())
+        val alreadyCharged = object : Allowance {
+            override suspend fun allowHint(hintKey: String): HintAllowanceDecision =
+                HintAllowanceDecision.AlreadyCharged
+
+            override suspend fun allowCheck(): Boolean = true
+        }
+        val repeated = controller.requestHint(alreadyCharged)
+        assertTrue(repeated is PlayHintResult.Available)
+        assertEquals(1, controller.snapshot.value.hintsUsed)
+
+        val denied = object : Allowance {
+            override suspend fun allowHint(hintKey: String): HintAllowanceDecision = HintAllowanceDecision.Denied
+
+            override suspend fun allowCheck(): Boolean = false
+        }
+        assertEquals(PlayHintResult.NotAllowed, controller.requestHint(denied))
+        assertEquals(1, controller.snapshot.value.hintsUsed)
+    }
+
     private fun solvingMoves() = listOf(
         Move.SetMark(Cell(0), Mark.FILLED),
         Move.SetMark(Cell(1), Mark.FILLED),
@@ -803,6 +1009,31 @@ class PlayControllerTest {
 
         fun advance(milliseconds: Long) {
             currentMillis += milliseconds
+        }
+    }
+
+    private class RecordingAllowance : Allowance {
+        val hintKeys = mutableListOf<String>()
+
+        override suspend fun allowHint(hintKey: String): HintAllowanceDecision {
+            hintKeys += hintKey
+            return HintAllowanceDecision.Allowed
+        }
+
+        override suspend fun allowCheck(): Boolean = true
+    }
+
+    private class NamedTestDispatcher(namePrefix: String) : CoroutineDispatcher() {
+        private val executor: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, namePrefix).apply { isDaemon = true }
+        }
+
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            executor.execute(block)
+        }
+
+        fun close() {
+            executor.shutdownNow()
         }
     }
 
