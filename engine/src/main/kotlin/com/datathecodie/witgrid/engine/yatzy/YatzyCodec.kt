@@ -12,6 +12,13 @@ object YatzyCodec {
         Pack.EXPERT -> 250
     }
 
+    fun difficultyFor(pack: Pack): String = when (pack) {
+        Pack.EASY -> "d1"
+        Pack.MEDIUM -> "d2"
+        Pack.HARD -> "d3"
+        Pack.EXPERT -> "d4"
+    }
+
     fun decodeLine(line: String): YatzyPuzzle {
         val bank = PlayBankLine.decode(line)
         require(bank.size == YatzyState.DICE_COUNT) { "Yatzy deals have five dice" }
