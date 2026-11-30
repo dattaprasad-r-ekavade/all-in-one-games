@@ -138,8 +138,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | WSB | Word Search bank | L | Codex | Claude | WS2 | todo |
 | WSC | Word Search intro, config | L | Claude | Codex | WSA, WSB, F4 | todo |
 | HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | review |
-| WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | ready |
-| HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | ready |
+| WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | active |
+| HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | active |
 | HMA | Secret Word board | M | Gemini | Codex | HM1 | todo |
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | todo |
 | HMC | Secret Word intro, continue, config | L | Claude | Codex | HMA, HMB, F4 | todo |
@@ -365,6 +365,7 @@ Plan: 17.5, 7.3, 8.4.
    - there is no `blockedWordsIn`. Implement that check inside the adapter (scan every allowed direction of the grid for each block-list word) or call the real generator's check if one is public. The block list for the spec: use the generator's `forbiddenWords` parameter (`WordSearchEngine.generate(rng, pack, themeWords, forbiddenWords)`) with a small hand-made forbidden set, and assert no forbidden word appears in the filler. Do not depend on an asset.
 2. (required) Illegal selections: decide from WordSearchRules what happens (throw IllegalArgumentException, as PlayEngine says, or no change), and tighten the spec test `attemptSelection` helper to assert that one rule only. Reversed selection (last letter to first): check WordSearchRules (it has an `opposite` direction helper) and make the spec test match what the rules do; say which in the handoff.
 3. (should fix) `WordSearchEngine.generate(rng, pack)` uses a built-in DEFAULT_WORDS list. Keep it, but make sure the KDoc says bank generation must use the F5 theme overload.
+4. (required) `WordSearchGenerator.containsAny` also finds a blocked word inside a placed theme word, so such a word rejects every grid and generation can throw. Reject a blocked word only when at least one of its cells is filler or it crosses two placed words; add a test with a theme word that contains a blocked word.
 
 **Done when:** `./gradlew :engine:test` passes for this package.
 
