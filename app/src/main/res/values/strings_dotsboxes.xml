@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_dotsboxes">Dots and Boxes</string>
-    <string name="intro_coach_dotsboxes">Tap between two neighboring dots to draw a line.</string>
+    <string name="intro_coach_dotsboxes">Tap between two neighbouring dots to draw a line.</string>
     <string name="play_rules_dotsboxes">
-        Draw one horizontal or vertical line between neighboring dots on each move.
+        Draw one horizontal or vertical line between neighbouring dots on each move.
         If you draw the last side of a box, claim every box you closed and draw again.
         Easy has 4×4 boxes, Medium and Hard have 5×5, and Expert has 6×6.
         When all boxes are claimed, whoever has more wins, and equal counts draw.
