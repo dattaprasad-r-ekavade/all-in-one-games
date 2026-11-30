@@ -2,30 +2,29 @@
 
 ## Method
 
-The `seedOneHintSimulationReachesEveryPackTargetAndPrintsScoreStatistics` test in
-`engine/src/test/kotlin/com/datathecodie/witgrid/engine/yatzy/spec/YatzyOutcomeSpecTest.kt`
-is the reproducible simple-strategy simulation. For each pack it creates a fresh
-`SplitMix64(1)`, generates ten levels in sequence, then repeatedly applies
-`YatzyEngine.hintAction` until the scorecard is complete. This exercises the same
-seeded dice and scoring code as play. The test asserts each final score reaches the
-pack target and prints the mean and nearest-rank 10th, 50th, and 90th percentiles.
+The hint line plays each generated deal to the end. Hints know the seeded dice, so this score
+is higher than a person reaches. It shows that a level can be won, not how hard it is.
 
-The seed is fixed at 1 and the sample size is 10 generated levels per pack. The
-first owner test run should copy the printed values below. No simulation or build
-could be run on the current machine because it has no JDK.
+Measured on 30 Nov 2026, before the generator rejected any deal. To reproduce it, take the first deals
+of `SplitMix64(seed)` as `YatzyPuzzle` seeds, set the target to 1, and follow `hintAction` to the
+end. Percentiles use the nearest rank and the mean is rounded down. The same seeds give the same
+dice in every pack, so each row holds for all packs.
 
-## Targets and results
+| Seed | Deals | Minimum | 10th percentile | Median | 90th percentile | Maximum | Mean |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 10 | 214 | 214 | 271 | 327 | 331 | 281 |
+| 2 | 100 | 200 | 214 | 305 | 330 | 337 | 287 |
+| 3 | 100 | 200 | 210 | 275 | 327 | 348 | 282 |
 
-The selected targets remain the plan 17.3 estimates. The seed-1 hint test is added
-to verify that all ten generated levels in each pack reach the corresponding target.
+## Targets
 
-| Pack | Target | Levels | Mean final score | 10th percentile | 50th percentile | 90th percentile |
-|---|---:|---:|---:|---:|---:|---:|
-| Easy | 150 | 10 | to be filled by the owner's first test run | to be filled by the owner's first test run | to be filled by the owner's first test run | to be filled by the owner's first test run |
-| Medium | 190 | 10 | to be filled by the owner's first test run | to be filled by the owner's first test run | to be filled by the owner's first test run | to be filled by the owner's first test run |
-| Hard | 220 | 10 | to be filled by the owner's first test run | to be filled by the owner's first test run | to be filled by the owner's first test run | to be filled by the owner's first test run |
-| Expert | 250 | 10 | to be filled by the owner's first test run | to be filled by the owner's first test run | to be filled by the owner's first test run | to be filled by the owner's first test run |
+| Pack | Target |
+|---|---:|
+| Easy | 150 |
+| Medium | 190 |
+| Hard | 210 (was 220; owner decision, 30 Nov 2026) |
+| Expert | 250 |
 
-If the target test fails, the failing pack target must be tuned or the hint policy
-improved before treating these targets as validated. The report currently records
-the intended targets and reproducible measurement method, not unobserved results.
+Some deals score below the Hard or Expert target even with hints. The generator now keeps only
+seeds on which the hint line reaches the target. `seedOneHintSimulationReachesEveryPackTarget...`
+checks ten levels in each pack.

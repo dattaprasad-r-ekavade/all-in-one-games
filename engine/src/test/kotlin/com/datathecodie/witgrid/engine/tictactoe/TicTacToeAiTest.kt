@@ -45,7 +45,7 @@ class TicTacToeAiTest {
     }
 
     @Test
-    fun eachStrengthWinsMoreThanSixtyOfOneHundredGamesAgainstThePreviousStrength() {
+    fun lowerStrengthsWinMoreThanSixtyOfOneHundredGamesAndExpertWinsMoreThanHard() {
         for ((weaker, stronger) in Pack.entries.zipWithNext()) {
             val report = mutableListOf<String>()
             val result = compareStrengths(
@@ -58,7 +58,13 @@ class TicTacToeAiTest {
             )
 
             assertEquals(100, result.firstWins + result.secondWins + result.draws)
-            assertTrue(result.firstWins > 60) { report.single() }
+            // Good 7x7 play often ends in a draw, so the owner set a separate Expert rule (30 Nov 2026).
+            // TicTacToeSpecComputerTest proves that Expert never loses on 3x3.
+            if (stronger == Pack.EXPERT) {
+                assertTrue(result.firstWins > result.secondWins) { report.single() }
+            } else {
+                assertTrue(result.firstWins > 60) { report.single() }
+            }
         }
     }
 }

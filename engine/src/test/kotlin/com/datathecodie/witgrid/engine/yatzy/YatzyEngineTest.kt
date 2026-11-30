@@ -171,7 +171,7 @@ class YatzyEngineTest {
             assertEquals(YatzyCodec.targetFor(pack), first.targetScore)
             assertEquals(first, engine.decodePuzzle(engine.encodePuzzle(first)))
         }
-        assertEquals(listOf(150, 190, 220, 250), Pack.entries.map(YatzyCodec::targetFor))
+        assertEquals(listOf(150, 190, 210, 250), Pack.entries.map(YatzyCodec::targetFor))
     }
 
     @Test

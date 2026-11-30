@@ -8,7 +8,7 @@ object YatzyCodec {
     fun targetFor(pack: Pack): Int = when (pack) {
         Pack.EASY -> 150
         Pack.MEDIUM -> 190
-        Pack.HARD -> 220
+        Pack.HARD -> 210
         Pack.EXPERT -> 250
     }
 
