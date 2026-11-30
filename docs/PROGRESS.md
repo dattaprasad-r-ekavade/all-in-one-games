@@ -5,10 +5,10 @@ Updated 01 Dec 2026 from the status column in `docs/TASKS.md`. Rebuild with `pyt
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████▒▒▒▒▒▒▒▒░░░░░░  32 %  (61 of 190 done, 74 in progress)
+All tasks                         ███████▒▒▒▒▒▒▒░░░░░░  33 %  (62 of 190 done, 73 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
-Expansion foundations             █████████████████▒▒░  83 %  (20 of 24 done, 3 in progress)
+Expansion foundations             ██████████████████▒░  88 %  (21 of 24 done, 2 in progress)
 Wave 1 — Solo games               ██▒▒▒▒▒▒▒▒▒▒▒░░░░░░░  10 %  (7 of 69 done, 39 in progress)
 Wave 2 — Against the computer     ███████▒▒▒▒▒▒▒▒▒░░░░  34 %  (24 of 71 done, 32 in progress)
 Wave 3 — Word games               ███████████░░░░░░░░░  53 %  (8 of 15 done)
@@ -47,7 +47,7 @@ Games playable                    ███████░░░░░░░░�
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11.
 
-## Review fixes: 6 of 10 merged
+## Review fixes: 7 of 10 merged
 
 These cards fix the problems that the lane reviews found on 30 Nov 2026.
 
@@ -55,7 +55,7 @@ These cards fix the problems that the lane reviews found on 30 Nov 2026.
 R1A  ████████████  merged                  shared hints and stale taps (Family B) (Gemini)
 R1B  ████████████  merged                  Continue checkpoint and match settings (Family C) (Grok)
 RF2  ████████████  merged                  Hearts, Spades (Gemini)
-RF3  ▒▒▒▒▒▒▒▒░░░░  built: test and review  Crazy Eights, Dominoes (Cursor)
+RF3  ████████████  merged                  Crazy Eights, Dominoes (Cursor)
 RF4  ▒▒▒▒▒▒▒▒░░░░  built: test and review  Yatzy, Spider, FreeCell (Cursor)
 RF5  ▒▒▒▒░░░░░░░░  building                Number Merge, Sliding Puzzle, Maze Paint (Cursor)
 RF6  ████████████  merged                  Nuts & Bolts, Minesweeper, Shikaku (Cursor)
