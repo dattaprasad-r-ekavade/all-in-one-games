@@ -96,9 +96,8 @@ object CheckersEngine : MatchEngine<CheckersMatch, CheckersPosition, CheckersMov
         else -> MatchOutcome.WIN
     }
 
-    /** CK2 supplies the bounded search; x1 keeps the F2 hook legal and deterministic. */
     override fun computerAction(state: CheckersPosition, strength: Pack): CheckersMove? =
-        legalActions(state).firstOrNull()
+        CheckersAi.chooseAction(state, strength)
 
     override fun encodeState(state: CheckersPosition): ByteArray {
         validatePosition(state)

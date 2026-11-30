@@ -98,10 +98,12 @@ class CheckersEngineTest {
     }
 
     @Test
-    fun deterministicComputerHookReturnsLegalActionAndTerminalReturnsNull() {
+    fun computerHookReturnsDeterministicLegalActionAndTerminalReturnsNull() {
         val state = CheckersEngine.initialState(CheckersEngine.newMatch(12L, Pack.EASY))
         val action = CheckersEngine.computerAction(state, Pack.EXPERT)
-        assertEquals(CheckersEngine.legalActions(state).first(), action)
+        assertTrue(action != null && action in CheckersEngine.legalActions(state))
+        assertEquals(action, CheckersEngine.computerAction(state, Pack.EXPERT))
+        assertEquals(action, CheckersEngine.hintAction(state))
         assertEquals(MatchOutcome.ONGOING, CheckersEngine.outcome(state))
 
         val terminal = position(
