@@ -34,7 +34,7 @@ object DominoesGameModule : MatchGameModule<DominoesMatch, DominoesState, Domino
 
     @Composable
     override fun HintDescription(state: DominoesState, action: DominoesAction): String = when (action) {
-        DominoesAction.Draw -> stringResource(R.string.game_klondike_deal)
+        DominoesAction.Draw -> stringResource(R.string.dominoes_draw)
         is DominoesAction.Place -> {
             val side = if (action.end == DominoEnd.LEFT) {
                 stringResource(R.string.futoshiki_side_left)

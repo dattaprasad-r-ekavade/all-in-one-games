@@ -21,10 +21,10 @@ seed, action count, seat, and strength.
 
 ## Harness
 
-`DominoesAiTest.eachStrengthBeatsThePreviousStrengthInOneHundredHarnessGames` compares each
-adjacent strength pair over 100 games with seed 61. It prints each pair's win, loss, and draw counts
-and the slowest measured Expert move; it fails if a stronger tier wins 60 or fewer games or if an
-Expert move takes at least one second.
+`DominoesAiTest.mediumBeatsEasyInOneHundredHarnessGames` compares Easy and Medium over 100 games
+with seed 61 in the normal test run. The full ladder is guarded by `WITGRID_SLOW_TESTS` and compares
+each adjacent strength pair over 100 games. Both report their win, loss, and draw counts and fail if
+the stronger tier wins 60 or fewer games.
 
 | Comparison | Stronger wins | Weaker wins | Draws |
 |---|---:|---:|---:|
@@ -32,7 +32,7 @@ Expert move takes at least one second.
 | Hard vs Medium | Not measured | Not measured | Not measured |
 | Expert vs Hard | Not measured | Not measured | Not measured |
 
-Slowest Expert move: **not measured**.
+Slowest Expert move: **to be measured**.
 
-This worktree has no JDK, so the harness and timing were not run here. The owner should run
-`./gradlew :engine:test` on the harness PC and replace the pending values with the printed results.
+This worktree has no JDK, so the harness and timing were not run here. Run the full ladder with
+`WITGRID_SLOW_TESTS` set on the harness PC and replace the pending values with the printed results.

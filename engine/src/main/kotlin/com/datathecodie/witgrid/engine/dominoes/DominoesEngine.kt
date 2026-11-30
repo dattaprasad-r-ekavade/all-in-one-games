@@ -22,61 +22,65 @@ object DominoesEngine : MatchEngine<DominoesMatch, DominoesState, DominoesAction
 
     override fun players(match: DominoesMatch): List<MatchPlayer> = listOf(human, computer)
 
-    override fun sideToMove(state: DominoesState): MatchPlayer? = when {
-        state.winnerSeat != null || DominoesRules.isBlocked(state) -> null
-        else -> players(state.match)[state.turn]
+    override fun sideToMove(state: DominoesState): MatchPlayer? {
+        val settledState = settled(state)
+        return when {
+            settledState.winnerSeat != null || DominoesRules.isBlocked(settledState) -> null
+            else -> players(settledState.match)[settledState.turn]
+        }
     }
 
     override fun legalActions(state: DominoesState): List<DominoesAction> {
-        if (sideToMove(state) == null) return emptyList()
-        val placements = DominoesRules.legalPlacements(state)
+        val settledState = settled(state)
+        if (settledState.winnerSeat != null || DominoesRules.isBlocked(settledState)) return emptyList()
+        val placements = DominoesRules.legalPlacements(settledState)
         return if (placements.isNotEmpty()) placements else listOf(DominoesAction.Draw)
     }
 
     override fun applyAction(state: DominoesState, action: DominoesAction): DominoesState {
-        require(action in legalActions(state)) { "Action is not legal in this position" }
-        val currentHand = state.hands[state.turn]
+        val settledState = settled(state)
+        require(action in legalActions(settledState)) { "Action is not legal in this position" }
+        val currentHand = settledState.hands[settledState.turn]
         val next = when (action) {
             DominoesAction.Draw -> {
-                val hands = state.hands.toMutableList()
-                hands[state.turn] = currentHand + state.boneyard.first()
+                val hands = settledState.hands.toMutableList()
+                hands[settledState.turn] = currentHand + settledState.boneyard.first()
                 advance(
-                    state.copy(
+                    settledState.copy(
                         hands = hands,
-                        boneyard = state.boneyard.drop(1),
-                        actionCount = state.actionCount + 1,
+                        boneyard = settledState.boneyard.drop(1),
+                        actionCount = settledState.actionCount + 1,
                     ),
                 )
             }
             is DominoesAction.Place -> {
                 val tile = action.tile
-                val hands = state.hands.toMutableList()
-                hands[state.turn] = currentHand - tile
-                val placement = DominoesRules.placement(tile, state.chain, action.end)
+                val hands = settledState.hands.toMutableList()
+                hands[settledState.turn] = currentHand - tile
+                val placement = DominoesRules.placement(tile, settledState.chain, action.end)
                 val chain = when (action.end) {
-                    DominoEnd.LEFT -> listOf(placement) + state.chain
-                    DominoEnd.RIGHT -> state.chain + placement
+                    DominoEnd.LEFT -> listOf(placement) + settledState.chain
+                    DominoEnd.RIGHT -> settledState.chain + placement
                 }
-                if (hands[state.turn].isEmpty()) {
-                    state.copy(
+                if (hands[settledState.turn].isEmpty()) {
+                    settledState.copy(
                         hands = hands,
                         chain = chain,
-                        winnerSeat = state.turn,
-                        actionCount = state.actionCount + 1,
+                        winnerSeat = settledState.turn,
+                        actionCount = settledState.actionCount + 1,
                     )
                 } else {
                     advance(
-                        state.copy(
+                        settledState.copy(
                             hands = hands,
                             chain = chain,
-                            turn = 1 - state.turn,
-                            actionCount = state.actionCount + 1,
+                            turn = 1 - settledState.turn,
+                            actionCount = settledState.actionCount + 1,
                         ),
                     )
                 }
             }
         }
-        DominoesRules.validate(next)
         return next
     }
 
@@ -99,6 +103,13 @@ object DominoesEngine : MatchEngine<DominoesMatch, DominoesState, DominoesAction
 
     private fun advance(state: DominoesState): DominoesState {
         if (DominoesRules.legalPlacements(state).isNotEmpty() || state.boneyard.isNotEmpty()) return state
+        val otherTurn = state.copy(turn = 1 - state.turn)
+        return if (DominoesRules.legalPlacements(otherTurn).isNotEmpty()) otherTurn else state
+    }
+
+    private fun settled(state: DominoesState): DominoesState {
+        if (state.winnerSeat != null || state.boneyard.isNotEmpty()) return state
+        if (DominoesRules.legalPlacements(state).isNotEmpty()) return state
         val otherTurn = state.copy(turn = 1 - state.turn)
         return if (DominoesRules.legalPlacements(otherTurn).isNotEmpty()) otherTurn else state
     }

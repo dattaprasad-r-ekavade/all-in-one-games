@@ -170,10 +170,9 @@ class DominoesRulesSpecTest {
     }
 
     @Test
-    fun passWhenNothingFitsAndTheBoneyardIsEmpty() {
+    fun emptyBoneyardSettlesTheTurnToTheSeatThatCanPlace() {
         // The human holds 4|4 against open ends 1 and 2, and the boneyard is empty, so the human
         // has no tile to place and no draw. The computer still holds 1|6, so the match is not blocked.
-        // How the engine hands over the turn is not pinned by the plan; this test checks only the action list.
         val state = fixtureState(
             human = listOf(DominoTile(4, 4)),
             computer = listOf(DominoTile(1, 6)),
@@ -181,9 +180,11 @@ class DominoesRulesSpecTest {
             boneyard = emptyList(),
         )
 
-        val actions = DominoesEngine.legalActions(state)
-        assertTrue(actions.none { it is DominoesAction.Draw })
-        assertTrue(actions.none { it is DominoesAction.Place })
+        assertEquals(COMPUTER_SEAT, DominoesEngine.sideToMove(state)?.id)
+        assertEquals(
+            listOf(DominoesAction.Place(DominoTile(1, 6), DominoEnd.LEFT)),
+            DominoesEngine.legalActions(state),
+        )
         assertEquals(MatchOutcome.ONGOING, DominoesEngine.outcome(state))
     }
 

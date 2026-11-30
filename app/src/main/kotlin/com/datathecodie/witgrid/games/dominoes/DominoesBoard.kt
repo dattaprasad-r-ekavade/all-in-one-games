@@ -49,7 +49,7 @@ fun DominoesBoard(
     val canDraw = DominoesAction.Draw in actions
     val isHumanTurn = state.turn == HUMAN_SEAT && enabled
     val hintedPlace = suggestedAction as? DominoesAction.Place
-    val drawDescription = stringResource(R.string.game_klondike_deal)
+    val drawDescription = stringResource(R.string.dominoes_draw)
 
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.screenMargin),
@@ -127,7 +127,7 @@ fun DominoesBoard(
                 },
                 modifier = Modifier.semantics { contentDescription = drawDescription },
             ) {
-                Text(stringResource(R.string.game_klondike_deal))
+                Text(stringResource(R.string.dominoes_draw))
             }
         }
     }

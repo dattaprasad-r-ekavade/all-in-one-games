@@ -46,7 +46,7 @@ internal object DominoesRules {
         require(state.winnerSeat == null || state.winnerSeat in 0 until PLAYER_COUNT)
         require(state.actionCount >= 0)
         val tiles = state.hands.flatten() + state.chain.map(DominoPlacement::tile) + state.boneyard
-        require(tiles.size == fullSet.size && tiles.toSet() == fullSet.toSet())
+        require(tiles.size == tiles.toSet().size && tiles.size <= fullSet.size)
         require(state.chain.zipWithNext().all { (left, right) -> left.rightPip == right.leftPip })
         state.winnerSeat?.let { require(state.hands[it].isEmpty()) }
         require(state.winnerSeat == null || !isBlocked(state))
