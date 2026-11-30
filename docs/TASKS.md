@@ -43,7 +43,13 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | TF7 | Word list: adult and identity words | L | Claude (lead) | Codex | F5 | done |
 | R1A | Review fixes: shared hints and stale taps (Family B) | H | Gemini | Grok | — | active |
 | R1B | Review fixes: Continue checkpoint and match settings (Family C) | M | Grok | Gemini | — | active |
-| R2–R8 | Review fixes: game lanes (cards come after R1) | M–H | Gemini, Grok | Claude | R1A, R1B | todo |
+| R2 | Review fixes: Hearts, Spades | H | Cursor | Gemini | — | active |
+| R3 | Review fixes: Crazy Eights, Dominoes | H | Cursor | Gemini | — | active |
+| R4 | Review fixes: Yatzy, Spider, FreeCell | H | Cursor | Gemini | — | active |
+| R5 | Review fixes: Number Merge, Sliding Puzzle, Maze Paint | H | Cursor | Codex | — | active |
+| R6 | Review fixes: Nuts & Bolts, Minesweeper, Shikaku | M | Cursor | Claude | — | active |
+| R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Cursor | Claude | — | active |
+| R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Cursor | Claude | — | active |
 | R9 | AI strength runs and reports | L | Claude (lead) | — | R2, R3, R7 | todo |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 review |
@@ -428,6 +434,104 @@ Plan: 8.4, 17.2, 17.4.
 **Tests:** forced last action then Continue returns to the last real choice; two forced actions in one turn; a first action that is forced still gives a checkpoint; save and load between; Continue twice; each of the 14 mappings follows the settings (both values).
 Never remove an assertion without an equal one.
 **Done when:** `./gradlew :app:testDebugUnitTest` passes.
+
+### R2 — Review fixes: Hearts, Spades
+Tier H · Build Cursor · Review Gemini
+Plan: 17.3, 17.4, 8.4 (the paragraphs of these games).
+**Owns:** for each of `hearts`, `spades`: `engine/…/<game>/**`, `app/…/games/<game>/**`, their tests, `app/src/main/res/values/strings_<game>.xml` (new; do not edit `strings.xml`), `docs/reports/ai-<game>.md`.
+**Do:** fix every blocker in the lane review findings file that the prompt names, with the lead notes below (the notes win). Check each finding in the code first; if one is wrong, say so in the handoff. Shared play code (`PlayScreen.kt`, `MatchController.kt`, `WitgridNavigation.kt`) is in R1A and R1B: do not edit it. Strength measurements are R9: do not invent numbers.
+- Hearts: the human loses when any seat has a lower final score; DRAW only for a tie at the minimum. Use one function in the engine and the AI.
+- Hearts AI: no hidden information. Sort the unseen card pool in a canonical sequence before the shuffle, and resample every other seat's private pass. Do not look at a hand that is not dealt yet. Test: swapping hidden cards does not change the action or the hint.
+- Hearts: add a 100-game strength and timing harness behind an environment variable, like `SpadesAiHarnessTest`.
+- Spades, owner decision: a match to 200 points. Hands repeat with new seeded deals; scores and bags carry over; 10 bags = -100. The match ends after a hand when a team has 200 or more; the higher score wins; a tie plays one more hand. A team at -200 or below loses. The AI evaluates at the hand boundary and never looks at the next deal. State, codec (new version), board score line and tests follow.
+- Spades nil: the nil bidder's tricks do not count for the partner's contract; they count as bags. A failed nil is -100.
+- Spades board: show the human's hand during bidding.
+- Spades AI: samples respect publicly known void suits.
+- Both codecs: per-seat hand size checks and phase checks from the findings.
+
+Add a test for each fix. A test that asserted the old wrong behaviour changes to the new rule. Otherwise never remove an assertion without an equal one.
+**Done when:** the engine and app test packages of these games pass.
+
+### R3 — Review fixes: Crazy Eights, Dominoes
+Tier H · Build Cursor · Review Gemini
+Plan: 17.3, 17.4, 8.4 (the paragraphs of these games).
+**Owns:** for each of `crazyeights`, `dominoes`: `engine/…/<game>/**`, `app/…/games/<game>/**`, their tests, `app/src/main/res/values/strings_<game>.xml` (new; do not edit `strings.xml`), `docs/reports/ai-<game>.md`.
+**Do:** fix every blocker in the lane review findings file that the prompt names, with the lead notes below (the notes win). Check each finding in the code first; if one is wrong, say so in the handoff. Shared play code (`PlayScreen.kt`, `MatchController.kt`, `WitgridNavigation.kt`) is in R1A and R1B: do not edit it. Strength measurements are R9: do not invent numbers.
+- Crazy Eights: the match ends after 300 actions: the fewest cards wins; a tie for the fewest that includes the human is DRAW. Save the action count (new codec version).
+- Crazy Eights AI and hints: recycles in a simulation use the simulation RNG, never the live recycle result.
+- Crazy Eights board: show and announce the active suit. The hint text names the card and the suit, or draw or pass. Draw real heart and club shapes. Draw and pass text must use their own strings.
+- Dominoes, owner decision: Draw game only for launch. Do not add Block. Remove any claim of a Block variant.
+- Dominoes: any double outranks any non-double for the start; `determinise` must not throw when the human's turn is a pass (set the sampled turn to the acting seat); all 28 tiles unique at decode; no empty hand without a winner; strings for tile and placement labels; opponent and boneyard counters.
+- Both harnesses: measure the slowest Expert move; an unfinished match is a failure.
+
+Add a test for each fix. A test that asserted the old wrong behaviour changes to the new rule. Otherwise never remove an assertion without an equal one.
+**Done when:** the engine and app test packages of these games pass.
+
+### R4 — Review fixes: Yatzy, Spider, FreeCell
+Tier H · Build Cursor · Review Gemini
+Plan: 17.3, 17.4, 8.4 (the paragraphs of these games).
+**Owns:** for each of `yatzy`, `spider`, `freecell`: `engine/…/<game>/**`, `app/…/games/<game>/**`, their tests, `app/src/main/res/values/strings_<game>.xml` (new; do not edit `strings.xml`), `docs/reports/ai-<game>.md`.
+**Do:** fix every blocker in the lane review findings file that the prompt names, with the lead notes below (the notes win). Check each finding in the code first; if one is wrong, say so in the handoff. Shared play code (`PlayScreen.kt`, `MatchController.kt`, `WitgridNavigation.kt`) is in R1A and R1B: do not edit it. Strength measurements are R9: do not invent numbers.
+- Yatzy, owner decision: the player's hint uses visible dice and probabilities only (integer maths, all outcomes or a fixed seeded sample that does not come from the state's dice stream). Two states with the same visible dice and card give the same hint. The generator keeps its "can be won" check: keep the old selector as an internal generator planner, so generated levels do not change. Tests that claim "the hint line wins" move to the planner, and a new test covers the honest hint (legal, deterministic, same for equal visible states).
+- Yatzy: a second Continue gives a new bonus roll, also after save and load; decode checks for the last category and possible box values; no die selection after roll three.
+- Spider: one fresh undo for each Continue, for any number of Continues and after save and load; partial runs can be selected from the tapped card; decode rejects wrong stock visibility and deck. LEAD RULING: full-information hints stay in Spider (same as Solitaire); do not change `SpiderHints` or `SpiderSearch`.
+- FreeCell: Continue works two or more times in a row, also after save and load (keep an undo history; new codec version, old saves load); decode rejects face-down cards; TalkBack actions for every legal suffix; the board passes the resolved reduce-motion option; ten seed-1 deals in every pack.
+
+Add a test for each fix. A test that asserted the old wrong behaviour changes to the new rule. Otherwise never remove an assertion without an equal one.
+**Done when:** the engine and app test packages of these games pass.
+
+### R5 — Review fixes: Number Merge, Sliding Puzzle, Maze Paint
+Tier H · Build Cursor · Review Codex
+Plan: 17.3, 17.4, 8.4 (the paragraphs of these games).
+**Owns:** for each of `numbermerge`, `sliding`, `mazepaint`: `engine/…/<game>/**`, `app/…/games/<game>/**`, their tests, `app/src/main/res/values/strings_<game>.xml` (new; do not edit `strings.xml`), `docs/reports/ai-<game>.md`.
+**Do:** fix every blocker in the lane review findings file that the prompt names, with the lead notes below (the notes win). Check each finding in the code first; if one is wrong, say so in the handoff. Shared play code (`PlayScreen.kt`, `MatchController.kt`, `WitgridNavigation.kt`) is in R1A and R1B: do not edit it. Strength measurements are R9: do not invent numbers.
+- Number Merge: real deals. The generator must not place a ready three-swipe win. Start with two seeded tiles (or a seeded progressive start for harder packs), and prove each level is winnable with a bounded, deterministic search that plays the real spawn sequence. If a full game to the target is too long to prove, use a pack target that the search reaches in the budget, and write the numbers as "to be measured" for the lead. Use the search line for a hint only with a node limit; after that use a bounded heuristic. No unlimited BFS. Keep the move count after Continue.
+- Sliding: never start solved; a minimum distance from the goal for each pack (Manhattan lower bound) that rises Easy to Expert; every level stays solvable because it comes from legal moves. The hint must work from any solvable position with a node limit (IDA* or weighted A*, then a deterministic constructive fallback). Hints-only wins on 10 seed-1 levels in every pack.
+- Maze Paint: cell labels with state, and roll actions in four directions for TalkBack; codec rejects duplicate or unsorted walls; no one-frame flash.
+- All three boards: row, column and content in TalkBack text.
+
+Add a test for each fix. A test that asserted the old wrong behaviour changes to the new rule. Otherwise never remove an assertion without an equal one.
+**Done when:** the engine and app test packages of these games pass.
+
+### R6 — Review fixes: Nuts & Bolts, Minesweeper, Shikaku
+Tier M · Build Cursor · Review Claude
+Plan: 17.3, 17.4, 8.4 (the paragraphs of these games).
+**Owns:** for each of `nutsbolts`, `minesweeper`, `shikaku`: `engine/…/<game>/**`, `app/…/games/<game>/**`, their tests, `app/src/main/res/values/strings_<game>.xml` (new; do not edit `strings.xml`), `docs/reports/ai-<game>.md`.
+**Do:** fix every blocker in the lane review findings file that the prompt names, with the lead notes below (the notes win). Check each finding in the code first; if one is wrong, say so in the handoff. Shared play code (`PlayScreen.kt`, `MatchController.kt`, `WitgridNavigation.kt`) is in R1A and R1B: do not edit it. Strength measurements are R9: do not invent numbers.
+- Nuts & Bolts: a position that is proven unwinnable is a loss, so that Continue shows; a search that reaches its limit is not a loss. The search has a small node limit because `isLost` runs after each move, and it must stay false on every fresh deal. Continue from that loss must give a winnable position, or clear the loss by the extra bolt. Undo during a transfer cancels it and never throws. Codec checks colour counts.
+- Nuts & Bolts packs: bounds on the shortest solution length that do not overlap, with the numbers as "to be measured" if you cannot run code.
+- Minesweeper: decode requires the initial flood to be revealed. The stale tap fix is in R1A, so do not repeat it. Test Continue two times with save and load between.
+- Shikaku: a candidate rectangle must cover every cell already assigned to that rectangle; new technique tests for partial assignments; TalkBack labels for clue, assigned and empty cells; codec rejection tests; a drag that contains exactly one clue selects that clue.
+
+Add a test for each fix. A test that asserted the old wrong behaviour changes to the new rule. Otherwise never remove an assertion without an equal one.
+**Done when:** the engine and app test packages of these games pass.
+
+### R7 — Review fixes: Ludo, Reversi, Checkers, Chain Burst
+Tier M · Build Cursor · Review Claude
+Plan: 17.3, 17.4, 8.4 (the paragraphs of these games).
+**Owns:** for each of `ludo`, `reversi`, `checkers`, `chainburst`: `engine/…/<game>/**`, `app/…/games/<game>/**`, their tests, `app/src/main/res/values/strings_<game>.xml` (new; do not edit `strings.xml`), `docs/reports/ai-<game>.md`.
+**Do:** fix every blocker in the lane review findings file that the prompt names, with the lead notes below (the notes win). Check each finding in the code first; if one is wrong, say so in the handoff. Shared play code (`PlayScreen.kt`, `MatchController.kt`, `WitgridNavigation.kt`) is in R1A and R1B: do not edit it. Strength measurements are R9: do not invent numbers.
+- Ludo: yards do not overlap the track; finished tokens have their own place; tokens in one cell are offset, with legal and suggested tokens on top; die value and token location in TalkBack text; no Roll button after the match ends. JVM tests for the geometry.
+- Reversi: a Pass button with a label and hint highlight when the human must pass; labels for square contents; a 100-game strength and timing harness behind an environment variable.
+- Checkers: extend the selected path before "select another piece"; a four-jump king cycle that returns to its origin completes; no selection on the computer's turn; own strings, not the Tactics pawn labels.
+- Chain Burst: labels with owner and orb count; a strength and timing harness behind an environment variable.
+
+Add a test for each fix. A test that asserted the old wrong behaviour changes to the new rule. Otherwise never remove an assertion without an equal one.
+**Done when:** the engine and app test packages of these games pass.
+
+### R8 — Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess
+Tier M · Build Cursor · Review Claude
+Plan: 17.3, 17.4, 8.4 (the paragraphs of these games).
+**Owns:** for each of `blockescape`, `memory`, `seabattle`, `tictactoe`, `chess`: `engine/…/<game>/**`, `app/…/games/<game>/**`, their tests, `app/src/main/res/values/strings_<game>.xml` (new; do not edit `strings.xml`), `docs/reports/ai-<game>.md`.
+**Do:** fix every blocker in the lane review findings file that the prompt names, with the lead notes below (the notes win). Check each finding in the code first; if one is wrong, say so in the handoff. Shared play code (`PlayScreen.kt`, `MatchController.kt`, `WitgridNavigation.kt`) is in R1A and R1B: do not edit it. Strength measurements are R9: do not invent numbers.
+- Block Escape: no solver in tap or TalkBack handlers; a legal one-step slide instead; the key block exits with a one-cell drag at the exit; codec rejection tests; input off after escape.
+- Memory Pairs: board labels in strings; `remember` for the symbol shuffle; pips use the ink colour; Continue several times with save and load.
+- Sea Battle: decode requires hits = shots on ships for both sides; a light thumbnail.
+- Tic-Tac-Toe: decode rejects boards with no legal last move; the winner is the owner of the line; no clickable cell on the computer's turn or when occupied.
+- Chess: the repetition key keeps the en passant square only when a legal en passant capture exists; input uses `ChessEngine.legalActions`; replace the tautological assertion; codec rejection tests.
+
+Add a test for each fix. A test that asserted the old wrong behaviour changes to the new rule. Otherwise never remove an assertion without an equal one.
+**Done when:** the engine and app test packages of these games pass.
 
 ## Waves 1 to 3
 

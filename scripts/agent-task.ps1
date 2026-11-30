@@ -16,13 +16,18 @@
             (Antigravity CLI 'agy'.)
     grok  : L = grok-4.7-build-fast,     M = grok-4.6,               H = grok-4.7
             (Grok CLI, headless, acceptEdits: it edits files but cannot run Gradle or git; the lead compiles and commits.)
+    cursor: L = composer-2.5,            M = gpt-5.6-sol-high,       H = claude-opus-5-5-high   (-Model overrides)
+            (Cursor CLI: shell, MCP and web fetch are denied; the lead compiles and commits. Never use --force or --yolo.
+            Cursor does not limit file writes to the worktree, so check the other folders after each run.)
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Task,
-    [ValidateSet('codex', 'claude', 'gemini', 'grok')][string]$Agent = 'codex',
+    [ValidateSet('codex', 'claude', 'gemini', 'grok', 'cursor')][string]$Agent = 'codex',
     [ValidateSet('L', 'M', 'H')][string]$Tier = 'M',
     [string]$Base = 'main',
     [string]$Extra = '',
+    # Cursor model, when the tier default is not the right family.
+    [string]$Model = '',
     # Agents run only their own package tests by default; the lead tests finished branches together with check-batch.ps1.
     [switch]$RunGradle
 )
@@ -85,7 +90,7 @@ if ($familyC -contains $lanePrefix -and $Task -match '^[A-Z]{2}B$') {
     throw "$Task is a Family C lane: it has no bank card. See docs/TASKS.md."
 }
 
-if ($gameId -and $Task -match '^[A-Z]{2}B$' -and $Agent -in @('claude', 'grok')) {
+if ($gameId -and $Task -match '^[A-Z]{2}B$' -and $Agent -in @('claude', 'grok', 'cursor')) {
     # Claude print mode and Grok acceptEdits mode have no shell, so they cannot run bankgen.
     throw "$Task is a bank card and needs bankgen. Use -Agent codex or -Agent gemini."
 }
@@ -189,6 +194,20 @@ if ($Agent -eq 'codex') {
     grok --prompt-file $promptFile --cwd $wt -m $model --permission-mode acceptEdits --allow Edit --allow Write `
         --disallowed-tools run_terminal_command,monitor,workflow,spawn_subagent,use_tool,scheduler_create --disable-web-search `
         --no-memory --max-turns 200 2>&1 |
+        Tee-Object -Variable agentOutput
+    $ErrorActionPreference = 'Stop'
+    $agentOutput | Out-File -FilePath $handoff -Encoding utf8
+} elseif ($Agent -eq 'cursor') {
+    if (-not $Model) { $Model = @{ L = 'composer-2.5'; M = 'gpt-5.6-sol-high'; H = 'claude-opus-5-5-high' }[$Tier] }
+    $cursorPrompt = $prompt + "`nYou have no shell in this mode. Edit files only inside $wt and never edit the .cursor folder. Write the code and tests carefully, then stop. The lead compiles and commits.`n"
+    $promptFile = Join-Path $logDir "$Task.prompt.md"
+    Set-Content -Path $promptFile -Value $cursorPrompt -Encoding UTF8
+    $cursorConfig = Join-Path $wt '.cursor'
+    New-Item -ItemType Directory -Force $cursorConfig | Out-Null
+    Set-Content -Path (Join-Path $cursorConfig 'cli.json') -Encoding ascii -Value '{"permissions":{"allow":["Read(**)","Write(**)"],"deny":["Shell(*)","Mcp(*:*)","WebFetch(*)"]}}'
+    $ErrorActionPreference = 'Continue'
+    & (Join-Path $env:LOCALAPPDATA 'cursor-agent\cursor-agent.ps1') -p --trust --output-format text --model $Model --workspace $wt `
+        "Read the file $promptFile and do exactly what it says. The workspace is the worktree for the task." 2>&1 |
         Tee-Object -Variable agentOutput
     $ErrorActionPreference = 'Stop'
     $agentOutput | Out-File -FilePath $handoff -Encoding utf8
