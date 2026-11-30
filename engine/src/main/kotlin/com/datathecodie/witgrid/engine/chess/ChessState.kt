@@ -10,13 +10,16 @@ class ChessState internal constructor(
     val board: TacticsBoard,
     val halfmoveClock: Int,
     positionHistory: List<String>,
+    internal val currentPositionKey: String = ChessEngine.positionKey(board),
 ) {
     val positionHistory: List<String> = Collections.unmodifiableList(ArrayList(positionHistory))
+    internal val legalMoves by lazy { board.legalMoves() }
+    internal val outcome by lazy { ChessEngine.calculateOutcome(this) }
 
     init {
         require(halfmoveClock >= 0) { "Halfmove clock must not be negative" }
         require(positionHistory.isNotEmpty()) { "Position history must contain the current position" }
-        require(positionHistory.last() == ChessEngine.positionKey(board)) {
+        require(positionHistory.last() == currentPositionKey) {
             "Position history must end with the current position"
         }
     }

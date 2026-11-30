@@ -30,33 +30,35 @@ object ChessEngine : MatchEngine<ChessMatch, ChessState, Move> {
     )
 
     override fun sideToMove(state: ChessState): MatchPlayer? {
-        if (outcome(state) != MatchOutcome.ONGOING) return null
+        if (state.outcome != MatchOutcome.ONGOING) return null
         val color = state.board.sideToMove
         return players(state.match).first { it.id == color.ordinal }
     }
 
     override fun legalActions(state: ChessState): List<Move> =
-        if (outcome(state) != MatchOutcome.ONGOING) emptyList()
-        else state.board.legalMoves().map { Move(it.from, it.to) }
+        if (state.outcome != MatchOutcome.ONGOING) emptyList()
+        else state.legalMoves.map { Move(it.from, it.to) }
 
     override fun applyAction(state: ChessState, action: Move): ChessState {
-        require(outcome(state) == MatchOutcome.ONGOING) { "Match has ended" }
+        require(state.outcome == MatchOutcome.ONGOING) { "Match has ended" }
         val tacticsMove = ChessMove(action.from, action.to)
-        require(state.board.legalMoves().contains(tacticsMove)) { "Illegal chess move: ${tacticsMove.toUci()}" }
+        require(tacticsMove in state.legalMoves) { "Illegal chess move: ${tacticsMove.toUci()}" }
         val movingPiece = requireNotNull(state.board.pieceAt(action.from))
         val capturedPiece = state.board.pieceAt(action.to)
         val enPassantCapture = movingPiece.type == PieceType.PAWN &&
             action.to == state.board.enPassant && action.from.index % 8 != action.to.index % 8
         val isPawnMove = movingPiece.type == PieceType.PAWN
-        val nextBoard = state.board.applyMove(tacticsMove)
+        val nextBoard = state.board.applyMoveInternal(tacticsMove)
         val nextHalfmove = if (isPawnMove || capturedPiece != null || enPassantCapture) 0 else state.halfmoveClock + 1
         val key = positionKey(nextBoard)
         val history = (state.positionHistory + key).takeLast(MAX_REPETITION_HISTORY)
-        return ChessState(state.match, nextBoard, nextHalfmove, history)
+        return ChessState(state.match, nextBoard, nextHalfmove, history, key)
     }
 
-    override fun outcome(state: ChessState): MatchOutcome {
-        val hasLegalMove = state.board.legalMoves().isNotEmpty()
+    override fun outcome(state: ChessState): MatchOutcome = state.outcome
+
+    internal fun calculateOutcome(state: ChessState): MatchOutcome {
+        val hasLegalMove = state.legalMoves.isNotEmpty()
         if (!hasLegalMove) {
             if (state.board.isCheck()) {
                 return if (state.board.sideToMove == state.match.humanColor) MatchOutcome.LOSS else MatchOutcome.WIN
@@ -64,7 +66,7 @@ object ChessEngine : MatchEngine<ChessMatch, ChessState, Move> {
             return MatchOutcome.DRAW
         }
         if (state.halfmoveClock >= FIFTY_MOVE_HALF_MOVES ||
-            state.positionHistory.count { it == positionKey(state.board) } >= THREEFOLD_REPETITION_COUNT ||
+            state.positionHistory.count { it == state.currentPositionKey } >= THREEFOLD_REPETITION_COUNT ||
             hasInsufficientMaterial(state.board)
         ) return MatchOutcome.DRAW
         return MatchOutcome.ONGOING
