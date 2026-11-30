@@ -51,6 +51,7 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
                     scores = scores,
                     turnsPlayed = state.turnsPlayed + 1,
                     continued = false,
+                    lastScored = action.category,
                 ).let { scored ->
                     if (YatzyRules.isComplete(scores)) scored else scored.copy(
                         dice = rollDice(state.puzzle.seed, state.turnsPlayed + 1, 0, 0, null),
@@ -88,9 +89,7 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
 
     override fun applyContinue(state: YatzyState): YatzyState {
         require(isLost(state.puzzle, state)) { "Continue only applies after failure" }
-        require(!state.continued) { "Extra reroll already used" }
-        val lastCategory = state.scores.indexOfLast { it != null }
-        require(lastCategory >= 0) { "No scored category to continue" }
+        val lastCategory = requireNotNull(state.lastScored) { "No scored category to continue" }.ordinal
         val scores = state.scores.toMutableList()
         scores[lastCategory] = null
         return state.copy(
@@ -98,6 +97,7 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
             turnsPlayed = state.turnsPlayed - 1,
             rollsUsed = YatzyState.MAX_ROLLS,
             continued = true,
+            lastScored = null,
         )
     }
 

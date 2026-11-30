@@ -7,6 +7,7 @@ import com.datathecodie.witgrid.engine.yatzy.YatzyCategory
 import com.datathecodie.witgrid.engine.yatzy.YatzyCodec
 import com.datathecodie.witgrid.engine.yatzy.YatzyEngine
 import com.datathecodie.witgrid.engine.yatzy.YatzyPuzzle
+import com.datathecodie.witgrid.engine.yatzy.YatzyRules
 import com.datathecodie.witgrid.engine.yatzy.YatzyState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -127,6 +128,33 @@ class YatzyOutcomeSpecTest {
         for (pack in Pack.entries) {
             val level = engine.generate(SplitMix64(7L), pack)
             assertEquals(YatzyCodec.targetFor(pack), level.targetScore)
+        }
+    }
+
+    @Test
+    fun seedOneHintSimulationReachesEveryPackTargetAndPrintsScoreStatistics() {
+        for (pack in Pack.entries) {
+            val random = SplitMix64(1L)
+            val finalScores = (1..10).map { levelNumber ->
+                val generated = engine.generate(random, pack)
+                var state = engine.initialState(generated)
+                var actions = 0
+                while (actions < 60) {
+                    val action = engine.hintAction(generated, state) ?: break
+                    state = engine.applyAction(state, action)
+                    actions++
+                }
+
+                assertEquals(YatzyCategory.entries.size, state.turnsPlayed, "${pack.name} level $levelNumber should finish")
+                assertTrue(engine.isWon(generated, state), "${pack.name} level $levelNumber should reach its target")
+                YatzyRules.totalScore(state.scores)
+            }
+            val sorted = finalScores.sorted()
+            val mean = finalScores.sum().toDouble() / finalScores.size
+            val percentile10 = sorted[((sorted.size * 10 + 99) / 100 - 1).coerceAtLeast(0)]
+            val percentile50 = sorted[((sorted.size * 50 + 99) / 100 - 1).coerceAtLeast(0)]
+            val percentile90 = sorted[((sorted.size * 90 + 99) / 100 - 1).coerceAtLeast(0)]
+            println("Yatzy simple hint simulation ${pack.name}: n=10 mean=$mean p10=$percentile10 p50=$percentile50 p90=$percentile90")
         }
     }
 }

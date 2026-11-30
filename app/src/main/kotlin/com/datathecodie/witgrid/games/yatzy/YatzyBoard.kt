@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.yatzy.YatzyAction
 import com.datathecodie.witgrid.engine.yatzy.YatzyCategory
 import com.datathecodie.witgrid.engine.yatzy.YatzyRules
@@ -69,8 +71,18 @@ fun YatzyBoard(
             .padding(horizontal = Spacing.screenMargin, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Score $totalScore / ${state.puzzle.targetScore}", style = MaterialTheme.typography.titleLarge)
-        Text("Upper $upperScore / ${YatzyRules.UPPER_BONUS_THRESHOLD} · Bonus ${YatzyRules.UPPER_BONUS_POINTS}")
+        Text(
+            stringResource(R.string.yatzy_score, totalScore, state.puzzle.targetScore),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Text(
+            stringResource(
+                R.string.yatzy_upper_score,
+                upperScore,
+                YatzyRules.UPPER_BONUS_THRESHOLD,
+                YatzyRules.UPPER_BONUS_POINTS,
+            ),
+        )
         Spacer(Modifier.height(14.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -91,7 +103,10 @@ fun YatzyBoard(
                 )
             }
         }
-        Text("Roll ${state.rollsUsed} of $maximumRolls · Tap dice to keep", modifier = Modifier.padding(top = 8.dp))
+        Text(
+            stringResource(R.string.yatzy_roll_status, state.rollsUsed, maximumRolls),
+            modifier = Modifier.padding(top = 8.dp),
+        )
         Button(
             onClick = {
                 latestOnAction.value(YatzyAction.Roll(keepMask))
@@ -101,10 +116,14 @@ fun YatzyBoard(
             enabled = !isFinished && state.rollsUsed < maximumRolls,
             modifier = Modifier.padding(top = 8.dp),
         ) {
-            Text("Roll")
+            Text(stringResource(R.string.yatzy_roll))
         }
         Spacer(Modifier.height(14.dp))
-        Text("Scorecard", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(
+            stringResource(R.string.yatzy_scorecard),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
         YatzyCategory.entries.forEach { category ->
             val score = state.scores[category.ordinal]
             val preview = YatzyRules.score(state.dice, category)
@@ -137,12 +156,14 @@ private fun DieButton(
     modifier: Modifier = Modifier,
 ) {
     val colors = WitgridTheme.colors
+    val keptLabel = if (selected) stringResource(R.string.yatzy_die_kept) else ""
+    val accessibilityLabel = stringResource(R.string.yatzy_die_accessibility, index + 1, value, keptLabel)
     Box(
         modifier = modifier
             .size(52.dp)
             .semantics {
                 this.selected = selected
-                contentDescription = "Die ${index + 1}, showing $value${if (selected) ", kept" else ""}"
+                contentDescription = accessibilityLabel
             }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -198,20 +219,41 @@ private fun ScoreRow(
     card: Color,
     accent: Color,
 ) {
-    val label = category.name.split('_').joinToString(" ") { word ->
-        word.lowercase().replaceFirstChar { character -> character.uppercase() }
+    val categoryLabel = stringResource(category.labelResource())
+    val rowDescription = if (score != null) {
+        stringResource(R.string.yatzy_row_scored, categoryLabel, score)
+    } else {
+        stringResource(R.string.yatzy_row_available, categoryLabel, preview)
     }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .background(if (enabled) card else card.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
-            .semantics { contentDescription = "$label, ${score?.let { "scored $it" } ?: "available, possible $preview"}" }
+            .semantics { contentDescription = rowDescription }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, color = ink, modifier = Modifier.weight(1f), fontSize = 14.sp)
+        Text(categoryLabel, color = ink, modifier = Modifier.weight(1f), fontSize = 14.sp)
         Text(score?.toString() ?: preview.toString(), color = if (enabled) accent else ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
     }
+}
+
+private fun YatzyCategory.labelResource(): Int = when (this) {
+    YatzyCategory.ONES -> R.string.yatzy_category_ones
+    YatzyCategory.TWOS -> R.string.yatzy_category_twos
+    YatzyCategory.THREES -> R.string.yatzy_category_threes
+    YatzyCategory.FOURS -> R.string.yatzy_category_fours
+    YatzyCategory.FIVES -> R.string.yatzy_category_fives
+    YatzyCategory.SIXES -> R.string.yatzy_category_sixes
+    YatzyCategory.ONE_PAIR -> R.string.yatzy_category_one_pair
+    YatzyCategory.TWO_PAIRS -> R.string.yatzy_category_two_pairs
+    YatzyCategory.THREE_OF_A_KIND -> R.string.yatzy_category_three_of_a_kind
+    YatzyCategory.FOUR_OF_A_KIND -> R.string.yatzy_category_four_of_a_kind
+    YatzyCategory.SMALL_STRAIGHT -> R.string.yatzy_category_small_straight
+    YatzyCategory.LARGE_STRAIGHT -> R.string.yatzy_category_large_straight
+    YatzyCategory.FULL_HOUSE -> R.string.yatzy_category_full_house
+    YatzyCategory.CHANCE -> R.string.yatzy_category_chance
+    YatzyCategory.FIVE_OF_A_KIND -> R.string.yatzy_category_five_of_a_kind
 }

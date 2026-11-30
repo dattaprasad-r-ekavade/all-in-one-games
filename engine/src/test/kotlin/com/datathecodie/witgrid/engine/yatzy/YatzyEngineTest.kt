@@ -98,7 +98,14 @@ class YatzyEngineTest {
         assertTrue(engine.isWon(won.puzzle, won))
         assertFalse(engine.isLost(won.puzzle, won))
 
-        val lost = YatzyState(puzzle, List(5) { 1 }, 1, List(15) { 0 }, 15)
+        val lost = YatzyState(
+            puzzle,
+            List(5) { 1 },
+            1,
+            List(15) { 0 },
+            15,
+            lastScored = YatzyCategory.FIVE_OF_A_KIND,
+        )
         assertFalse(engine.isWon(puzzle, lost))
         assertTrue(engine.isLost(puzzle, lost))
         val continued = engine.applyContinue(lost)
@@ -109,8 +116,29 @@ class YatzyEngineTest {
         assertEquals(4, extraRoll.rollsUsed)
         val failedAgain = engine.applyAction(extraRoll, YatzyAction.Score(YatzyCategory.FIVE_OF_A_KIND))
         assertTrue(engine.isLost(puzzle, failedAgain))
-        assertThrows(IllegalArgumentException::class.java) { engine.applyContinue(failedAgain) }
+        val continuedAgain = engine.applyContinue(failedAgain)
+        assertEquals(null, continuedAgain.scores[YatzyCategory.FIVE_OF_A_KIND.ordinal])
         assertThrows(IllegalArgumentException::class.java) { engine.applyContinue(engine.initialState(puzzle)) }
+    }
+
+    @Test
+    fun continueClearsTheCategoryScoredLastRatherThanHighestFilledCategory() {
+        val scores = MutableList<Int?>(15) { 0 }
+        scores[YatzyCategory.FIVE_OF_A_KIND.ordinal] = 50
+        val lostAfterScoringOnes = YatzyState(
+            puzzle,
+            List(5) { 1 },
+            1,
+            scores,
+            15,
+            lastScored = YatzyCategory.ONES,
+        )
+
+        val continued = engine.applyContinue(lostAfterScoringOnes)
+
+        assertEquals(null, continued.scores[YatzyCategory.ONES.ordinal])
+        assertEquals(50, continued.scores[YatzyCategory.FIVE_OF_A_KIND.ordinal])
+        assertEquals(YatzyCategory.entries.size - 1, continued.turnsPlayed)
     }
 
     @Test
@@ -127,6 +155,9 @@ class YatzyEngineTest {
 
         val midTurn = engine.applyAction(engine.initialState(puzzle), YatzyAction.Roll(0b00011))
         assertEquals(midTurn, engine.decodeState(engine.encodeState(midTurn)))
+        val afterScore = engine.applyAction(midTurn, YatzyAction.Score(YatzyCategory.CHANCE))
+        assertEquals(afterScore, engine.decodeState(engine.encodeState(afterScore)))
+        assertEquals(YatzyCategory.CHANCE, engine.decodeState(engine.encodeState(afterScore)).lastScored)
         assertThrows(IllegalArgumentException::class.java) { engine.decodeState(byteArrayOf(1, 2, 3)) }
     }
 

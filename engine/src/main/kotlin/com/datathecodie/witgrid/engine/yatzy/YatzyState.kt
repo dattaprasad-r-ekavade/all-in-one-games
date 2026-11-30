@@ -8,6 +8,7 @@ data class YatzyState(
     val scores: List<Int?>,
     val turnsPlayed: Int,
     val continued: Boolean = false,
+    val lastScored: YatzyCategory? = null,
 ) {
     init {
         require(dice.size == DICE_COUNT) { "A scorecard turn needs five dice" }
@@ -21,6 +22,9 @@ data class YatzyState(
             }
         }
         require(turnsPlayed == scores.count { it != null }) { "Turn count must match scored categories" }
+        require(lastScored == null || scores[lastScored.ordinal] != null) {
+            "Last scored category must have a score"
+        }
     }
 
     companion object {
