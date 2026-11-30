@@ -66,6 +66,12 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
         val resumedAtMillis: Long?,
     )
 
+    private data class Verdict<S>(val state: S, val won: Boolean, val lost: Boolean)
+
+    // A loss check can run a solver, so each position is judged only once.
+    @Volatile
+    private var lastVerdict: Verdict<S>? = null
+
     private val mutationMutex = Mutex()
     @Volatile
     private var hintCommitInProgress = false
@@ -363,8 +369,7 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
 
         val now = clock.nowMillis()
         val nextState = nextHistory.present
-        val nowWon = playModule.isWon(level, nextState)
-        val nowLost = playModule.isLost(level, nextState)
+        val (_, nowWon, nowLost) = verdictFor(nextState)
         val nextCompleted = completed || nowWon
         val elapsed = elapsedAt(timerState, now)
         val nextBestTime = if (nowWon) {
@@ -431,12 +436,15 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
     private fun runningAt(atMillis: Long): Long? =
         atMillis.takeUnless { backgroundPaused || isFrozen(history.present) }
 
-    private fun isFrozen(state: S): Boolean =
-        playModule.isWon(level, state) || playModule.isLost(level, state)
+    private fun verdictFor(state: S): Verdict<S> =
+        lastVerdict?.takeIf { it.state === state }
+            ?: Verdict(state, playModule.isWon(level, state), playModule.isLost(level, state)).also { lastVerdict = it }
 
-    private fun isFailed(): Boolean = playModule.isLost(level, history.present)
+    private fun isFrozen(state: S): Boolean = verdictFor(state).let { it.won || it.lost }
 
-    private fun isSolved(): Boolean = playModule.isWon(level, history.present)
+    private fun isFailed(): Boolean = verdictFor(history.present).lost
+
+    private fun isSolved(): Boolean = verdictFor(history.present).won
 
     private fun hasPendingContinueTransaction(): Boolean = pendingContinueTransactionId != null
 
@@ -454,15 +462,16 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
 
     private fun createSnapshot(): PlayActionSnapshot<S> {
         val state = history.present
+        val verdict = verdictFor(state)
         return PlayActionSnapshot(
             state = state,
             canUndo = history.canUndo,
             canRedo = history.canRedo,
             elapsedTimeMillis = currentElapsedTimeMillis(),
             hintsUsed = hintsUsed,
-            failed = playModule.isLost(level, state),
+            failed = verdict.lost,
             pendingContinueTransactionId = pendingContinueTransactionId,
-            solved = playModule.isWon(level, state),
+            solved = verdict.won,
             completed = completed,
             bestTimeMillis = bestTimeMillis,
         )

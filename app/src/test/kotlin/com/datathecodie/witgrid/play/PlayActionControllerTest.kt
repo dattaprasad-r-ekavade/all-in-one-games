@@ -150,6 +150,22 @@ class PlayActionControllerTest {
     }
 
     @Test
+    fun hintRequestDoesNotRepeatTheLossCheckOfAnUnchangedBoard() = runBlocking {
+        var lossChecks = 0
+        val controller = PlayActionController.open(
+            playModule = testModule(TestPlayEngine(onIsLost = { lossChecks++ })),
+            level = testLevel,
+            progressRepository = FakeProgressRepository(),
+            clock = FakeClock(1_000L),
+        )
+        assertTrue(controller.applyAction(TestAction.AdvanceFrom(0)))
+        val checksBeforeHint = lossChecks
+
+        assertTrue(controller.requestHint(RecordingAllowance()) is PlayActionHintResult.Available)
+        assertEquals(checksBeforeHint, lossChecks)
+    }
+
+    @Test
     fun hintSearchRunsOnBackgroundDispatcherAndDoesNotBlockActionsUndoRestartOrPause() = runBlocking {
         val callerThread = Thread.currentThread()
         val background = NamedTestDispatcher("action-hint-bg")
