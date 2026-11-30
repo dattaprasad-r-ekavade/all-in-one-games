@@ -627,5 +627,7 @@ Tier M. The 25 xC cards are done in six batches. The agents write only the files
 
 **Done when:** the lead's batch passes `:app:testDebugUnitTest` and `check`.
 
+**Lead notes (1 Dec 2026):** Exceptions to Owns: XCE moved four Sea Battle and Ludo keys out of `strings.xml`; the lead added bankgen proof files, `YatzyEngine.isWinnable`, pack checks on generators and a new Block Escape generator in the bank branch. Name check: `docs/reports/name-check-expansion.md`. Interstitial interval for games against the computer: 1 match, 2 for Tic-Tac-Toe and Four in a Row (lead value, owner may change it).
+
 ### H9, H10, H11 — Hand-test each wave (Human)
 Play 10 levels (or matches) of each pack of each new game on a phone. Note any unfair level, wrong hint, too-strong or too-weak computer, or unclear rule in `FEEDBACK.md`. The lead turns notes into cards.
