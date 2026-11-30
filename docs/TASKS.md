@@ -54,12 +54,12 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 done |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | done |
-| NBB | Nuts & Bolts bank | L | Codex | Claude | NB2 | ready |
+| NBB | Nuts & Bolts bank | L | Gemini | Claude | NB2 | active |
 | NBC | Nuts & Bolts intro, extra bolt, config | L | Claude | Codex | NBA, NBB, F4 | todo |
 | MI1–MI3 | Minesweeper engine | see wave lane table | | | — | MI1 done, MI2 done, MI3 done |
 | MIF | Minesweeper solver: safety check, soundness test, file split | M | Gemini | Claude | MI2 | done |
 | MIA | Minesweeper board | M | Gemini | Codex | MI1 | done |
-| MIB | Minesweeper bank | L | Codex | Claude | MIF | ready |
+| MIB | Minesweeper bank | L | Gemini | Claude | MIF | active |
 | MIC | Minesweeper intro, continue, config | L | Claude | Codex | MIA, MIB, F4 | todo |
 | MP1–MP3 | Maze Paint engine | see wave lane table | | | — | MP1 review, MP2 review, MP3 review |
 | MPA | Maze Paint board | M | Gemini | Codex | MP1 | review |
@@ -75,27 +75,27 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | SLC | Sliding Puzzle intro, config | L | Claude | Codex | SLA, SLB, F4 | todo |
 | ME1–ME3 | Memory Pairs engine | see wave lane table | | | — | ME1 done, ME2 done, ME3 done |
 | MEA | Memory Pairs board | M | Gemini | Codex | ME1 | done |
-| MEB | Memory Pairs bank | L | Codex | Claude | ME2 | todo |
+| MEB | Memory Pairs bank | L | Cursor | Claude | ME2 | active |
 | MEC | Memory Pairs intro, continue, config | L | Claude | Codex | MEA, MEB, F4 | todo |
 | BE1–BE3 | Block Escape engine | see wave lane table | | | — | BE1 done, BE2 done, BE3 done |
 | BEA | Block Escape board | M | Gemini | Codex | BE1 | done |
-| BEB | Block Escape bank | L | Codex | Claude | BE2 | todo |
+| BEB | Block Escape bank | L | Cursor | Claude | BE2 | active |
 | BEC | Block Escape intro, config | L | Claude | Codex | BEA, BEB, F4 | todo |
 | YA1–YA3 | Yatzy engine | see wave lane table | | | — | YA1 done, YA2 done, YA3 done |
 | YAA | Yatzy board | M | Gemini | Codex | YA1 | done |
-| YAB | Yatzy bank | L | Codex | Claude | YA2 | todo |
+| YAB | Yatzy bank | L | Cursor | Claude | YA2 | active |
 | YAC | Yatzy intro, extra reroll, config | L | Claude | Codex | YAA, YAB, F4 | todo |
 | SH1–SH4 | Shikaku lane | see wave lane table | | | — | SH1 done, SH2 done, SH3 done, SH4 done |
 | SHA | Shikaku board | M | Gemini | Codex | SH2 | done |
-| SHB | Shikaku bank | L | Codex | Claude | SH3 | todo |
+| SHB | Shikaku bank | L | Gemini | Claude | SH3 | active |
 | SHC | Shikaku intro, config, strings | L | Claude | Codex | SHA, SHB, F4 | todo |
 | SP1–SP3 | Spider Solitaire engine | see wave lane table | | | F1 | SP1 done, SP2 done, SP3 done |
 | SPA | Spider Solitaire board | M | Codex | Claude | SP1, F1 | done |
-| SPB | Spider Solitaire winnable-deal bank | L | Codex | Claude | SP2 | todo |
+| SPB | Spider Solitaire winnable-deal bank | L | Codex | Claude | SP2 | active |
 | SPC | Spider Solitaire intro, extra undo, config | L | Claude | Codex | SPA, SPB, F4 | todo |
 | FC1–FC3 | FreeCell engine | see wave lane table | | | F1 | FC1 done, FC2 done, FC3 done |
 | FCA | FreeCell board | M | Codex | Claude | FC1, F1 | done |
-| FCB | FreeCell winnable-deal bank | L | Codex | Claude | FC2 | todo |
+| FCB | FreeCell winnable-deal bank | L | Codex | Claude | FC2 | active |
 | FCC | FreeCell intro, extra undo, config | L | Claude | Codex | FCA, FCB, F4 | todo |
 | H9 | Hand-test Wave 1 games | Human | — | — | Wave 1 xC cards | todo |
 | **Wave 2 — Against the computer** |||||||
@@ -145,7 +145,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | **Wave 3 — Word games** |||||||
 | WS1–WS3 | Word Search engine | see wave lane table | | | F5 | done |
 | WSA | Word Search board | M | Gemini | Codex | WS1 | todo |
-| WSB | Word Search bank | L | Codex | Claude | WS2 | todo |
+| WSB | Word Search bank | L | Codex | Claude | WS2 | active |
 | WSC | Word Search intro, config | L | Claude | Codex | WSA, WSB, F4 | todo |
 | HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | done |
 | WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | done |
@@ -593,7 +593,7 @@ The cards named here must also do these items.
 
 **xA — board.** Tier M. **Owns:** `app/…/games/<id>/**`. Code-drawn board in the paper-and-ink style; TalkBack labels; reduce-motion keeps snaps; haptics from Settings (`Local*BoardOptions`). **Done when:** `./gradlew :app:testDebugUnitTest` passes and a test plays a fixture to the end.
 
-**xB — bank (Family A and B only).** Tier L. Codex or Gemini only. **Owns:** `app/src/main/assets/bank/<id>-*.txt.gz`, `docs/reports/bank-<id>.md`, the game's line in `engine/…/Registry.kt` (Family A) or `bankgen/…/FamilyBRegistry.kt` (Family B) and its registry test. 4×150 + 365 daily. Seeds, counts, sizes, histograms and a spread line in the report. **Done when:** `./gradlew :bankgen:run --args="validate --all"` passes.
+**xB — bank (Family A and B only).** Tier L. Codex, Gemini or Cursor (Grok models; owner decision, 1 Dec 2026). The agent edits files only: the registry line and a `<Game>BankValidatorTest.kt` in `bankgen` (Family A: the registry line and its test). The lead generates the bank files, runs `validate` and writes the report with the measured numbers. **Owns:** `app/src/main/assets/bank/<id>-*.txt.gz`, `docs/reports/bank-<id>.md`, the game's line in `engine/…/Registry.kt` (Family A) or `bankgen/…/FamilyBRegistry.kt` (Family B) and its registry test. 4×150 + 365 daily. Seeds, counts, sizes, histograms and a spread line in the report. **Done when:** `./gradlew :bankgen:run --args="validate --all"` passes.
 
 **xC — intro, Continue, config, registration.** Tier L. **Owns:** `app/…/games/<id>/Intro.kt`, `app/src/main/assets/intro/<id>-intro.txt` (A and B), `app/src/main/res/values/strings.xml` (new keys only), `GameRegistry` / `PlayRegistry` / `MatchRegistry` line, the six `gameNameResource` maps, `playRulesResource`, `INTERSTITIAL_GAME_IDS`, `ConfigKeys` interstitial default, Home motif and result thumbnail, category (F4). Continue as plan 17.3 / 17.4. Run the checklist in `_logs/xC-checklist.txt`. Check the display name in Play search and a trademark database; write the result in the handoff. **Done when:** `./gradlew check` passes (lead batch).
 
