@@ -5,9 +5,7 @@ import com.datathecodie.witgrid.engine.core.PlayBankLine
 import com.datathecodie.witgrid.engine.sliding.SlidingEngine
 import com.datathecodie.witgrid.engine.sliding.SlidingGenerator
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class SlidingBankValidatorTest {
@@ -44,13 +42,5 @@ class SlidingBankValidatorTest {
                 "${line.encode()} in $expectedPack",
             )
         }
-    }
-
-    @Test
-    fun hintBudgetProvesAWinOnlyAfterTheFinalSlide() {
-        val puzzle = SlidingEngine.decodePuzzle("SL-EASY-two-slides|3|1,2,3,4,5,6,0,7,8|EASY|d1")
-
-        assertFalse(slidingHintsReachWin(puzzle, maxHintMoves = 1))
-        assertTrue(slidingHintsReachWin(puzzle, maxHintMoves = 2))
     }
 }

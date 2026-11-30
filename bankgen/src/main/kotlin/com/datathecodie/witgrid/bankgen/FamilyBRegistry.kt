@@ -17,15 +17,22 @@ import com.datathecodie.witgrid.engine.klondike.KlondikeDeal
 import com.datathecodie.witgrid.engine.klondike.KlondikeEngine
 import com.datathecodie.witgrid.engine.klondike.KlondikeGenerator
 import com.datathecodie.witgrid.engine.klondike.KlondikeSolver
+import com.datathecodie.witgrid.engine.mazepaint.MazePaintEngine
+import com.datathecodie.witgrid.engine.mazepaint.MazePaintGenerator
+import com.datathecodie.witgrid.engine.mazepaint.MazePaintSolver
 import com.datathecodie.witgrid.engine.memory.MemoryEngine
 import com.datathecodie.witgrid.engine.memory.MemoryGenerator
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperEngine
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperGenerator
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperSolver
+import com.datathecodie.witgrid.engine.numbermerge.NumberMergeEngine
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsEngine
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsGenerator
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsRules
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsSolver
+import com.datathecodie.witgrid.engine.sliding.SlidingEngine
+import com.datathecodie.witgrid.engine.sliding.SlidingGenerator
+import com.datathecodie.witgrid.engine.sliding.SlidingRules
 import com.datathecodie.witgrid.engine.spider.SpiderDeal
 import com.datathecodie.witgrid.engine.spider.SpiderEngine
 import com.datathecodie.witgrid.engine.spider.SpiderGenerator
@@ -94,6 +101,19 @@ internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
         { HangmanGenerator.configFor(it.pack).difficulty },
         HangmanBankEngine::canWin,
     ),
+    PlayEngineValidator(
+        MazePaintEngine,
+        { MazePaintGenerator.configFor(it.pack).difficulty },
+    ) { MazePaintSolver.solve(it, MazePaintEngine.initialState(it)) != null },
+    PlayEngineValidator(
+        NumberMergeEngine,
+        { "d${it.pack.ordinal + 1}" },
+    ) { NumberMergeEngine.isWinnable(it) },
+    // Parity is an exact proof for a sliding board.
+    PlayEngineValidator(
+        SlidingEngine,
+        { SlidingGenerator.configFor(it.pack).difficulty },
+    ) { SlidingRules.isSolvable(it.size, it.initialTiles) },
 )
 
 /**
