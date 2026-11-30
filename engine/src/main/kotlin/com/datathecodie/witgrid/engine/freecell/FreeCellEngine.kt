@@ -43,12 +43,15 @@ object FreeCellEngine : PlayEngine<FreeCellPuzzle, FreeCellState, CardMove> {
     override fun decodeState(bytes: ByteArray): FreeCellState = FreeCellStateCodec.decode(bytes)
 
     /**
-     * Applies one rewarded Continue after failure by restoring [FreeCellState.previousState]
-     * and setting [FreeCellState.extraUndos] to one so [isLost] clears for the next action.
+     * Restores one earlier position and grants one grace action.
+     * A second call, before that grace is spent, steps back again. The saved chain is what makes
+     * that possible after a reload.
      */
     override fun applyContinue(state: FreeCellState): FreeCellState {
-        require(isLost(state.puzzle, state)) { "Continue only applies after failure" }
-        val target = state.previousState ?: state
+        val target = state.previousState
+        require(target != null && (isLost(state.puzzle, state) || state.extraUndos > 0)) {
+            "Continue only applies after failure"
+        }
         return target.copy(
             extraUndos = 1,
         )

@@ -328,10 +328,10 @@ class FreeCellEngineTest {
     }
 
     @Test
-    fun seedOneGeneratesTwoVerifiedLevelsInEveryPack() {
+    fun seedOneGeneratesTenVerifiedLevelsInEveryPack() {
         for (pack in Pack.entries) {
             val rng = SplitMix64(1L)
-            repeat(2) {
+            repeat(10) {
                 val generated = FreeCellGenerator.generateVerified(rng, pack)
                 val puzzle = generated.puzzle
                 assertEquals(pack, puzzle.pack)
@@ -393,5 +393,91 @@ class FreeCellEngineTest {
         assertEquals(Pack.HARD, packOf(moveCount = 84, fewestEmptyFreeCells = 0))
         assertEquals(Pack.HARD, packOf(moveCount = 88, fewestEmptyFreeCells = 0))
         assertEquals(Pack.EXPERT, packOf(moveCount = 89, fewestEmptyFreeCells = 0))
+    }
+
+    @Test
+    fun continueTwiceAfterSaveStepsBackTwoMoves() {
+        val middle = FreeCellState(
+            puzzle = testPuzzle,
+            tableau = listOf(
+                listOf(Card(2, Suit.SPADES, true), Card(6, Suit.DIAMONDS, true)),
+                listOf(Card(2, Suit.CLUBS, true)),
+                listOf(Card(2, Suit.HEARTS, true)),
+                listOf(Card(2, Suit.DIAMONDS, true)),
+                listOf(Card(4, Suit.SPADES, true)),
+                listOf(Card(4, Suit.CLUBS, true)),
+                listOf(Card(4, Suit.HEARTS, true)),
+                listOf(Card(4, Suit.DIAMONDS, true)),
+            ),
+            freeCells = listOf(
+                Card(6, Suit.SPADES, true),
+                Card(6, Suit.CLUBS, true),
+                Card(6, Suit.HEARTS, true),
+                null,
+            ),
+            foundations = Suit.entries.associateWith { emptyList() },
+            moveCount = 10,
+        )
+        val earliest = middle.copy(
+            tableau = middle.tableau.mapIndexed { index, pile ->
+                if (index == 1) listOf(Card(9, Suit.CLUBS, true)) else pile
+            },
+            moveCount = 9,
+            previousState = null,
+        )
+        val withHistory = middle.copy(previousState = earliest)
+        val lost = engine.applyAction(withHistory, CardMove.TableauToFreeCell(0, 3))
+        assertTrue(engine.isLost(testPuzzle, lost))
+        val restored = engine.decodeState(engine.encodeState(lost))
+        assertEquals(middle.tableau, restored.previousState?.tableau)
+        assertEquals(earliest.tableau, restored.previousState?.previousState?.tableau)
+
+        val once = engine.applyContinue(restored)
+        assertEquals(middle.tableau, once.tableau)
+        assertEquals(1, once.extraUndos)
+        assertFalse(engine.isLost(testPuzzle, once))
+        val twice = engine.applyContinue(once)
+        assertEquals(earliest.tableau, twice.tableau)
+        assertEquals(earliest.freeCells, twice.freeCells)
+        assertEquals(1, twice.extraUndos)
+    }
+
+    @Test
+    fun undoChainIsLimitedInPlayAndInSaves() {
+        fun steps(state: FreeCellState): Int = generateSequence(state.previousState) { it.previousState }.count()
+        var deep = engine.initialState(testPuzzle)
+        repeat(15) { deep = deep.copy(moveCount = it + 1, previousState = deep) }
+
+        val moved = engine.applyAction(deep, CardMove.TableauToFreeCell(0, 0))
+        assertEquals(FreeCellRules.MAX_UNDO_STEPS, steps(moved))
+        assertEquals(deep.copy(previousState = null), moved.previousState?.copy(previousState = null))
+        assertEquals(moved, engine.decodeState(engine.encodeState(moved)))
+        assertThrows(IllegalArgumentException::class.java) { engine.decodeState(engine.encodeState(deep)) }
+    }
+
+    @Test
+    fun decodeRejectsFaceDownCardsAndStillLoadsThePreviousMagic() {
+        val faceDown = FreeCellState(
+            puzzle = testPuzzle,
+            tableau = List(8) { emptyList() },
+            freeCells = listOf(Card(1, Suit.HEARTS, false), null, null, null),
+            foundations = Suit.entries.associateWith { emptyList() },
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            engine.decodeState(engine.encodeState(faceDown))
+        }
+
+        val dealt = engine.initialState(testPuzzle)
+        val moved = engine.applyAction(dealt, CardMove.TableauToFreeCell(0, 0))
+        val current = engine.encodeState(moved)
+        val legacy = current.copyOf()
+        legacy[0] = 0x57
+        legacy[1] = 0x46
+        legacy[2] = 0x52
+        legacy[3] = 0x43
+        val loaded = engine.decodeState(legacy)
+        assertEquals(moved.tableau, loaded.tableau)
+        assertEquals(moved.freeCells, loaded.freeCells)
+        assertEquals(dealt.tableau, loaded.previousState?.tableau)
     }
 }

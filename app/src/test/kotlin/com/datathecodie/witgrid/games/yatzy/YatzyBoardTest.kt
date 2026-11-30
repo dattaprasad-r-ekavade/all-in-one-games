@@ -6,6 +6,7 @@ import com.datathecodie.witgrid.engine.yatzy.YatzyCategory
 import com.datathecodie.witgrid.engine.yatzy.YatzyEngine
 import com.datathecodie.witgrid.engine.yatzy.YatzyPuzzle
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -32,5 +33,20 @@ class YatzyBoardTest {
         assertTrue(YatzyEngine.isWon(puzzle, state))
         assertNull(YatzyBoardInput.scoreAction(state, YatzyCategory.ONES))
         assertEquals(YatzyCategory.entries.size, state.turnsPlayed)
+    }
+
+    @Test
+    fun thirdRollDisablesDieSelectionAndAsksForAScore() {
+        val puzzle = YatzyPuzzle("ya-keep", Pack.EASY, "d1", 8L, 150)
+        val dealt = YatzyEngine.initialState(puzzle)
+        assertTrue(YatzyBoardInput.canKeepDice(dealt))
+        assertFalse(YatzyBoardInput.promptsToScore(dealt))
+
+        val second = YatzyEngine.applyAction(dealt, YatzyAction.Roll(0))
+        assertTrue(YatzyBoardInput.canKeepDice(second))
+        val third = YatzyEngine.applyAction(second, YatzyAction.Roll(0))
+        assertEquals(3, third.rollsUsed)
+        assertFalse(YatzyBoardInput.canKeepDice(third))
+        assertTrue(YatzyBoardInput.promptsToScore(third))
     }
 }

@@ -6,10 +6,9 @@ import com.datathecodie.witgrid.engine.cards.Suit
 /**
  * In-progress FreeCell play state: 8 tableau columns, 4 free cells, and 4 suit foundations.
  *
- * [previousState] retains one immediate prior position so Continue can step back after a fatal move.
- * [extraUndos] is a one-action grace counter granted after Continue (not a spendable undo token):
- * [FreeCellEngine.applyContinue] restores [previousState] and sets [extraUndos] to one so `isLost`
- * remains suppressed for one grace action; the next [FreeCellEngine.applyAction] decrements it.
+ * [previousState] is the undo chain, limited to [FreeCellRules.MAX_UNDO_STEPS]. Each move keeps the
+ * position it came from, and Continue walks that chain one step at a time. [extraUndos] is the one-action grace from the latest Continue:
+ * `isLost` stays false until the next move spends it.
  */
 data class FreeCellState(
     val puzzle: FreeCellPuzzle,

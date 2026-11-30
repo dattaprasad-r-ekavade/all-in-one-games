@@ -26,7 +26,7 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
         return when (action) {
             is YatzyAction.Roll -> {
                 require(action.keepMask in 0 until (1 shl YatzyState.DICE_COUNT)) { "Keep mask must use five bits" }
-                val maximumRolls = YatzyState.MAX_ROLLS + if (state.continued) 1 else 0
+                val maximumRolls = YatzyRules.rollCeiling(state.rollsUsed, state.continued)
                 require(state.rollsUsed < maximumRolls) {
                     "No rolls remain this turn"
                 }
@@ -39,6 +39,8 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
                         currentDice = state.dice,
                     ),
                     rollsUsed = state.rollsUsed + 1,
+                    // The bonus roll is spent. The next Continue must draw a later stream index.
+                    continued = false,
                 )
             }
             is YatzyAction.Score -> {
@@ -46,16 +48,18 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
                 require(state.scores[index] == null) { "Category has already been scored" }
                 val scores = state.scores.toMutableList()
                 scores[index] = YatzyRules.score(state.dice, action.category)
+                val complete = YatzyRules.isComplete(scores)
                 YatzyState(
                     puzzle = state.puzzle,
                     dice = state.dice,
-                    rollsUsed = 1,
+                    // The finished turn keeps its roll count so the next bonus roll advances.
+                    rollsUsed = if (complete) state.rollsUsed else 1,
                     scores = scores,
                     turnsPlayed = state.turnsPlayed + 1,
                     continued = false,
                     lastScored = action.category,
                 ).let { scored ->
-                    if (YatzyRules.isComplete(scores)) scored else scored.copy(
+                    if (complete) scored else scored.copy(
                         dice = rollDice(state.puzzle.seed, state.turnsPlayed + 1, 0, 0, null),
                     )
                 }
@@ -74,7 +78,10 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
         return YatzyHintSelector.chooseAction(state)
     }
 
-    /** Keeps only seeds on which the hint line reaches the pack target, so every level is winnable. */
+    /**
+     * Keeps only seeds on which the generator planner reaches the pack target.
+     * The planner reads the dice stream. The player's hint does not, so generated levels stay put.
+     */
     override fun generate(rng: SplitMix64, pack: Pack): YatzyPuzzle {
         val difficulty = when (pack) {
             Pack.EASY -> "d1"
@@ -94,9 +101,10 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
 
     private fun hintLineWins(puzzle: YatzyPuzzle): Boolean {
         var state = initialState(puzzle)
-        while (true) {
-            state = applyAction(state, hintAction(puzzle, state) ?: return isWon(puzzle, state))
+        while (!isWon(puzzle, state) && !isLost(puzzle, state)) {
+            state = applyAction(state, YatzyGeneratorPlanner.chooseAction(state))
         }
+        return isWon(puzzle, state)
     }
 
     override fun encodeState(state: YatzyState): ByteArray = YatzyStateCodec.encode(state)
@@ -108,10 +116,13 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
         val lastCategory = requireNotNull(state.lastScored) { "No scored category to continue" }.ordinal
         val scores = state.scores.toMutableList()
         scores[lastCategory] = null
+        // rollsUsed on a finished card is how far this turn's stream has already been drawn.
+        // The first Continue still starts at roll 3. Each later Continue starts one index later.
+        val nextRollsUsed = maxOf(state.rollsUsed, YatzyState.MAX_ROLLS)
         return state.copy(
             scores = scores,
             turnsPlayed = state.turnsPlayed - 1,
-            rollsUsed = YatzyState.MAX_ROLLS,
+            rollsUsed = nextRollsUsed,
             continued = true,
             lastScored = null,
         )

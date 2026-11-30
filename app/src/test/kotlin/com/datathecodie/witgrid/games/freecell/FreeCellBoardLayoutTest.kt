@@ -28,5 +28,7 @@ class FreeCellBoardLayoutTest {
         assertEquals(FreeCellHit.FreeCell(0), firstCell)
         assertEquals(FreeCellHit.Foundation(Suit.HEARTS), heartsFoundation)
         assertEquals(0, cardMoveDurationMillis(reduceMotion = true))
+        assertEquals(0, freeCellPileMotionMillis(reduceMotion = true))
+        assertEquals(cardMoveDurationMillis(false), freeCellPileMotionMillis(reduceMotion = false))
     }
 }

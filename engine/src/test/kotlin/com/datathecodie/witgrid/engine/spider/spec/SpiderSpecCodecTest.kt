@@ -7,6 +7,7 @@ import com.datathecodie.witgrid.engine.spider.SpiderAction
 import com.datathecodie.witgrid.engine.spider.SpiderDeal
 import com.datathecodie.witgrid.engine.spider.SpiderEngine
 import com.datathecodie.witgrid.engine.spider.SpiderPuzzle
+import com.datathecodie.witgrid.engine.spider.SpiderRules
 import com.datathecodie.witgrid.engine.spider.SpiderState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -42,27 +43,27 @@ class SpiderSpecCodecTest {
     }
 
     /**
-     * Fixture for a lost game. Ten single-card columns with tops 2,4,6,8,10,12,2,4,6,8 (no two
-     * ranks one apart, no empty column), and ten face-down KS in stock. DealRow places a KS on
-     * every column, so no move is left and the game is lost. Before the deal the game is not lost.
+     * Fixture for a lost game. Tops are two ranks apart and the stock is kings plus two aces,
+     * so the deal covers every column and leaves no legal move. The rest of the expert deck is
+     * buried face down, because a save must contain the whole pack.
      */
     private val lostPuzzle = puzzle(Pack.EXPERT, seed = 55L)
-    private val beforeFatalDeal = SpiderState(
+    private val beforeFatalDeal = fullDeckState(
         puzzle = lostPuzzle,
-        tableau = listOf(
-            listOf(Card(2, Suit.CLUBS, true)),
-            listOf(Card(4, Suit.DIAMONDS, true)),
-            listOf(Card(6, Suit.HEARTS, true)),
-            listOf(Card(8, Suit.SPADES, true)),
-            listOf(Card(10, Suit.CLUBS, true)),
-            listOf(Card(12, Suit.DIAMONDS, true)),
-            listOf(Card(2, Suit.HEARTS, true)),
-            listOf(Card(4, Suit.SPADES, true)),
-            listOf(Card(6, Suit.DIAMONDS, true)),
-            listOf(Card(8, Suit.CLUBS, true)),
+        tops = listOf(
+            Card(2, Suit.CLUBS, true),
+            Card(4, Suit.DIAMONDS, true),
+            Card(6, Suit.HEARTS, true),
+            Card(8, Suit.SPADES, true),
+            Card(10, Suit.CLUBS, true),
+            Card(12, Suit.DIAMONDS, true),
+            Card(2, Suit.HEARTS, true),
+            Card(4, Suit.SPADES, true),
+            Card(6, Suit.DIAMONDS, true),
+            Card(8, Suit.CLUBS, true),
         ),
-        completedRuns = emptyList(),
-        stock = List(10) { Card(13, Suit.SPADES, false) },
+        stockCards = Suit.entries.flatMap { suit -> List(2) { Card(13, suit, false) } } +
+            List(2) { Card(1, Suit.CLUBS, false) },
         moveCount = 5,
     )
 
@@ -108,6 +109,68 @@ class SpiderSpecCodecTest {
         val secondContinueRestored = SpiderEngine.decodeState(SpiderEngine.encodeState(secondContinue))
         assertEquals(secondContinue, secondContinueRestored)
         assertEquals(beforeFatalDeal.tableau, secondContinueRestored.tableau)
+        assertEquals(1, secondContinueRestored.extraUndos)
+
+        // A third fatal deal spends the fresh grace. The position is lost again, and Continue works.
+        val thirdFatal = SpiderEngine.applyAction(secondContinueRestored, SpiderAction.DealRow)
+        val thirdFatalRestored = SpiderEngine.decodeState(SpiderEngine.encodeState(thirdFatal))
+        assertEquals(0, thirdFatalRestored.extraUndos)
+        assertTrue(SpiderEngine.isLost(lostPuzzle, thirdFatalRestored))
+        val thirdContinue = SpiderEngine.applyContinue(thirdFatalRestored)
+        assertEquals(1, thirdContinue.extraUndos)
+        assertFalse(SpiderEngine.isLost(lostPuzzle, thirdContinue))
+        assertEquals(beforeFatalDeal.tableau, thirdContinue.tableau)
+    }
+
+    @Test
+    fun decodeRejectsFaceUpStockAndADeckThatDoesNotMatchThePack() {
+        val dealt = SpiderDeal.deal(puzzle(Pack.EASY, seed = 3L))
+        val faceUpStock = dealt.copy(
+            stock = dealt.stock.dropLast(1) + dealt.stock.last().withFaceUp(true),
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            SpiderEngine.decodeState(SpiderEngine.encodeState(faceUpStock))
+        }
+
+        val wrongSuit = dealt.copy(
+            stock = dealt.stock.dropLast(1) + Card(1, Suit.CLUBS, false),
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            SpiderEngine.decodeState(SpiderEngine.encodeState(wrongSuit))
+        }
+
+        val faceUpInPrevious = dealt.copy(previousState = faceUpStock.copy(previousState = null))
+        assertThrows(IllegalArgumentException::class.java) {
+            SpiderEngine.decodeState(SpiderEngine.encodeState(faceUpInPrevious))
+        }
+    }
+
+    private fun fullDeckState(
+        puzzle: SpiderPuzzle,
+        tops: List<Card>,
+        stockCards: List<Card>,
+        moveCount: Int,
+    ): SpiderState {
+        require(tops.size == SpiderRules.TABLEAU_COLUMNS)
+        val remaining = SpiderDeal.buildDeck(puzzle.pack).toMutableList()
+        fun take(rank: Int, suit: Suit): Card {
+            val index = remaining.indexOfFirst { it.rank == rank && it.suit == suit }
+            require(index >= 0) { "Deck has no $rank of $suit" }
+            return remaining.removeAt(index)
+        }
+        val topCards = tops.map { take(it.rank, it.suit).withFaceUp(true) }
+        val stock = stockCards.map { take(it.rank, it.suit).withFaceUp(false) }
+        val buried = remaining.map { it.withFaceUp(false) }
+        val tableau = List(SpiderRules.TABLEAU_COLUMNS) { column ->
+            if (column == 0) buried + topCards[0] else listOf(topCards[column])
+        }
+        return SpiderState(
+            puzzle = puzzle,
+            tableau = tableau,
+            completedRuns = emptyList(),
+            stock = stock,
+            moveCount = moveCount,
+        )
     }
 
     @Test

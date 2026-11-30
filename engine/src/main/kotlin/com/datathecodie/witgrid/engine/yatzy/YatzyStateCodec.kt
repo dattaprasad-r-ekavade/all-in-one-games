@@ -30,6 +30,17 @@ object YatzyStateCodec {
         val lastScoredOrdinal = input.readInt()
         require(lastScoredOrdinal in -1 until YatzyCategory.entries.size) { "Invalid last scored category" }
         val lastScored = if (lastScoredOrdinal == -1) null else YatzyCategory.entries[lastScoredOrdinal]
+        scores.forEachIndexed { index, score ->
+            if (score != null) {
+                val category = YatzyCategory.entries[index]
+                require(YatzyRules.isAttainableScore(category, score)) {
+                    "Score $score cannot be rolled in $category"
+                }
+            }
+        }
+        require(scores.any { it == null } || lastScored != null) {
+            "A finished scorecard needs the category scored last"
+        }
         YatzyState(puzzle, dice, rollsUsed, scores, turnsPlayed, continued, lastScored)
     }
 }

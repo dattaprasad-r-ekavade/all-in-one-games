@@ -65,6 +65,41 @@ class FreeCellBoardInputTest {
         assertFalse(FreeCellEngine.isWon(puzzle, next))
     }
 
+    @Test
+    fun eachRunSuffixCanBeSelectedAndTheTopCardCanReachItsFoundation() {
+        val puzzle = FreeCellPuzzle("fc-suffix", Pack.EASY, "fixture", 4L)
+        val pile = listOf(Card(2, Suit.CLUBS, true), Card(1, Suit.HEARTS, true))
+        val state = FreeCellState(
+            puzzle = puzzle,
+            tableau = listOf(pile) + List(7) { emptyList() },
+            freeCells = List(4) { null },
+            foundations = Suit.entries.associateWith { emptyList() },
+        )
+        assertEquals(listOf(1, 0), FreeCellBoardInput.legalSuffixes(pile))
+
+        val both = FreeCellSelection.Tableau(0, 0)
+        assertNull(FreeCellBoardInput.tap(state, both, FreeCellHit.Foundation(Suit.HEARTS)).action)
+        val ace = FreeCellSelection.Tableau(0, 1)
+        assertEquals(
+            CardMove.TableauToFoundation(0),
+            FreeCellBoardInput.tap(state, ace, FreeCellHit.Foundation(Suit.HEARTS)).action,
+        )
+    }
+
+    @Test
+    fun faceDownFreeCellDoesNotEmitAFoundationMove() {
+        val puzzle = FreeCellPuzzle("fc-facedown", Pack.EASY, "fixture", 5L)
+        val state = FreeCellState(
+            puzzle = puzzle,
+            tableau = List(8) { emptyList() },
+            freeCells = listOf(Card(1, Suit.HEARTS, false), null, null, null),
+            foundations = Suit.entries.associateWith { emptyList() },
+        )
+        assertNull(FreeCellBoardInput.tap(state, null, FreeCellHit.FreeCell(0)).selection)
+        val forced = FreeCellSelection.FreeCell(0)
+        assertNull(FreeCellBoardInput.tap(state, forced, FreeCellHit.Foundation(Suit.HEARTS)).action)
+    }
+
     private fun nearlyWonState(puzzle: FreeCellPuzzle): FreeCellState {
         val foundations = Suit.entries.associateWith { suit ->
             (1..12).map { rank -> Card(rank, suit, true) }

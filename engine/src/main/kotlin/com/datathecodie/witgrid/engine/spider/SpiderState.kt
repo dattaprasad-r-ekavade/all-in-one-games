@@ -9,7 +9,7 @@ import com.datathecodie.witgrid.engine.cards.Suit
  *
  * [previousState] retains one immediate prior position so Continue can step back after a fatal move.
  * [extraUndos] is a one-action grace counter granted after Continue: [SpiderEngine.applyContinue]
- * restores [previousState] and increments [extraUndos] so [SpiderEngine.isLost] remains suppressed
+ * restores [previousState] and sets [extraUndos] to one so [SpiderEngine.isLost] remains suppressed
  * for one grace action; the next [SpiderRules.applyAction] decrements it.
  */
 data class SpiderState(

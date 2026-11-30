@@ -52,4 +52,47 @@ object YatzyRules {
         require(scores.size == YatzyCategory.entries.size) { "Scorecard must have fifteen categories" }
         return scores.all { it != null }
     }
+
+    /**
+     * How many rolls this turn may use. A Continue grants one roll past the rolls already used,
+     * including earlier bonus rolls, so each Continue draws a new index from the dice stream.
+     */
+    fun rollCeiling(rollsUsed: Int, continued: Boolean): Int =
+        if (continued) rollsUsed + 1 else maxOf(rollsUsed, YatzyState.MAX_ROLLS)
+
+    /** True when [score] can be written in [category] with five dice. */
+    fun isAttainableScore(category: YatzyCategory, score: Int): Boolean {
+        if (score < 0) return false
+        return when (category) {
+            YatzyCategory.ONES -> score in 0..5
+            YatzyCategory.TWOS -> score % 2 == 0 && score in 0..10
+            YatzyCategory.THREES -> score % 3 == 0 && score in 0..15
+            YatzyCategory.FOURS -> score % 4 == 0 && score in 0..20
+            YatzyCategory.FIVES -> score % 5 == 0 && score in 0..25
+            YatzyCategory.SIXES -> score % 6 == 0 && score in 0..30
+            YatzyCategory.ONE_PAIR -> score % 2 == 0 && score in 0..12
+            YatzyCategory.TWO_PAIRS -> score == 0 || score in TWO_PAIR_SCORES
+            YatzyCategory.THREE_OF_A_KIND -> score % 3 == 0 && score in 0..18
+            YatzyCategory.FOUR_OF_A_KIND -> score % 4 == 0 && score in 0..24
+            YatzyCategory.SMALL_STRAIGHT -> score == 0 || score == 15
+            YatzyCategory.LARGE_STRAIGHT -> score == 0 || score == 20
+            YatzyCategory.FULL_HOUSE -> score == 0 || score in FULL_HOUSE_SCORES
+            YatzyCategory.CHANCE -> score in 5..30
+            YatzyCategory.FIVE_OF_A_KIND -> score == 0 || score == 50
+        }
+    }
+
+    private val TWO_PAIR_SCORES: Set<Int> = buildSet {
+        for (high in 2..6) {
+            for (low in 1 until high) add(high * 2 + low * 2)
+        }
+    }
+
+    private val FULL_HOUSE_SCORES: Set<Int> = buildSet {
+        for (three in 1..6) {
+            for (pair in 1..6) {
+                if (three != pair) add(three * 3 + pair * 2)
+            }
+        }
+    }
 }

@@ -71,7 +71,7 @@ object SpiderStateCodec {
         } else {
             null
         }
-        return SpiderState(
+        val state = SpiderState(
             puzzle = puzzle,
             tableau = tableau,
             completedRuns = completedRuns,
@@ -80,6 +80,31 @@ object SpiderStateCodec {
             previousState = previousState,
             extraUndos = extraUndos,
         )
+        requireLegalSnapshot(state)
+        return state
+    }
+
+    private fun requireLegalSnapshot(state: SpiderState) {
+        require(state.stock.all { !it.faceUp }) { "Stock cards must be face down" }
+        val expected = cardCounts(SpiderDeal.buildDeck(state.puzzle.pack))
+        val actual = cardCounts(cardsInPlay(state))
+        require(actual.contentEquals(expected)) { "Deck composition does not match the pack" }
+    }
+
+    private fun cardsInPlay(state: SpiderState): List<Card> = buildList {
+        state.tableau.forEach { addAll(it) }
+        addAll(state.stock)
+        for (suit in state.completedRuns) {
+            for (rank in 1..SpiderRules.KING_RANK) add(Card(rank, suit, faceUp = false))
+        }
+    }
+
+    private fun cardCounts(cards: List<Card>): IntArray {
+        val counts = IntArray(Suit.entries.size * SpiderRules.KING_RANK)
+        for (card in cards) {
+            counts[card.suit.ordinal * SpiderRules.KING_RANK + (card.rank - 1)]++
+        }
+        return counts
     }
 
     private fun writeCardList(output: DataOutputStream, cards: List<Card>) {

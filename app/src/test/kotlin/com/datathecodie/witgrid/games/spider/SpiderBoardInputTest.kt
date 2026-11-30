@@ -50,6 +50,26 @@ class SpiderBoardInputTest {
         assertNull(SpiderBoardInput.tap(emptyColumn, null, SpiderHit.Stock).action)
     }
 
+    @Test
+    fun tappingTheLowerCardOfARunSelectsOnlyThatSuffix() {
+        val state = state(
+            tableau = columns(
+                listOf(Card(13, Suit.SPADES, true), Card(12, Suit.SPADES, true)),
+                listOf(Card(13, Suit.HEARTS, true)),
+            ),
+        )
+        val queen = SpiderBoardInput.tap(state, null, SpiderHit.Tableau(0, 1))
+        assertEquals(SpiderSelection(0, 1), queen.selection)
+        assertEquals(
+            SpiderAction.CardMove(0, 1, 1),
+            SpiderBoardInput.dragMove(state, queen.selection, SpiderHit.Tableau(1, 0)),
+        )
+
+        val king = SpiderBoardInput.tap(state, null, SpiderHit.Tableau(0, 0))
+        assertEquals(SpiderSelection(0, 0), king.selection)
+        assertNull(SpiderBoardInput.dragMove(state, king.selection, SpiderHit.Tableau(1, 0)))
+    }
+
     private fun columns(vararg piles: List<Card>): List<List<Card>> =
         List(10) { index -> piles.getOrNull(index) ?: emptyList() }
 
