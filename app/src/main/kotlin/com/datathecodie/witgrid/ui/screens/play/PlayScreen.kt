@@ -33,31 +33,32 @@ import com.datathecodie.witgrid.data.progress.ProgressRepository
 import com.datathecodie.witgrid.engine.arrows.ArrowsAction
 import com.datathecodie.witgrid.engine.arrows.ArrowsState
 import com.datathecodie.witgrid.engine.coloursort.ColourSortAction
+import com.datathecodie.witgrid.engine.core.Cell
+import com.datathecodie.witgrid.engine.core.Move
+import com.datathecodie.witgrid.engine.futoshiki.FutoshikiState
+import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuState
 import com.datathecodie.witgrid.engine.klondike.CardMove
 import com.datathecodie.witgrid.engine.klondike.KlondikeState
 import com.datathecodie.witgrid.engine.klondike.Rank
 import com.datathecodie.witgrid.engine.klondike.Suit
-import com.datathecodie.witgrid.engine.core.Cell
-import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.minisudoku.MiniSudokuState
-import com.datathecodie.witgrid.engine.sudoku.SudokuState
-import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuState
-import com.datathecodie.witgrid.engine.futoshiki.FutoshikiState
 import com.datathecodie.witgrid.engine.mosaic.MosaicState
 import com.datathecodie.witgrid.engine.nonogram.NonogramState
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersState
+import com.datathecodie.witgrid.engine.sudoku.SudokuState
 import com.datathecodie.witgrid.games.BankSource
 import com.datathecodie.witgrid.games.GameModule
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.PlayGameModule
 import com.datathecodie.witgrid.games.arrows.ArrowsBoard
-import com.datathecodie.witgrid.games.minisudoku.MiniSudokuBoard
-import com.datathecodie.witgrid.games.sudoku.SudokuBoard
-import com.datathecodie.witgrid.games.killersudoku.KillerSudokuBoard
 import com.datathecodie.witgrid.games.futoshiki.FutoshikiBoard
+import com.datathecodie.witgrid.games.gameNameResourceId
+import com.datathecodie.witgrid.games.killersudoku.KillerSudokuBoard
+import com.datathecodie.witgrid.games.minisudoku.MiniSudokuBoard
 import com.datathecodie.witgrid.games.mosaic.MosaicBoard
 import com.datathecodie.witgrid.games.nonogram.NonogramBoard
 import com.datathecodie.witgrid.games.skyscrapers.SkyscrapersBoard
+import com.datathecodie.witgrid.games.sudoku.SudokuBoard
 import com.datathecodie.witgrid.play.Allowance
 import com.datathecodie.witgrid.play.HintDialogState
 import com.datathecodie.witgrid.play.HintSession
@@ -68,8 +69,8 @@ import com.datathecodie.witgrid.play.PlayActionController
 import com.datathecodie.witgrid.play.PlayActionHintResult
 import com.datathecodie.witgrid.play.PlayController
 import com.datathecodie.witgrid.play.PlayHintResult
-import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
+import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -862,23 +863,7 @@ internal fun formatDuration(milliseconds: Long): String {
     return "%d:%02d".format(seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
 }
 
-internal fun gameNameResource(gameId: String): Int = when (gameId) {
-    "crowns" -> R.string.game_crowns
-    "binary" -> R.string.game_binary
-    "nonogram" -> R.string.game_nonogram
-    "minisudoku" -> R.string.game_minisudoku
-    "sudoku" -> R.string.game_sudoku
-    "skyscrapers" -> R.string.game_skyscrapers
-    "futoshiki" -> R.string.game_futoshiki
-    "path" -> R.string.game_path
-    "killersudoku" -> R.string.game_killersudoku
-    "arrows" -> R.string.game_arrows
-    "coloursort" -> R.string.game_coloursort
-    "mosaic" -> R.string.game_mosaic
-    "klondike" -> R.string.game_klondike
-    "tactics" -> R.string.game_tactics
-    else -> R.string.game_unknown
-}
+internal fun gameNameResource(gameId: String): Int = gameNameResourceId(gameId)
 
 private const val MILLIS_PER_SECOND = 1_000L
 private const val SECONDS_PER_MINUTE = 60L

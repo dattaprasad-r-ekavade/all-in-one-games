@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.games.LevelRef
+import com.datathecodie.witgrid.games.gameNameResourceId
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 
 @Composable
@@ -113,20 +114,4 @@ private fun ScreenColumn(content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
-private fun gameNameResource(gameId: String): Int = when (gameId) {
-    "crowns" -> R.string.game_crowns
-    "binary" -> R.string.game_binary
-    "nonogram" -> R.string.game_nonogram
-    "minisudoku" -> R.string.game_minisudoku
-    "sudoku" -> R.string.game_sudoku
-    "skyscrapers" -> R.string.game_skyscrapers
-    "futoshiki" -> R.string.game_futoshiki
-    "path" -> R.string.game_path
-    "killersudoku" -> R.string.game_killersudoku
-    "arrows" -> R.string.game_arrows
-    "coloursort" -> R.string.game_coloursort
-    "mosaic" -> R.string.game_mosaic
-    "klondike" -> R.string.game_klondike
-    "tactics" -> R.string.game_tactics
-    else -> R.string.game_unknown
-}
+private fun gameNameResource(gameId: String): Int = gameNameResourceId(gameId)

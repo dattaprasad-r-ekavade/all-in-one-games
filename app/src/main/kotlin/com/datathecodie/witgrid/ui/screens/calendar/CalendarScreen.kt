@@ -50,6 +50,7 @@ import com.datathecodie.witgrid.data.progress.DailyPuzzleCompletionRepository
 import com.datathecodie.witgrid.data.settings.StreakData
 import com.datathecodie.witgrid.domain.daily.DailyLocalDate
 import com.datathecodie.witgrid.domain.daily.DailyProgressSnapshot
+import com.datathecodie.witgrid.games.gameNameResourceId
 import com.datathecodie.witgrid.ui.components.ListRow
 import com.datathecodie.witgrid.ui.components.SectionHeader
 import com.datathecodie.witgrid.ui.components.WitgridCard
@@ -431,23 +432,7 @@ private fun calendarForEpochDay(epochDay: Long, timeZone: TimeZone, locale: Loca
     }
 }
 
-private fun gameNameResource(gameId: String): Int = when (gameId) {
-    "crowns" -> R.string.game_crowns
-    "binary" -> R.string.game_binary
-    "nonogram" -> R.string.game_nonogram
-    "minisudoku" -> R.string.game_minisudoku
-    "sudoku" -> R.string.game_sudoku
-    "skyscrapers" -> R.string.game_skyscrapers
-    "futoshiki" -> R.string.game_futoshiki
-    "path" -> R.string.game_path
-    "killersudoku" -> R.string.game_killersudoku
-    "arrows" -> R.string.game_arrows
-    "coloursort" -> R.string.game_coloursort
-    "mosaic" -> R.string.game_mosaic
-    "klondike" -> R.string.game_klondike
-    "tactics" -> R.string.game_tactics
-    else -> R.string.game_unknown
-}
+private fun gameNameResource(gameId: String): Int = gameNameResourceId(gameId)
 
 private const val DAYS_PER_WEEK = 7
 private val DAY_CELL_MIN_HEIGHT = 52.dp

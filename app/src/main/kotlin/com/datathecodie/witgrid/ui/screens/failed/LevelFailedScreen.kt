@@ -58,16 +58,11 @@ fun LevelFailedScreen(
             style = MaterialTheme.typography.headlineLarge,
         )
         levelRef?.let { FinishLevelLabel(it) }
-        val explanation = if (isMatch) R.string.match_failed_explanation else failedExplanationResource(levelRef?.gameId)
-        Text(stringResource(explanation), style = MaterialTheme.typography.bodyLarge)
+        val copy = continueCopy(levelRef?.gameId, isMatch)
+        Text(stringResource(copy.explanation), style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.weight(1f))
         RewardedActionButton(
-            titleResource = continueTitleResource(
-                gameId = levelRef?.gameId,
-                isMatch = isMatch,
-                premiumEnabled = premiumEnabled,
-                continueCreditAvailable = continueCreditAvailable,
-            ),
+            titleResource = copy.title(premiumEnabled, continueCreditAvailable),
             successResource = R.string.ads_continue_granted,
             onReward = {
                 if (premiumEnabled || continueCreditAvailable) {
@@ -84,34 +79,5 @@ fun LevelFailedScreen(
             primaryStyle = true,
         )
         SecondaryButton(stringResource(R.string.button_restart), onRestart, Modifier.fillMaxWidth())
-    }
-}
-
-private fun failedExplanationResource(gameId: String?): Int = when (gameId) {
-    "coloursort" -> R.string.failed_explanation_tube
-    "klondike" -> R.string.failed_explanation_undo
-    else -> R.string.failed_explanation
-}
-
-private fun continueTitleResource(
-    gameId: String?,
-    isMatch: Boolean,
-    premiumEnabled: Boolean,
-    continueCreditAvailable: Boolean,
-): Int {
-    val extraTube = gameId == "coloursort"
-    val extraUndo = gameId == "klondike"
-    return when {
-        premiumEnabled && extraTube -> R.string.failed_continue_premium_tube
-        premiumEnabled && extraUndo -> R.string.failed_continue_premium_undo
-        premiumEnabled -> R.string.failed_continue_premium
-        continueCreditAvailable && isMatch -> R.string.match_continue_credit
-        continueCreditAvailable && extraTube -> R.string.failed_continue_credit_tube
-        continueCreditAvailable && extraUndo -> R.string.failed_continue_credit_undo
-        continueCreditAvailable -> R.string.failed_continue_credit
-        isMatch -> R.string.match_continue_rewarded
-        extraTube -> R.string.ads_continue_rewarded_tube
-        extraUndo -> R.string.ads_continue_rewarded_undo
-        else -> R.string.ads_continue_rewarded
     }
 }
