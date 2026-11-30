@@ -11,9 +11,11 @@ object MazePaintSolver {
         puzzle: MazePaintPuzzle,
         state: MazePaintState,
         maxExploredStates: Int = MAX_EXPLORED_STATES,
+        maxDepth: Int = Int.MAX_VALUE,
     ): List<Roll>? {
         require(state.puzzle == puzzle) { "State must belong to the supplied puzzle" }
         require(maxExploredStates > 0) { "maxExploredStates must be positive" }
+        require(maxDepth >= 0) { "maxDepth must not be negative" }
         val openCells = puzzle.openCells
         require(state.ballCell in openCells) { "Ball must be on an open cell" }
         require(state.ballCell in state.paintedCells) { "Ball cell must be painted" }
@@ -32,6 +34,7 @@ object MazePaintSolver {
         while (frontier.isNotEmpty() && explored < maxExploredStates) {
             val current = frontier.removeFirst()
             explored++
+            if (current.depth >= maxDepth) continue
 
             for (direction in MazePaintDirection.entries) {
                 val traversed = MazePaintRules.cellsAlongRoll(puzzle, current.ballCell, direction)

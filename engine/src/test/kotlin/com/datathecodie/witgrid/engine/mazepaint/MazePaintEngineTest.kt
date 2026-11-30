@@ -16,14 +16,14 @@ class MazePaintEngineTest {
         width = 4,
         height = 3,
         startCell = 4,
-        wallCells = setOf(1, 3, 7, 9),
+        wallCells = setOf(1, 3, 7, 11),
     )
 
     @Test
     fun bankLineRoundTripsAndUsesCanonicalWallOrder() {
-        val puzzle = fixture.copy(wallCells = linkedSetOf(9, 1, 7, 3))
+        val puzzle = fixture.copy(wallCells = linkedSetOf(11, 1, 7, 3))
         val encoded = MazePaintCodec.encodePuzzle(puzzle)
-        assertEquals("mp-fixture|8|4x3;4;1,3,7,9|EASY|d1", encoded)
+        assertEquals("mp-fixture|8|4x3;4;1,3,7,11|EASY|d1", encoded)
         assertEquals(puzzle, MazePaintCodec.decodeLine(encoded))
         assertEquals("mazepaint", MazePaintEngine.id)
         assertEquals(puzzle, MazePaintEngine.decodePuzzle(MazePaintEngine.encodePuzzle(puzzle)))
@@ -35,10 +35,10 @@ class MazePaintEngineTest {
             MazePaintCodec.decodeLine("mp|8|4x3;4;1|EASY|d1")
         }
         assertThrows(IllegalArgumentException::class.java) {
-            MazePaintCodec.decodeLine("mp|8|4x3;1;1,3,7,9|EASY|d1")
+            MazePaintCodec.decodeLine("mp|8|4x3;1;1,3,7,11|EASY|d1")
         }
         assertThrows(IllegalArgumentException::class.java) {
-            MazePaintCodec.decodeLine("mp|7|4x3;4;1,3,7,9|EASY|d1")
+            MazePaintCodec.decodeLine("mp|7|4x3;4;1,3,7,11|EASY|d1")
         }
         assertThrows(IllegalArgumentException::class.java) {
             MazePaintPuzzle("mp", Pack.EASY, "d1", 2, 2, 0, setOf(0))
@@ -74,7 +74,7 @@ class MazePaintEngineTest {
     fun blockedRollIsIllegalAndMazeNeverBecomesLost() {
         val start = MazePaintEngine.initialState(fixture)
         assertThrows(IllegalArgumentException::class.java) {
-            MazePaintEngine.applyAction(start, Roll(MazePaintDirection.UP))
+            MazePaintEngine.applyAction(start, Roll(MazePaintDirection.LEFT))
         }
         assertFalse(MazePaintEngine.isLost(fixture, start))
         assertFalse(MazePaintEngine.isWon(fixture, start))
@@ -126,10 +126,13 @@ class MazePaintEngineTest {
         val start = MazePaintEngine.initialState(fixture)
         val solution = MazePaintSolver.solve(fixture, start)
         assertTrue(solution != null)
+        val shortestSolution = requireNotNull(solution)
         var state = start
-        requireNotNull(solution).forEach { action -> state = MazePaintEngine.applyAction(state, action) }
+        shortestSolution.forEach { action -> state = MazePaintEngine.applyAction(state, action) }
         assertTrue(MazePaintEngine.isWon(fixture, state))
         assertEquals(null, MazePaintSolver.solve(fixture, start, maxExploredStates = 1))
+        assertEquals(null, MazePaintSolver.solve(fixture, start, maxDepth = shortestSolution.size - 1))
+        assertEquals(shortestSolution, MazePaintSolver.solve(fixture, start, maxDepth = shortestSolution.size))
         assertEquals(emptyList<Roll>(), MazePaintSolver.solve(fixture, state))
     }
 

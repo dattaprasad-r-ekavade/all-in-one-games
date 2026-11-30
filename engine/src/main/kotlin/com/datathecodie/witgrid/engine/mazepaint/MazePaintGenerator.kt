@@ -53,7 +53,7 @@ object MazePaintGenerator {
 
     fun generate(rng: SplitMix64, pack: Pack): MazePaintPuzzle {
         val config = configFor(pack)
-        repeat(MAX_ATTEMPTS) {
+        for (attempt in 1..MAX_ATTEMPTS) {
             val cells = (0 until config.width * config.height).toMutableList()
             for (index in cells.indices) {
                 val swapIndex = index + rng.nextInt(cells.size - index)
@@ -73,7 +73,11 @@ object MazePaintGenerator {
                 wallCells = walls,
             )
             val initial = MazePaintEngine.initialState(candidate)
-            val solution = MazePaintSolver.solve(candidate, initial) ?: continue
+            val solution = MazePaintSolver.solve(
+                candidate,
+                initial,
+                maxDepth = config.maxSolutionRolls,
+            ) ?: continue
             if (solution.size !in config.minSolutionRolls..config.maxSolutionRolls) continue
 
             val idSuffix = rng.nextLong().toULong().toString(16).padStart(16, '0')
