@@ -12,13 +12,16 @@ import com.datathecodie.witgrid.engine.chainburst.ChainBurstMatch
 import com.datathecodie.witgrid.engine.chainburst.ChainBurstRules
 import com.datathecodie.witgrid.engine.chainburst.ChainBurstState
 import com.datathecodie.witgrid.engine.chainburst.Place
+import com.datathecodie.witgrid.games.GameCategory
 import com.datathecodie.witgrid.games.MatchGameModule
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 object ChainBurstGameModule : MatchGameModule<ChainBurstMatch, ChainBurstState, Place> {
     override val engine = ChainBurstEngine
-    override val nameResourceId = R.string.game_unknown
-    override val rulesResourceId = R.string.play_rules
+    override val category = GameCategory.BOARD
+    override val nameResourceId = R.string.game_chainburst
+    override val rulesResourceId = R.string.play_rules_chainburst
+    override val introCoachLineResourceId = R.string.intro_coach_chainburst
 
     @Composable
     override fun Board(state: ChainBurstState, enabled: Boolean, suggestedAction: Place?, onAction: (Place) -> Unit) {

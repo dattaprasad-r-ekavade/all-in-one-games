@@ -15,8 +15,9 @@ import com.datathecodie.witgrid.games.MatchGameModule
 object CheckersGameModule : MatchGameModule<CheckersMatch, CheckersPosition, CheckersMove> {
     override val engine = CheckersEngine
     override val category = GameCategory.BOARD
-    override val nameResourceId = R.string.game_unknown
-    override val rulesResourceId = R.string.play_rules
+    override val nameResourceId = R.string.game_checkers
+    override val rulesResourceId = R.string.play_rules_checkers
+    override val introCoachLineResourceId = R.string.intro_coach_checkers
 
     @Composable
     override fun Board(

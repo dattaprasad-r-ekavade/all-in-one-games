@@ -8,13 +8,16 @@ import com.datathecodie.witgrid.engine.ludo.LudoAction
 import com.datathecodie.witgrid.engine.ludo.LudoEngine
 import com.datathecodie.witgrid.engine.ludo.LudoMatch
 import com.datathecodie.witgrid.engine.ludo.LudoState
+import com.datathecodie.witgrid.games.GameCategory
 import com.datathecodie.witgrid.games.MatchGameModule
 
 /** Ludo match flow and its code-drawn board. */
 object LudoGameModule : MatchGameModule<LudoMatch, LudoState, LudoAction> {
     override val engine = LudoEngine
+    override val category = GameCategory.BOARD
     override val nameResourceId = R.string.game_ludo
     override val rulesResourceId = R.string.play_rules_ludo
+    override val introCoachLineResourceId = R.string.intro_coach_ludo
 
     @Composable
     override fun Board(
