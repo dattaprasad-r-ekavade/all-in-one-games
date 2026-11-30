@@ -26,8 +26,9 @@ import com.datathecodie.witgrid.ui.theme.WitgridTheme
 /** Reversi match module and its paper-and-ink 8 by 8 board. */
 object ReversiGameModule : MatchGameModule<ReversiMatch, ReversiState, ReversiAction> {
     override val engine = ReversiEngine
-    override val nameResourceId = R.string.game_unknown
-    override val rulesResourceId = R.string.play_rules
+    override val nameResourceId = R.string.game_reversi
+    override val rulesResourceId = R.string.play_rules_reversi
+    override val introCoachLineResourceId = R.string.intro_coach_reversi
 
     @Composable
     override fun Board(
