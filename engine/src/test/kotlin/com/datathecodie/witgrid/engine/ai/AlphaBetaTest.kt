@@ -109,6 +109,13 @@ class AlphaBetaTest {
         val initial = NimMatch.initialState(NimPile(42, Pack.EASY, 3))
         val seed = initial.pile.seed xor (initial.pile.stones - initial.remaining).toLong()
 
-        assertEquals(1, search.chooseAction(initial, AiStrength.forPack(Pack.EASY), seed))
+        assertEquals(
+            1,
+            search.chooseAction(
+                initial,
+                AiStrength(nodeBudget = 32, weakerMovePercent = 0),
+                seed,
+            ),
+        )
     }
 }
