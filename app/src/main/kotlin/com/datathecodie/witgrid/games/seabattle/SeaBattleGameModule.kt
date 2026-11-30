@@ -14,14 +14,17 @@ import com.datathecodie.witgrid.engine.seabattle.SeaBattleAction
 import com.datathecodie.witgrid.engine.seabattle.SeaBattleEngine
 import com.datathecodie.witgrid.engine.seabattle.SeaBattleMatch
 import com.datathecodie.witgrid.engine.seabattle.SeaBattleState
+import com.datathecodie.witgrid.games.GameCategory
 import com.datathecodie.witgrid.games.MatchGameModule
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 /** Connects the Sea Battle board to the Family C match host. */
 object SeaBattleGameModule : MatchGameModule<SeaBattleMatch, SeaBattleState, SeaBattleAction> {
     override val engine = SeaBattleEngine
+    override val category = GameCategory.BOARD
     override val nameResourceId = R.string.game_seabattle
     override val rulesResourceId = R.string.play_rules_seabattle
+    override val introCoachLineResourceId = R.string.intro_coach_seabattle
 
     @Composable
     override fun Board(
