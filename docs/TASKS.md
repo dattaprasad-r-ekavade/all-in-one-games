@@ -7,6 +7,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 - **Tier**: L, M, H or Human. See `docs/AGENT_WORKFLOW.md` section 2.
 - **Build / Review**: the default agent family. You can swap the families. Keep the reviewer from another family. Haiku and Grok have no shell, so they cannot do xB (bank) cards.
 - **Status**: `todo` → `ready` (all needs done) → `active` → `review` → `done`. `blocked` if waiting on a person.
+- **Status `review` (lead, 30 Nov 2026):** the Wave 1 and Wave 2 cards marked `review` were built on unmerged `lane/<ID>` branches (worktrees in `../witgrid-wt/`) on a PC without a JDK. They are not compiled or tested yet. A card moves to `done` after `check-batch` passes and the lane merges.
 - Path short forms: `engine/…` = `engine/src/{main,test}/kotlin/com/datathecodie/witgrid/engine/…`; `app/…` = `app/src/{main,test,androidTest}/kotlin/com/datathecodie/witgrid/…`; `bankgen/…` = `bankgen/src/{main,test}/kotlin/com/datathecodie/witgrid/bankgen/…`.
 
 ## Index
@@ -30,98 +31,98 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | F1 | Card kit out of Klondike | M | Codex | Claude | — | done |
 | F2 | Family C `MatchEngine` contract | H | Codex | Claude + human | — | done |
 | F3 | Opponent AI kit | H | Codex | Claude | F2 | done |
-| AIF | AI kit: Monte Carlo budget and win distance | H | Codex | Claude | F3 | ready |
+| AIF | AI kit: Monte Carlo budget and win distance | H | Codex | Claude | F3 | review |
 | H8 | Pick the word list and licence | Human | — | — | — | ready |
 | F5 | Word list asset | M | Codex | Claude | H8 | todo |
 | **Wave 1 — Solo games** |||||||
-| NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 ready |
-| NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | ready |
+| NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 review |
+| NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | review |
 | NBB | Nuts & Bolts bank | L | Codex | Claude | NB2 | ready |
 | NBC | Nuts & Bolts intro, extra bolt, config | L | Claude | Codex | NBA, NBB, F4 | todo |
-| MI1–MI3 | Minesweeper engine | see wave lane table | | | — | MI1 done, MI2 done, MI3 ready |
+| MI1–MI3 | Minesweeper engine | see wave lane table | | | — | MI1 done, MI2 done, MI3 review |
 | MIF | Minesweeper solver: safety check, soundness test, file split | M | Gemini | Claude | MI2 | active |
-| MIA | Minesweeper board | M | Gemini | Codex | MI1 | ready |
+| MIA | Minesweeper board | M | Gemini | Codex | MI1 | review |
 | MIB | Minesweeper bank | L | Codex | Claude | MIF | todo |
 | MIC | Minesweeper intro, continue, config | L | Claude | Codex | MIA, MIB, F4 | todo |
-| MP1–MP3 | Maze Paint engine | see wave lane table | | | — | MP1 ready |
-| MPA | Maze Paint board | M | Gemini | Codex | MP1 | todo |
+| MP1–MP3 | Maze Paint engine | see wave lane table | | | — | MP1 review, MP2 review, MP3 review |
+| MPA | Maze Paint board | M | Gemini | Codex | MP1 | review |
 | MPB | Maze Paint bank | L | Codex | Claude | MP2 | todo |
 | MPC | Maze Paint intro, config | L | Claude | Codex | MPA, MPB, F4 | todo |
-| NM1–NM3 | Number Merge engine | see wave lane table | | | — | NM1 ready |
-| NMA | Number Merge board | M | Gemini | Codex | NM1 | todo |
+| NM1–NM3 | Number Merge engine | see wave lane table | | | — | NM1 review, NM2 review, NM3 review |
+| NMA | Number Merge board | M | Gemini | Codex | NM1 | review |
 | NMB | Number Merge bank | L | Codex | Claude | NM2 | todo |
 | NMC | Number Merge intro, continue, config | L | Claude | Codex | NMA, NMB, F4 | todo |
-| SL1–SL3 | Sliding Puzzle engine | see wave lane table | | | — | SL1 ready |
-| SLA | Sliding Puzzle board | M | Gemini | Codex | SL1 | todo |
+| SL1–SL3 | Sliding Puzzle engine | see wave lane table | | | — | SL1 review, SL2 review, SL3 review |
+| SLA | Sliding Puzzle board | M | Gemini | Codex | SL1 | review |
 | SLB | Sliding Puzzle bank | L | Codex | Claude | SL2 | todo |
 | SLC | Sliding Puzzle intro, config | L | Claude | Codex | SLA, SLB, F4 | todo |
-| ME1–ME3 | Memory Pairs engine | see wave lane table | | | — | ME1 ready |
-| MEA | Memory Pairs board | M | Gemini | Codex | ME1 | todo |
+| ME1–ME3 | Memory Pairs engine | see wave lane table | | | — | ME1 review, ME2 review, ME3 review |
+| MEA | Memory Pairs board | M | Gemini | Codex | ME1 | review |
 | MEB | Memory Pairs bank | L | Codex | Claude | ME2 | todo |
 | MEC | Memory Pairs intro, continue, config | L | Claude | Codex | MEA, MEB, F4 | todo |
-| BE1–BE3 | Block Escape engine | see wave lane table | | | — | BE1 ready |
-| BEA | Block Escape board | M | Gemini | Codex | BE1 | todo |
+| BE1–BE3 | Block Escape engine | see wave lane table | | | — | BE1 review, BE2 review, BE3 review |
+| BEA | Block Escape board | M | Gemini | Codex | BE1 | review |
 | BEB | Block Escape bank | L | Codex | Claude | BE2 | todo |
 | BEC | Block Escape intro, config | L | Claude | Codex | BEA, BEB, F4 | todo |
-| YA1–YA3 | Yatzy engine | see wave lane table | | | — | YA1 ready |
-| YAA | Yatzy board | M | Gemini | Codex | YA1 | todo |
+| YA1–YA3 | Yatzy engine | see wave lane table | | | — | YA1 review, YA2 review, YA3 review |
+| YAA | Yatzy board | M | Gemini | Codex | YA1 | review |
 | YAB | Yatzy bank | L | Codex | Claude | YA2 | todo |
 | YAC | Yatzy intro, extra reroll, config | L | Claude | Codex | YAA, YAB, F4 | todo |
-| SH1–SH4 | Shikaku lane | see wave lane table | | | — | SH1 ready |
-| SHA | Shikaku board | M | Gemini | Codex | SH2 | todo |
+| SH1–SH4 | Shikaku lane | see wave lane table | | | — | SH1 review, SH2 review, SH3 review, SH4 review |
+| SHA | Shikaku board | M | Gemini | Codex | SH2 | review |
 | SHB | Shikaku bank | L | Codex | Claude | SH3 | todo |
 | SHC | Shikaku intro, config, strings | L | Claude | Codex | SHA, SHB, F4 | todo |
-| SP1–SP3 | Spider Solitaire engine | see wave lane table | | | F1 | SP1 done, SP2 ready |
-| SPA | Spider Solitaire board | M | Codex | Claude | SP1, F1 | ready |
+| SP1–SP3 | Spider Solitaire engine | see wave lane table | | | F1 | SP1 done, SP2 review, SP3 review |
+| SPA | Spider Solitaire board | M | Codex | Claude | SP1, F1 | review |
 | SPB | Spider Solitaire winnable-deal bank | L | Codex | Claude | SP2 | todo |
 | SPC | Spider Solitaire intro, extra undo, config | L | Claude | Codex | SPA, SPB, F4 | todo |
-| FC1–FC3 | FreeCell engine | see wave lane table | | | F1 | FC1 done, FC2 ready |
-| FCA | FreeCell board | M | Codex | Claude | FC1, F1 | ready |
+| FC1–FC3 | FreeCell engine | see wave lane table | | | F1 | FC1 done, FC2 review, FC3 review |
+| FCA | FreeCell board | M | Codex | Claude | FC1, F1 | review |
 | FCB | FreeCell winnable-deal bank | L | Codex | Claude | FC2 | todo |
 | FCC | FreeCell intro, extra undo, config | L | Claude | Codex | FCA, FCB, F4 | todo |
 | H9 | Hand-test Wave 1 games | Human | — | — | Wave 1 xC cards | todo |
 | **Wave 2 — Against the computer** |||||||
-| TT1–TT3 | Tic-Tac-Toe engine and AI | see wave lane table | | | F2, F3 | TT1 ready |
-| TTA | Tic-Tac-Toe board | M | Gemini | Codex | TT1 | todo |
+| TT1–TT3 | Tic-Tac-Toe engine and AI | see wave lane table | | | F2, F3 | TT1 review, TT2 review, TT3 review |
+| TTA | Tic-Tac-Toe board | M | Gemini | Codex | TT1 | review |
 | TTC | Tic-Tac-Toe intro, config | L | Claude | Codex | TTA, TT2 | todo |
-| FR1–FR3 | Four in a Row engine and AI | see wave lane table | | | F2, F3 | FR1 ready |
-| FRA | Four in a Row board | M | Gemini | Codex | FR1 | todo |
+| FR1–FR3 | Four in a Row engine and AI | see wave lane table | | | F2, F3 | FR1 review, FR2 review, FR3 review |
+| FRA | Four in a Row board | M | Gemini | Codex | FR1 | review |
 | FRC | Four in a Row intro, config | L | Claude | Codex | FRA, FR2 | todo |
-| MA1–MA3 | Mancala engine and AI | see wave lane table | | | F2, F3 | MA1 ready |
-| MAA | Mancala board | M | Gemini | Codex | MA1 | todo |
+| MA1–MA3 | Mancala engine and AI | see wave lane table | | | F2, F3 | MA1 review, MA2 review, MA3 review |
+| MAA | Mancala board | M | Gemini | Codex | MA1 | review |
 | MAC | Mancala intro, config | L | Claude | Codex | MAA, MA2 | todo |
-| RV1–RV3 | Reversi engine and AI | see wave lane table | | | F2, F3 | RV1 ready |
-| RVA | Reversi board | M | Gemini | Codex | RV1 | todo |
+| RV1–RV3 | Reversi engine and AI | see wave lane table | | | F2, F3 | RV1 review, RV2 review, RV3 review |
+| RVA | Reversi board | M | Gemini | Codex | RV1 | review |
 | RVC | Reversi intro, config | L | Claude | Codex | RVA, RV2 | todo |
-| DB1–DB3 | Dots and Boxes engine and AI | see wave lane table | | | F2, F3 | DB1 ready |
-| DBA | Dots and Boxes board | M | Gemini | Codex | DB1 | todo |
+| DB1–DB3 | Dots and Boxes engine and AI | see wave lane table | | | F2, F3 | DB1 review, DB2 review, DB3 review |
+| DBA | Dots and Boxes board | M | Gemini | Codex | DB1 | review |
 | DBC | Dots and Boxes intro, config | L | Claude | Codex | DBA, DB2 | todo |
-| SB1–SB3 | Sea Battle engine and AI | see wave lane table | | | F2, F3 | SB1 ready |
-| SBA | Sea Battle board | M | Gemini | Codex | SB1 | todo |
+| SB1–SB3 | Sea Battle engine and AI | see wave lane table | | | F2, F3 | SB1 review, SB2 review, SB3 review |
+| SBA | Sea Battle board | M | Gemini | Codex | SB1 | review |
 | SBC | Sea Battle intro, config | L | Claude | Codex | SBA, SB2 | todo |
-| CK1–CK3 | Checkers engine and AI | see wave lane table | | | F2, F3 | CK1 ready |
-| CKA | Checkers board | M | Gemini | Codex | CK1 | todo |
+| CK1–CK3 | Checkers engine and AI | see wave lane table | | | F2, F3 | CK1 review, CK2 review, CK3 review |
+| CKA | Checkers board | M | Gemini | Codex | CK1 | review |
 | CKC | Checkers intro, config | L | Claude | Codex | CKA, CK2 | todo |
-| CH1–CH3 | Chain Burst engine and AI | see wave lane table | | | F2, F3 | CH1 ready |
-| CHA | Chain Burst board | M | Gemini | Codex | CH1 | todo |
+| CH1–CH3 | Chain Burst engine and AI | see wave lane table | | | F2, F3 | CH1 review, CH2 review, CH3 review |
+| CHA | Chain Burst board | M | Gemini | Codex | CH1 | review |
 | CHC | Chain Burst intro, config | L | Claude | Codex | CHA, CH2 | todo |
-| HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | HE1 ready |
-| HEA | Hearts board | M | Codex | Claude | HE1 | todo |
+| HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | HE1 review, HE2 review, HE3 review |
+| HEA | Hearts board | M | Codex | Claude | HE1 | review |
 | HEC | Hearts intro, config | L | Claude | Codex | HEA, HE2 | todo |
-| SD1–SD3 | Spades engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | SD1 ready |
-| SDA | Spades board | M | Codex | Claude | SD1 | todo |
+| SD1–SD3 | Spades engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | SD1 review, SD2 review, SD3 review |
+| SDA | Spades board | M | Codex | Claude | SD1 | review |
 | SDC | Spades intro, config | L | Claude | Codex | SDA, SD2 | todo |
-| CE1–CE3 | Crazy Eights engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | CE1 ready |
-| CEA | Crazy Eights board | M | Codex | Claude | CE1 | todo |
+| CE1–CE3 | Crazy Eights engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | CE1 review, CE2 review, CE3 review |
+| CEA | Crazy Eights board | M | Codex | Claude | CE1 | review |
 | CEC | Crazy Eights intro, config | L | Claude | Codex | CEA, CE2 | todo |
-| DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | DO1 ready |
-| DOA | Dominoes board | M | Gemini | Codex | DO1 | todo |
+| DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | DO1 review, DO2 review, DO3 review |
+| DOA | Dominoes board | M | Gemini | Codex | DO1 | review |
 | DOC | Dominoes intro, config | L | Claude | Codex | DOA, DO2 | todo |
-| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | LU1 ready |
-| LUA | Ludo board | M | Gemini | Codex | LU1 | todo |
+| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | LU1 review, LU2 review, LU3 review |
+| LUA | Ludo board | M | Gemini | Codex | LU1 | review |
 | LUC | Ludo intro, config | L | Claude | Codex | LUA, LU2 | todo |
-| CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 ready |
-| CCA | Chess board | M | Codex | Claude | CC1 | todo |
+| CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 review, CC2 review, CC3 review |
+| CCA | Chess board | M | Codex | Claude | CC1 | review |
 | CCC | Chess intro, config | L | Claude | Codex | CCA, CC2 | todo |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |
 | **Wave 3 — Word games** |||||||
