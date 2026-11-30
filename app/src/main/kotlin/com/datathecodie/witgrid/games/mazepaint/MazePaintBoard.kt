@@ -14,11 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -54,7 +51,9 @@ fun MazePaintBoard(
     modifier: Modifier = Modifier,
 ) {
     val puzzle = state.puzzle
-    var fromCell by remember(puzzle.bankId) { mutableIntStateOf(state.ballCell) }
+    val track = remember(puzzle.bankId) { MazePaintBallTrack(state.ballCell) }
+    track.moveTo(state.ballCell)
+    val fromCell = track.fromCell
     val ballProgress = remember(puzzle.bankId, state.ballCell) {
         Animatable(MazePaintBallMotion.openingProgress(fromCell, state.ballCell, options.reduceMotion))
     }
@@ -75,7 +74,6 @@ fun MazePaintBoard(
             ballProgress.snapTo(0f)
             ballProgress.animateTo(1f, tween(durationMillis = BALL_MOVE_MILLIS))
         }
-        fromCell = state.ballCell
     }
 
     Box(

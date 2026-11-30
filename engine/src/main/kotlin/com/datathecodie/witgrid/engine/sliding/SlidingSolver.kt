@@ -5,9 +5,9 @@ import java.util.PriorityQueue
 /** Finds shortest solutions for numbered sliding boards with A* and Manhattan distance. */
 object SlidingSolver {
     const val MAX_EXPLORED_STATES: Int = 500_000
-    const val HINT_NODE_LIMIT_SMALL: Int = 8_000
-    const val HINT_NODE_LIMIT_MEDIUM: Int = 500
-    const val HINT_NODE_LIMIT_LARGE: Int = 300
+    const val HINT_NODE_LIMIT_SMALL: Int = 40_000
+    const val HINT_NODE_LIMIT_MEDIUM: Int = 10_000
+    const val HINT_NODE_LIMIT_LARGE: Int = 10_000
 
     sealed interface SolveResult {
         data class Solved(val actions: List<SlideTile>, val exploredStates: Int) : SolveResult
@@ -73,21 +73,24 @@ object SlidingSolver {
 
     /**
      * First move of a shortest path when IDA* finds one inside its node limit on this board and on
-     * every board of the path; otherwise the constructive placer. The check of the whole path keeps
-     * one method from undoing the other, so hints always reach the goal.
+     * every board of the path; otherwise the constructive placer. All these searches share one node
+     * budget, so each later board of the path costs less and one method never undoes the other.
      */
-    fun hintAction(tiles: List<Int>, size: Int): SlideTile? {
+    fun hintAction(tiles: List<Int>, size: Int): SlideTile? =
+        hintAction(tiles, size, intArrayOf(0))
+
+    internal fun hintAction(tiles: List<Int>, size: Int, explored: IntArray): SlideTile? {
         SlidingRules.validateTiles(size, tiles)
         if (!SlidingRules.isSolvable(size, tiles)) return null
         if (SlidingRules.isWon(size, tiles)) return null
-        return searchedMove(tiles, size) ?: SlidingConstructive.firstMove(tiles, size)
+        return searchedMove(tiles, size, explored) ?: SlidingConstructive.firstMove(tiles, size)
     }
 
-    private fun searchedMove(tiles: List<Int>, size: Int): SlideTile? {
+    private fun searchedMove(tiles: List<Int>, size: Int, explored: IntArray): SlideTile? {
         var current = tiles
         var first: SlideTile? = null
         while (!SlidingRules.isWon(size, current)) {
-            val searched = solveIda(current, size, hintNodeLimit(size)) as? SolveResult.Solved ?: return null
+            val searched = solveIda(current, size, hintNodeLimit(size), explored) as? SolveResult.Solved ?: return null
             val move = searched.actions.first()
             if (first == null) first = move
             val next = current.toMutableList()
@@ -104,11 +107,10 @@ object SlidingSolver {
         else -> HINT_NODE_LIMIT_LARGE
     }
 
-    private fun solveIda(tiles: List<Int>, size: Int, nodeLimit: Int): SolveResult {
+    private fun solveIda(tiles: List<Int>, size: Int, nodeLimit: Int, explored: IntArray): SolveResult {
         if (!SlidingRules.isSolvable(size, tiles)) return SolveResult.Unsolvable
         if (SlidingRules.isWon(size, tiles)) return SolveResult.Solved(emptyList(), 0)
         val board = tiles.toIntArray()
-        val explored = intArrayOf(0)
         var bound = SlidingRules.manhattanDistance(size, board)
         val path = ArrayList<SlideTile>()
         while (explored[0] < nodeLimit) {

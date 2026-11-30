@@ -195,6 +195,19 @@ class SlidingEngineTest {
     }
 
     @Test
+    fun oneHintSharesOneNodeBudgetOverItsWholePath() {
+        val explored = intArrayOf(0)
+        val hard = listOf(8, 6, 7, 2, 5, 4, 3, 0, 1)
+        assertTrue(SlidingSolver.hintAction(hard, 3, explored) != null)
+        assertTrue(explored[0] <= SlidingSolver.HINT_NODE_LIMIT_SMALL)
+
+        explored[0] = 0
+        val mixed = listOf(3, 2, 1, 8, 6, 7, 5, 0, 4)
+        assertTrue(SlidingSolver.hintAction(mixed, 3, explored) != null)
+        assertTrue(explored[0] <= SlidingSolver.HINT_NODE_LIMIT_SMALL)
+    }
+
+    @Test
     fun packDistanceRisesFromEasyToExpert() {
         val distances = Pack.entries.map { SlidingGenerator.configFor(it).minManhattan }
         assertEquals(listOf(8, 18, 34, 56), distances)

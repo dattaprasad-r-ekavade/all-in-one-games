@@ -1,6 +1,22 @@
 package com.datathecodie.witgrid.games.mazepaint
 
 /**
+ * The last move of the ball. A roll that interrupts an animation starts at the cell where the
+ * interrupted roll ended, so the ball never moves diagonally.
+ */
+internal class MazePaintBallTrack(startCell: Int) {
+    var fromCell: Int = startCell
+        private set
+    private var toCell: Int = startCell
+
+    fun moveTo(cell: Int) {
+        if (cell == toCell) return
+        fromCell = toCell
+        toCell = cell
+    }
+}
+
+/**
  * Draw progress for the ball. A new destination starts at 0 so the first frame stays on the
  * previous cell instead of flashing at the end of the move. Reduced motion starts at the destination.
  */

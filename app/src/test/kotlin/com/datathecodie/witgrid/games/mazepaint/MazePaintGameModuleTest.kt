@@ -102,6 +102,17 @@ class MazePaintGameModuleTest {
         assertEquals(1f, destination.second, 0f)
     }
 
+    @Test
+    fun aRollThatInterruptsAnAnimationStartsAtTheEndOfTheInterruptedRoll() {
+        val track = MazePaintBallTrack(4)
+        assertEquals(4, track.fromCell)
+        track.moveTo(6)
+        track.moveTo(6)
+        assertEquals(4, track.fromCell)
+        track.moveTo(10)
+        assertEquals(6, track.fromCell)
+    }
+
     private class FakeBankSource(private val files: Map<String, String>) : BankSource {
         override fun open(path: String): InputStream {
             val text = files[path] ?: throw FileNotFoundException(path)
