@@ -146,6 +146,10 @@ object SpadesRules {
         return SpadesMatchScoreResult(nextScores, nextBags)
     }
 
+    /**
+     * Ends the match when a hand leaves unequal scores with a team at [TARGET_SCORE] or above,
+     * or [LOSE_SCORE] or below; a tie continues with another deal under the same rule.
+     */
     fun isMatchOver(teamScores: List<Int>): Boolean {
         require(teamScores.size == 2)
         if (teamScores[0] == teamScores[1]) return false

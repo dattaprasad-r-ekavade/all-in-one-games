@@ -112,23 +112,31 @@ class SpadesAiTest {
             assertTrue(sampled.hands[1].none { it.suit == Suit.CLUBS })
         }
 
-        // Across a completed trick, voidSuits stays enforced and persists through the codec.
-        val afterTrickVoid = SpadesState(
+        // Drive an off-suit discard through the engine, finish the trick, and round-trip the save.
+        val beforeTrickVoid = SpadesState(
             match = SpadesMatch(seed = 89L, strength = Pack.EXPERT),
             hands = listOf(
-                listOf(Card(5, Suit.HEARTS, true)),
-                listOf(Card(7, Suit.DIAMONDS, true)),
-                listOf(Card(8, Suit.CLUBS, true)),
-                listOf(Card(10, Suit.CLUBS, true)),
+                listOf(Card(10, Suit.CLUBS, true), Card(5, Suit.HEARTS, true)),
+                listOf(Card(2, Suit.DIAMONDS, true), Card(7, Suit.DIAMONDS, true)),
+                listOf(Card(3, Suit.CLUBS, true), Card(8, Suit.CLUBS, true)),
+                listOf(Card(4, Suit.CLUBS, true), Card(9, Suit.CLUBS, true)),
             ),
             bids = listOf(2, 1, 2, 1),
-            tricksWon = listOf(4, 3, 3, 2),
+            tricksWon = listOf(3, 3, 3, 2),
             currentTrick = emptyList(),
             leader = 0,
             turn = 0,
-            completedTricks = 12,
-            voidSuits = listOf(emptySet(), setOf(Suit.CLUBS), emptySet(), emptySet()),
+            completedTricks = 11,
         )
+        var afterTrickVoid = beforeTrickVoid
+        afterTrickVoid = SpadesEngine.applyAction(afterTrickVoid, SpadesAction.Play(Card(10, Suit.CLUBS, true)))
+        afterTrickVoid = SpadesEngine.applyAction(afterTrickVoid, SpadesAction.Play(Card(2, Suit.DIAMONDS, true)))
+        afterTrickVoid = SpadesEngine.applyAction(afterTrickVoid, SpadesAction.Play(Card(3, Suit.CLUBS, true)))
+        afterTrickVoid = SpadesEngine.applyAction(afterTrickVoid, SpadesAction.Play(Card(4, Suit.CLUBS, true)))
+        assertEquals(12, afterTrickVoid.completedTricks)
+        assertEquals(0, afterTrickVoid.turn)
+        assertEquals(setOf(Suit.CLUBS), afterTrickVoid.voidSuits[1])
+
         val restored = SpadesEngine.decodeState(SpadesEngine.encodeState(afterTrickVoid))
         assertEquals(afterTrickVoid, restored)
         val human = MatchPlayer(0, isHuman = true)
@@ -137,16 +145,16 @@ class SpadesAiTest {
             assertTrue(sampled.hands[1].none { it.suit == Suit.CLUBS })
         }
 
-        val swapped = afterTrickVoid.copy(
+        val swapped = restored.copy(
             hands = listOf(
-                afterTrickVoid.hands[0],
-                afterTrickVoid.hands[1],
-                afterTrickVoid.hands[3],
-                afterTrickVoid.hands[2],
+                restored.hands[0],
+                restored.hands[1],
+                restored.hands[3],
+                restored.hands[2],
             ),
         )
         assertEquals(
-            SpadesAi.determinise(afterTrickVoid, human, SplitMix64(99L)),
+            SpadesAi.determinise(restored, human, SplitMix64(99L)),
             SpadesAi.determinise(swapped, human, SplitMix64(99L)),
         )
     }

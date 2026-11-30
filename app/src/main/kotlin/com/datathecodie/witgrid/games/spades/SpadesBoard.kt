@@ -4,16 +4,17 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +42,6 @@ import com.datathecodie.witgrid.games.cards.drawEmptySlot
 import com.datathecodie.witgrid.games.klondike.rankLabelRes
 import com.datathecodie.witgrid.games.klondike.suitLabelRes
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
-import com.datathecodie.witgrid.ui.theme.Spacing
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 @Composable
@@ -71,6 +71,9 @@ fun SpadesBoard(
     val playable = remember(state) {
         SpadesBoardInput.playableCards(state).toSet()
     }
+    val bidActions = remember(state) {
+        SpadesBoardInput.bidActions(state)
+    }
     val scoreLine = stringResource(
         R.string.spades_score_line,
         state.teamScores[0],
@@ -88,115 +91,216 @@ fun SpadesBoard(
         SpadesRules.TARGET_SCORE,
     )
 
-    Column(
-        modifier = modifier.fillMaxWidth().padding(Spacing.screenMargin),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    BoxWithConstraints(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        Row(
+        val boundedHeight = constraints.hasBoundedHeight
+        val layoutWidthDp = maxWidth.value
+        val layoutHeightDp = if (boundedHeight) maxHeight.value else maxWidth.value * UNBOUNDED_HEIGHT_RATIO
+        val metrics = remember(layoutWidthDp, layoutHeightDp, isBidding, hand.size, bidActions.size) {
+            SpadesBoardLayout.calculate(
+                availableWidthDp = layoutWidthDp,
+                availableHeightDp = layoutHeightDp,
+                isBidding = isBidding,
+                handCardCount = hand.size,
+                bidCount = bidActions.size.coerceAtLeast(1),
+            )
+        }
+
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag("spades-score-line")
-                .semantics(mergeDescendants = true) {
-                    contentDescription = scoreDescription
-                },
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(metrics.boardPaddingDp.dp),
+            verticalArrangement = Arrangement.spacedBy(metrics.sectionGapDp.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = stringResource(R.string.spades_hand_number, state.handNumber + 1),
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.mutedInk,
-            )
-            Text(
-                text = scoreLine,
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.ink,
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            state.bids.forEachIndexed { seat, bid ->
-                val seatDescription = stringResource(R.string.spades_seat_accessibility, seat + 1)
-                val bidDescription = stringResource(R.string.spades_bid_accessibility, bid?.toString() ?: "-")
-                val tricksDescription = stringResource(R.string.spades_tricks_accessibility, state.tricksWon[seat])
-                Box(
-                    modifier = Modifier
-                        .testTag("spades-seat-$seat")
-                        .semantics {
-                            contentDescription = listOf(seatDescription, bidDescription, tricksDescription).joinToString(", ")
-                        },
-                ) {
-                    Canvas(modifier = Modifier.size(width = 52.dp, height = 34.dp)) {
-                        drawEmptySlot(colors, suit = null, legalDest = seat == state.turn)
-                    }
-                    Text(
-                        text = "${bid?.toString() ?: "-"} / ${state.tricksWon[seat]}",
-                        modifier = Modifier.align(Alignment.Center),
-                        color = colors.ink,
-                    )
-                }
+            val scoreStyle = if (metrics.scoreRowHeightDp <= 20f) {
+                MaterialTheme.typography.labelMedium
+            } else {
+                MaterialTheme.typography.labelLarge
             }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().testTag("spades-trick"),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            (0 until SpadesRules.SEAT_COUNT).forEach { seat ->
-                val card = state.currentTrick.firstOrNull { it.seat == seat }?.card
-                if (card == null) {
-                    Canvas(modifier = Modifier.size(width = 52.dp, height = 74.dp)) {
-                        drawEmptySlot(colors, suit = null, legalDest = false)
-                    }
-                } else {
-                    SpadesCardFace(card, selected = false, hinted = false, enabled = false, options = options, onClick = {})
-                }
-            }
-        }
-        if (isBidding) {
-            val bidRows = remember(state) { SpadesBoardInput.bidActions(state).chunked(BID_COLUMNS) }
-            Column(
-                modifier = Modifier.fillMaxWidth().testTag("spades-bids"),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = metrics.scoreRowHeightDp.dp)
+                    .testTag("spades-score-line")
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = scoreDescription
+                    },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.spades_bid_prompt),
-                    style = MaterialTheme.typography.labelLarge,
+                    text = stringResource(R.string.spades_hand_number, state.handNumber + 1),
+                    style = scoreStyle,
+                    color = colors.mutedInk,
+                )
+                Text(
+                    text = scoreLine,
+                    style = scoreStyle,
                     color = colors.ink,
                 )
-                bidRows.forEach { rowBids ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(metrics.seatGapDp.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                state.bids.forEachIndexed { seat, bid ->
+                    val seatDescription = stringResource(R.string.spades_seat_accessibility, seat + 1)
+                    val bidDescription = stringResource(R.string.spades_bid_accessibility, bid?.toString() ?: "-")
+                    val tricksDescription = stringResource(R.string.spades_tricks_accessibility, state.tricksWon[seat])
+                    Box(
+                        modifier = Modifier
+                            .size(width = metrics.seatWidthDp.dp, height = metrics.seatHeightDp.dp)
+                            .testTag("spades-seat-$seat")
+                            .semantics {
+                                contentDescription = listOf(seatDescription, bidDescription, tricksDescription)
+                                    .joinToString(", ")
+                            },
                     ) {
-                        rowBids.forEach { action ->
-                            BidButton(action, action == suggestedAction, canAct, options) { submit(action) }
+                        Canvas(modifier = Modifier.matchParentSize()) {
+                            drawEmptySlot(colors, suit = null, legalDest = seat == state.turn)
+                        }
+                        Text(
+                            text = "${bid?.toString() ?: "-"} / ${state.tricksWon[seat]}",
+                            modifier = Modifier.align(Alignment.Center),
+                            style = if (metrics.seatHeightDp <= 26f) {
+                                MaterialTheme.typography.labelSmall
+                            } else {
+                                MaterialTheme.typography.labelMedium
+                            },
+                            color = colors.ink,
+                        )
+                    }
+                }
+            }
+
+            if (metrics.showTrickArea) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().testTag("spades-trick"),
+                    horizontalArrangement = Arrangement.spacedBy(metrics.trickGapDp.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    (0 until SpadesRules.SEAT_COUNT).forEach { seat ->
+                        val card = state.currentTrick.firstOrNull { it.seat == seat }?.card
+                        if (card == null) {
+                            Canvas(
+                                modifier = Modifier.size(
+                                    width = metrics.trickCardWidthDp.dp,
+                                    height = metrics.trickCardHeightDp.dp,
+                                ),
+                            ) {
+                                drawEmptySlot(colors, suit = null, legalDest = false)
+                            }
+                        } else {
+                            SpadesCardFace(
+                                card = card,
+                                widthDp = metrics.trickCardWidthDp,
+                                heightDp = metrics.trickCardHeightDp,
+                                selected = false,
+                                hinted = false,
+                                enabled = false,
+                                options = options,
+                                onClick = {},
+                            )
                         }
                     }
                 }
             }
-        }
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(4),
-            modifier = Modifier.fillMaxWidth().weight(1f, fill = false).testTag("spades-hand"),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            items(hand) { card ->
-                val legal = !isBidding && card in playable
-                SpadesCardFace(
-                    card = card,
-                    selected = false,
-                    hinted = !isBidding && suggestedAction == SpadesAction.Play(card),
-                    enabled = canAct && legal,
-                    options = options,
-                    onClick = { SpadesBoardInput.actionForCard(state, card)?.let(submit) },
-                )
+
+            if (metrics.showBidControls) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().testTag("spades-bids"),
+                    verticalArrangement = Arrangement.spacedBy(metrics.bidPromptGapDp.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = stringResource(R.string.spades_bid_prompt),
+                        modifier = Modifier.heightIn(min = metrics.bidPromptHeightDp.dp),
+                        style = if (metrics.bidPromptHeightDp <= 18f) {
+                            MaterialTheme.typography.labelMedium
+                        } else {
+                            MaterialTheme.typography.labelLarge
+                        },
+                        color = colors.ink,
+                    )
+                    if (metrics.bidScrollable) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(metrics.bidGapDp.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            bidActions.forEach { action ->
+                                BidButton(
+                                    action = action,
+                                    widthDp = metrics.bidButtonWidthDp,
+                                    heightDp = metrics.bidButtonHeightDp,
+                                    hinted = action == suggestedAction,
+                                    enabled = canAct,
+                                    options = options,
+                                    onClick = { submit(action) },
+                                )
+                            }
+                        }
+                    } else {
+                        val columns = ((bidActions.size + metrics.bidRows - 1) / metrics.bidRows).coerceAtLeast(1)
+                        bidActions.chunked(columns).forEach { rowBids ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(metrics.bidGapDp.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                rowBids.forEach { action ->
+                                    BidButton(
+                                        action = action,
+                                        widthDp = metrics.bidButtonWidthDp,
+                                        heightDp = metrics.bidButtonHeightDp,
+                                        hinted = action == suggestedAction,
+                                        enabled = canAct,
+                                        options = options,
+                                        onClick = { submit(action) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (hand.isNotEmpty() && metrics.handColumns > 0) {
+                val handRows = remember(hand, metrics.handColumns) {
+                    hand.chunked(metrics.handColumns)
+                }
+                Column(
+                    modifier = Modifier.fillMaxWidth().testTag("spades-hand"),
+                    verticalArrangement = Arrangement.spacedBy(metrics.handVerticalGapDp.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    handRows.forEach { rowCards ->
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(metrics.handHorizontalGapDp.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            rowCards.forEach { card ->
+                                val legal = !isBidding && card in playable
+                                SpadesCardFace(
+                                    card = card,
+                                    widthDp = metrics.handCardWidthDp,
+                                    heightDp = metrics.handCardHeightDp,
+                                    selected = false,
+                                    hinted = !isBidding && suggestedAction == SpadesAction.Play(card),
+                                    enabled = canAct && legal,
+                                    options = options,
+                                    onClick = { SpadesBoardInput.actionForCard(state, card)?.let(submit) },
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -221,6 +325,8 @@ internal fun SpadesThumbnail(state: SpadesState, modifier: Modifier = Modifier) 
 @Composable
 private fun BidButton(
     action: SpadesAction.Bid,
+    widthDp: Float,
+    heightDp: Float,
     hinted: Boolean,
     enabled: Boolean,
     options: SpadesBoardOptions,
@@ -230,7 +336,7 @@ private fun BidButton(
     val description = stringResource(R.string.spades_bid_button_accessibility, action.tricks)
     Box(
         modifier = Modifier
-            .size(width = 48.dp, height = 36.dp)
+            .size(width = widthDp.dp, height = heightDp.dp)
             .animateContentSize(tween(cardMoveDurationMillis(options.reduceMotion)))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics {
@@ -248,6 +354,8 @@ private fun BidButton(
 @Composable
 private fun SpadesCardFace(
     card: Card,
+    widthDp: Float,
+    heightDp: Float,
     selected: Boolean,
     hinted: Boolean,
     enabled: Boolean,
@@ -263,7 +371,7 @@ private fun SpadesCardFace(
     )
     Canvas(
         modifier = Modifier
-            .size(width = 58.dp, height = 82.dp)
+            .size(width = widthDp.dp, height = heightDp.dp)
             .animateContentSize(tween(cardMoveDurationMillis(options.reduceMotion)))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics {
@@ -280,4 +388,4 @@ private fun SpadesCardFace(
     }
 }
 
-private const val BID_COLUMNS = 5
+private const val UNBOUNDED_HEIGHT_RATIO = 1.25f

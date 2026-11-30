@@ -124,6 +124,50 @@ class SpadesScoringSpecTest {
     }
 
     @Test
+    fun tieAtTwoHundredReachedFromBelowContinuesMatchUntilHandLeavesUnequalScores() {
+        // Bids: seat0 5, seat1 2, seat2 4, seat3 2. Human side bids 9, takes 9 (+90 pts, 0 bags);
+        // opponent side bids 4, takes 4 (+40 pts, 0 bags). From 110-160 (both below 200), both reach 200.
+        val state = playState(
+            hands = listOf(
+                listOf(card(13, Suit.HEARTS)),
+                listOf(card(2, Suit.HEARTS)),
+                listOf(card(3, Suit.HEARTS)),
+                listOf(card(4, Suit.HEARTS)),
+            ),
+            leader = 0,
+            completedTricks = 12,
+            tricksWon = listOf(5, 2, 3, 2),
+            bids = listOf(5, 2, 4, 2),
+            teamScores = listOf(110, 160),
+        )
+        val afterTie = lastTrick(state)
+        assertEquals(listOf(200, 200), afterTie.teamScores)
+        assertEquals(listOf(0, 0), afterTie.teamBags)
+        assertEquals(1, afterTie.handNumber)
+        assertEquals(0, afterTie.completedTricks)
+        assertTrue(afterTie.hands.all { it.size == 13 })
+        assertTrue(afterTie.bids.all { it == null })
+        assertEquals(MatchOutcome.ONGOING, SpadesEngine.outcome(afterTie))
+
+        // Bidding 2 each keeps both teams under 10 bags and 13 tricks guarantees unequal scores.
+        var current = afterTie
+        repeat(SpadesRules.SEAT_COUNT) {
+            current = SpadesEngine.applyAction(current, SpadesAction.Bid(2))
+        }
+        repeat(SpadesRules.TRICKS_PER_HAND * SpadesRules.SEAT_COUNT) {
+            current = SpadesEngine.applyAction(current, SpadesEngine.legalActions(current).first())
+        }
+
+        assertEquals(1, current.handNumber)
+        assertEquals(SpadesRules.TRICKS_PER_HAND, current.completedTricks)
+        assertTrue(current.teamScores[0] != current.teamScores[1])
+        assertTrue(current.teamScores.any { it >= SpadesRules.TARGET_SCORE })
+        val expectedOutcome = if (current.teamScores[0] > current.teamScores[1]) MatchOutcome.WIN else MatchOutcome.LOSS
+        assertEquals(expectedOutcome, SpadesEngine.outcome(current))
+        assertTrue(SpadesEngine.legalActions(current).isEmpty())
+    }
+
+    @Test
     fun tenAccumulatedBagsPenaliseOneHundredPoints() {
         val state = playState(
             hands = listOf(
