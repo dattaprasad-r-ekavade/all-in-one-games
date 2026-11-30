@@ -1,5 +1,7 @@
 package com.datathecodie.witgrid.engine.tictactoe
 
+import com.datathecodie.witgrid.engine.ai.AiStrength
+import com.datathecodie.witgrid.engine.ai.AlphaBeta
 import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
@@ -83,6 +85,11 @@ object TicTacToeRules {
 }
 
 object TicTacToeEngine : MatchEngine<TicTacToeMatch, TicTacToeState, TicTacToePosition> {
+    private val search = AlphaBeta(
+        engine = this,
+        evaluate = TicTacToeAi::evaluate,
+        movePriority = TicTacToeAi::movePriority,
+    )
     override val id: String = "tictactoe"
 
     override fun newMatch(seed: Long, strength: Pack): TicTacToeMatch = when (strength) {
@@ -132,8 +139,10 @@ object TicTacToeEngine : MatchEngine<TicTacToeMatch, TicTacToeState, TicTacToePo
         return if (state.board.all { it != null }) MatchOutcome.DRAW else MatchOutcome.ONGOING
     }
 
-    override fun computerAction(state: TicTacToeState, strength: Pack): TicTacToePosition? =
-        if (sideToMove(state) == null) null else legalActions(state).first()
+    override fun computerAction(state: TicTacToeState, strength: Pack): TicTacToePosition? {
+        if (sideToMove(state) == null) return null
+        return search.chooseAction(state, AiStrength.forPack(strength), TicTacToeAi.seed(state))
+    }
 
     override fun encodeState(state: TicTacToeState): ByteArray = VersionedStateCodec.encode(MAGIC) { output ->
         output.writeLong(state.match.seed)
