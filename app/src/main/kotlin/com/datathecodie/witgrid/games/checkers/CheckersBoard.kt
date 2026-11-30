@@ -33,7 +33,9 @@ fun CheckersBoard(
     val legalMoves = remember(state) { CheckersEngine.legalActions(state) }
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
-    val selectableSquares = remember(legalMoves) { legalMoves.map { it.path.first() }.toSet() }
+    val selectableSquares = remember(legalMoves, state.turn, enabled) {
+        if (enabled && state.turn.isHuman) legalMoves.map { it.path.first() }.toSet() else emptySet()
+    }
     val reachableSquares = remember(legalMoves, selectedPath) {
         if (selectedPath.isEmpty()) emptySet() else legalMoves
             .filter { it.path.size > selectedPath.size && it.path.take(selectedPath.size) == selectedPath }
@@ -47,7 +49,7 @@ fun CheckersBoard(
         modifier = modifier,
         solved = false,
         reduceMotion = options.reduceMotion,
-        hapticsEnabled = options.hapticsEnabled,
+        hapticsEnabled = options.hapticsEnabled && enabled,
         dragPaintEnabled = false,
         drawCell = { cell, bounds ->
             drawCheckersSquare(
@@ -86,22 +88,41 @@ fun CheckersBoard(
 
 @Composable
 private fun describeSquare(state: CheckersPosition, cell: Cell): String {
-    val row = cell.index / BOARD_WIDTH
-    val column = cell.index % BOARD_WIDTH
-    val piece = state.board[cell.index]
-    val pieceLabel = when (piece) {
-        null -> stringResource(R.string.tactics_square_empty)
-        CheckersPiece.HUMAN_MAN -> stringResource(R.string.tactics_white_pawn)
-        CheckersPiece.HUMAN_KING -> stringResource(R.string.tactics_white_king)
-        CheckersPiece.COMPUTER_MAN -> stringResource(R.string.tactics_black_pawn)
-        CheckersPiece.COMPUTER_KING -> stringResource(R.string.tactics_black_king)
-    }
+    val description = checkersSquareDescription(state, cell.index)
+    val pieceLabel = stringResource(description.pieceLabelResourceId)
     return stringResource(
-        R.string.tactics_cell_accessibility_label,
-        row + 1,
-        column + 1,
-        "${'a' + column}${BOARD_WIDTH - row}",
+        R.string.checkers_cell_accessibility_label,
+        description.row,
+        description.column,
+        description.coordinate,
         pieceLabel,
+    )
+}
+
+internal data class CheckersSquareDescription(
+    val row: Int,
+    val column: Int,
+    val coordinate: String,
+    val pieceLabelResourceId: Int,
+)
+
+internal fun checkersPieceLabelResource(piece: CheckersPiece?): Int = when (piece) {
+    null -> R.string.checkers_square_empty
+    CheckersPiece.HUMAN_MAN -> R.string.checkers_human_man
+    CheckersPiece.HUMAN_KING -> R.string.checkers_human_king
+    CheckersPiece.COMPUTER_MAN -> R.string.checkers_computer_man
+    CheckersPiece.COMPUTER_KING -> R.string.checkers_computer_king
+}
+
+internal fun checkersSquareDescription(state: CheckersPosition, square: Int): CheckersSquareDescription {
+    require(square in 0 until BOARD_SIZE) { "Square outside Checkers board" }
+    val row = square / BOARD_WIDTH
+    val column = square % BOARD_WIDTH
+    return CheckersSquareDescription(
+        row = row + 1,
+        column = column + 1,
+        coordinate = "${'a' + column}${BOARD_WIDTH - row}",
+        pieceLabelResourceId = checkersPieceLabelResource(state.board[square]),
     )
 }
 
@@ -151,6 +172,7 @@ private fun DrawScope.drawCheckersSquare(
 }
 
 private const val BOARD_WIDTH = 8
+private const val BOARD_SIZE = BOARD_WIDTH * BOARD_WIDTH
 private const val HUMAN_PLAYER_ID = 0
 private const val DARK_SQUARE_ALPHA = 0.18f
 private const val SELECTED_ALPHA = 0.28f

@@ -1,10 +1,19 @@
 package com.datathecodie.witgrid.games.reversi
 
+import androidx.compose.ui.graphics.toArgb
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.reversi.ReversiAction
+import com.datathecodie.witgrid.engine.reversi.ReversiDisc
 import com.datathecodie.witgrid.engine.reversi.ReversiEngine
+import com.datathecodie.witgrid.engine.reversi.ReversiState
+import com.datathecodie.witgrid.ui.theme.ColorMath
+import com.datathecodie.witgrid.ui.theme.Colourway
+import com.datathecodie.witgrid.ui.theme.witgridColors
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -23,5 +32,67 @@ class ReversiGameModuleTest {
 
         assertTrue(turns < 200)
         assertNotEquals(MatchOutcome.ONGOING, ReversiEngine.outcome(state))
+    }
+
+    @Test
+    fun forcedPassAndSquareContentsProvideTheBoardAccessibilityState() {
+        val board = MutableList(64) { ReversiDisc.EMPTY }
+        board[0] = ReversiDisc.WHITE
+        board[1] = ReversiDisc.BLACK
+        val state = ReversiState(
+            match = ReversiEngine.newMatch(seed = 9L, strength = Pack.MEDIUM),
+            board = board,
+            currentPlayerId = 0,
+        )
+
+        assertTrue(isReversiForcedPass(state))
+        assertTrue(shouldShowReversiPass(state))
+        assertFalse(shouldShowReversiPass(state.copy(currentPlayerId = 1)))
+        assertTrue(isReversiPassHinted(forcedPass = true, suggestedAction = ReversiAction.Pass))
+        assertFalse(isReversiPassHinted(forcedPass = false, suggestedAction = ReversiAction.Pass))
+        assertEquals(ReversiSquareContent.WHITE, reversiSquareContent(ReversiDisc.WHITE, legal = false))
+        assertEquals(ReversiSquareContent.BLACK, reversiSquareContent(ReversiDisc.BLACK, legal = false))
+        assertEquals(ReversiSquareContent.LEGAL_MOVE, reversiSquareContent(ReversiDisc.EMPTY, legal = true))
+        assertEquals(ReversiSquareContent.EMPTY, reversiSquareContent(ReversiDisc.EMPTY, legal = false))
+    }
+
+    @Test
+    fun hintedPassButtonContrastsWithItsFillAndDiffersFromUnhintedStateAcrossAllThemes() {
+        for (colourway in Colourway.entries) {
+            for (darkTheme in listOf(false, true)) {
+                val colors = witgridColors(colourway, darkTheme)
+                val unhinted = reversiPassVisualColors(colors, passHinted = false)
+                val hinted = reversiPassVisualColors(colors, passHinted = true)
+
+                assertNull(unhinted.borderColor)
+                val borderColor = requireNotNull(hinted.borderColor)
+                assertNotEquals(hinted.containerColor, unhinted.containerColor)
+                assertNotEquals(borderColor, hinted.containerColor)
+
+                val borderRgb = borderColor.toArgb() and 0xFFFFFF
+                val hintedFillRgb = hinted.containerColor.toArgb() and 0xFFFFFF
+                val hintedTextRgb = hinted.contentColor.toArgb() and 0xFFFFFF
+                val unhintedFillRgb = unhinted.containerColor.toArgb() and 0xFFFFFF
+                val unhintedTextRgb = unhinted.contentColor.toArgb() and 0xFFFFFF
+                val boardCardRgb = colors.card.toArgb() and 0xFFFFFF
+
+                assertTrue(
+                    ColorMath.contrastRatio(borderRgb, hintedFillRgb) >= 4.5,
+                    "hint border vs fill contrast too low for ${colourway.id} dark=$darkTheme",
+                )
+                assertTrue(
+                    ColorMath.contrastRatio(borderRgb, boardCardRgb) >= 4.5,
+                    "hint border vs board contrast too low for ${colourway.id} dark=$darkTheme",
+                )
+                assertTrue(
+                    ColorMath.contrastRatio(hintedTextRgb, hintedFillRgb) >= 4.5,
+                    "hint text vs fill contrast too low for ${colourway.id} dark=$darkTheme",
+                )
+                assertTrue(
+                    ColorMath.contrastRatio(unhintedTextRgb, unhintedFillRgb) >= 4.5,
+                    "unhinted text vs fill contrast too low for ${colourway.id} dark=$darkTheme",
+                )
+            }
+        }
     }
 }

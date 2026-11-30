@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chainburst_cell_accessibility_label">Row %1$d, column %2$d, %3$s, %4$d orbs</string>
+    <string name="chainburst_owner_empty">empty</string>
+    <string name="chainburst_owner_human">human-owned</string>
+    <string name="chainburst_owner_computer">computer-owned</string>
+</resources>

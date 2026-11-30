@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="checkers_cell_accessibility_label">Row %1$d, column %2$d, square %3$s, %4$s</string>
+    <string name="checkers_square_empty">empty</string>
+    <string name="checkers_human_man">your piece</string>
+    <string name="checkers_human_king">your king</string>
+    <string name="checkers_computer_man">computer piece</string>
+    <string name="checkers_computer_king">computer king</string>
+</resources>
