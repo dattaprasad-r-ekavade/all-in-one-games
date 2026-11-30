@@ -84,4 +84,31 @@ class AlphaBetaTest {
         val bigger = NimMatch.initialState(NimPile(0, Pack.EXPERT, 5))
         assertEquals(1, equal.chooseAction(bigger, AiStrength(2, 100), 0))
     }
+
+    @Test
+    fun easyPrefersAWinInOnePlyToAWinInThreePly() {
+        val distanceEngine = object : MatchEngine<NimPile, NimPosition, Int> by NimMatch {
+            override fun legalActions(state: NimPosition): List<Int> = when (state.remaining) {
+                3 -> listOf(1, 3)
+                2, 1 -> listOf(1)
+                else -> emptyList()
+            }
+
+            override fun applyAction(state: NimPosition, action: Int): NimPosition {
+                require(action in legalActions(state))
+                return if (state.remaining == 3) {
+                    val opponent = NimMatch.players(state.pile).last()
+                    if (action == 1) state.copy(remaining = 0, turn = opponent)
+                    else state.copy(remaining = 2, turn = opponent)
+                } else {
+                    NimMatch.applyAction(state, action)
+                }
+            }
+        }
+        val search = AlphaBeta(distanceEngine, evaluate = { _, _ -> 0 })
+        val initial = NimMatch.initialState(NimPile(42, Pack.EASY, 3))
+        val seed = initial.pile.seed xor (initial.pile.stones - initial.remaining).toLong()
+
+        assertEquals(1, search.chooseAction(initial, AiStrength.forPack(Pack.EASY), seed))
+    }
 }
