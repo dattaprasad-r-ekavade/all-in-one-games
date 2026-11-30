@@ -43,11 +43,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsAction
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsRules
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsState
@@ -134,7 +136,12 @@ fun NutsBoltsBoard(
                                             result.action?.let { action ->
                                                 pendingMove = PendingBoltMove(
                                                     action = action,
-                                                    unitCount = NutsBoltsRules.topRunLength(state.bolts[action.from]),
+                                                    unitCount = NutsBoltsRules.moveUnits(
+                                                        state.bolts,
+                                                        action.from,
+                                                        action.to,
+                                                        NutsBoltsRules.capacityFor(state.puzzle.pack),
+                                                    ),
                                                 )
                                             }
                                         }
@@ -217,14 +224,26 @@ private fun BoltItem(
     }
 }
 
+@Composable
 private fun describeBolt(index: Int, bolt: List<Int>, isSelected: Boolean): String {
     val contents = if (bolt.isEmpty()) {
-        "empty"
+        stringResource(R.string.nutsbolts_bolt_empty_accessibility)
     } else {
-        "colours bottom to top ${bolt.joinToString { NutsBoltsBoardInput.colourLabel(it) }}"
+        val colourDescriptions = mutableListOf<String>()
+        for (colour in bolt) {
+            colourDescriptions += stringResource(R.string.nutsbolts_colour_accessibility, colour)
+        }
+        stringResource(
+            R.string.nutsbolts_bolt_colours_accessibility,
+            colourDescriptions.joinToString(),
+        )
     }
-    val selection = if (isSelected) ", selected" else ""
-    return "Bolt ${index + 1}, $contents$selection"
+    val description = stringResource(R.string.nutsbolts_bolt_accessibility, index + 1, contents)
+    return if (isSelected) {
+        stringResource(R.string.nutsbolts_bolt_selected_accessibility, description)
+    } else {
+        description
+    }
 }
 
 private fun DrawScope.drawBolt(

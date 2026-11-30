@@ -60,9 +60,4 @@ internal object NutsBoltsBoardInput {
             NutsBoltsRules.capacityFor(state.puzzle.pack),
         )
     }
-
-    fun colourLabel(colour: Int): String {
-        require(colour > 0) { "Colour index must be positive, got $colour" }
-        return "colour $colour"
-    }
 }

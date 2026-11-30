@@ -23,7 +23,7 @@ class NutsBoltsBoardInputTest {
     fun tapsPlayHandmadeFixtureToWin() {
         var state = NutsBoltsEngine.initialState(fixture)
         var selectedBolt: Int? = null
-        val moves = listOf(0 to 2, 1 to 0, 1 to 2, 0 to 1)
+        val moves = listOf(0 to 2, 1 to 0)
 
         for ((source, destination) in moves) {
             val selected = NutsBoltsBoardInput.tapBolt(state, selectedBolt, source)
@@ -43,7 +43,7 @@ class NutsBoltsBoardInputTest {
 
         assertTrue(NutsBoltsEngine.isWon(fixture, state))
         assertFalse(NutsBoltsEngine.isLost(fixture, state))
-        assertEquals(4, state.moveCount)
+        assertEquals(2, state.moveCount)
     }
 
     @Test
