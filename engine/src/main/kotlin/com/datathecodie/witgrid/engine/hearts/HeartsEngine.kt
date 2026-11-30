@@ -8,6 +8,7 @@ import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
+import com.datathecodie.witgrid.engine.hearts.HeartsRules.cardOrder
 
 object HeartsEngine : MatchEngine<HeartsMatch, HeartsState, HeartsAction> {
     override val id: String = "hearts"
@@ -132,6 +133,4 @@ object HeartsEngine : MatchEngine<HeartsMatch, HeartsState, HeartsAction> {
             List(HeartsRules.PLAYER_COUNT) { null }, emptyList(), 0, false)
         return if (round % 4 == 3) beginPlay(state.copy(phase = HeartsPhase.PLAYING)) else state
     }
-
-    private val cardOrder = compareBy<Card>({ it.suit.ordinal }, { it.rank })
 }

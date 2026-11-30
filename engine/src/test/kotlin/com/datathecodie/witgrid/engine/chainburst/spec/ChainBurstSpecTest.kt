@@ -206,20 +206,32 @@ class ChainBurstSpecTest {
 
     @Test
     fun crowdedBoardStopsExplodingWhenTheOtherPlayerHasNoCells() {
-        val owners = List(36) { cell -> if (cell == 1) HUMAN else COMPUTER }
-        val orbs = List(36) { cell -> ChainBurstRules.criticalMass(cell) - 1 }
+        val owners = List(36) { cell ->
+            when (cell) {
+                1 -> HUMAN
+                35 -> 0
+                else -> COMPUTER
+            }
+        }
+        val orbs = List(36) { cell -> if (owners[cell] == 0) 0 else ChainBurstRules.criticalMass(cell) - 1 }
         val state = ChainBurstState(
             match = ChainBurstEngine.newMatch(3L, Pack.MEDIUM),
             owners = owners,
             orbs = orbs,
             turnPlayerId = COMPUTER,
-            moveCount = 1,
+            moveCount = orbs.sum(),
         )
 
         val ended = ChainBurstEngine.applyAction(state, Place(0))
 
         assertEquals(MatchOutcome.LOSS, ChainBurstEngine.outcome(ended))
-        assertTrue(ended.orbs.any { it >= 4 })
+        assertNull(ChainBurstEngine.sideToMove(ended))
+        // Corner 0 converts the final human cell and leaves both edge neighbours at their threshold.
+        assertEquals(0, ended.orbs[0])
+        assertEquals(COMPUTER, ended.owners[1])
+        assertEquals(3, ended.orbs[1])
+        assertEquals(3, ended.orbs[6])
+        assertEquals(orbs.sum() + 1, ended.orbs.sum())
         assertEquals(ended, ChainBurstEngine.decodeState(ChainBurstEngine.encodeState(ended)))
     }
 

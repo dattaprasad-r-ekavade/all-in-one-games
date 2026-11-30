@@ -135,8 +135,12 @@ internal fun specPlayRound(start: HeartsState, choose: (HeartsState, Int) -> Hea
         assertTrue(legal.contains(action), "Seat $seat chose an illegal action: $action")
         if (state.phase == HeartsPhase.PLAYING) assertPlayRules(state, seat, legal)
         val next = HeartsEngine.applyAction(state, action)
-        if (state.phase == HeartsPhase.PLAYING && next.phase == HeartsPhase.PLAYING && state.trick.size == 3) {
-            assertEquals(specWinnerOf(state, seat, action), next.turn, "Wrong trick winner")
+        if (state.phase == HeartsPhase.PLAYING && state.trick.size == 3) {
+            if (next.round == state.round) {
+                assertEquals(specWinnerOf(state, seat, action), next.turn, "Wrong trick winner")
+            } else if (next.phase == HeartsPhase.PLAYING) {
+                assertEquals(listOf(HeartsAction.Play(specCard("2C"))), HeartsEngine.legalActions(next))
+            }
         }
         state = next
     }

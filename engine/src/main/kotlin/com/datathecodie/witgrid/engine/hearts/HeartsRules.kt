@@ -9,6 +9,7 @@ object HeartsRules {
     const val PASS_COUNT = 3
     const val POINTS_TO_END = 100
     private val twoOfClubs = Card(2, Suit.CLUBS)
+    internal val cardOrder = compareBy<Card>({ it.suit.ordinal }, { it.rank })
 
     fun strength(card: Card): Int = if (card.rank == 1) 14 else card.rank
 
@@ -28,7 +29,7 @@ object HeartsRules {
         val hand = state.hands[state.turn]
         if (state.phase == HeartsPhase.PASSING) {
             if (state.round % 4 == 3) return listOf(HeartsAction.Pass(emptyList()))
-            return combinations(hand, PASS_COUNT).map(HeartsAction::Pass)
+            return combinations(hand.sortedWith(cardOrder), PASS_COUNT).map(HeartsAction::Pass)
         }
 
         val leadSuit = state.trick.firstOrNull()?.card?.suit
