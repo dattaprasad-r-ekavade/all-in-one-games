@@ -3,6 +3,11 @@ package com.datathecodie.witgrid.bankgen
 import com.datathecodie.witgrid.engine.arrows.ArrowsEngine
 import com.datathecodie.witgrid.engine.arrows.ArrowsGenerator
 import com.datathecodie.witgrid.engine.arrows.ArrowsRules
+import com.datathecodie.witgrid.engine.blockescape.BlockEscapeEngine
+import com.datathecodie.witgrid.engine.blockescape.BlockEscapeGenerator
+import com.datathecodie.witgrid.engine.blockescape.BlockEscapePuzzle
+import com.datathecodie.witgrid.engine.blockescape.BlockEscapeRules
+import com.datathecodie.witgrid.engine.blockescape.BlockEscapeSolver
 import com.datathecodie.witgrid.engine.coloursort.ColourSortEngine
 import com.datathecodie.witgrid.engine.coloursort.ColourSortGenerator
 import com.datathecodie.witgrid.engine.coloursort.ColourSortSolver
@@ -24,7 +29,28 @@ internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
         KlondikeEngine,
         { KlondikeGenerator.configFor(it.pack).difficulty },
     ) { KlondikeSolver.isWinnable(KlondikeDeal.deal(it)) },
+    PlayEngineValidator(
+        BlockEscapeEngine,
+        { BlockEscapeGenerator.configFor(it.pack).difficulty },
+    ) { blockEscapeCanWin(it) },
 )
+
+/**
+ * Proves a win by replaying the solver's shortest path from the fresh deal.
+ * Null is not proof: the search either returns a path or reports that it found none.
+ * An empty path is the already-escaped state, which is not a fresh-deal win.
+ */
+private fun blockEscapeCanWin(puzzle: BlockEscapePuzzle): Boolean {
+    val start = BlockEscapeEngine.initialState(puzzle)
+    val path = BlockEscapeSolver.shortestSolution(start) ?: return false
+    if (path.isEmpty()) return false
+    var state = start
+    for (action in path) {
+        if (!BlockEscapeRules.isLegalMove(state, action)) return false
+        state = BlockEscapeEngine.applyAction(state, action)
+    }
+    return BlockEscapeEngine.isWon(puzzle, state)
+}
 
 /**
  * Production registry of Family B bank validators.
