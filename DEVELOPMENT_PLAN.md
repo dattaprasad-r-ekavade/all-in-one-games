@@ -16,10 +16,10 @@ Updated 01 Dec 2026 from the status column in `docs/TASKS.md`. Rebuild with `pyt
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████▒▒▒▒▒▒▒▒░░░░░░  31 %  (59 of 190 done, 76 in progress)
+All tasks                         ██████▒▒▒▒▒▒▒▒░░░░░░  32 %  (60 of 190 done, 75 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
-Expansion foundations             ███████████████▒▒▒▒░  75 %  (18 of 24 done, 5 in progress)
+Expansion foundations             ████████████████▒▒▒░  79 %  (19 of 24 done, 4 in progress)
 Wave 1 — Solo games               ██▒▒▒▒▒▒▒▒▒▒▒░░░░░░░  10 %  (7 of 69 done, 39 in progress)
 Wave 2 — Against the computer     ███████▒▒▒▒▒▒▒▒▒░░░░  34 %  (24 of 71 done, 32 in progress)
 Wave 3 — Word games               ███████████░░░░░░░░░  53 %  (8 of 15 done)
