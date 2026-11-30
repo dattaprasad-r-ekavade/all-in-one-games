@@ -62,7 +62,7 @@ class YatzyEngineTest {
         assertEquals("yatzy", engine.id)
         assertFalse(engine.isLost(puzzle, start))
         assertFalse(engine.isWon(puzzle, start))
-        assertEquals(null, engine.hintAction(puzzle, start))
+        assertTrue(engine.hintAction(puzzle, start) != null)
         assertEquals(1, start.rollsUsed)
         assertEquals(start, engine.initialState(puzzle))
 
@@ -141,5 +141,37 @@ class YatzyEngineTest {
             assertEquals(first, engine.decodePuzzle(engine.encodePuzzle(first)))
         }
         assertEquals(listOf(150, 190, 220, 250), Pack.entries.map(YatzyCodec::targetFor))
+    }
+
+    @Test
+    fun hintsAreDeterministicAndCanPlayACompleteScorecard() {
+        val hintPuzzle = puzzle.copy(targetScore = 100)
+        var state = engine.initialState(hintPuzzle)
+        var actions = 0
+
+        while (!engine.isWon(hintPuzzle, state) && actions < 60) {
+            val hint = engine.hintAction(hintPuzzle, state)
+            assertTrue(hint != null, "A live scorecard should have a hint")
+            assertEquals(hint, engine.hintAction(hintPuzzle, state))
+            state = engine.applyAction(state, requireNotNull(hint))
+            actions++
+        }
+
+        assertTrue(engine.isWon(hintPuzzle, state), "Following hints should finish the scorecard")
+        assertEquals(YatzyCategory.entries.size, state.turnsPlayed)
+        assertEquals(null, engine.hintAction(hintPuzzle, state))
+    }
+
+    @Test
+    fun generationIsRepeatableAcrossAStreamOfLevelsInEveryPack() {
+        for (pack in Pack.entries) {
+            val firstRandom = SplitMix64(1)
+            val firstLevels = (1..10).map { engine.generate(firstRandom, pack) }
+            val secondRandom = SplitMix64(1)
+            val secondLevels = (1..10).map { engine.generate(secondRandom, pack) }
+
+            assertEquals(firstLevels, secondLevels)
+            assertTrue(firstLevels.all { it.pack == pack && it.targetScore == YatzyCodec.targetFor(pack) })
+        }
     }
 }

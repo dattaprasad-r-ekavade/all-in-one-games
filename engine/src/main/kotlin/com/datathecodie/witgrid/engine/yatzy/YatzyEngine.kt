@@ -66,7 +66,10 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
     override fun isLost(puzzle: YatzyPuzzle, state: YatzyState): Boolean =
         YatzyRules.isComplete(state.scores) && YatzyRules.totalScore(state.scores) < puzzle.targetScore
 
-    override fun hintAction(puzzle: YatzyPuzzle, state: YatzyState): YatzyAction? = null
+    override fun hintAction(puzzle: YatzyPuzzle, state: YatzyState): YatzyAction? {
+        if (isWon(puzzle, state) || isLost(puzzle, state)) return null
+        return YatzyHintSelector.chooseAction(state)
+    }
 
     override fun generate(rng: SplitMix64, pack: Pack): YatzyPuzzle {
         val seed = rng.nextLong()
