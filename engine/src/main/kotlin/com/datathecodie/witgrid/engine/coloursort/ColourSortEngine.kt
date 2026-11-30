@@ -29,10 +29,21 @@ object ColourSortEngine : PlayEngine<ColourSortPuzzle, ColourSortState, ColourSo
     override fun isLost(puzzle: ColourSortPuzzle, state: ColourSortState): Boolean =
         ColourSortRules.isStuckAfterPlay(state.tubes, state.pourCount)
 
-    override fun hintAction(puzzle: ColourSortPuzzle, state: ColourSortState): ColourSortAction? {
+    override fun hintAction(puzzle: ColourSortPuzzle, state: ColourSortState): ColourSortAction? =
+        hintAction(puzzle, state, maxShortestExploredStates = ColourSortSolver.MAX_EXPLORED_STATES)
+
+    internal fun hintAction(
+        puzzle: ColourSortPuzzle,
+        state: ColourSortState,
+        maxShortestExploredStates: Int,
+        maxGreedyExploredStates: Int = ColourSortSolver.MAX_GREEDY_EXPLORED_STATES,
+    ): ColourSortAction? {
         if (isWon(puzzle, state) || isLost(puzzle, state)) return null
-        val solution = ColourSortSolver.solve(state.tubes) ?: return null
-        return solution.firstOrNull()
+        return ColourSortSolver.hintAction(
+            tubes = state.tubes,
+            maxShortestExploredStates = maxShortestExploredStates,
+            maxGreedyExploredStates = maxGreedyExploredStates,
+        )
     }
 
     override fun generate(rng: SplitMix64, pack: Pack): ColourSortPuzzle =

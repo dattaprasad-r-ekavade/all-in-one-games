@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -275,6 +276,164 @@ class ColourSortEngineTest {
     }
 
     @Test
+    fun hintActionPicksFirstMoveOfShortestWin() {
+        val puzzle = easyFixture.copy(
+            initialTubes = listOf(
+                listOf(1, 1, 2),
+                listOf(1, 1),
+                listOf(2, 2),
+                listOf(3, 3, 3, 3),
+            ),
+        )
+        val start = engine.initialState(puzzle)
+        val hint = engine.hintAction(puzzle, start)
+        assertEquals(ColourSortAction(from = 0, to = 2), hint)
+        val next = engine.applyAction(start, hint!!)
+        assertTrue(engine.isWon(puzzle, next))
+    }
+
+    @Test
+    fun solverDistinguishesUnsolvableFromLimitReachedAndHintFallsBackToGreedy() {
+        val unsolvable = listOf(
+            listOf(1, 2, 4, 5),
+            listOf(2, 3, 5, 1),
+            listOf(4, 5, 3),
+            listOf(4, 5, 2, 2),
+        )
+        assertFalse(ColourSortSolver.isWinnable(unsolvable))
+        assertNull(ColourSortSolver.solve(unsolvable))
+        val unsolvableResult = ColourSortSolver.solveShortest(unsolvable)
+        assertTrue(unsolvableResult is ColourSortSolver.SolveResult.Unsolvable)
+        assertNull(ColourSortSolver.hintAction(unsolvable, maxShortestExploredStates = 2))
+
+        val mediumPuzzle = engine.generate(SplitMix64(1), Pack.MEDIUM)
+        val smallLimit = 3
+        val limitedShortest = ColourSortSolver.solveShortest(
+            mediumPuzzle.initialTubes,
+            maxExploredStates = smallLimit,
+        )
+        assertEquals(ColourSortSolver.SolveResult.LimitReached(exploredStates = smallLimit), limitedShortest)
+
+        val limitedGreedy = ColourSortSolver.solveGreedy(
+            mediumPuzzle.initialTubes,
+            maxExploredStates = 2,
+        )
+        assertEquals(ColourSortSolver.SolveResult.LimitReached(exploredStates = 2), limitedGreedy)
+        assertEquals(
+            ColourSortSolver.HintResult.LimitReached(
+                shortestExploredStates = smallLimit,
+                greedyExploredStates = 2,
+            ),
+            ColourSortSolver.hintSearch(
+                mediumPuzzle.initialTubes,
+                maxShortestExploredStates = smallLimit,
+                maxGreedyExploredStates = 2,
+            ),
+        )
+        assertFalse(
+            ColourSortSolver.isWinnable(
+                mediumPuzzle.initialTubes,
+                maxShortestExploredStates = smallLimit,
+                maxGreedyExploredStates = 2,
+            ),
+        )
+
+        assertTrue(
+            ColourSortSolver.isWinnable(
+                mediumPuzzle.initialTubes,
+                maxShortestExploredStates = smallLimit,
+            ),
+        )
+        val hintResult = ColourSortSolver.hintSearch(
+            mediumPuzzle.initialTubes,
+            maxShortestExploredStates = smallLimit,
+        )
+        assertTrue(hintResult is ColourSortSolver.HintResult.Found)
+        val found = hintResult as ColourSortSolver.HintResult.Found
+        assertEquals(smallLimit, found.shortestExploredStates)
+        assertTrue(found.greedyExploredStates > 0)
+
+        var state = engine.initialState(mediumPuzzle)
+        var moves = 0
+        while (!engine.isWon(mediumPuzzle, state) && moves < 100) {
+            val hint = engine.hintAction(mediumPuzzle, state, maxShortestExploredStates = smallLimit)
+            assertNotNull(hint, "hintAction must not return null when shortest search hits limit at move $moves")
+            state = engine.applyAction(state, hint!!)
+            moves++
+        }
+        assertTrue(engine.isWon(mediumPuzzle, state), "Greedy fallback hints must reach a win")
+    }
+
+    @Test
+    fun heuristicIsAdmissibleOnSplitColourBoard() {
+        val splitBoard = listOf(
+            listOf(1),
+            listOf(1),
+            listOf(1),
+            listOf(2, 3),
+            emptyList(),
+        )
+        assertEquals(1, ColourSortSolver.heuristic(splitBoard))
+        val result = ColourSortSolver.solveShortest(splitBoard)
+        assertTrue(result is ColourSortSolver.SolveResult.Solved)
+        val solved = result as ColourSortSolver.SolveResult.Solved
+        assertEquals(1, solved.actions.size)
+        assertEquals(ColourSortAction(from = 3, to = 4), solved.actions.single())
+    }
+
+    @Test
+    fun shortestSolutionMatchesPlainBfsOnSeededRandomBoardsIncludingSplitColours() {
+        val rng = SplitMix64(20261130L)
+        var testedBoards = 0
+        var solvableBoards = 0
+        var splitColourBoards = 0
+
+        for (index in 0 until 120) {
+            val tubeCount = if (index % 3 == 0) 3 else 4
+            val colourCount = if (index % 4 == 0) 2 else 3
+            val tubes = randomSmallBoard(rng, tubeCount, colourCount)
+
+            if (hasSplitColour(tubes)) {
+                splitColourBoards++
+            }
+
+            val bfsLength = bfsShortestWinLength(tubes)
+            val result = ColourSortSolver.solveShortest(tubes)
+
+            if (bfsLength == null) {
+                assertTrue(
+                    result is ColourSortSolver.SolveResult.Unsolvable,
+                    "Board $index ($tubes) should be Unsolvable, was $result",
+                )
+            } else {
+                solvableBoards++
+                assertTrue(
+                    result is ColourSortSolver.SolveResult.Solved,
+                    "Board $index ($tubes) should be Solved, was $result",
+                )
+                val solved = result as ColourSortSolver.SolveResult.Solved
+                assertEquals(
+                    bfsLength,
+                    solved.actions.size,
+                    "Shortest length mismatch on board $index ($tubes)",
+                )
+
+                var replay = tubes
+                for (action in solved.actions) {
+                    assertTrue(ColourSortRules.isPourLegal(replay, action.from, action.to))
+                    replay = ColourSortRules.applyPour(replay, action.from, action.to)
+                }
+                assertTrue(ColourSortRules.isWon(replay))
+            }
+            testedBoards++
+        }
+
+        assertTrue(testedBoards >= 100)
+        assertTrue(solvableBoards >= 30, "Expected at least 30 solvable boards, got $solvableBoards")
+        assertTrue(splitColourBoards >= 30, "Expected at least 30 split-colour boards, got $splitColourBoards")
+    }
+
+    @Test
     fun hintSolvesFirstTenLevelsOfEveryPackWithinThreeHundredMoves() {
         for (pack in Pack.entries) {
             val rng = SplitMix64(1)
@@ -284,30 +443,18 @@ class ColourSortEngineTest {
                 var state = engine.initialState(puzzle)
                 assertFalse(engine.isWon(puzzle, state), "$pack level $index should not start won")
 
-                val initialHint = engine.hintAction(puzzle, state)
-                assertNotNull(initialHint, "hintAction should be non-null at deal for $pack level $index")
+                val initialHint = ColourSortSolver.hintSearch(state.tubes)
+                assertTrue(
+                    initialHint is ColourSortSolver.HintResult.Found,
+                    "hintSearch should succeed at deal for $pack level $index, was $initialHint",
+                )
 
                 var moves = 0
-                val moveHistory = ArrayList<ColourSortAction>()
                 while (!engine.isWon(puzzle, state) && moves < 300) {
                     val hint = engine.hintAction(puzzle, state)
                     assertNotNull(hint, "hintAction returned null at move $moves for $pack level $index")
-                    moveHistory.add(hint!!)
-                    state = engine.applyAction(state, hint)
+                    state = engine.applyAction(state, hint!!)
                     moves++
-                }
-
-                if (moves >= 300) {
-                    println("Failure on $pack level $index. Initial tubes: ${puzzle.initialTubes}")
-                    println("First 15 moves: ${moveHistory.take(15)}")
-                    // Replay first 6 moves and print states
-                    var debugState = engine.initialState(puzzle)
-                    for (m in 0 until minOf(8, moveHistory.size)) {
-                        println("State at move $m: ${debugState.tubes}")
-                        println("Applying: ${moveHistory[m]}")
-                        debugState = engine.applyAction(debugState, moveHistory[m])
-                    }
-                    println("State at move 8: ${debugState.tubes}")
                 }
 
                 assertTrue(
@@ -316,8 +463,6 @@ class ColourSortEngineTest {
                 )
             }
         }
-        println("Largest node count seen across all hint solves: ${ColourSortSolver.maxExploredNodesSeen}")
-        assertTrue(ColourSortSolver.maxExploredNodesSeen < ColourSortSolver.MAX_EXPLORED_STATES)
     }
 
     @Test
@@ -363,6 +508,55 @@ class ColourSortEngineTest {
     }
 
     @Test
+    fun expertLevelsHintExploresWithinStateLimit() {
+        val rng = SplitMix64(1)
+        val puzzles = (1..10).map { engine.generate(rng, Pack.EXPERT) }
+
+        for ((index, puzzle) in puzzles.withIndex()) {
+            val hintResult = ColourSortSolver.hintSearch(puzzle.initialTubes)
+            assertTrue(
+                hintResult is ColourSortSolver.HintResult.Found,
+                "Expert level $index hint should succeed, was $hintResult",
+            )
+            val found = hintResult as ColourSortSolver.HintResult.Found
+            assertTrue(
+                found.shortestExploredStates in 1..ColourSortSolver.MAX_EXPLORED_STATES,
+                "Expert level $index shortest search explored ${found.shortestExploredStates} states",
+            )
+            assertEquals(0, found.greedyExploredStates, "Expert level $index reached the shortest-win search limit")
+            assertTrue(
+                ColourSortRules.isPourLegal(puzzle.initialTubes, found.action.from, found.action.to),
+            )
+        }
+    }
+
+    @Test
+    fun solverAndHintWorkAfterContinueAddsExtraTube() {
+        val deadlockDeal = easyFixture.copy(
+            initialTubes = listOf(
+                listOf(1, 1, 2, 3),
+                listOf(2, 2, 1, 3),
+                listOf(3, 3, 2, 1),
+                emptyList(),
+            ),
+        )
+        val lost = engine.applyAction(engine.initialState(deadlockDeal), ColourSortAction(from = 2, to = 3))
+        assertTrue(engine.isLost(deadlockDeal, lost))
+        assertNull(engine.hintAction(deadlockDeal, lost))
+
+        var state = engine.applyContinue(lost)
+        assertEquals(5, state.tubes.size)
+        var moves = 0
+        while (!engine.isWon(deadlockDeal, state) && moves < 50) {
+            val hint = engine.hintAction(deadlockDeal, state)
+            assertNotNull(hint, "Hint after Continue must solve the board")
+            state = engine.applyAction(state, hint!!)
+            moves++
+        }
+        assertTrue(engine.isWon(deadlockDeal, state))
+    }
+
+    @Test
     fun canonicalKeySeesEveryTubeAfterManyContinues() {
         val base = List(12) { listOf(1, 2, 1, 2) }
         val first = base + listOf(listOf(3))
@@ -372,5 +566,75 @@ class ColourSortEngineTest {
             ColourSortSolver.canonicalKey(first),
             ColourSortSolver.canonicalKey(listOf(listOf(3)) + base),
         )
+    }
+
+    @Test
+    fun solveReturnsEmptyListWhenAlreadyWonAndRejectsInvalidLimits() {
+        val wonTubes = listOf(
+            listOf(1, 1, 1, 1),
+            listOf(2, 2, 2, 2),
+            emptyList(),
+            emptyList(),
+        )
+        assertEquals(emptyList<ColourSortAction>(), ColourSortSolver.solve(wonTubes))
+        assertTrue(ColourSortSolver.isWinnable(wonTubes))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            ColourSortSolver.solveShortest(wonTubes, maxExploredStates = 0)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ColourSortSolver.solveGreedy(wonTubes, maxExploredStates = 0)
+        }
+    }
+
+    private fun randomSmallBoard(
+        rng: SplitMix64,
+        tubeCount: Int,
+        colourCount: Int,
+    ): List<List<Int>> {
+        val capacity = ColourSortRules.TUBE_CAPACITY
+        val tubes = List(tubeCount) { mutableListOf<Int>() }
+        val totalSlots = tubeCount * capacity
+        val maxUnits = maxOf(1, totalSlots - capacity)
+        val unitCount = 1 + rng.nextInt(maxUnits)
+        repeat(unitCount) {
+            val candidates = tubes.indices.filter { tubes[it].size < capacity }
+            val chosenTube = candidates[rng.nextInt(candidates.size)]
+            val colour = 1 + rng.nextInt(colourCount)
+            tubes[chosenTube].add(colour)
+        }
+        return tubes.map { it.toList() }
+    }
+
+    private fun hasSplitColour(tubes: List<List<Int>>): Boolean {
+        val colourTubes = HashMap<Int, Int>()
+        for (tube in tubes) {
+            for (colour in tube.toSet()) {
+                colourTubes[colour] = (colourTubes[colour] ?: 0) + 1
+            }
+        }
+        return colourTubes.values.any { it > 1 }
+    }
+
+    private fun bfsShortestWinLength(tubes: List<List<Int>>): Int? {
+        if (ColourSortRules.isWon(tubes)) return 0
+        val queue = ArrayDeque<Pair<List<List<Int>>, Int>>()
+        val visited = HashSet<List<List<Int>>>()
+        queue.addLast(tubes to 0)
+        visited.add(tubes)
+
+        while (queue.isNotEmpty()) {
+            val (current, dist) = queue.removeFirst()
+            for (action in ColourSortRules.legalPours(current)) {
+                val next = ColourSortRules.applyPour(current, action.from, action.to)
+                if (ColourSortRules.isWon(next)) {
+                    return dist + 1
+                }
+                if (visited.add(next)) {
+                    queue.addLast(next to (dist + 1))
+                }
+            }
+        }
+        return null
     }
 }
