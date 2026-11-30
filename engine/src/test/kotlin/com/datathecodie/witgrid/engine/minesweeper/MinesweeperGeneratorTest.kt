@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -125,6 +126,18 @@ class MinesweeperGeneratorTest {
                 assertTrue(engine.isWon(puzzle, state))
                 assertNull(engine.hintAction(puzzle, state))
             }
+        }
+    }
+
+    @Test
+    fun generatorFailureNamesPackAndAttemptCount() {
+        for (pack in Pack.entries) {
+            val error = assertThrows(IllegalStateException::class.java) {
+                MinesweeperGenerator.generate(SplitMix64(1), pack, maxAttempts = 0)
+            }
+            val message = requireNotNull(error.message)
+            assertTrue(message.contains(pack.name), "Expected pack name in error: $message")
+            assertTrue(message.contains("after 0 attempts"), "Expected attempt count in error: $message")
         }
     }
 
