@@ -5,6 +5,7 @@ import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.Pack
 
+/** Draw game only. A seat that cannot place draws; there is no separate block variant. */
 object DominoesEngine : MatchEngine<DominoesMatch, DominoesState, DominoesAction> {
     override val id: String = "dominoes"
 
@@ -14,7 +15,7 @@ object DominoesEngine : MatchEngine<DominoesMatch, DominoesState, DominoesAction
         val tiles = DominoesRules.shuffledSet(match.seed)
         val hands = listOf(tiles.take(HAND_SIZE), tiles.drop(HAND_SIZE).take(HAND_SIZE))
         val boneyard = tiles.drop(HAND_SIZE * DominoesRules.PLAYER_COUNT)
-        val firstSeat = hands.indices.maxBy { seat -> starterRank(hands[seat]) }
+        val firstSeat = openingSeat(hands)
         return DominoesState(match, hands, emptyList(), boneyard, firstSeat).also(DominoesRules::validate)
     }
 
@@ -116,14 +117,26 @@ object DominoesEngine : MatchEngine<DominoesMatch, DominoesState, DominoesAction
 
     private fun pipTotal(hand: List<DominoTile>): Int = hand.sumOf(DominoTile::pipCount)
 
+    internal fun openingSeat(hands: List<List<DominoTile>>): Int {
+        require(hands.size == DominoesRules.PLAYER_COUNT)
+        return hands.indices.maxBy { seat -> starterRank(hands[seat]) }
+    }
+
+    /**
+     * Any double outranks any mixed tile. The highest mixed pip sum is 11, so a double's
+     * pip sum plus [DOUBLE_LEAD_BONUS] stays above every mixed tile, and a higher double
+     * still outranks a lower one.
+     */
     private fun starterRank(hand: List<DominoTile>): Int {
         val highestDouble = hand.filter { it.low == it.high }.maxOfOrNull(DominoTile::pipCount)
-        return highestDouble ?: (hand.maxOfOrNull(DominoTile::pipCount) ?: -1)
+        val highestTile = hand.maxOfOrNull(DominoTile::pipCount) ?: -1
+        return if (highestDouble != null) highestDouble + DOUBLE_LEAD_BONUS else highestTile
     }
 
     private const val HUMAN_ID = 0
     private const val COMPUTER_ID = 1
     private const val HAND_SIZE = 7
+    private const val DOUBLE_LEAD_BONUS = 12
     private val human = MatchPlayer(HUMAN_ID, isHuman = true)
     private val computer = MatchPlayer(COMPUTER_ID, isHuman = false)
 }

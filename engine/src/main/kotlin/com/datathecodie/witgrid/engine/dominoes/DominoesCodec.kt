@@ -8,7 +8,10 @@ import com.datathecodie.witgrid.engine.core.VersionedStateCodec
 internal object DominoesCodec {
     fun encode(state: DominoesState): ByteArray {
         DominoesRules.validate(state)
-        return VersionedStateCodec.encode(MAGIC) { output ->
+        return writeUnchecked(state)
+    }
+
+    internal fun writeUnchecked(state: DominoesState): ByteArray = VersionedStateCodec.encode(MAGIC) { output ->
             output.writeLong(state.match.seed)
             output.writeUTF(state.match.strength.name)
             output.writeInt(state.hands.size)
@@ -24,7 +27,6 @@ internal object DominoesCodec {
             output.writeInt(state.winnerSeat ?: NO_WINNER)
             output.writeInt(state.actionCount)
         }
-    }
 
     fun decode(bytes: ByteArray): DominoesState = VersionedStateCodec.decode(bytes, MAGIC) { input ->
         val match = DominoesMatch(input.readLong(), Pack.valueOf(input.readUTF()))

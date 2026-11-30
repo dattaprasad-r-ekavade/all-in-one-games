@@ -95,11 +95,64 @@ class DominoesEngineTest {
     }
 
     @Test
+    fun anyDoubleOutranksAnyMixedTileForTheOpeningLead() {
+        assertEquals(
+            1,
+            DominoesEngine.openingSeat(listOf(listOf(DominoTile(5, 6)), listOf(DominoTile(0, 0)))),
+        )
+        assertEquals(
+            0,
+            DominoesEngine.openingSeat(listOf(listOf(DominoTile(6, 6)), listOf(DominoTile(5, 5)))),
+        )
+        assertEquals(
+            1,
+            DominoesEngine.openingSeat(listOf(listOf(DominoTile(1, 2)), listOf(DominoTile(5, 6)))),
+        )
+        assertEquals(
+            0,
+            DominoesEngine.openingSeat(listOf(listOf(DominoTile(6, 6)), listOf(DominoTile(6, 6)))),
+        )
+    }
+
+    @Test
+    fun blockedHandsScoreTheLowerPipCount() {
+        assertEquals(MatchOutcome.WIN, DominoesEngine.outcome(blocked(DominoTile(4, 4), DominoTile(5, 5))))
+        assertEquals(MatchOutcome.LOSS, DominoesEngine.outcome(blocked(DominoTile(6, 6), DominoTile(0, 0))))
+        assertEquals(MatchOutcome.DRAW, DominoesEngine.outcome(blocked(DominoTile(3, 3), DominoTile(0, 6))))
+    }
+
+    @Test
+    fun decodeRejectsAMissingTileAndAnEmptyHandWithoutAWinner() {
+        val state = DominoesEngine.initialState(DominoesEngine.newMatch(9L, Pack.EASY))
+        val missing = state.copy(boneyard = state.boneyard.drop(1))
+        assertThrows(IllegalArgumentException::class.java) { DominoesRules.validate(missing) }
+        assertThrows(IllegalArgumentException::class.java) {
+            DominoesCodec.decode(DominoesCodec.writeUnchecked(missing))
+        }
+        val emptied = state.copy(
+            hands = listOf(emptyList(), state.hands[0] + state.hands[1]),
+            boneyard = state.boneyard,
+        )
+        assertThrows(IllegalArgumentException::class.java) { DominoesRules.validate(emptied) }
+        assertThrows(IllegalArgumentException::class.java) {
+            DominoesCodec.decode(DominoesCodec.writeUnchecked(emptied))
+        }
+    }
+
+    @Test
     fun decoderRejectsTruncatedAndForeignSaves() {
         val encoded = DominoesEngine.encodeState(DominoesEngine.initialState(DominoesEngine.newMatch(9L, Pack.EASY)))
         assertThrows(IllegalArgumentException::class.java) { DominoesEngine.decodeState(encoded.copyOf(5)) }
         assertThrows(IllegalArgumentException::class.java) { DominoesCodec.decode(encoded.copyOf().also { it[0] = 0 }) }
     }
+
+    private fun blocked(human: DominoTile, computer: DominoTile): DominoesState = DominoesState(
+        match = DominoesMatch(1L, Pack.EASY),
+        hands = listOf(listOf(human), listOf(computer)),
+        chain = listOf(DominoPlacement(DominoTile(1, 2), 1, 2)),
+        boneyard = emptyList(),
+        turn = 0,
+    )
 
     private fun stateWithHands(
         human: List<DominoTile>,

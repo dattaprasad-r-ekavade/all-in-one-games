@@ -31,7 +31,7 @@ object CrazyEightsGameModule : MatchGameModule<CrazyEightsMatch, CrazyEightsStat
 
     @Composable
     override fun HintDescription(state: CrazyEightsState, action: CrazyEightsAction): String =
-        stringResource(R.string.hint_play_action_body)
+        crazyEightsHintText(state, action).resolve()
 
     @Composable
     override fun Thumbnail(state: CrazyEightsState, modifier: Modifier) {

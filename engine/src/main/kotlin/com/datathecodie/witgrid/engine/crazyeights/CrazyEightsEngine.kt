@@ -49,12 +49,8 @@ object CrazyEightsEngine : MatchEngine<CrazyEightsMatch, CrazyEightsState, Crazy
     override fun applyAction(state: CrazyEightsState, action: CrazyEightsAction): CrazyEightsState =
         CrazyEightsRules.applyAction(state, action)
 
-    override fun outcome(state: CrazyEightsState): MatchOutcome = when {
-        state.winner == null && !CrazyEightsRules.isFinished(state) -> MatchOutcome.ONGOING
-        state.winner == null -> MatchOutcome.DRAW
-        state.winner == 0 -> MatchOutcome.WIN
-        else -> MatchOutcome.LOSS
-    }
+    override fun outcome(state: CrazyEightsState): MatchOutcome =
+        CrazyEightsRules.outcomeFor(state, HUMAN_SEAT)
 
     /** The search seed comes from this match's seed and move count, so saved states replay choices. */
     override fun computerAction(state: CrazyEightsState, strength: Pack): CrazyEightsAction? =
@@ -67,4 +63,6 @@ object CrazyEightsEngine : MatchEngine<CrazyEightsMatch, CrazyEightsState, Crazy
     override fun encodeState(state: CrazyEightsState): ByteArray = CrazyEightsStateCodec.encode(state)
 
     override fun decodeState(bytes: ByteArray): CrazyEightsState = CrazyEightsStateCodec.decode(bytes)
+
+    private const val HUMAN_SEAT = 0
 }

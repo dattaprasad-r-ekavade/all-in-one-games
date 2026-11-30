@@ -158,7 +158,98 @@ class CrazyEightsEngineTest {
         assertEquals(MatchOutcome.WIN, CrazyEightsEngine.outcome(won))
         assertNull(CrazyEightsEngine.sideToMove(won))
         assertTrue(CrazyEightsEngine.legalActions(won).isEmpty())
+        assertEquals(won, CrazyEightsEngine.decodeState(CrazyEightsEngine.encodeState(won)))
     }
+
+    @Test
+    fun repeatingTollCycleEndsAfterThreeHundredActionsOnTheFewestCards() {
+        val deck = CrazyEightsRules.createDeck()
+        val aceClubs = deck.single { it.suit == Suit.CLUBS && it.rank == 1 }
+        val threeClubs = deck.single { it.suit == Suit.CLUBS && it.rank == 3 }
+        val fourClubs = deck.single { it.suit == Suit.CLUBS && it.rank == 4 }
+        val nineDiamonds = deck.single { it.suit == Suit.DIAMONDS && it.rank == 9 }
+        val diamondsToll = deck.single { it.action == ActionCard.TOLL && it.suit == Suit.DIAMONDS }
+        val heartsToll = deck.single { it.action == ActionCard.TOLL && it.suit == Suit.HEARTS }
+        val spadesPrism = deck.single { it.action == ActionCard.PRISM && it.suit == Suit.SPADES }
+        val named = setOf(aceClubs, threeClubs, fourClubs, nineDiamonds, diamondsToll, heartsToll, spadesPrism)
+        val start = CrazyEightsState(
+            match = CrazyEightsMatch(31L, Pack.EASY),
+            hands = listOf(
+                listOf(aceClubs, diamondsToll),
+                deck.filterNot { it in named },
+                listOf(threeClubs, heartsToll),
+                listOf(fourClubs),
+            ),
+            stock = emptyList(),
+            discard = listOf(spadesPrism, nineDiamonds),
+            activeSuit = Suit.DIAMONDS,
+            currentPlayer = 0,
+        )
+
+        fun nextAction(state: CrazyEightsState): CrazyEightsAction = when (state.moveCount % 6) {
+            0 -> CrazyEightsAction.Play(diamondsToll.id)
+            1 -> CrazyEightsAction.Play(heartsToll.id)
+            2 -> CrazyEightsAction.Draw
+            3 -> CrazyEightsAction.Play(spadesPrism.id, Suit.DIAMONDS)
+            4 -> CrazyEightsAction.Draw
+            else -> CrazyEightsAction.Play(nineDiamonds.id)
+        }
+
+        var state = start
+        repeat(6) { state = CrazyEightsRules.applyAction(state, nextAction(state)) }
+        assertEquals(start.copy(moveCount = 6, shuffleCount = 4), state)
+        assertEquals(MatchOutcome.ONGOING, CrazyEightsEngine.outcome(state))
+
+        repeat(CrazyEightsRules.ACTION_LIMIT - 6) {
+            state = CrazyEightsRules.applyAction(state, nextAction(state))
+        }
+        assertEquals(start.copy(moveCount = CrazyEightsRules.ACTION_LIMIT, shuffleCount = 200), state)
+        assertEquals(MatchOutcome.LOSS, CrazyEightsEngine.outcome(state))
+        assertNull(CrazyEightsEngine.sideToMove(state))
+        assertTrue(CrazyEightsEngine.legalActions(state).isEmpty())
+    }
+
+    @Test
+    fun actionLimitScoresFewestCardsAndSavesTheActionCount() {
+        val opening = CrazyEightsEngine.initialState(CrazyEightsEngine.newMatch(3L, Pack.EASY))
+        val tied = opening.copy(moveCount = CrazyEightsRules.ACTION_LIMIT)
+        assertEquals(MatchOutcome.DRAW, CrazyEightsEngine.outcome(tied))
+        assertNull(CrazyEightsEngine.sideToMove(tied))
+        assertTrue(CrazyEightsEngine.legalActions(tied).isEmpty())
+        val restored = CrazyEightsEngine.decodeState(CrazyEightsEngine.encodeState(tied))
+        assertEquals(CrazyEightsRules.ACTION_LIMIT, restored.moveCount)
+        assertEquals(tied, restored)
+        assertEquals(2, CrazyEightsStateCodec.FORMAT_VERSION)
+
+        assertEquals(MatchOutcome.WIN, CrazyEightsEngine.outcome(withHandSizes(opening, listOf(1, 7, 7, 7))))
+        assertEquals(MatchOutcome.LOSS, CrazyEightsEngine.outcome(withHandSizes(opening, listOf(7, 1, 7, 7))))
+        assertEquals(MatchOutcome.DRAW, CrazyEightsEngine.outcome(withHandSizes(opening, listOf(1, 1, 7, 7))))
+        assertEquals(MatchOutcome.LOSS, CrazyEightsEngine.outcome(withHandSizes(opening, listOf(7, 1, 1, 7))))
+    }
+
+    @Test
+    fun decodeRejectsAWinnerWhoStillHoldsCardsAndAnEmptyHandWithoutAWinner() {
+        val opening = CrazyEightsEngine.initialState(CrazyEightsEngine.newMatch(4L, Pack.EASY))
+        assertThrows(IllegalArgumentException::class.java) {
+            CrazyEightsEngine.decodeState(CrazyEightsEngine.encodeState(opening.copy(winner = 0)))
+        }
+        val emptied = opening.copy(
+            hands = listOf(emptyList(), opening.hands[1], opening.hands[2], opening.hands[3]),
+            stock = opening.stock + opening.hands[0],
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            CrazyEightsEngine.decodeState(CrazyEightsEngine.encodeState(emptied))
+        }
+    }
+}
+
+private fun withHandSizes(opening: CrazyEightsState, sizes: List<Int>): CrazyEightsState {
+    val spare = opening.hands.flatMapIndexed { index, hand -> hand.drop(sizes[index]) }
+    return opening.copy(
+        hands = opening.hands.mapIndexed { index, hand -> hand.take(sizes[index]) },
+        stock = opening.stock + spare,
+        moveCount = CrazyEightsRules.ACTION_LIMIT,
+    )
 }
 
 private fun fixture(

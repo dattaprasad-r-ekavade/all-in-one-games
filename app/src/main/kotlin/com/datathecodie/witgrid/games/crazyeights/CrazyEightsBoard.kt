@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -60,16 +61,17 @@ fun CrazyEightsBoard(
     modifier: Modifier = Modifier,
 ) {
     var pendingWildCard by remember(state.moveCount, state.currentPlayer) { mutableStateOf<Int?>(null) }
-    val legalActions = remember(state) { CrazyEightsRules.legalActions(state).toSet() }
+    val presentation = remember(state, enabled, suggestedAction) {
+        CrazyEightsBoardInput.presentation(state, enabled, suggestedAction)
+    }
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val textMeasurer = rememberTextMeasurer()
-    val humanTurn = enabled && state.currentPlayer == 0 && state.winner == null
+    val humanTurn = presentation.humanTurn
+    val activeSuitMarker = presentation.activeSuitMarker
+    val calledSuit = stringResource(activeSuitMarker.discardSuitResourceId)
     val suggestedPlay = suggestedAction as? CrazyEightsAction.Play
-    val suggestedWildCardId = suggestedPlay?.cardId?.takeIf { cardId ->
-        state.hands[0].any { it.id == cardId && it.isWild }
-    }
-    val pendingCard = state.hands[0].firstOrNull { it.id == (pendingWildCard ?: suggestedWildCardId) }
+    val pendingCard = state.hands[0].firstOrNull { it.id == (pendingWildCard ?: presentation.suggestedWildCardId) }
 
     Column(
         modifier = modifier
@@ -99,12 +101,12 @@ fun CrazyEightsBoard(
         ) {
             PileCard(
                 card = null,
-                label = stringResource(
-                    R.string.klondike_stock_accessibility,
-                    stringResource(R.string.klondike_card_face_down),
-                    state.stock.size,
-                ),
-                enabled = humanTurn && CrazyEightsBoardInput.canDraw(state),
+                label = if (CrazyEightsRules.stockWillPass(state)) {
+                    stringResource(R.string.crazyeights_stock_pass)
+                } else {
+                    stringResource(R.string.crazyeights_stock_draw, state.stock.size)
+                },
+                enabled = humanTurn && presentation.canDraw,
                 selected = suggestedAction == CrazyEightsAction.Draw,
                 testTag = "crazyeights-stock",
                 onTap = {
@@ -115,13 +117,18 @@ fun CrazyEightsBoard(
             )
             PileCard(
                 card = state.discard.lastOrNull(),
-                label = cardDescription(state.discard.lastOrNull()),
+                label = stringResource(
+                    activeSuitMarker.discardTemplate,
+                    presentation.discardCardLabel.resolve(),
+                    calledSuit,
+                ),
                 enabled = false,
                 selected = false,
                 testTag = "crazyeights-discard",
                 onTap = {},
                 textMeasurer = textMeasurer,
             )
+            ActiveSuitMarker(activeSuitMarker)
         }
 
         pendingCard?.let { card ->
@@ -157,10 +164,10 @@ fun CrazyEightsBoard(
         ) {
             for (card in state.hands[0]) {
                 val hinted = suggestedPlay?.cardId == card.id
-                val playable = legalActions.any { it is CrazyEightsAction.Play && it.cardId == card.id }
+                val playable = card.id in presentation.playableCardIds
                 PileCard(
                     card = card,
-                    label = cardDescription(card),
+                    label = crazyEightsCardDescription(card).resolve(),
                     enabled = humanTurn && playable,
                     selected = card.id == pendingWildCard || hinted,
                     testTag = "crazyeights-card-${card.id}",
@@ -179,6 +186,24 @@ fun CrazyEightsBoard(
                     modifier = Modifier.width(62.dp).height(90.dp),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun ActiveSuitMarker(marker: CrazyEightsActiveSuitMarker) {
+    val label = marker.label.resolve()
+    val colors = WitgridTheme.colors
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .testTag("crazyeights-active-suit")
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(36.dp)) {
+            val ink = if (marker.suit.isRed) colors.accent else colors.ink
+            drawSuitGlyph(marker.suit, Offset(size.width / 2f, size.height / 2f), size.minDimension * 0.34f, ink)
         }
     }
 }
@@ -244,7 +269,7 @@ private fun PileCard(
 
 @Composable
 private fun SuitChoice(suit: Suit, selected: Boolean, enabled: Boolean, onTap: () -> Unit) {
-    val label = stringResource(suitLabelResource(suit))
+    val label = stringResource(crazyEightsSuitLabel(suit))
     val colors = WitgridTheme.colors
     Box(
         modifier = Modifier
@@ -270,44 +295,13 @@ private fun SuitChoice(suit: Suit, selected: Boolean, enabled: Boolean, onTap: (
 }
 
 @Composable
-private fun cardDescription(card: CrazyEightsCard?): String {
-    val rank = card?.rank?.let { stringResource(rankLabelResource(it)) }
-        ?: card?.action?.let { stringResource(actionNameResource(it)) }
-        ?: stringResource(R.string.klondike_card_face_down)
-    val suit = card?.suit?.let { stringResource(suitLabelResource(it)) }
-        ?: stringResource(R.string.klondike_card_face_down)
-    return stringResource(R.string.klondike_card_accessibility, rank, suit)
-}
-
-private fun rankLabelResource(rank: Int): Int = when (rank) {
-    1 -> R.string.klondike_rank_ace
-    2 -> R.string.klondike_rank_2
-    3 -> R.string.klondike_rank_3
-    4 -> R.string.klondike_rank_4
-    5 -> R.string.klondike_rank_5
-    6 -> R.string.klondike_rank_6
-    7 -> R.string.klondike_rank_7
-    8 -> R.string.klondike_rank_8
-    9 -> R.string.klondike_rank_9
-    10 -> R.string.klondike_rank_10
-    11 -> R.string.klondike_rank_jack
-    12 -> R.string.klondike_rank_queen
-    13 -> R.string.klondike_rank_king
-    else -> throw IllegalArgumentException("Rank must be 1..13, got $rank")
-}
-
-private fun suitLabelResource(suit: Suit): Int = when (suit) {
-    Suit.CLUBS -> R.string.klondike_suit_clubs
-    Suit.DIAMONDS -> R.string.klondike_suit_diamonds
-    Suit.HEARTS -> R.string.klondike_suit_hearts
-    Suit.SPADES -> R.string.klondike_suit_spades
-}
-
-private fun actionNameResource(action: ActionCard): Int = when (action) {
-    ActionCard.COMET -> R.string.crazyeights_action_comet
-    ActionCard.MIRROR -> R.string.crazyeights_action_mirror
-    ActionCard.TOLL -> R.string.crazyeights_action_toll
-    ActionCard.PRISM -> R.string.crazyeights_action_prism
+internal fun CrazyEightsStringSpec.resolve(): String {
+    if (argumentResourceIds.isEmpty()) return stringResource(template)
+    val arguments = Array<Any>(argumentResourceIds.size) { "" }
+    for (index in argumentResourceIds.indices) {
+        arguments[index] = stringResource(argumentResourceIds[index])
+    }
+    return stringResource(template, *arguments)
 }
 
 private fun actionSymbol(action: ActionCard): String = when (action) {
@@ -362,8 +356,36 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSuitGlyph(
             }
             drawPath(path, color)
         }
-        Suit.HEARTS -> drawCircle(color, radius * 0.62f, Offset(center.x - radius * 0.35f, center.y - radius * 0.15f))
-        Suit.CLUBS -> drawCircle(color, radius * 0.5f, center)
+        Suit.HEARTS -> {
+            val path = Path().apply {
+                val start = heartStart(center, radius)
+                moveTo(start.x, start.y)
+                for (curve in heartCurves(center, radius)) {
+                    cubicTo(
+                        curve.control1.x,
+                        curve.control1.y,
+                        curve.control2.x,
+                        curve.control2.y,
+                        curve.end.x,
+                        curve.end.y,
+                    )
+                }
+                close()
+            }
+            drawPath(path, color)
+        }
+        Suit.CLUBS -> {
+            val lobe = clubLobeRadius(radius)
+            for (lobeCenter in clubLobeCenters(center, radius)) {
+                drawCircle(color, lobe, lobeCenter)
+            }
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(center.x - radius * 0.12f, center.y + radius * 0.35f),
+                size = Size(radius * 0.24f, radius * 0.55f),
+                cornerRadius = CornerRadius(radius * 0.08f),
+            )
+        }
         Suit.SPADES -> {
             val path = Path().apply {
                 moveTo(center.x, center.y - radius)

@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.dominoes.DominoesAction
-import com.datathecodie.witgrid.engine.dominoes.DominoEnd
 import com.datathecodie.witgrid.engine.dominoes.DominoesEngine
 import com.datathecodie.witgrid.engine.dominoes.DominoesMatch
 import com.datathecodie.witgrid.engine.dominoes.DominoesState
@@ -33,15 +32,16 @@ object DominoesGameModule : MatchGameModule<DominoesMatch, DominoesState, Domino
     }
 
     @Composable
-    override fun HintDescription(state: DominoesState, action: DominoesAction): String = when (action) {
-        DominoesAction.Draw -> stringResource(R.string.dominoes_draw)
-        is DominoesAction.Place -> {
-            val side = if (action.end == DominoEnd.LEFT) {
-                stringResource(R.string.futoshiki_side_left)
-            } else {
-                stringResource(R.string.futoshiki_side_right)
-            }
-            "${action.tile.low} ${action.tile.high} - $side"
+    override fun HintDescription(state: DominoesState, action: DominoesAction): String {
+        val hint = describeDominoHint(action)
+        return when (hint) {
+            DominoesHint.Draw -> stringResource(hint.template)
+            is DominoesHint.Place -> stringResource(
+                hint.template,
+                hint.low,
+                hint.high,
+                stringResource(dominoEndLabel(hint.end)),
+            )
         }
     }
 

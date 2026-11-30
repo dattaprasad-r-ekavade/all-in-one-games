@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.engine.crazyeights
 
 import com.datathecodie.witgrid.engine.cards.Deck
 import com.datathecodie.witgrid.engine.cards.Suit
+import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.SplitMix64
 
@@ -11,6 +12,9 @@ object CrazyEightsRules {
     const val STARTING_HAND_SIZE = 7
     const val ACTION_CARDS_PER_SUIT = 4
     const val TOTAL_CARDS = Deck.STANDARD_SIZE + SUIT_COUNT * ACTION_CARDS_PER_SUIT
+
+    /** A match that is still going after this many actions ends on the fewest cards. */
+    const val ACTION_LIMIT = 300
 
     val players: List<MatchPlayer> = (0 until PLAYER_COUNT).map { MatchPlayer(it, it == 0) }
 
@@ -49,18 +53,55 @@ object CrazyEightsRules {
         return card.action != null && card.action == top.action
     }
 
-    fun applyAction(state: CrazyEightsState, action: CrazyEightsAction): CrazyEightsState {
+    /**
+     * [recycleRng] shuffles a rebuilt discard during search. Live play leaves it null and keeps
+     * the match-seeded recycle, so a saved game draws the same cards again.
+     */
+    fun applyAction(
+        state: CrazyEightsState,
+        action: CrazyEightsAction,
+        recycleRng: SplitMix64? = null,
+    ): CrazyEightsState {
         require(action in legalActions(state)) { "Action is not legal in this position" }
         return when (action) {
-            is CrazyEightsAction.Play -> play(state, action)
-            CrazyEightsAction.Draw -> drawOrPass(state)
+            is CrazyEightsAction.Play -> play(state, action, recycleRng)
+            CrazyEightsAction.Draw -> drawOrPass(state, recycleRng)
         }
     }
 
     fun isFinished(state: CrazyEightsState): Boolean =
-        state.winner != null || state.consecutivePasses >= PLAYER_COUNT
+        state.winner != null ||
+            state.consecutivePasses >= PLAYER_COUNT ||
+            state.moveCount >= ACTION_LIMIT
 
-    private fun play(state: CrazyEightsState, action: CrazyEightsAction.Play): CrazyEightsState {
+    /** [seat] is the player whose win, loss, or draw this result describes. */
+    fun outcomeFor(state: CrazyEightsState, seat: Int): MatchOutcome {
+        if (!isFinished(state)) return MatchOutcome.ONGOING
+        if (state.winner != null) {
+            return if (state.winner == seat) MatchOutcome.WIN else MatchOutcome.LOSS
+        }
+        if (state.moveCount >= ACTION_LIMIT) return fewestCardsOutcome(state, seat)
+        return MatchOutcome.DRAW
+    }
+
+    fun stockWillPass(state: CrazyEightsState): Boolean =
+        state.stock.isEmpty() && state.discard.size <= 1
+
+    private fun fewestCardsOutcome(state: CrazyEightsState, seat: Int): MatchOutcome {
+        val fewest = state.hands.minOf { it.size }
+        val leaders = state.hands.indices.filter { state.hands[it].size == fewest }
+        return when {
+            leaders.size == 1 && leaders[0] == seat -> MatchOutcome.WIN
+            seat in leaders -> MatchOutcome.DRAW
+            else -> MatchOutcome.LOSS
+        }
+    }
+
+    private fun play(
+        state: CrazyEightsState,
+        action: CrazyEightsAction.Play,
+        recycleRng: SplitMix64?,
+    ): CrazyEightsState {
         val player = state.currentPlayer
         val card = state.hands[player].single { it.id == action.cardId }
         var hands = state.hands.mapIndexed { index, hand ->
@@ -79,7 +120,7 @@ object CrazyEightsRules {
             ActionCard.MIRROR -> direction = -direction
             ActionCard.TOLL -> {
                 val target = nextSeat(player, direction)
-                val drawn = drawCards(state, hands, stock, shuffleCount, target, 2)
+                val drawn = drawCards(state, hands, stock, shuffleCount, target, 2, recycleRng)
                 hands = drawn.hands
                 stock = drawn.stock
                 shuffleCount = drawn.shuffleCount
@@ -107,9 +148,9 @@ object CrazyEightsRules {
         )
     }
 
-    private fun drawOrPass(state: CrazyEightsState): CrazyEightsState {
+    private fun drawOrPass(state: CrazyEightsState, recycleRng: SplitMix64?): CrazyEightsState {
         val player = state.currentPlayer
-        val drawn = drawCards(state, state.hands, state.stock, state.shuffleCount, player, 1)
+        val drawn = drawCards(state, state.hands, state.stock, state.shuffleCount, player, 1, recycleRng)
         return state.copy(
             hands = drawn.hands,
             stock = drawn.stock,
@@ -128,6 +169,7 @@ object CrazyEightsRules {
         originalShuffleCount: Int,
         player: Int,
         count: Int,
+        recycleRng: SplitMix64?,
     ): DrawResult {
         var hands = originalHands
         var stock = originalStock
@@ -137,7 +179,7 @@ object CrazyEightsRules {
         repeat(count) {
             if (stock.isEmpty() && discard.size > 1) {
                 val recyclable = discard.dropLast(1)
-                val rng = SplitMix64(state.match.seed xor (shuffleCount.toLong() + RECYCLE_SEED_OFFSET))
+                val rng = recycleRng ?: SplitMix64(state.match.seed xor (shuffleCount.toLong() + RECYCLE_SEED_OFFSET))
                 stock = shuffle(recyclable, rng)
                 discard = listOf(discard.last())
                 shuffleCount++

@@ -18,14 +18,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
-import com.datathecodie.witgrid.engine.dominoes.DominoEnd
 import com.datathecodie.witgrid.engine.dominoes.DominoesAction
-import com.datathecodie.witgrid.engine.dominoes.DominoesEngine
 import com.datathecodie.witgrid.engine.dominoes.DominoesState
 import com.datathecodie.witgrid.engine.dominoes.DominoTile
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
@@ -44,17 +43,38 @@ fun DominoesBoard(
         mutableStateOf<DominoTile?>(null)
     }
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
-    val actions = DominoesEngine.legalActions(state)
-    val placeActions = actions.filterIsInstance<DominoesAction.Place>()
-    val canDraw = DominoesAction.Draw in actions
-    val isHumanTurn = state.turn == HUMAN_SEAT && enabled
+    val placeActions = DominoesBoardInput.placements(state)
+    val canDraw = DominoesBoardInput.canDraw(state)
+    val isHumanTurn = DominoesBoardInput.humanCanAct(state, enabled)
     val hintedPlace = suggestedAction as? DominoesAction.Place
-    val drawDescription = stringResource(R.string.dominoes_draw)
+    val drawDescription = stringResource(R.string.dominoes_hint_draw)
+    val opponentLabel = stringResource(
+        R.string.dominoes_opponent_tiles,
+        DominoesBoardInput.opponentTileCount(state),
+    )
+    val boneyardLabel = stringResource(
+        R.string.dominoes_boneyard_tiles,
+        DominoesBoardInput.boneyardCount(state),
+    )
 
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.screenMargin),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                opponentLabel,
+                modifier = Modifier
+                    .testTag("dominoes-opponent-count")
+                    .semantics { contentDescription = opponentLabel },
+            )
+            Text(
+                boneyardLabel,
+                modifier = Modifier
+                    .testTag("dominoes-boneyard-count")
+                    .semantics { contentDescription = boneyardLabel },
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -63,7 +83,11 @@ fun DominoesBoard(
             state.chain.forEach { placement ->
                 DominoesTileFace(
                     tile = placement.tile,
-                    description = "${placement.leftPip} ${placement.rightPip}",
+                    description = stringResource(
+                        R.string.dominoes_tile_accessibility,
+                        placement.leftPip,
+                        placement.rightPip,
+                    ),
                     firstPip = placement.leftPip,
                     secondPip = placement.rightPip,
                 )
@@ -83,7 +107,7 @@ fun DominoesBoard(
                 DominoesTileFace(
                     tile = tile,
                     selected = selectedTile == tile || highlighted,
-                    description = "${tile.low} ${tile.high}",
+                    description = stringResource(R.string.dominoes_tile_accessibility, tile.low, tile.high),
                     onClick = if (isHumanTurn && tileActions.isNotEmpty()) {
                         {
                             selectedTile = if (selectedTile == tile) null else tile
@@ -99,11 +123,7 @@ fun DominoesBoard(
             val choices = placeActions.filter { it.tile == selectedTile }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 choices.distinctBy(DominoesAction.Place::end).forEach { action ->
-                    val side = if (action.end == DominoEnd.LEFT) {
-                        stringResource(R.string.futoshiki_side_left)
-                    } else {
-                        stringResource(R.string.futoshiki_side_right)
-                    }
+                    val side = stringResource(dominoEndLabel(action.end))
                     Button(
                         enabled = isHumanTurn,
                         onClick = {
@@ -112,7 +132,14 @@ fun DominoesBoard(
                             selectedTile = null
                         },
                     ) {
-                        Text("${action.tile.low} ${action.tile.high} - $side")
+                        Text(
+                            stringResource(
+                                R.string.dominoes_place_tile,
+                                action.tile.low,
+                                action.tile.high,
+                                side,
+                            ),
+                        )
                     }
                 }
             }
@@ -127,7 +154,7 @@ fun DominoesBoard(
                 },
                 modifier = Modifier.semantics { contentDescription = drawDescription },
             ) {
-                Text(stringResource(R.string.dominoes_draw))
+                Text(drawDescription)
             }
         }
     }
