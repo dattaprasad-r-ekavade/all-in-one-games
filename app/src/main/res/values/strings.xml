@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="hearts_opponent_label">Opponent %1$d</string>
+    <string name="hearts_score_you">You</string>
+    <string name="hearts_score_player">P%1$d</string>
+    <string name="hearts_pile_accessibility">%1$s, %2$d cards</string>
+    <string name="hearts_score_accessibility">%1$s score %2$d</string>
+    <string name="hearts_card_accessibility">%1$s of %2$s</string>
     <string name="app_name">Witgrid</string>
     <string name="board_coming_soon">Board coming soon.</string>
     <string name="board_cell_accessibility_label">Row %1$d, column %2$d</string>
