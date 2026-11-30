@@ -6,6 +6,10 @@ import com.datathecodie.witgrid.engine.arrows.ArrowsRules
 import com.datathecodie.witgrid.engine.coloursort.ColourSortEngine
 import com.datathecodie.witgrid.engine.coloursort.ColourSortGenerator
 import com.datathecodie.witgrid.engine.coloursort.ColourSortSolver
+import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.freecell.FreeCellDeal
+import com.datathecodie.witgrid.engine.freecell.FreeCellEngine
+import com.datathecodie.witgrid.engine.freecell.FreeCellSolver
 import com.datathecodie.witgrid.engine.klondike.KlondikeDeal
 import com.datathecodie.witgrid.engine.klondike.KlondikeEngine
 import com.datathecodie.witgrid.engine.klondike.KlondikeGenerator
@@ -24,6 +28,17 @@ internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
         KlondikeEngine,
         { KlondikeGenerator.configFor(it.pack).difficulty },
     ) { KlondikeSolver.isWinnable(KlondikeDeal.deal(it)) },
+    PlayEngineValidator(
+        FreeCellEngine,
+        { puzzle ->
+            when (puzzle.pack) {
+                Pack.EASY -> "d1"
+                Pack.MEDIUM -> "d2"
+                Pack.HARD -> "d3"
+                Pack.EXPERT -> "d4"
+            }
+        },
+    ) { puzzle -> FreeCellSolver.solve(FreeCellDeal.deal(puzzle)) != null },
 )
 
 /**
