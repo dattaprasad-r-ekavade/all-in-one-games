@@ -132,6 +132,27 @@ private fun DrawScope.drawMemorySymbol(
             drawCircle(color, innerRadius, center)
         }
     }
+
+    // The pip count identifies symbols that reuse the same shape and palette color.
+    val pipCount = symbol + 1
+    val columns = 6
+    val rows = 3
+    val pipRadius = size.minDimension * 0.018f
+    val horizontalGap = size.width * 0.065f
+    val verticalGap = size.height * 0.045f
+    val firstPipX = center.x - horizontalGap * (columns - 1) / 2f
+    val firstPipY = size.height * 0.83f - verticalGap * (rows - 1) / 2f
+    repeat(rows * columns) { index ->
+        val pipCenter = Offset(
+            x = firstPipX + (index % columns) * horizontalGap,
+            y = firstPipY + (index / columns) * verticalGap,
+        )
+        drawCircle(
+            color = Color.Black.copy(alpha = if (index < pipCount) 0.9f else 0.16f),
+            radius = pipRadius,
+            center = pipCenter,
+        )
+    }
 }
 
 private fun polygon(

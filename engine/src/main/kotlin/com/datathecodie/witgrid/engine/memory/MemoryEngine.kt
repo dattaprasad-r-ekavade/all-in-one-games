@@ -33,8 +33,7 @@ object MemoryEngine : PlayEngine<MemoryPuzzle, MemoryState, Flip> {
 
     override fun applyContinue(state: MemoryState): MemoryState {
         require(isLost(state.puzzle, state)) { "Continue only applies after failure" }
-        val currentLimit = state.puzzle.flipLimit ?: 0
-        return state.copy(puzzle = state.puzzle.copy(flipLimit = currentLimit + CONTINUE_EXTRA_FLIPS))
+        return state.copy(extraFlips = state.extraFlips + CONTINUE_EXTRA_FLIPS)
     }
 
     const val CONTINUE_EXTRA_FLIPS: Int = 5

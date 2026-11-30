@@ -99,15 +99,15 @@ class MemoryPairsSpecTest {
             engine.applyAction(oneUp, Flip(cell = 0))
         }
 
-        // While a mismatch is showing, both visible cards are face up and cannot be flipped.
+        // While a mismatch is showing, the next flip closes both cards before opening its choice.
         val other = nonMateOf(puzzle, 0)
         val mismatch = flipCells(start, listOf(0, other))
-        assertThrows(IllegalArgumentException::class.java) {
-            engine.applyAction(mismatch, Flip(cell = 0))
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            engine.applyAction(mismatch, Flip(cell = other))
-        }
+        val firstAgain = engine.applyAction(mismatch, Flip(cell = 0))
+        assertFalse(firstAgain.faceUp[other])
+        assertTrue(firstAgain.faceUp[0])
+        val otherAgain = engine.applyAction(mismatch, Flip(cell = other))
+        assertFalse(otherAgain.faceUp[0])
+        assertTrue(otherAgain.faceUp[other])
 
         // A matched pair stays face up for good.
         val mate = mateOf(puzzle, 0)
@@ -179,15 +179,26 @@ class MemoryPairsSpecTest {
 
     @Test
     fun continueAddsFiveFlipsAndKeepsProgress() {
-        val limited = puzzle.copy(flipLimit = 2)
-        val lost = flipCells(engine.initialState(limited), listOf(0, mateOf(limited, 0)))
+        val limited = puzzle.copy(flipLimit = 15)
+        val pairs = pairsOf(limited)
+        val sevenPairsFound = flipCells(engine.initialState(limited), pairs.dropLast(1).flatten())
+        val lost = engine.applyAction(sevenPairsFound, Flip(pairs.last().first()))
         assertTrue(engine.isLost(limited, lost))
 
         val continued = engine.applyContinue(lost)
-        assertEquals(7, continued.puzzle.flipLimit)
-        assertFalse(engine.isLost(continued.puzzle, continued))
-        assertEquals(2, continued.flipCount)
-        assertTrue(continued.matched[0])
+        assertEquals(5, continued.extraFlips)
+        assertEquals(limited, continued.puzzle)
+        assertFalse(engine.isLost(limited, continued))
+        assertEquals(15, continued.flipCount)
+        assertEquals(14, continued.matched.count { it })
+        val hint = engine.hintAction(limited, continued)
+        assertEquals(Flip(pairs.last().last()), hint)
+        val won = engine.applyAction(continued, requireNotNull(hint))
+        assertTrue(engine.isWon(limited, won))
+        assertFalse(engine.isLost(limited, won))
+
+        val restored = engine.decodeState(engine.encodeState(continued))
+        assertEquals(continued, restored)
     }
 
     @Test

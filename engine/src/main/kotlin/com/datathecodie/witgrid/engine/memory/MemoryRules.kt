@@ -56,13 +56,14 @@ object MemoryRules {
             faceUp = nextFaceUp.toList(),
             matched = nextMatched.toList(),
             flipCount = state.flipCount + 1,
+            extraFlips = state.extraFlips,
         )
     }
 
     fun isWon(state: MemoryState): Boolean = state.matched.all { it }
 
     fun isLost(state: MemoryState): Boolean =
-        state.puzzle.flipLimit?.let { state.flipCount >= it && !isWon(state) } ?: false
+        state.puzzle.flipLimit?.let { state.flipCount >= it + state.extraFlips && !isWon(state) } ?: false
 
     fun validateState(state: MemoryState) {
         val cellCount = state.puzzle.cellCount
@@ -70,6 +71,7 @@ object MemoryRules {
             "State card lists do not match the board"
         }
         require(state.flipCount >= 0) { "Flip count must not be negative" }
+        require(state.extraFlips >= 0) { "Extra flips must not be negative" }
         require(state.matched.indices.all { !state.matched[it] || state.faceUp[it] }) {
             "Matched cards must remain face up"
         }

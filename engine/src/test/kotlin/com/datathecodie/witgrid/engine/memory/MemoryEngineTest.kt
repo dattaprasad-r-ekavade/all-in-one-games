@@ -174,7 +174,7 @@ class MemoryEngineTest {
         val hint = requireNotNull(engine.hintAction(puzzle, state))
         assertEquals(8, hint.cell)
         state = engine.applyAction(state, hint)
-        assertEquals(Flip(2), engine.hintAction(puzzle, state))
+        assertEquals(Flip(0), engine.hintAction(puzzle, state))
 
         val won = MemoryRules.symbolsFor(puzzle)
             .withIndex()
@@ -188,14 +188,29 @@ class MemoryEngineTest {
 
     @Test
     fun continueAddsFiveFlipsAfterFailure() {
-        val limited = puzzle.copy(flipLimit = 2)
-        val failed = engine.applyAction(
-            engine.applyAction(engine.initialState(limited), Flip(0)),
-            Flip(1),
-        )
+        val limited = puzzle.copy(flipLimit = 15)
+        val pairs = MemoryRules.symbolsFor(limited)
+            .withIndex()
+            .groupBy({ it.value }, { it.index })
+            .values
+            .toList()
+        val sevenPairsFound = pairs.dropLast(1).flatten().fold(engine.initialState(limited)) { state, cell ->
+            engine.applyAction(state, Flip(cell))
+        }
+        val failed = engine.applyAction(sevenPairsFound, Flip(pairs.last().first()))
+        assertTrue(engine.isLost(limited, failed))
+
         val continued = engine.applyContinue(failed)
-        assertEquals(7, continued.puzzle.flipLimit)
-        assertFalse(engine.isLost(continued.puzzle, continued))
-        assertEquals(2, continued.flipCount)
+        assertEquals(5, continued.extraFlips)
+        assertEquals(limited, continued.puzzle)
+        assertFalse(engine.isLost(limited, continued))
+        assertEquals(15, continued.flipCount)
+        assertEquals(Flip(pairs.last().last()), engine.hintAction(limited, continued))
+        val won = engine.applyAction(continued, requireNotNull(engine.hintAction(limited, continued)))
+        assertTrue(engine.isWon(limited, won))
+        assertFalse(engine.isLost(limited, won))
+
+        val restored = engine.decodeState(engine.encodeState(continued))
+        assertEquals(continued, restored)
     }
 }

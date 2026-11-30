@@ -6,4 +6,5 @@ data class MemoryState(
     val faceUp: List<Boolean>,
     val matched: List<Boolean>,
     val flipCount: Int,
+    val extraFlips: Int = 0,
 )
