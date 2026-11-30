@@ -48,6 +48,7 @@ boob
 boobie
 boobies
 boobs
+booby
 bugger
 buggered
 buggering
@@ -65,9 +66,12 @@ buttplugs
 clit
 clits
 cock
+cockeyed
 cocks
 cocksucker
 cocksuckers
+cocksure
+cocky
 crap
 crapped
 crapper
@@ -77,6 +81,8 @@ crappiest
 crapping
 crappy
 craps
+crapshooter
+cum
 cunt
 cunts
 damn
@@ -89,6 +95,7 @@ dick
 dickhead
 dickheads
 dicks
+dicky
 dildo
 dildoes
 dildos
@@ -123,6 +130,7 @@ goddamns
 handjob
 handjobs
 hardon
+jackass
 jackoff
 jackoffs
 jackshit
@@ -152,10 +160,13 @@ pissoir
 pissoirs
 pisspot
 pisspots
+poppycock
 prick
 pricks
+puss
 pussies
 pussy
+pussycat
 pussyfoot
 pussyfooted
 pussyfoots
@@ -181,6 +192,7 @@ shitty
 skank
 skanks
 skanky
+skinflick
 slut
 sluts
 sluttier
@@ -193,6 +205,7 @@ slutty
 smegma
 sodomy
 sonofabitch
+sourpuss
 spunked
 spunking
 tit
@@ -244,6 +257,9 @@ chinks
 chinky
 coon
 coons
+cretin
+cretinism
+cretinous
 cripple
 crippled
 cripples
@@ -268,6 +284,7 @@ faggotry
 faggots
 faggoty
 faggy
+fagot
 fags
 froggie
 froggies
@@ -288,17 +305,21 @@ gypsies
 gypsy
 halfbreed
 halfbreeds
+halfwit
+harelipped
 heeb
 heebs
 hermaphrodite
 hermaphrodites
 hillbillies
 hillbilly
+homo
 honkie
 honkies
 honky
 hunkies
 hunky
+imbecile
 injun
 injuns
 jap
@@ -321,6 +342,7 @@ mick
 micks
 mong
 mongol
+mongolism
 mongoloid
 mongoloids
 mongs
@@ -338,6 +360,8 @@ negroes
 negroid
 negroids
 nigga
+niggard
+niggardly
 niggas
 nigger
 niggers
@@ -366,6 +390,9 @@ pooftah
 pooftahs
 poofter
 poofters
+queer
+queerly
+queerness
 raghead
 ragheads
 redneck
@@ -386,6 +413,7 @@ shikse
 shikses
 sissies
 sissy
+snigger
 spastic
 spastics
 spaz

@@ -17,10 +17,17 @@ Extracted WORD.LST SHA-256: f1e9b50e535a31d0d8451f7b373bb7966637d225e256a7c48598
 
 Import with the bankgen words command, passing the extracted 2of12.txt
 and WORD.LST paths in that order. The default destination is
-app/src/main/assets/words/english.txt.gz. The two source pools stay
-independent. The importer keeps lowercase ASCII words of length 3–12,
-applies the exact-match block list to both pools, and checks the
-hand-curated themes against the filtered playable pool.
+app/src/main/assets/words/english.txt.gz. The importer keeps lowercase
+ASCII words of length 3–12. The exact-match block list and unambiguous
+prefix stems are stripped from both pools. Sexual, drug, self-harm and
+violence spellings are stripped from the playable pool only; they may
+remain in validity, which is never shown as an answer. Every remaining
+playable word is copied into validity so an "is this a word?" check
+accepts Secret Word answers. Themes are checked against the filtered
+playable pool.
+
+Load the gzip off the main thread. The expanded lists are on the order
+of 10^5 strings.
 
 The gzip contains ASCII text with LF line endings. The [playable] and
 [validity] sections are ordered by length and then spelling. The

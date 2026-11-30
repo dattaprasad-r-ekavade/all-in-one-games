@@ -5,13 +5,17 @@ import java.io.OutputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
-/** Offline English word pools. Words use lowercase ASCII and have lengths from 3 through 12. */
+/**
+ * Offline English word pools. Words use lowercase ASCII and have lengths from 3 through 12.
+ *
+ * [read] is blocking I/O and expands to on the order of 10^5 strings. Call it off the main thread.
+ */
 class WordLists private constructor(
     val playableByLength: Map<Int, List<String>>,
     val validityByLength: Map<Int, List<String>>,
     val themes: Map<String, List<String>>,
 ) {
-    /** Checks the ENABLE2K pool using the exact lowercase spelling. */
+    /** Checks the validity pool, which includes every playable word, using the exact lowercase spelling. */
     fun isValid(word: String): Boolean =
         validityByLength[word.length].orEmpty().binarySearch(word) >= 0
 
@@ -44,7 +48,8 @@ class WordLists private constructor(
             themes: Map<String, List<String>>,
         ): WordLists {
             val playableByLength = lengthBands(playable)
-            val validityByLength = lengthBands(validity)
+            val playableWords = playableByLength.values.flatten()
+            val validityByLength = lengthBands(playableWords.asSequence() + validity.asSequence())
             val sortedThemes = themes.toSortedMap().mapValues { (theme, words) ->
                 require(themeId.matches(theme) && words.isNotEmpty()) { "Invalid word theme '$theme'" }
                 require(words.all { playableByLength[it.length].orEmpty().binarySearch(it) >= 0 }) {
@@ -55,7 +60,7 @@ class WordLists private constructor(
             return WordLists(playableByLength, validityByLength, sortedThemes)
         }
 
-        /** Reads the word asset and closes [input]. */
+        /** Reads the word asset and closes [input]. Blocking; do not call on the main thread. */
         fun read(input: InputStream): WordLists {
             val sections = linkedMapOf<String, MutableList<String>>()
             var words: MutableList<String>? = null
@@ -81,12 +86,14 @@ class WordLists private constructor(
             return create(playable, validity, themes)
         }
 
-        private fun lengthBands(words: Iterable<String>): Map<Int, List<String>> {
+        private fun lengthBands(words: Sequence<String>): Map<Int, List<String>> {
             val groups = words.groupBy { word ->
                 require(word.length in lengths && word.all { it in 'a'..'z' }) { "Invalid word '$word'" }
                 word.length
             }
             return lengths.associateWith { length -> groups[length].orEmpty().distinct().sorted() }
         }
+
+        private fun lengthBands(words: Iterable<String>): Map<Int, List<String>> = lengthBands(words.asSequence())
     }
 }

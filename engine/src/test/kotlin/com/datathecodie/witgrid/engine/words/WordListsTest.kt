@@ -25,7 +25,7 @@ class WordListsTest {
         assertEquals(listOf("hippopotamus"), lists.playableByLength[12])
         assertEquals(listOf("ant", "cat", "wolf"), lists.themes["animals"])
         assertTrue(lists.isValid("aalii"))
-        assertFalse(lists.isValid("cat"))
+        assertTrue(lists.isValid("cat"))
         assertFalse(lists.isValid("WOLF"))
         assertFalse(lists.isValid("aa"))
     }

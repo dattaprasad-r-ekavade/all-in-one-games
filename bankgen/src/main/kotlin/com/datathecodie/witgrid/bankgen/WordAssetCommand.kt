@@ -14,14 +14,14 @@ internal object WordAssetCommand {
         require(arguments.size in 2..3) { "Use: words <2of12.txt> <WORD.LST> [<output-file>]" }
         val destination = (arguments.getOrNull(2)?.let(Path::of)
             ?: defaultBankDirectory().resolveSibling("words").resolve("english.txt.gz")).toAbsolutePath()
-        val blocked = readCuration("block-list.txt").toSet()
-        val themes = readCuration("themes.txt").map { line ->
+        val curation = WordCuration.load()
+        val themes = WordCuration.readCuration("themes.txt").map { line ->
             val (theme, words) = line.split('=', limit = 2)
             theme to words.split(' ')
         }
         require(themes.map { it.first }.distinct().size == themes.size) { "Duplicate word theme" }
-        val playable = readSource(Path.of(arguments[0]), blocked)
-        val validity = readSource(Path.of(arguments[1]), blocked)
+        val playable = WordCuration.readSource(Path.of(arguments[0]), curation::allowInPlayable)
+        val validity = WordCuration.readSource(Path.of(arguments[1]), curation::allowInValidity)
         val lists = WordLists.create(playable, validity, themes.toMap())
         val compressed = ByteArrayOutputStream()
         lists.write(compressed)
@@ -39,21 +39,4 @@ internal object WordAssetCommand {
         output.append("Wrote ").append(destination.toString()).append('\n')
         return 0
     }
-
-    private fun readSource(path: Path, blocked: Set<String>): List<String> =
-        Files.newBufferedReader(path, Charsets.ISO_8859_1).useLines { lines ->
-            lines.map(String::trim)
-                // Preserve case until after filtering, so proper names cannot become playable.
-                .filter { word ->
-                    word.length in WordLists.lengths && word.all { it in 'a'..'z' } && word !in blocked
-                }
-                .toList()
-                .also { require(it.isNotEmpty()) { "No usable words in $path" } }
-        }
-
-    private fun readCuration(name: String): List<String> =
-        requireNotNull(javaClass.getResourceAsStream("words/$name")) { "Missing word curation file '$name'" }
-            .bufferedReader(Charsets.US_ASCII).useLines { lines ->
-                lines.map(String::trim).filter { it.isNotEmpty() && !it.startsWith('#') }.toList()
-            }
 }
