@@ -2,9 +2,10 @@ package com.datathecodie.witgrid.engine.wordsearch.spec
 
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
-import com.datathecodie.witgrid.engine.wordsearch.WordSearchEngine
 import com.datathecodie.witgrid.engine.wordsearch.spec.WordSearchSpecFixtures.allDirectionPuzzle
+import com.datathecodie.witgrid.engine.wordsearch.spec.WordSearchSpecFixtures.blockedWordsIn
 import com.datathecodie.witgrid.engine.wordsearch.spec.WordSearchSpecFixtures.engine
+import com.datathecodie.witgrid.engine.wordsearch.spec.WordSearchSpecFixtures.generateWithBlockList
 import com.datathecodie.witgrid.engine.wordsearch.spec.WordSearchSpecFixtures.puzzleOf
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -38,17 +39,15 @@ class WordSearchGridSpecTest {
 
     @Test
     fun handMadeBoardHasNoExtraBlockListWordInAnyDirection() {
-        // Hand-checked: the 6x6 fixture uses filler Q, X, Z, J, V, so no word of the block list can
-        // be read from them. Only the listed words sit on the board, so the block-list scan is empty.
-        assertEquals(emptyList<String>(), WordSearchEngine.blockedWordsIn(allDirectionPuzzle()))
+        assertEquals(emptyList<String>(), blockedWordsIn(allDirectionPuzzle()))
     }
 
     @Test
     fun tinyBoardOfFillerLettersHasNoBlockListWord() {
-        // A 3x3 board of Z, Q and J cannot spell any word of three or more letters, so the scan is empty.
-        val tiny = puzzleOf(listOf("ZQJ", "QZJ", "JQZ"), listOf("CAT"))
+        // The target and filler use only Z, Q and J, so none can contribute to a block-list word.
+        val tiny = puzzleOf(listOf("ZQJ", "QZJ", "JQZ"), listOf("ZQJ"))
 
-        assertEquals(emptyList<String>(), WordSearchEngine.blockedWordsIn(tiny))
+        assertEquals(emptyList<String>(), blockedWordsIn(tiny))
     }
 
     @Test
@@ -56,10 +55,10 @@ class WordSearchGridSpecTest {
         // Filler letters are drawn from the seed; the block-list scan must stay empty for every seed tried.
         for (pack in Pack.entries) {
             for (seed in 1L..10L) {
-                val puzzle = engine.generate(SplitMix64(seed), pack)
+                val puzzle = generateWithBlockList(SplitMix64(seed), pack)
 
                 assertTrue(
-                    WordSearchEngine.blockedWordsIn(puzzle).isEmpty(),
+                    blockedWordsIn(puzzle).isEmpty(),
                     "pack $pack, seed $seed has an extra block-list word",
                 )
             }

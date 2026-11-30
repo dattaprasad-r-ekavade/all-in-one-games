@@ -17,6 +17,7 @@ class WordSearchEngineTest {
         words = listOf("CAT", "DOG"),
         allowedDirections = setOf(WordSearchDirection.EAST),
     )
+    private val themeWithEmbeddedBlockedWord = listOf("SCATTER", "BERRY", "CABIN", "DAISY", "EAGLE")
 
     @Test
     fun bankLineRoundTripsWithCanonicalDirections() {
@@ -42,17 +43,20 @@ class WordSearchEngineTest {
     }
 
     @Test
-    fun selectionsFindWordsInEitherDragOrientationAndWinTheLevel() {
-        var state = WordSearchEngine.initialState(fixture)
-        assertFalse(WordSearchEngine.isWon(fixture, state))
-        assertFalse(WordSearchEngine.isLost(fixture, state))
+    fun eitherDragOrientationCanFinishTheLevelWhenBothSpellTheListedWord() {
+        val puzzle = fixture.copy(rows = listOf("CATX", "XXXX", "EYEX", "XXXX"), words = listOf("CAT", "EYE"))
+        val initial = WordSearchEngine.initialState(puzzle)
+        assertFalse(WordSearchEngine.isWon(puzzle, initial))
+        assertFalse(WordSearchEngine.isLost(puzzle, initial))
 
-        state = WordSearchEngine.applyAction(state, Select(start = 2, end = 0))
-        assertEquals(setOf("CAT"), state.foundWords)
-        assertFalse(WordSearchEngine.isWon(fixture, state))
-        state = WordSearchEngine.applyAction(state, Select(start = 8, end = 10))
-        assertTrue(WordSearchEngine.isWon(fixture, state))
-        assertFalse(WordSearchEngine.isLost(fixture, state))
+        val progress = WordSearchEngine.applyAction(initial, Select(start = 0, end = 2))
+        assertEquals(setOf("CAT"), progress.foundWords)
+        assertFalse(WordSearchEngine.isWon(puzzle, progress))
+        val forward = WordSearchEngine.applyAction(progress, Select(start = 8, end = 10))
+        val backward = WordSearchEngine.applyAction(progress, Select(start = 10, end = 8))
+        assertEquals(forward, backward)
+        assertTrue(WordSearchEngine.isWon(puzzle, backward))
+        assertFalse(WordSearchEngine.isLost(puzzle, backward))
     }
 
     @Test
@@ -69,7 +73,7 @@ class WordSearchEngineTest {
         }
         val found = WordSearchEngine.applyAction(state, Select(start = 0, end = 2))
         assertThrows(IllegalArgumentException::class.java) {
-            WordSearchEngine.applyAction(found, Select(start = 2, end = 0))
+            WordSearchEngine.applyAction(found, Select(start = 0, end = 2))
         }
     }
 
@@ -130,6 +134,37 @@ class WordSearchEngineTest {
 
         assertFalse(gridContains(puzzle, "CAT"))
         assertFalse(gridContains(puzzle, "DOG"))
+    }
+
+    @Test
+    fun themeGenerationAllowsABlockedWordInsideOnePlacedWord() {
+        val puzzle = WordSearchEngine.generate(
+            rng = SplitMix64(73L),
+            pack = Pack.EASY,
+            themeWords = themeWithEmbeddedBlockedWord,
+            forbiddenWords = setOf("cat"),
+        )
+
+        assertTrue("SCATTER" in puzzle.words)
+        assertTrue(gridContains(puzzle, "CAT"))
+    }
+
+    @Test
+    fun themeGenerationRejectsBlockedWordsThatUseFillerOrCrossPlacements() {
+        // Seed 4 spells INK using two letters of CABIN and one filler cell.
+        // Seed 5 spells TEA across SCATTER and EAGLE, sharing one cell with CABIN.
+        for ((seed, blockedWord) in listOf(4L to "INK", 5L to "TEA")) {
+            val unfiltered = WordSearchEngine.generate(SplitMix64(seed), Pack.EASY, themeWithEmbeddedBlockedWord)
+            assertTrue(gridContains(unfiltered, blockedWord), "seed $seed must exercise the block list")
+
+            val filtered = WordSearchEngine.generate(
+                rng = SplitMix64(seed),
+                pack = Pack.EASY,
+                themeWords = themeWithEmbeddedBlockedWord,
+                forbiddenWords = setOf(blockedWord),
+            )
+            assertFalse(gridContains(filtered, blockedWord), "seed $seed must reject $blockedWord")
+        }
     }
 
     @Test
