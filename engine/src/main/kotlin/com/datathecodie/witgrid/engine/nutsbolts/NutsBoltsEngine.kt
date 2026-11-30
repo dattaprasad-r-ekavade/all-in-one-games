@@ -34,11 +34,15 @@ object NutsBoltsEngine : PlayEngine<NutsBoltsPuzzle, NutsBoltsState, NutsBoltsAc
             NutsBoltsRules.capacityFor(puzzle.pack),
         )
 
-    override fun hintAction(puzzle: NutsBoltsPuzzle, state: NutsBoltsState): NutsBoltsAction? =
-        throw UnsupportedOperationException("Nuts & Bolts hints arrive in NB2")
+    override fun hintAction(puzzle: NutsBoltsPuzzle, state: NutsBoltsState): NutsBoltsAction? {
+        if (isWon(puzzle, state) || isLost(puzzle, state)) return null
+        val capacity = NutsBoltsRules.capacityFor(puzzle.pack)
+        val solution = NutsBoltsSolver.solve(state.bolts, capacity) ?: return null
+        return solution.firstOrNull()
+    }
 
     override fun generate(rng: SplitMix64, pack: Pack): NutsBoltsPuzzle =
-        throw UnsupportedOperationException("Nuts & Bolts generator arrives in NB2")
+        NutsBoltsGenerator.generate(rng, pack)
 
     override fun encodeState(state: NutsBoltsState): ByteArray = NutsBoltsStateCodec.encode(state)
 
