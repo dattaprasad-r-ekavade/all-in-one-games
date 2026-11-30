@@ -2,7 +2,7 @@
 <resources>
     <string name="game_mazepaint">Maze Paint</string>
     <string name="intro_coach_mazepaint">Swipe to slide the ball until it hits a wall, and paint every open cell.</string>
-    <string name="play_rules_mazepaint">Swipe and the ball slides in that direction until a wall or the edge stops it, painting every open cell it crosses. You win when every open cell is painted. Easy is 4 by 4 with 2 walls, Medium is 5 by 5 with 4 walls, Hard is 6 by 6 with 7 walls, and Expert is 6 by 6 with 10 walls and a longer solution. There is no fail state. Continue does not apply.</string>
+    <string name="play_rules_mazepaint">Swipe and the ball slides in that direction until a wall or the edge stops it, painting every open cell it crosses. You win when every open cell is painted. Easy is 5 by 5, Medium and Hard are 6 by 6, and Expert is 7 by 7. Harder packs need more rolls. You cannot fail a level.</string>
     <string name="mazepaint_cell_accessibility">Row %1$d, column %2$d, %3$s</string>
     <string name="mazepaint_cell_wall">wall</string>
     <string name="mazepaint_cell_painted">painted</string>
