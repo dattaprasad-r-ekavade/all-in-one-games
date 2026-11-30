@@ -47,13 +47,14 @@ class WordSearchPlaySpecTest {
     }
 
     @Test
-    fun reversedSelectionIsRejectedWhenItSpellsNoListedWord() {
+    fun reversedSelectionOfAPlacedWordAlsoMarksItFound() {
+        // Plan 17.5 does not fix this. Lead decision: a drag from the last letter to the
+        // first counts, because the player sees the same letters on the same line.
         val puzzle = allDirectionPuzzle()
         val (start, end) = allDirectionSelections.getValue("CAT")
+        val next = applySelection(engine.initialState(puzzle), end, start)
 
-        val after = attemptSelection(engine.initialState(puzzle), end, start)
-
-        assertEquals(emptySet<String>(), foundWords(after))
+        assertEquals(setOf("CAT"), foundWords(next))
     }
 
     @Test

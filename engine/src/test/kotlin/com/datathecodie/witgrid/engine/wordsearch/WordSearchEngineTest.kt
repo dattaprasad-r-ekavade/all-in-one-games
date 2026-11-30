@@ -43,20 +43,17 @@ class WordSearchEngineTest {
     }
 
     @Test
-    fun eitherDragOrientationCanFinishTheLevelWhenBothSpellTheListedWord() {
-        val puzzle = fixture.copy(rows = listOf("CATX", "XXXX", "EYEX", "XXXX"), words = listOf("CAT", "EYE"))
-        val initial = WordSearchEngine.initialState(puzzle)
-        assertFalse(WordSearchEngine.isWon(puzzle, initial))
-        assertFalse(WordSearchEngine.isLost(puzzle, initial))
+    fun selectionsFindWordsInEitherDragOrientationAndWinTheLevel() {
+        var state = WordSearchEngine.initialState(fixture)
+        assertFalse(WordSearchEngine.isWon(fixture, state))
+        assertFalse(WordSearchEngine.isLost(fixture, state))
 
-        val progress = WordSearchEngine.applyAction(initial, Select(start = 0, end = 2))
-        assertEquals(setOf("CAT"), progress.foundWords)
-        assertFalse(WordSearchEngine.isWon(puzzle, progress))
-        val forward = WordSearchEngine.applyAction(progress, Select(start = 8, end = 10))
-        val backward = WordSearchEngine.applyAction(progress, Select(start = 10, end = 8))
-        assertEquals(forward, backward)
-        assertTrue(WordSearchEngine.isWon(puzzle, backward))
-        assertFalse(WordSearchEngine.isLost(puzzle, backward))
+        state = WordSearchEngine.applyAction(state, Select(start = 2, end = 0))
+        assertEquals(setOf("CAT"), state.foundWords)
+        assertFalse(WordSearchEngine.isWon(fixture, state))
+        state = WordSearchEngine.applyAction(state, Select(start = 8, end = 10))
+        assertTrue(WordSearchEngine.isWon(fixture, state))
+        assertFalse(WordSearchEngine.isLost(fixture, state))
     }
 
     @Test
@@ -74,6 +71,9 @@ class WordSearchEngineTest {
         val found = WordSearchEngine.applyAction(state, Select(start = 0, end = 2))
         assertThrows(IllegalArgumentException::class.java) {
             WordSearchEngine.applyAction(found, Select(start = 0, end = 2))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WordSearchEngine.applyAction(found, Select(start = 2, end = 0))
         }
     }
 
