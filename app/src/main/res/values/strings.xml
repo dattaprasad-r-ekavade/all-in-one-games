@@ -506,4 +506,8 @@
     <string name="yatzy_die_kept">, kept</string>
     <string name="yatzy_row_scored">%1$s, scored %2$d</string>
     <string name="yatzy_row_available">%1$s, available, possible %2$d</string>
+    <string name="mancala_north_store_accessibility">North store, %1$d seeds</string>
+    <string name="mancala_south_store_accessibility">South store, %1$d seeds</string>
+    <string name="mancala_north_pit_accessibility">North pit %1$d, %2$d seeds</string>
+    <string name="mancala_south_pit_accessibility">South pit %1$d, %2$d seeds</string>
 </resources>
