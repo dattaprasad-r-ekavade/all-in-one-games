@@ -3,11 +3,9 @@ package com.datathecodie.witgrid.engine.spider
 import com.datathecodie.witgrid.engine.cards.Card
 import java.util.PriorityQueue
 
-/** Bounded deterministic beam search for winning Spider play sequences. */
+/** Bounded deterministic A* search for shortest winning Spider play sequences. */
 object SpiderSolver {
     private const val DEFAULT_MAX_EXPANDED_NODES = 40_000
-    private const val MAX_SEARCH_STEPS = 400
-    private const val BEAM_WIDTH = 192
     private const val HINT_CACHE_CAPACITY = 24_000
     private const val VERDICT_CACHE_CAPACITY = 256
 
@@ -18,6 +16,7 @@ object SpiderSolver {
         val parent: SearchNode?,
         val action: SpiderAction?,
         val depth: Int,
+        val estimatedTotalMoves: Int,
         val progress: Int,
         val order: Long,
     )
@@ -34,16 +33,16 @@ object SpiderSolver {
         data object Unknown : SolveVerdict
     }
 
-    private val hintCache = object : LinkedHashMap<String, SpiderAction>() {
+    private val hintCache = object : LinkedHashMap<String, SpiderAction>(HINT_CACHE_CAPACITY + 1, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SpiderAction>?): Boolean =
             size > HINT_CACHE_CAPACITY
     }
-    private val verdictCache = object : LinkedHashMap<VerdictCacheKey, SolveVerdict>() {
+    private val verdictCache = object : LinkedHashMap<VerdictCacheKey, SolveVerdict>(VERDICT_CACHE_CAPACITY + 1, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<VerdictCacheKey, SolveVerdict>?): Boolean =
             size > VERDICT_CACHE_CAPACITY
     }
 
-    /** Finds a winning sequence within the default deterministic search budget, or returns null. */
+    /** Finds a shortest winning sequence within the default deterministic search budget, or returns null. */
     fun solve(state: SpiderState): List<SpiderAction>? =
         (solveVerdict(state) as? SolveVerdict.Win)?.result?.moves
 
@@ -72,71 +71,74 @@ object SpiderSolver {
         }
 
         var sequence = 0L
-        var beam = listOf(
+        val frontier = PriorityQueue<SearchNode>(
+            compareBy<SearchNode> { it.estimatedTotalMoves }
+                .thenByDescending { it.progress }
+                .thenBy { it.order },
+        )
+        val bestDepths = HashMap<String, Int>()
+        bestDepths[stateKey(start)] = 0
+        frontier.add(
             SearchNode(
                 state = start,
                 parent = null,
                 action = null,
                 depth = 0,
+                estimatedTotalMoves = lowerBound(start),
                 progress = score(start),
                 order = sequence++,
             ),
         )
-        val bestDepths = HashMap<String, Int>()
-        bestDepths[stateKey(start)] = 0
+
         var expanded = 0
-        while (beam.isNotEmpty() && beam.first().depth < MAX_SEARCH_STEPS) {
-            val nextBeam = HashMap<String, SearchNode>()
-            for (current in beam) {
-                if (expanded >= maxExpandedNodes) {
+        while (frontier.isNotEmpty()) {
+            val current = frontier.remove()
+            val currentKey = stateKey(current.state)
+            if (bestDepths[currentKey] != current.depth) continue
+            if (SpiderRules.isWon(current.state)) {
+                val moves = pathFrom(current)
+                val result = SolveResult(moves, expandedNodes = expanded)
+                if (useCache) rememberWinningLine(start, moves)
+                return SolveVerdict.Win(result).also {
+                    if (useCache) synchronized(verdictCache) { verdictCache[cacheKey] = it }
+                }
+            }
+            if (expanded >= maxExpandedNodes) {
+                return SolveVerdict.Unknown.also {
+                    if (useCache) synchronized(verdictCache) { verdictCache[cacheKey] = it }
+                }
+            }
+            expanded++
+
+            for (action in legalActions(current.state)) {
+                val next = canonical(SpiderRules.applyAction(current.state, action))
+                val key = stateKey(next)
+                val nextDepth = current.depth + 1
+                val priorDepth = bestDepths[key]
+                if (priorDepth != null && priorDepth <= nextDepth) continue
+                if (priorDepth == null && bestDepths.size >= maxExpandedNodes) {
                     return SolveVerdict.Unknown.also {
                         if (useCache) synchronized(verdictCache) { verdictCache[cacheKey] = it }
                     }
                 }
-                expanded++
-
-                for (action in legalActions(current.state)) {
-                    val next = canonical(SpiderRules.applyAction(current.state, action))
-                    if (SpiderRules.isWon(next)) {
-                        val winner = SearchNode(
-                            state = next,
-                            parent = current,
-                            action = action,
-                            depth = current.depth + 1,
-                            progress = score(next),
-                            order = sequence++,
-                        )
-                        val moves = pathFrom(winner)
-                        val result = SolveResult(moves, expandedNodes = expanded)
-                        if (useCache) rememberWinningLine(start, moves)
-                        return SolveVerdict.Win(result).also {
-                            if (useCache) synchronized(verdictCache) { verdictCache[cacheKey] = it }
-                        }
+                if (frontier.size >= maxExpandedNodes) {
+                    return SolveVerdict.Unknown.also {
+                        if (useCache) synchronized(verdictCache) { verdictCache[cacheKey] = it }
                     }
-
-                    val key = stateKey(next)
-                    val nextDepth = current.depth + 1
-                    val priorDepth = bestDepths[key]
-                    if (priorDepth != null && priorDepth <= nextDepth) continue
-                    bestDepths[key] = nextDepth
-                    nextBeam[key] = SearchNode(
+                }
+                bestDepths[key] = nextDepth
+                frontier.add(
+                    SearchNode(
                         state = next,
                         parent = current,
                         action = action,
                         depth = nextDepth,
+                        estimatedTotalMoves = nextDepth + lowerBound(next),
                         progress = score(next),
                         order = sequence++,
-                    )
-                }
-            }
-
-            beam = nextBeam.values
-                .sortedWith(
-                    compareByDescending<SearchNode> { it.progress }
-                        .thenBy { it.depth }
-                        .thenBy { it.order },
+                    ),
                 )
-                .take(BEAM_WIDTH)
+            }
         }
         return SolveVerdict.Unknown.also {
             if (useCache) synchronized(verdictCache) { verdictCache[cacheKey] = it }
@@ -227,7 +229,6 @@ object SpiderSolver {
     private fun score(state: SpiderState): Int {
         var faceUpCount = 0
         var sameSuitLinks = 0
-        var revealedCount = 0
         var emptyColumns = 0
         for (column in state.tableau) {
             if (column.isEmpty()) {
@@ -235,7 +236,6 @@ object SpiderSolver {
                 continue
             }
             faceUpCount += column.count { it.faceUp }
-            revealedCount += column.count { it.faceUp }
             for (index in 0 until column.lastIndex) {
                 val upper = column[index]
                 val lower = column[index + 1]
@@ -245,12 +245,32 @@ object SpiderSolver {
             }
         }
         val rowsLeft = state.stock.size / SpiderRules.TABLEAU_COLUMNS
-        return state.completedRunCount * 10_000 +
-            revealedCount * 30 +
-            sameSuitLinks * 16 +
-            emptyColumns * 24 +
-            faceUpCount -
-            rowsLeft * 40
+        return state.completedRunCount * 1_000 +
+            faceUpCount * 12 +
+            sameSuitLinks * 18 +
+            emptyColumns * 25 -
+            rowsLeft * 30
+    }
+
+    private fun lowerBound(state: SpiderState): Int {
+        var existingSuitLinks = 0
+        for (column in state.tableau) {
+            for (index in 0 until column.lastIndex) {
+                val upper = column[index]
+                val lower = column[index + 1]
+                if (upper.suit == lower.suit && upper.rank == lower.rank + 1) existingSuitLinks++
+            }
+        }
+        val remainingCards = SpiderRules.TOTAL_CARDS -
+            state.completedRunCount * SpiderRules.RUN_LENGTH
+        val remainingRuns = SpiderRules.TOTAL_SUIT_RUNS - state.completedRunCount
+        val requiredSuitLinks = remainingCards - remainingRuns
+        val missingSuitLinks = (requiredSuitLinks - existingSuitLinks).coerceAtLeast(0)
+        val stockDeals = (state.stock.size + SpiderRules.TABLEAU_COLUMNS - 1) /
+            SpiderRules.TABLEAU_COLUMNS
+        val linksBeyondFutureDeals =
+            (missingSuitLinks - stockDeals * SpiderRules.TABLEAU_COLUMNS).coerceAtLeast(0)
+        return stockDeals + linksBeyondFutureDeals
     }
 
     private fun stateKey(state: SpiderState): String = buildString {
