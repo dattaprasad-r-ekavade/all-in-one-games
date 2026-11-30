@@ -133,11 +133,13 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | CCC | Chess intro, config | L | Claude | Codex | CCA, CC2 | todo |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |
 | **Wave 3 — Word games** |||||||
-| WS1–WS3 | Word Search engine | see wave lane table | | | F5 | active (PC 1) |
+| WS1–WS3 | Word Search engine | see wave lane table | | | F5 | review |
 | WSA | Word Search board | M | Gemini | Codex | WS1 | todo |
 | WSB | Word Search bank | L | Codex | Claude | WS2 | todo |
 | WSC | Word Search intro, config | L | Claude | Codex | WSA, WSB, F4 | todo |
-| HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | active (PC 1) |
+| HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | review |
+| WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | ready |
+| HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | ready |
 | HMA | Secret Word board | M | Gemini | Codex | HM1 | todo |
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | todo |
 | HMC | Secret Word intro, continue, config | L | Claude | Codex | HMA, HMB, F4 | todo |
@@ -349,6 +351,41 @@ Tier L · Build Claude (lead) · Review Codex
 **Owns:** `bankgen/…/words/**`, `app/src/main/assets/words/**`, `engine/…/words/NOTICE`, their tests.
 **Owner decision (30 Nov 2026):** sexual words leave both sets. Identity words leave the playable set only. Drug and violence words stay out of the playable set (F5).
 **Done when:** `./gradlew :bankgen:test` passes, with a test for each rule.
+
+### WSF — Word Search: align spec fixtures with WS1
+Tier M · Build Codex (high) · Review Claude
+Plan: 17.5, 7.3, 8.4.
+**Owns:** `engine/…/wordsearch/**` and its tests.
+**Context:** WS1–WS3 / HM1–HM3 were built on PC 1 with no JDK (not compiled). The spec tests (x3) were written before x1 existed; every engine call sits in the `spec/*SpecFixtures.kt` adapter.
+**Do:** apply these review findings. Never remove an assertion without an equal one.
+
+1. (required) Align the spec-test adapter `engine/src/test/kotlin/com/datathecodie/witgrid/engine/wordsearch/spec/WordSearchSpecFixtures.kt` with the real API (it was written before WS1 existed). Change only this adapter where possible, and the two spec test files only where an assumed name cannot be hidden in the adapter:
+   - the action is the top-level `com.datathecodie.witgrid.engine.wordsearch.Select(start, end)`, not `WordSearchAction.Select`;
+   - `WordSearchPuzzle` needs `bankId`, `pack`, `difficulty`, `rows`, `words`, `allowedDirections`; fixtures that use all eight directions pass every `WordSearchDirection` value; words and rows are uppercase;
+   - there is no `blockedWordsIn`. Implement that check inside the adapter (scan every allowed direction of the grid for each block-list word) or call the real generator's check if one is public. The block list for the spec: use the generator's `forbiddenWords` parameter (`WordSearchEngine.generate(rng, pack, themeWords, forbiddenWords)`) with a small hand-made forbidden set, and assert no forbidden word appears in the filler. Do not depend on an asset.
+2. (required) Illegal selections: decide from WordSearchRules what happens (throw IllegalArgumentException, as PlayEngine says, or no change), and tighten the spec test `attemptSelection` helper to assert that one rule only. Reversed selection (last letter to first): check WordSearchRules (it has an `opposite` direction helper) and make the spec test match what the rules do; say which in the handoff.
+3. (should fix) `WordSearchEngine.generate(rng, pack)` uses a built-in DEFAULT_WORDS list. Keep it, but make sure the KDoc says bank generation must use the F5 theme overload.
+
+**Done when:** `./gradlew :engine:test` passes for this package.
+
+### HMF — Secret Word: add HangmanEngine, Continue, align spec fixtures
+Tier M · Build Codex (high) · Review Claude
+Plan: 17.5, 7.3, 8.4.
+**Owns:** `engine/…/hangman/**` and its tests.
+**Context:** WS1–WS3 / HM1–HM3 were built on PC 1 with no JDK (not compiled). The spec tests (x3) were written before x1 existed; every engine call sits in the `spec/*SpecFixtures.kt` adapter.
+**Do:** apply these review findings. Never remove an assertion without an equal one.
+
+1. (required) There is no `HangmanEngine`. Every other Family B game has `object <Game>Engine : PlayEngine<P, S, A>` (see engine/.../memory/MemoryEngine.kt, engine/.../nutsbolts/NutsBoltsEngine.kt and engine/.../core/PlayEngine.kt). Add `engine/.../hangman/HangmanEngine.kt`: `object HangmanEngine : PlayEngine<HangmanPuzzle, HangmanState, HangmanAction>` with id "hangman", delegating to HangmanCodec, HangmanRules, HangmanSolver, HangmanStateCodec. `generate(rng, pack)` must work with no asset: follow the Word Search pattern (engine/.../wordsearch/WordSearchEngine.kt in the WS lane uses a small built-in DEFAULT_WORDS list) — add a small built-in lowercase word list with enough words in every pack band, and an overload `generate(rng, pack, playableWords)` for the F5 asset. `applyContinue` (plan 8.4 / 17.5: one extra wrong letter) must clear isLost; implement it with an `extraWrongAllowed` (or similar) field in HangmanState, kept in the state codec, and make isLost use 6 + extra. Add an engine test for each public function you add.
+2. (required) Align the spec-test adapter `engine/src/test/kotlin/com/datathecodie/witgrid/engine/hangman/spec/SecretWordSpecFixtures.kt` with the real API. Change only this adapter where possible:
+   - `secretWordPuzzle(answer, pack)` builds `HangmanPuzzle(bankId = "HM-SPEC", pack = pack, difficulty = HangmanGenerator.configFor(pack).difficulty, word = answer.uppercase())`.
+   - `secretWordAnswer` returns `puzzle.word.lowercase()`; `secretWordGuess` applies `HangmanAction(letter)` through `HangmanEngine.applyAction`.
+   - `secretWordPattern` must compare case-insensitively (guessed letters are stored uppercase) and return lowercase letters and `_`.
+   - `secretWordWrongCount` uses `HangmanRules.wrongGuessCount(state.puzzle, state)`.
+   - `secretWordPackLengths` must return the real bands from `HangmanGenerator.configFor(pack)` (3..4, 5..6, 7..8, 9..12) instead of the placeholder.
+3. (required) Repeat guesses: the engine throws IllegalArgumentException on a repeated letter, which matches the PlayEngine contract (illegal actions throw). In `SecretWordGuessSpecTest.kt`, change the two repeat-guess tests to assert that the second identical guess throws IllegalArgumentException (assertThrows), and keep an assertion that the first guess's pattern / wrong count is unchanged. Never remove an assertion without an equal one.
+4. (should fix) A spec test calls `generate(SplitMix64(seed), pack)` for seeds 1..50 per pack and checks the length band: make sure the built-in list from finding 1 makes this pass for every pack.
+
+**Done when:** `./gradlew :engine:test` passes for this package.
 
 ### F5 — Word list asset
 Tier M · Build Codex · Review Claude
