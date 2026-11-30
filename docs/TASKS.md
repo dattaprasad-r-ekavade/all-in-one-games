@@ -32,8 +32,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | F2 | Family C `MatchEngine` contract | H | Codex | Claude + human | — | done |
 | F3 | Opponent AI kit | H | Codex | Claude | F2 | done |
 | AIF | AI kit: Monte Carlo budget and win distance | H | Codex | Claude | F3 | review |
-| H8 | Pick the word list and licence | Human | — | — | — | ready |
-| F5 | Word list asset | M | Codex | Claude | H8 | todo |
+| H8 | Pick the word list and licence | Human | — | — | — | done |
+| F5 | Word list asset | M | Codex | Claude | H8 | active |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 review |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | review |
@@ -281,12 +281,13 @@ Plan: 17.2, 17.4.
 ### H8 — Pick the word list and licence (Human)
 Plan: 17.2, 17.5.
 **Do:** Choose an English word list with a licence that allows use in a paid app, for example a public-domain or permissive list. Record the source, version and licence in `docs/decisions/word-list.md`.
+**Lead completion note (30 Nov 2026):** Owner accepted option A: ENABLE2K as the validity pool and 12dicts 6.0.2 `American/2of12.txt` as playable words. Both public domain; credit Alan Beale and M. Cooper. Do not use Google 10k / Norvig / wordfreq. Memo: `docs/decisions/word-list.md`.
 
 ### F5 — Word list asset
 Tier M · Build Codex · Review Claude
 Plan: 17.2, 17.5.
 **Owns:** new `engine/…/words/**`, new `bankgen` word command, `app/src/main/assets/words/**`, the licence screen entry, their tests.
-**Do:** Import the H8 list. Remove profanity, slurs and proper nouns with a reviewed block list. Bands by length (3 to 12). Theme lists for Word Search (animals, food, nature, …) from a hand-made file. Gzip asset under 1 MB.
+**Do:** Import the lists in `docs/decisions/word-list.md` (accepted option A): 12dicts 6.0.2 `American/2of12.txt` as the playable set, ENABLE2K as the validity pool. Do not use Google 10k, Norvig counts, or wordfreq. Remove profanity, slurs and proper nouns with a reviewed block list. Bands by length (3 to 12). Theme lists for Word Search (animals, food, nature, …) from a hand-made file drawn from the playable set. Gzip asset under 1 MB. Put the credit text from the memo on the licences screen (add `app/src/main/assets/licences/words.txt`; you may extend the Settings licences reader to concatenate it). Record source URLs and SHA-256 in the engine package KDoc or a `NOTICE`.
 **Done when:** `./gradlew :engine:test :bankgen:test` pass. A test shows no block-list word is in the asset.
 
 ---
