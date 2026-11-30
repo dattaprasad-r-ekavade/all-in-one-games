@@ -41,9 +41,8 @@ object ChainBurstEngine : MatchEngine<ChainBurstMatch, ChainBurstState, Place> {
         else -> MatchOutcome.ONGOING
     }
 
-    /** CH1 supplies a legal deterministic fallback; CH2 replaces it with budgeted alpha-beta. */
     override fun computerAction(state: ChainBurstState, strength: Pack): Place? =
-        if (outcome(state) == MatchOutcome.ONGOING) legalActions(state).firstOrNull() else null
+        ChainBurstAi.chooseAction(state, strength)
 
     override fun encodeState(state: ChainBurstState): ByteArray = ChainBurstStateCodec.encode(state)
 

@@ -76,7 +76,11 @@ class ChainBurstEngineTest {
         assertEquals(listOf(1, 2), ChainBurstEngine.players(match).map { it.id })
         assertTrue(ChainBurstEngine.players(match).first().isHuman)
         assertEquals(2, ChainBurstEngine.sideToMove(decoded)?.id)
-        assertEquals(ChainBurstEngine.legalActions(decoded).first(), ChainBurstEngine.computerAction(decoded, Pack.HARD))
+        assertTrue(
+            ChainBurstEngine.legalActions(decoded).contains(
+                checkNotNull(ChainBurstEngine.computerAction(decoded, Pack.HARD)),
+            ),
+        )
         val ended = decoded.copy(
             owners = List(36) { cell -> if (cell == 0 || cell == 1) 1 else 0 },
             orbs = List(36) { cell -> if (cell == 0 || cell == 1) 1 else 0 },
@@ -84,7 +88,29 @@ class ChainBurstEngineTest {
         assertEquals(MatchOutcome.WIN, ChainBurstEngine.outcome(ended))
         assertNull(ChainBurstEngine.sideToMove(ended))
         assertNull(ChainBurstEngine.computerAction(ended, Pack.HARD))
-        assertEquals(ChainBurstEngine.legalActions(initial).first(), ChainBurstEngine.hintAction(initial))
+        assertTrue(
+            ChainBurstEngine.legalActions(initial).contains(checkNotNull(ChainBurstEngine.hintAction(initial))),
+        )
+    }
+
+    @Test
+    fun computerActionIsDeterministicLegalForEveryPackAndHintsUseExpert() {
+        for (pack in Pack.values()) {
+            val match = ChainBurstEngine.newMatch(7182, pack)
+            var state = ChainBurstEngine.initialState(match)
+            state = ChainBurstEngine.applyAction(state, Place(0))
+            state = ChainBurstEngine.applyAction(state, Place(35))
+
+            val chosen = ChainBurstEngine.computerAction(state, pack)
+            assertTrue(ChainBurstEngine.legalActions(state).contains(checkNotNull(chosen)))
+            assertEquals(chosen, ChainBurstEngine.computerAction(state, pack))
+
+            val humanTurn = ChainBurstEngine.applyAction(state, checkNotNull(chosen))
+            assertEquals(
+                ChainBurstEngine.computerAction(humanTurn, Pack.EXPERT),
+                ChainBurstEngine.hintAction(humanTurn),
+            )
+        }
     }
 
     @Test
