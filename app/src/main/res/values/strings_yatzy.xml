@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="game_yatzy">Yatzy</string>
+    <string name="intro_coach_yatzy">Tap dice to keep them, then roll the rest.</string>
+    <string name="play_rules_yatzy">Roll five dice up to three times per turn, keeping any dice you want between rolls. Fill one unused box each turn, scoring zero if the dice do not fit. Score matching dice in the six number boxes, or use the nine boxes for pairs, sets, straights, full house and chance. Five of a kind scores 50, and 63 or more across the six number boxes earns a 50-point bonus. With all 15 boxes filled, you win at 150 points on Easy, 190 on Medium, 210 on Hard and 250 on Expert. A lower score fails the level, and Continue reopens your last box and gives you one extra reroll.</string>
     <string name="yatzy_score_prompt">Roll %1$d of %2$d · Score a category</string>
 </resources>

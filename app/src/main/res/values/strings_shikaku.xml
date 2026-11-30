@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="game_shikaku">Shikaku</string>
+    <string name="intro_coach_shikaku">Drag a rectangle around one clue, covering as many cells as its number.</string>
+    <string name="play_rules_shikaku">Drag to divide the whole grid into rectangles without gaps or overlap. Each rectangle must contain exactly one clue, and its area in cells must equal that number. Easy is 7 by 7, Medium is 10 by 10, Hard is 12 by 12 and Expert is 15 by 15. The mistake limit is off by default. If you turn it on, three mistakes fail the level. Continue gives you one more allowed mistake and keeps the grid as it is.</string>
     <string name="shikaku_cell_clue_accessibility">Row %1$d, column %2$d, clue %3$d</string>
     <string name="shikaku_cell_assigned_accessibility">Row %1$d, column %2$d, rectangle %3$d</string>
     <string name="shikaku_cell_empty_accessibility">Row %1$d, column %2$d, empty</string>

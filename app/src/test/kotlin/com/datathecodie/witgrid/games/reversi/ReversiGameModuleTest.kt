@@ -1,12 +1,14 @@
 package com.datathecodie.witgrid.games.reversi
 
 import androidx.compose.ui.graphics.toArgb
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.reversi.ReversiAction
 import com.datathecodie.witgrid.engine.reversi.ReversiDisc
 import com.datathecodie.witgrid.engine.reversi.ReversiEngine
 import com.datathecodie.witgrid.engine.reversi.ReversiState
+import com.datathecodie.witgrid.games.GameCategory
 import com.datathecodie.witgrid.ui.theme.ColorMath
 import com.datathecodie.witgrid.ui.theme.Colourway
 import com.datathecodie.witgrid.ui.theme.witgridColors
@@ -14,10 +16,30 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ReversiGameModuleTest {
+    @Test
+    fun exposesBoardCategoryAndMatchResources() {
+        val module = ReversiGameModule
+
+        assertSame(ReversiEngine, module.engine)
+        assertEquals("reversi", module.id)
+        assertEquals(GameCategory.BOARD, module.category)
+        assertEquals(R.string.game_reversi, module.nameResourceId)
+        assertEquals(R.string.play_rules_reversi, module.rulesResourceId)
+        assertEquals(R.string.intro_coach_reversi, module.introCoachLineResourceId)
+
+        val opening = module.levelRef(Pack.EASY, 1L)
+        assertEquals(R.string.intro_coach_reversi, opening.introCoachLineResourceId)
+        assertNull(module.nextLevelRef(opening).introCoachLineResourceId)
+        for (pack in Pack.entries - Pack.EASY) {
+            assertNull(module.levelRef(pack, 1L).introCoachLineResourceId)
+        }
+    }
+
     @Test
     fun openingFixtureCanBePlayedToItsTerminalResult() {
         var state = ReversiEngine.initialState(ReversiEngine.newMatch(seed = 7L, strength = Pack.EASY))

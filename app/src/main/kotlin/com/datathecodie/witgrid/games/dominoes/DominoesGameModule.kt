@@ -13,13 +13,16 @@ import com.datathecodie.witgrid.engine.dominoes.DominoesAction
 import com.datathecodie.witgrid.engine.dominoes.DominoesEngine
 import com.datathecodie.witgrid.engine.dominoes.DominoesMatch
 import com.datathecodie.witgrid.engine.dominoes.DominoesState
+import com.datathecodie.witgrid.games.GameCategory
 import com.datathecodie.witgrid.games.MatchGameModule
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 object DominoesGameModule : MatchGameModule<DominoesMatch, DominoesState, DominoesAction> {
     override val engine = DominoesEngine
-    override val nameResourceId = R.string.game_unknown
-    override val rulesResourceId = R.string.play_rules
+    override val category = GameCategory.BOARD
+    override val nameResourceId = R.string.game_dominoes
+    override val rulesResourceId = R.string.play_rules_dominoes
+    override val introCoachLineResourceId = R.string.intro_coach_dominoes
 
     @Composable
     override fun Board(

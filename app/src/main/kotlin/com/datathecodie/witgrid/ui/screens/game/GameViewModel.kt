@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.ui.screens.game
 
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.data.progress.GameProgressSummaryRepository
 import com.datathecodie.witgrid.data.progress.LevelProgress
 import com.datathecodie.witgrid.data.progress.nextGameLevel
@@ -27,17 +28,25 @@ data class PackLabel(val resourceId: Int, val arguments: List<Int> = emptyList()
 
 internal fun packLabel(gameId: String, sizes: IntRange): PackLabel = when (gameId) {
     "coloursort" -> if (sizes.first == sizes.last) {
-        PackLabel(com.datathecodie.witgrid.R.string.game_tube_count, listOf(sizes.first))
+        PackLabel(R.string.game_tube_count, listOf(sizes.first))
     } else {
-        PackLabel(com.datathecodie.witgrid.R.string.game_tube_count_range, listOf(sizes.first, sizes.last))
+        PackLabel(R.string.game_tube_count_range, listOf(sizes.first, sizes.last))
     }
-    "klondike" -> PackLabel(com.datathecodie.witgrid.R.string.game_klondike_deal)
+    "klondike" -> PackLabel(R.string.game_klondike_deal)
+    "spider", "freecell", "memory" -> countLabel(R.string.game_card_count, R.string.game_card_count_range, sizes)
+    "nutsbolts" -> countLabel(R.string.game_bolt_count, R.string.game_bolt_count_range, sizes)
+    "minesweeper", "mazepaint" -> countLabel(R.string.game_cell_count, R.string.game_cell_count_range, sizes)
+    "blockescape" -> countLabel(R.string.game_block_count, R.string.game_block_count_range, sizes)
+    "yatzy" -> countLabel(R.string.game_dice_count, R.string.game_dice_count_range, sizes)
     else -> if (sizes.first == sizes.last) {
-        PackLabel(com.datathecodie.witgrid.R.string.game_board_size, listOf(sizes.first))
+        PackLabel(R.string.game_board_size, listOf(sizes.first))
     } else {
-        PackLabel(com.datathecodie.witgrid.R.string.game_board_size_range, listOf(sizes.first, sizes.last))
+        PackLabel(R.string.game_board_size_range, listOf(sizes.first, sizes.last))
     }
 }
+
+private fun countLabel(single: Int, range: Int, sizes: IntRange): PackLabel =
+    if (sizes.first == sizes.last) PackLabel(single, listOf(sizes.first)) else PackLabel(range, listOf(sizes.first, sizes.last))
 
 data class GameUiState(
     val gameId: String,

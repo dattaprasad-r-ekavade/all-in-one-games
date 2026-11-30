@@ -4,4 +4,7 @@
     <string name="chainburst_owner_empty">empty</string>
     <string name="chainburst_owner_human">human-owned</string>
     <string name="chainburst_owner_computer">computer-owned</string>
+    <string name="game_chainburst">Chain Burst</string>
+    <string name="intro_coach_chainburst">Tap an empty cell to place your first orb.</string>
+    <string name="play_rules_chainburst">On a 6 by 6 grid, tap an empty cell or one of your own cells to add an orb. A cell explodes when its orbs reach its neighbour count: two in a corner, three on an edge, and four in the middle. An explosion sends one orb to each neighbour and turns those cells to your colour. You win when only your orbs remain after both players have moved, and you lose when only the computer orbs remain. There is no draw. Easy searches few positions and usually plays a weaker move, Medium weakens about half the time, Hard weakens rarely, and Expert always plays its best move. A loss fails the match: Continue returns you to your last choice after a rewarded ad, or for free with Premium, and Restart is free.</string>
 </resources>

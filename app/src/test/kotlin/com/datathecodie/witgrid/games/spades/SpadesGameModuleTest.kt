@@ -1,17 +1,34 @@
 package com.datathecodie.witgrid.games.spades
 
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.spades.SpadesAction
 import com.datathecodie.witgrid.engine.spades.SpadesEngine
 import com.datathecodie.witgrid.engine.spades.SpadesRules
+import com.datathecodie.witgrid.games.GameCategory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class SpadesGameModuleTest {
+    @Test
+    fun exposesCardMatchResourcesAndCoachesOnlyTheFirstEasyMatch() {
+        val module = SpadesGameModule
+
+        assertEquals("spades", module.id)
+        assertEquals(GameCategory.CARDS, module.category)
+        assertEquals(R.string.game_spades, module.nameResourceId)
+        assertEquals(R.string.play_rules_spades, module.rulesResourceId)
+        assertEquals(R.string.intro_coach_spades, module.introCoachLineResourceId)
+        assertEquals(R.string.intro_coach_spades, module.levelRef(Pack.EASY, 1L).introCoachLineResourceId)
+        assertNull(module.levelRef(Pack.EASY, 2L).introCoachLineResourceId)
+        assertNull(module.levelRef(Pack.MEDIUM, 1L).introCoachLineResourceId)
+    }
+
     @Test
     fun boardInputOffersLegalBidsAndKeepsHandAvailableDuringBidding() {
         val match = SpadesEngine.newMatch(seed = 714L, strength = Pack.EASY)

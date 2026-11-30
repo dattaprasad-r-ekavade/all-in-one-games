@@ -8,6 +8,7 @@ import com.datathecodie.witgrid.games.minisudoku.MiniSudokuGameModule
 import com.datathecodie.witgrid.games.mosaic.MosaicGameModule
 import com.datathecodie.witgrid.games.nonogram.NonogramGameModule
 import com.datathecodie.witgrid.games.path.PathGameModule
+import com.datathecodie.witgrid.games.shikaku.ShikakuGameModule
 import com.datathecodie.witgrid.games.skyscrapers.SkyscrapersGameModule
 import com.datathecodie.witgrid.games.sudoku.SudokuGameModule
 import com.datathecodie.witgrid.games.tactics.TacticsGameModule
@@ -25,6 +26,7 @@ object GameRegistry {
         KillerSudokuGameModule,
         MosaicGameModule,
         TacticsGameModule,
+        ShikakuGameModule,
     )
 
     private val gamesById = games.associateBy { it.id }

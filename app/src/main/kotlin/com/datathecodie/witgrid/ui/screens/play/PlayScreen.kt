@@ -33,31 +33,32 @@ import com.datathecodie.witgrid.data.progress.ProgressRepository
 import com.datathecodie.witgrid.engine.arrows.ArrowsAction
 import com.datathecodie.witgrid.engine.arrows.ArrowsState
 import com.datathecodie.witgrid.engine.coloursort.ColourSortAction
+import com.datathecodie.witgrid.engine.core.Cell
+import com.datathecodie.witgrid.engine.core.Move
+import com.datathecodie.witgrid.engine.futoshiki.FutoshikiState
+import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuState
 import com.datathecodie.witgrid.engine.klondike.CardMove
 import com.datathecodie.witgrid.engine.klondike.KlondikeState
 import com.datathecodie.witgrid.engine.klondike.Rank
 import com.datathecodie.witgrid.engine.klondike.Suit
-import com.datathecodie.witgrid.engine.core.Cell
-import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.minisudoku.MiniSudokuState
-import com.datathecodie.witgrid.engine.sudoku.SudokuState
-import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuState
-import com.datathecodie.witgrid.engine.futoshiki.FutoshikiState
 import com.datathecodie.witgrid.engine.mosaic.MosaicState
 import com.datathecodie.witgrid.engine.nonogram.NonogramState
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersState
+import com.datathecodie.witgrid.engine.sudoku.SudokuState
 import com.datathecodie.witgrid.games.BankSource
 import com.datathecodie.witgrid.games.GameModule
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.PlayGameModule
 import com.datathecodie.witgrid.games.arrows.ArrowsBoard
-import com.datathecodie.witgrid.games.minisudoku.MiniSudokuBoard
-import com.datathecodie.witgrid.games.sudoku.SudokuBoard
-import com.datathecodie.witgrid.games.killersudoku.KillerSudokuBoard
 import com.datathecodie.witgrid.games.futoshiki.FutoshikiBoard
+import com.datathecodie.witgrid.games.gameNameResourceId
+import com.datathecodie.witgrid.games.killersudoku.KillerSudokuBoard
+import com.datathecodie.witgrid.games.minisudoku.MiniSudokuBoard
 import com.datathecodie.witgrid.games.mosaic.MosaicBoard
 import com.datathecodie.witgrid.games.nonogram.NonogramBoard
 import com.datathecodie.witgrid.games.skyscrapers.SkyscrapersBoard
+import com.datathecodie.witgrid.games.sudoku.SudokuBoard
 import com.datathecodie.witgrid.play.Allowance
 import com.datathecodie.witgrid.play.HintDialogState
 import com.datathecodie.witgrid.play.HintSession
@@ -68,8 +69,8 @@ import com.datathecodie.witgrid.play.PlayActionController
 import com.datathecodie.witgrid.play.PlayActionHintResult
 import com.datathecodie.witgrid.play.PlayController
 import com.datathecodie.witgrid.play.PlayHintResult
-import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
+import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -549,7 +550,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                         is PlayActionHintResult.Available -> HintSessionResult.Available(
                             hint = result.action,
                             state = result.state,
-                            highlightedCells = hintCellsForAction(result.action),
+                            highlightedCells = hintCellsForAction(result.action, result.state),
                         )
                         PlayActionHintResult.NoStep -> HintSessionResult.NoStep
                         PlayActionHintResult.NotAllowed -> HintSessionResult.NotAllowed
@@ -623,7 +624,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
             introCells = emptySet()
             if (needsIntroSpotlight) {
                 val capturedState = snapshot.state
-                val cells = controller.hintAction(capturedState)?.let(::hintCellsForAction).orEmpty()
+                val cells = controller.hintAction(capturedState)?.let { hintCellsForAction(it, capturedState) }.orEmpty()
                 if (controller.snapshot.value.state == capturedState) {
                     introCells = cells
                 }
@@ -704,7 +705,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
     }
 }
 
-private fun hintCellsForAction(action: Any): Set<Cell> = when (action) {
+private fun hintCellsForAction(action: Any, state: Any): Set<Cell> = when (action) {
     is ArrowsAction -> setOf(action.cell)
     is ColourSortAction -> setOf(Cell(action.from), Cell(action.to))
     is CardMove.WasteToTableau -> setOf(Cell(1), Cell(7 + action.toColumn))
@@ -712,7 +713,7 @@ private fun hintCellsForAction(action: Any): Set<Cell> = when (action) {
     is CardMove.TableauToTableau -> setOf(Cell(7 + action.fromColumn), Cell(7 + action.toColumn))
     is CardMove.TableauToFoundation -> setOf(Cell(7 + action.fromColumn), Cell(3))
     is CardMove.FoundationToTableau -> setOf(Cell(3 + action.suit.ordinal), Cell(7 + action.toColumn))
-    else -> emptySet()
+    else -> expansionHintCells(action, state)
 }
 
 private suspend fun <P : Any, S : Any, A : Any> finalizePendingActionContinue(
@@ -744,7 +745,7 @@ private fun ActionHintDialog(
         }
         is ColourSortAction -> stringResource(R.string.hint_colour_sort_pour, action.from + 1, action.to + 1)
         is CardMove -> klondikeHintBody(action, state as? KlondikeState)
-        else -> stringResource(R.string.hint_play_action_body)
+        else -> expansionHintText(action, state) ?: stringResource(R.string.hint_play_action_body)
     }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -786,7 +787,7 @@ private fun klondikeHintBody(action: CardMove, state: KlondikeState?): String {
     return stringResource(R.string.hint_klondike_move_card, rank, suit, destination)
 }
 
-private fun klondikeRankResource(rank: Rank): Int = when (rank) {
+internal fun klondikeRankResource(rank: Rank): Int = when (rank) {
     Rank.ACE -> R.string.klondike_rank_ace
     Rank.TWO -> R.string.klondike_rank_2
     Rank.THREE -> R.string.klondike_rank_3
@@ -802,7 +803,7 @@ private fun klondikeRankResource(rank: Rank): Int = when (rank) {
     Rank.KING -> R.string.klondike_rank_king
 }
 
-private fun klondikeSuitResource(suit: Suit): Int = when (suit) {
+internal fun klondikeSuitResource(suit: Suit): Int = when (suit) {
     Suit.CLUBS -> R.string.klondike_suit_clubs
     Suit.DIAMONDS -> R.string.klondike_suit_diamonds
     Suit.HEARTS -> R.string.klondike_suit_hearts
@@ -862,23 +863,7 @@ internal fun formatDuration(milliseconds: Long): String {
     return "%d:%02d".format(seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
 }
 
-internal fun gameNameResource(gameId: String): Int = when (gameId) {
-    "crowns" -> R.string.game_crowns
-    "binary" -> R.string.game_binary
-    "nonogram" -> R.string.game_nonogram
-    "minisudoku" -> R.string.game_minisudoku
-    "sudoku" -> R.string.game_sudoku
-    "skyscrapers" -> R.string.game_skyscrapers
-    "futoshiki" -> R.string.game_futoshiki
-    "path" -> R.string.game_path
-    "killersudoku" -> R.string.game_killersudoku
-    "arrows" -> R.string.game_arrows
-    "coloursort" -> R.string.game_coloursort
-    "mosaic" -> R.string.game_mosaic
-    "klondike" -> R.string.game_klondike
-    "tactics" -> R.string.game_tactics
-    else -> R.string.game_unknown
-}
+internal fun gameNameResource(gameId: String): Int = gameNameResourceId(gameId)
 
 private const val MILLIS_PER_SECOND = 1_000L
 private const val SECONDS_PER_MINUTE = 60L

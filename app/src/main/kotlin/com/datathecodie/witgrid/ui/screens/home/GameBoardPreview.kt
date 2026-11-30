@@ -20,8 +20,8 @@ import com.datathecodie.witgrid.engine.core.Mark
 import com.datathecodie.witgrid.engine.crowns.CrownsState
 import com.datathecodie.witgrid.engine.futoshiki.FutoshikiSign
 import com.datathecodie.witgrid.engine.futoshiki.FutoshikiState
-import com.datathecodie.witgrid.engine.klondike.KlondikeState
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuState
+import com.datathecodie.witgrid.engine.klondike.KlondikeState
 import com.datathecodie.witgrid.engine.minisudoku.MiniSudokuState
 import com.datathecodie.witgrid.engine.mosaic.MosaicState
 import com.datathecodie.witgrid.engine.nonogram.NonogramState
@@ -32,6 +32,8 @@ import com.datathecodie.witgrid.engine.tactics.PieceColor
 import com.datathecodie.witgrid.engine.tactics.TacticsState
 import com.datathecodie.witgrid.ui.preview.GameMotif
 import com.datathecodie.witgrid.ui.preview.GameMotifKind
+import com.datathecodie.witgrid.ui.preview.drawGameThumbnail
+import com.datathecodie.witgrid.ui.preview.gameMotifs
 import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
@@ -40,6 +42,11 @@ import com.datathecodie.witgrid.ui.theme.WitgridTheme
 internal fun GameBoardPreview(gameId: String, modifier: Modifier = Modifier, boardState: Any? = null) {
     val colors = WitgridTheme.colors
     Canvas(modifier.size(64.dp)) {
+        if (boardState != null && drawGameThumbnail(boardState, colors)) return@Canvas
+        gameMotifs[gameId]?.let { drawMotif ->
+            drawMotif(colors)
+            return@Canvas
+        }
         val gap = size.minDimension / 38
         val regions = listOf(Color(0xFFCBC0EE), Color(0xFFA7DCC2), Color(0xFFA8CFEA), Color(0xFFF1C798))
         val palette = listOf(colors.accent, Color(0xFFC2622F), Color(0xFF70A98B), Color(0xFF698EB5), Color(0xFF9A78B5))

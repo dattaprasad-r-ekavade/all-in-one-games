@@ -8,8 +8,18 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.PlayBankLine
 import com.datathecodie.witgrid.engine.core.PlayEngine
 import com.datathecodie.witgrid.games.arrows.ArrowsGameModule
+import com.datathecodie.witgrid.games.blockescape.BlockEscapeGameModule
 import com.datathecodie.witgrid.games.coloursort.ColourSortGameModule
+import com.datathecodie.witgrid.games.freecell.FreeCellGameModule
 import com.datathecodie.witgrid.games.klondike.KlondikeGameModule
+import com.datathecodie.witgrid.games.mazepaint.MazePaintGameModule
+import com.datathecodie.witgrid.games.memory.MemoryGameModule
+import com.datathecodie.witgrid.games.minesweeper.MinesweeperGameModule
+import com.datathecodie.witgrid.games.numbermerge.NumberMergeGameModule
+import com.datathecodie.witgrid.games.nutsbolts.NutsBoltsGameModule
+import com.datathecodie.witgrid.games.sliding.SlidingGameModule
+import com.datathecodie.witgrid.games.spider.SpiderGameModule
+import com.datathecodie.witgrid.games.yatzy.YatzyGameModule
 import java.io.InputStream
 
 /**
@@ -70,6 +80,16 @@ object PlayRegistry {
         ColourSortGameModule,
         ArrowsGameModule,
         KlondikeGameModule,
+        SpiderGameModule,
+        FreeCellGameModule,
+        NutsBoltsGameModule,
+        MinesweeperGameModule,
+        MazePaintGameModule,
+        BlockEscapeGameModule,
+        NumberMergeGameModule,
+        YatzyGameModule,
+        SlidingGameModule,
+        MemoryGameModule,
     )
 
     private val gamesById = games.associateBy { it.id }

@@ -9,6 +9,7 @@ import com.datathecodie.witgrid.engine.minisudoku.MiniSudokuEngine
 import com.datathecodie.witgrid.engine.mosaic.MosaicEngine
 import com.datathecodie.witgrid.engine.nonogram.NonogramEngine
 import com.datathecodie.witgrid.engine.path.PathEngine
+import com.datathecodie.witgrid.engine.shikaku.ShikakuEngine
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersEngine
 import com.datathecodie.witgrid.engine.sudoku.SudokuEngine
 import com.datathecodie.witgrid.engine.tactics.TacticsEngine
@@ -31,5 +32,6 @@ object Registry {
         KillerSudokuEngine,
         MosaicEngine,
         TacticsEngine,
+        ShikakuEngine,
     )
 }

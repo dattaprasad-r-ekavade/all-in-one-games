@@ -110,6 +110,45 @@ object WordSearchGenerator {
         throw IllegalStateException("Failed to generate a Word Search puzzle for pack $pack")
     }
 
+    /**
+     * True when the grid has the pack's size, word count and directions, and every blocked word in it
+     * is inside a listed word.
+     */
+    fun isInPack(puzzle: WordSearchPuzzle, forbiddenWords: Set<String>): Boolean {
+        val config = configFor(puzzle.pack)
+        if (puzzle.width != config.gridSize || puzzle.height != config.gridSize) return false
+        if (puzzle.words.size != config.wordCount || puzzle.allowedDirections != config.allowedDirections) return false
+        val blocked = forbiddenWords.map { it.uppercase() }.toSet()
+        if (puzzle.words.any { it in blocked }) return false
+        // A listed word is placed once. A second copy is filler, so it must not cover a blocked word.
+        val listed = puzzle.words.mapNotNull { word ->
+            occurrences(puzzle, setOf(word), puzzle.allowedDirections).map { it.toSet() }.distinct().singleOrNull()
+        }
+        return occurrences(puzzle, blocked.filter { it.length >= 3 }.toSet(), WordSearchDirection.entries)
+            .all { cells -> listed.any { it.containsAll(cells) } }
+    }
+
+    private fun occurrences(
+        puzzle: WordSearchPuzzle,
+        words: Set<String>,
+        directions: Collection<WordSearchDirection>,
+    ): List<List<Int>> {
+        val found = ArrayList<List<Int>>()
+        for (start in 0 until puzzle.cellCount) {
+            for (direction in directions) {
+                val run = StringBuilder()
+                val cells = ArrayList<Int>()
+                while (true) {
+                    val cell = direction.step(start, cells.size, puzzle.width, puzzle.height) ?: break
+                    cells.add(cell)
+                    run.append(puzzle.rows[cell / puzzle.width][cell % puzzle.width])
+                    if (run.toString() in words) found.add(cells.toList())
+                }
+            }
+        }
+        return found
+    }
+
     private fun place(
         word: String,
         letters: Array<Char>,

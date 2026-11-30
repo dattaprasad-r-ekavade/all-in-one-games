@@ -402,9 +402,20 @@ private val LANDSCAPE_SIDE_COLUMN_MIN = 240.dp
 internal fun isPlayHeaderCompact(maxWidth: Dp, fontScale: Float): Boolean =
     (maxWidth < 440.dp || fontScale > 1.1f) && maxWidth < 600.dp
 
-internal fun supportsBoardZoom(gameId: String): Boolean = gameId != "coloursort" && gameId != "klondike"
+/** Boards that do not read the viewport mode have no zoom action. */
+private val gamesWithoutZoom = setOf(
+    "coloursort", "klondike", "spider", "freecell", "nutsbolts", "yatzy", "memory", "minesweeper", "numbermerge", "mazepaint",
+    "blockescape", "sliding", "shikaku", "fourinrow", "mancala", "reversi", "dotsboxes", "seabattle", "checkers", "chainburst",
+    "hearts", "spades", "crazyeights", "dominoes", "ludo", "chess",
+)
 
-internal fun playBoardForcesSquare(gameId: String): Boolean = gameId != "klondike" && gameId != "coloursort"
+private val gamesWithTallBoard = setOf(
+    "coloursort", "klondike", "spider", "freecell", "nutsbolts", "yatzy", "memory", "minesweeper", "shikaku",
+)
+
+internal fun supportsBoardZoom(gameId: String): Boolean = gameId !in gamesWithoutZoom
+
+internal fun playBoardForcesSquare(gameId: String): Boolean = gameId !in gamesWithTallBoard
 
 internal fun visibleHintBadge(credits: String?): String? = credits?.takeIf { it.isNotBlank() && it != "0" }
 
@@ -429,5 +440,16 @@ internal fun playRulesResource(gameId: String): Int = when (gameId) {
     "mosaic" -> R.string.play_rules_mosaic
     "klondike" -> R.string.play_rules_klondike
     "tactics" -> R.string.play_rules_tactics
+    "spider" -> R.string.play_rules_spider
+    "freecell" -> R.string.play_rules_freecell
+    "nutsbolts" -> R.string.play_rules_nutsbolts
+    "minesweeper" -> R.string.play_rules_minesweeper
+    "mazepaint" -> R.string.play_rules_mazepaint
+    "blockescape" -> R.string.play_rules_blockescape
+    "numbermerge" -> R.string.play_rules_numbermerge
+    "yatzy" -> R.string.play_rules_yatzy
+    "sliding" -> R.string.play_rules_sliding
+    "memory" -> R.string.play_rules_memory
+    "shikaku" -> R.string.play_rules_shikaku
     else -> R.string.play_rules_minisudoku
 }

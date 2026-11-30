@@ -246,7 +246,7 @@ private fun ScoreRow(
     }
 }
 
-private fun YatzyCategory.labelResource(): Int = when (this) {
+internal fun YatzyCategory.labelResource(): Int = when (this) {
     YatzyCategory.ONES -> R.string.yatzy_category_ones
     YatzyCategory.TWOS -> R.string.yatzy_category_twos
     YatzyCategory.THREES -> R.string.yatzy_category_threes

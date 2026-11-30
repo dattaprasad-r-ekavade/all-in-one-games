@@ -1,10 +1,9 @@
 package com.datathecodie.witgrid.ui.screens.stats
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
@@ -28,6 +28,7 @@ import com.datathecodie.witgrid.domain.stats.GameStatistics
 import com.datathecodie.witgrid.domain.stats.StatisticsViewModel
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.MatchRegistry
+import com.datathecodie.witgrid.games.gameNameResourceId
 import com.datathecodie.witgrid.ui.components.StatTile
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
@@ -142,23 +143,7 @@ private fun formatDuration(milliseconds: Long?): String {
     }
 }
 
-private fun gameNameResource(gameId: String): Int = when (gameId) {
-    "crowns" -> R.string.game_crowns
-    "binary" -> R.string.game_binary
-    "nonogram" -> R.string.game_nonogram
-    "minisudoku" -> R.string.game_minisudoku
-    "sudoku" -> R.string.game_sudoku
-    "skyscrapers" -> R.string.game_skyscrapers
-    "futoshiki" -> R.string.game_futoshiki
-    "path" -> R.string.game_path
-    "killersudoku" -> R.string.game_killersudoku
-    "arrows" -> R.string.game_arrows
-    "coloursort" -> R.string.game_coloursort
-    "mosaic" -> R.string.game_mosaic
-    "klondike" -> R.string.game_klondike
-    "tactics" -> R.string.game_tactics
-    else -> R.string.game_unknown
-}
+private fun gameNameResource(gameId: String): Int = gameNameResourceId(gameId)
 
 private const val MILLIS_PER_SECOND = 1_000L
 private const val SECONDS_PER_MINUTE = 60L

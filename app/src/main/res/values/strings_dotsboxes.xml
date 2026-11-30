@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_dotsboxes">Dots and Boxes</string>
+    <string name="intro_coach_dotsboxes">Tap between two neighbouring dots to draw a line.</string>
+    <string name="play_rules_dotsboxes">
+        Draw one horizontal or vertical line between neighbouring dots on each move.
+        If you draw the last side of a box, claim every box you closed and draw again.
+        Easy has 4×4 boxes, Medium and Hard have 5×5, and Expert has 6×6.
+        When all boxes are claimed, whoever has more wins, and equal counts draw.
+        On Easy the computer looks ahead the least and often picks a weaker move.
+        Medium looks further ahead and picks weaker moves less often, Hard looks further still and rarely picks weaker moves, and Expert looks furthest and always picks the best move it finds.
+        A loss fails the level, and you can restart for free or use Continue with a saved credit, a rewarded ad, or Premium to return to your last choice.
+    </string>
+</resources>

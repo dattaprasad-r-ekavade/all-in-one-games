@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="continue_rewarded_nutsbolts">Watch an ad to continue with one extra empty bolt</string>
+    <string name="continue_premium_nutsbolts">Continue with Premium and one extra empty bolt</string>
+    <string name="continue_credit_nutsbolts">Continue with a saved credit and one extra empty bolt</string>
+    <string name="continue_explanation_nutsbolts">Continue with one extra empty bolt, or restart with a fresh board.</string>
+    <string name="continue_rewarded_minesweeper">Watch an ad to continue with the opened mine flagged</string>
+    <string name="continue_premium_minesweeper">Continue with Premium and the opened mine flagged</string>
+    <string name="continue_credit_minesweeper">Continue with a saved credit and the opened mine flagged</string>
+    <string name="continue_explanation_minesweeper">Continue with the opened mine flagged, or restart with a fresh board.</string>
+    <string name="continue_rewarded_numbermerge">Watch an ad to continue with the two smallest tiles removed</string>
+    <string name="continue_premium_numbermerge">Continue with Premium and the two smallest tiles removed</string>
+    <string name="continue_credit_numbermerge">Continue with a saved credit and the two smallest tiles removed</string>
+    <string name="continue_explanation_numbermerge">Continue with the two smallest tiles removed, or restart with a fresh board.</string>
+    <string name="continue_rewarded_yatzy">Watch an ad to continue with one extra reroll</string>
+    <string name="continue_premium_yatzy">Continue with Premium and one extra reroll</string>
+    <string name="continue_credit_yatzy">Continue with a saved credit and one extra reroll</string>
+    <string name="continue_explanation_yatzy">Continue with one extra reroll, or restart with a fresh board.</string>
+    <string name="continue_rewarded_memory">Watch an ad to continue with five extra flips</string>
+    <string name="continue_premium_memory">Continue with Premium and five extra flips</string>
+    <string name="continue_credit_memory">Continue with a saved credit and five extra flips</string>
+    <string name="continue_explanation_memory">Continue with five extra flips, or restart with a fresh board.</string>
+</resources>

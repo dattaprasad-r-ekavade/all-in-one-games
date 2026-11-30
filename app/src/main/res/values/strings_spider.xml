@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_spider">Spider Solitaire</string>
+    <string name="intro_coach_spider">Move a face-up card onto a card one rank higher.</string>
+    <string name="play_rules_spider">Build down in rank across ten columns, using any suit, and move several cards together only if they form a face-up run of one suit. Move a card or matching run to an empty column, and deal one card to every column from the stock only when all columns are occupied. A newly exposed card flips face up, and a same-suit run from king to ace clears automatically. Clear all eight runs to win. Easy uses one suit, Medium uses two, and Hard and Expert use four, with an extra face-up card in each Hard column. If there is no deal or useful move left, the level fails, since shifting a whole pile to an empty column only rearranges the columns. Continue gives you one extra undo.</string>
+</resources>

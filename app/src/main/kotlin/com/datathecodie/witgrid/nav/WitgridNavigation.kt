@@ -32,23 +32,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.datathecodie.witgrid.data.progress.RoomDailyPuzzleCompletionRepository
-import com.datathecodie.witgrid.data.progress.RoomProgressRepository
-import com.datathecodie.witgrid.data.progress.WitgridDatabase
+import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.WitgridApp
 import com.datathecodie.witgrid.ads.AdShowResult
 import com.datathecodie.witgrid.ads.GoogleAdService
 import com.datathecodie.witgrid.ads.flow.InterstitialAdFlow
 import com.datathecodie.witgrid.ads.flow.RewardedAdFlow
-import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.billing.PlayBillingService
+import com.datathecodie.witgrid.data.progress.RoomDailyPuzzleCompletionRepository
+import com.datathecodie.witgrid.data.progress.RoomProgressRepository
+import com.datathecodie.witgrid.data.progress.WitgridDatabase
 import com.datathecodie.witgrid.data.settings.DataStorePlayerDataRepository
 import com.datathecodie.witgrid.data.settings.PlayerData
 import com.datathecodie.witgrid.data.settings.RewardType
+import com.datathecodie.witgrid.domain.config.DefaultConfig
 import com.datathecodie.witgrid.domain.daily.DailyClock
 import com.datathecodie.witgrid.domain.daily.DailyProgressCoordinator
 import com.datathecodie.witgrid.domain.daily.DailyProgressSnapshot
 import com.datathecodie.witgrid.domain.daily.DailyStreakPolicy
-import com.datathecodie.witgrid.domain.config.DefaultConfig
 import com.datathecodie.witgrid.domain.monetisation.AllowanceLedger
 import com.datathecodie.witgrid.domain.monetisation.ContinueReward
 import com.datathecodie.witgrid.domain.monetisation.InterstitialTracker
@@ -60,63 +61,87 @@ import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.games.arrows.ArrowsBoardOptions
 import com.datathecodie.witgrid.games.arrows.LocalArrowsBoardOptions
-import com.datathecodie.witgrid.games.coloursort.ColourSortBoardOptions
-import com.datathecodie.witgrid.games.coloursort.LocalColourSortBoardOptions
 import com.datathecodie.witgrid.games.binary.BinaryBoardOptions
 import com.datathecodie.witgrid.games.binary.LocalBinaryBoardOptions
-import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.games.blockescape.BlockEscapeBoardOptions
+import com.datathecodie.witgrid.games.blockescape.LocalBlockEscapeBoardOptions
+import com.datathecodie.witgrid.games.chainburst.LocalChainBurstBoardOptions
+import com.datathecodie.witgrid.games.checkers.LocalCheckersBoardOptions
+import com.datathecodie.witgrid.games.chess.LocalChessBoardOptions
+import com.datathecodie.witgrid.games.coloursort.ColourSortBoardOptions
+import com.datathecodie.witgrid.games.coloursort.LocalColourSortBoardOptions
+import com.datathecodie.witgrid.games.crazyeights.LocalCrazyEightsBoardOptions
 import com.datathecodie.witgrid.games.crowns.CrownsBoardOptions
 import com.datathecodie.witgrid.games.crowns.LocalCrownsBoardOptions
+import com.datathecodie.witgrid.games.dominoes.LocalDominoesBoardOptions
+import com.datathecodie.witgrid.games.dotsboxes.LocalDotsBoxesBoardOptions
+import com.datathecodie.witgrid.games.fourinrow.LocalFourInRowBoardOptions
+import com.datathecodie.witgrid.games.freecell.FreeCellBoardOptions
+import com.datathecodie.witgrid.games.freecell.LocalFreeCellBoardOptions
 import com.datathecodie.witgrid.games.futoshiki.LocalFutoshikiBoardOptions
+import com.datathecodie.witgrid.games.gameNameResourceId
+import com.datathecodie.witgrid.games.hearts.LocalHeartsBoardOptions
 import com.datathecodie.witgrid.games.killersudoku.LocalKillerSudokuBoardOptions
 import com.datathecodie.witgrid.games.klondike.LocalKlondikeBoardOptions
+import com.datathecodie.witgrid.games.ludo.LocalLudoBoardOptions
+import com.datathecodie.witgrid.games.mancala.LocalMancalaBoardOptions
+import com.datathecodie.witgrid.games.mazepaint.LocalMazePaintBoardOptions
+import com.datathecodie.witgrid.games.mazepaint.MazePaintBoardOptions
+import com.datathecodie.witgrid.games.memory.LocalMemoryBoardOptions
+import com.datathecodie.witgrid.games.memory.MemoryBoardOptions
+import com.datathecodie.witgrid.games.minesweeper.LocalMinesweeperBoardOptions
+import com.datathecodie.witgrid.games.minesweeper.MinesweeperBoardOptions
 import com.datathecodie.witgrid.games.minisudoku.LocalMiniSudokuBoardOptions
 import com.datathecodie.witgrid.games.minisudoku.MiniSudokuBoardOptions
 import com.datathecodie.witgrid.games.mosaic.LocalMosaicBoardOptions
 import com.datathecodie.witgrid.games.nonogram.LocalNonogramBoardOptions
 import com.datathecodie.witgrid.games.nonogram.NonogramBoardOptions
+import com.datathecodie.witgrid.games.numbermerge.LocalNumberMergeBoardOptions
+import com.datathecodie.witgrid.games.numbermerge.NumberMergeBoardOptions
+import com.datathecodie.witgrid.games.nutsbolts.LocalNutsBoltsBoardOptions
+import com.datathecodie.witgrid.games.nutsbolts.NutsBoltsBoardOptions
 import com.datathecodie.witgrid.games.path.LocalPathBoardOptions
+import com.datathecodie.witgrid.games.reversi.LocalReversiBoardOptions
+import com.datathecodie.witgrid.games.seabattle.LocalSeaBattleBoardOptions
+import com.datathecodie.witgrid.games.shikaku.LocalShikakuBoardOptions
+import com.datathecodie.witgrid.games.shikaku.ShikakuBoardOptions
 import com.datathecodie.witgrid.games.skyscrapers.LocalSkyscrapersBoardOptions
+import com.datathecodie.witgrid.games.sliding.LocalSlidingBoardOptions
+import com.datathecodie.witgrid.games.sliding.SlidingBoardOptions
+import com.datathecodie.witgrid.games.spades.LocalSpadesBoardOptions
+import com.datathecodie.witgrid.games.spider.LocalSpiderBoardOptions
+import com.datathecodie.witgrid.games.spider.SpiderBoardOptions
 import com.datathecodie.witgrid.games.sudoku.LocalSudokuBoardOptions
 import com.datathecodie.witgrid.games.tactics.LocalTacticsBoardOptions
 import com.datathecodie.witgrid.games.tactics.TacticsBoardOptions
 import com.datathecodie.witgrid.games.tictactoe.LocalTicTacToeBoardOptions
-import com.datathecodie.witgrid.games.fourinrow.LocalFourInRowBoardOptions
-import com.datathecodie.witgrid.games.mancala.LocalMancalaBoardOptions
-import com.datathecodie.witgrid.games.reversi.LocalReversiBoardOptions
-import com.datathecodie.witgrid.games.dotsboxes.LocalDotsBoxesBoardOptions
-import com.datathecodie.witgrid.games.seabattle.LocalSeaBattleBoardOptions
-import com.datathecodie.witgrid.games.checkers.LocalCheckersBoardOptions
-import com.datathecodie.witgrid.games.chainburst.LocalChainBurstBoardOptions
-import com.datathecodie.witgrid.games.hearts.LocalHeartsBoardOptions
-import com.datathecodie.witgrid.games.spades.LocalSpadesBoardOptions
-import com.datathecodie.witgrid.games.crazyeights.LocalCrazyEightsBoardOptions
-import com.datathecodie.witgrid.games.dominoes.LocalDominoesBoardOptions
-import com.datathecodie.witgrid.games.ludo.LocalLudoBoardOptions
-import com.datathecodie.witgrid.games.chess.LocalChessBoardOptions
+import com.datathecodie.witgrid.games.yatzy.LocalYatzyBoardOptions
+import com.datathecodie.witgrid.games.yatzy.YatzyBoardOptions
 import com.datathecodie.witgrid.reminder.AndroidReminderAlarmScheduler
 import com.datathecodie.witgrid.reminder.AndroidReminderPermissionStatus
 import com.datathecodie.witgrid.reminder.ReminderController
 import com.datathecodie.witgrid.reminder.ReminderEnableResult
-import com.datathecodie.witgrid.ui.screens.settings.SettingsScreen
+import com.datathecodie.witgrid.ui.layout.TopBarAction
+import com.datathecodie.witgrid.ui.layout.WitgridScreenFrame
+import com.datathecodie.witgrid.ui.layout.WitgridTopBar
 import com.datathecodie.witgrid.ui.screens.calendar.CalendarScreenRoute
 import com.datathecodie.witgrid.ui.screens.failed.LevelFailedScreen
-import com.datathecodie.witgrid.ui.screens.game.GameScreenRoute
 import com.datathecodie.witgrid.ui.screens.game.GameRulesSheet
+import com.datathecodie.witgrid.ui.screens.game.GameScreenRoute
 import com.datathecodie.witgrid.ui.screens.home.HomeScreenRoute
-import com.datathecodie.witgrid.ui.screens.play.PlayScreenRoute
-import com.datathecodie.witgrid.ui.screens.play.PlayPersistenceScope
 import com.datathecodie.witgrid.ui.screens.play.MatchPacksScreenRoute
 import com.datathecodie.witgrid.ui.screens.play.MatchPlayScreenRoute
+import com.datathecodie.witgrid.ui.screens.play.PlayPersistenceScope
+import com.datathecodie.witgrid.ui.screens.play.PlayScreenRoute
 import com.datathecodie.witgrid.ui.screens.result.MatchFinish
 import com.datathecodie.witgrid.ui.screens.result.ResultScreenRoute
 import com.datathecodie.witgrid.ui.screens.result.loadMatchFinish
 import com.datathecodie.witgrid.ui.screens.result.nextResultLevel
+import com.datathecodie.witgrid.ui.screens.settings.SettingsScreen
 import com.datathecodie.witgrid.ui.screens.stats.StatisticsScreenRoute
 import com.datathecodie.witgrid.ui.screens.welcome.WelcomeScreen
-import com.datathecodie.witgrid.ui.layout.TopBarAction
-import com.datathecodie.witgrid.ui.layout.WitgridScreenFrame
-import com.datathecodie.witgrid.ui.layout.WitgridTopBar
+import java.util.TimeZone
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -125,8 +150,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.TimeZone
-import java.util.UUID
 
 @Composable
 fun WitgridNavigation(navigator: AppNavigator) {
@@ -651,6 +674,50 @@ fun WitgridNavigation(navigator: AppNavigator) {
                     LocalMosaicBoardOptions provides mosaicBoardOptionsFromSettings(playerData.settings),
                     LocalPathBoardOptions provides pathBoardOptionsFromSettings(playerData.settings),
                     LocalKlondikeBoardOptions provides klondikeBoardOptionsFromSettings(playerData.settings),
+                    LocalSpiderBoardOptions provides SpiderBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalFreeCellBoardOptions provides FreeCellBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalNutsBoltsBoardOptions provides NutsBoltsBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalMinesweeperBoardOptions provides MinesweeperBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalMazePaintBoardOptions provides MazePaintBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalBlockEscapeBoardOptions provides BlockEscapeBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalNumberMergeBoardOptions provides NumberMergeBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalYatzyBoardOptions provides YatzyBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalSlidingBoardOptions provides SlidingBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalMemoryBoardOptions provides MemoryBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalShikakuBoardOptions provides ShikakuBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
                 ) {
                     if (module != null) {
                         PlayScreenRoute(
@@ -986,23 +1053,7 @@ private fun loadLevelSize(levelRef: LevelRef, bankSource: AssetBankSource): Int 
             .loadLevel(levelRef, bankSource).size
 }
 
-private fun gameTitleResource(gameId: String): Int = when (gameId) {
-    "crowns" -> R.string.game_crowns
-    "binary" -> R.string.game_binary
-    "nonogram" -> R.string.game_nonogram
-    "minisudoku" -> R.string.game_minisudoku
-    "sudoku" -> R.string.game_sudoku
-    "skyscrapers" -> R.string.game_skyscrapers
-    "futoshiki" -> R.string.game_futoshiki
-    "path" -> R.string.game_path
-    "killersudoku" -> R.string.game_killersudoku
-    "arrows" -> R.string.game_arrows
-    "coloursort" -> R.string.game_coloursort
-    "mosaic" -> R.string.game_mosaic
-    "klondike" -> R.string.game_klondike
-    "tactics" -> R.string.game_tactics
-    else -> R.string.game_unknown
-}
+private fun gameTitleResource(gameId: String): Int = gameNameResourceId(gameId)
 
 private data class PlayRestartRequest(val levelRef: LevelRef, val id: Long)
 

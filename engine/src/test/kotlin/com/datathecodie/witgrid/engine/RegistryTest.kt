@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 
 class RegistryTest {
     @Test
-    fun listsElevenStableUniqueGameIdsInProductOrder() {
+    fun listsTwelveStableUniqueGameIdsInProductOrder() {
         assertEquals(
             listOf(
                 "crowns",
@@ -23,10 +23,11 @@ class RegistryTest {
                 "killersudoku",
                 "mosaic",
                 "tactics",
+                "shikaku",
             ),
             Registry.engines.map { it.id },
         )
-        assertEquals(11, Registry.engines.map { it.id }.toSet().size)
+        assertEquals(12, Registry.engines.map { it.id }.toSet().size)
     }
 
     @Test

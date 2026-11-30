@@ -106,23 +106,25 @@ object MinesweeperGenerator {
                 seed = candidateSeed,
                 opening = opening,
             )
-            val initialState = MinesweeperRules.deal(candidate)
-            if (!MinesweeperRules.isWon(initialState) &&
-                !MinesweeperRules.isLost(initialState) &&
-                countHiddenSafe(initialState) >= config.minInitialHiddenSafe
-            ) {
-                val solved = MinesweeperSolver.solveFromState(initialState, config.maxTier)
-                val hardest = solved?.hardestTier
-                if (hardest != null && hardest.ordinal >= config.minHardestTier.ordinal) {
-                    val hex = rng.nextLong().toULong().toString(16).padStart(ID_HEX_WIDTH, '0')
-                    return candidate.copy(bankId = "MI-${pack.name}-$hex")
-                }
+            if (isInPack(candidate)) {
+                val hex = rng.nextLong().toULong().toString(16).padStart(ID_HEX_WIDTH, '0')
+                return candidate.copy(bankId = "MI-${pack.name}-$hex")
             }
         }
 
         throw IllegalStateException(
             "Failed to generate a valid Minesweeper puzzle for pack $pack after $maxAttempts attempts",
         )
+    }
+
+    /** True when the opening leaves enough safe cells and the hardest deduction is in the pack's band. */
+    fun isInPack(puzzle: MinesweeperPuzzle): Boolean {
+        val config = configFor(puzzle.pack)
+        val initialState = MinesweeperRules.deal(puzzle)
+        if (MinesweeperRules.isWon(initialState) || MinesweeperRules.isLost(initialState)) return false
+        if (countHiddenSafe(initialState) < config.minInitialHiddenSafe) return false
+        val hardest = MinesweeperSolver.solveFromState(initialState, config.maxTier)?.hardestTier ?: return false
+        return hardest.ordinal >= config.minHardestTier.ordinal
     }
 
     private fun countHiddenSafe(state: MinesweeperState): Int {

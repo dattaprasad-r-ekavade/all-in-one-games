@@ -31,6 +31,7 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.memory.Flip
 import com.datathecodie.witgrid.engine.memory.MemoryRules
 import com.datathecodie.witgrid.engine.memory.MemoryState
+import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.Spacing
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -45,6 +46,7 @@ fun MemoryBoard(
 ) {
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
+    val hintedCells = LocalBoardHighlightCells.current.map { it.index }.toSet()
     val symbols = remember(state.puzzle) { MemoryRules.symbolsFor(state.puzzle) }
     val gap = Spacing.xs
     val visibleUnmatched = state.faceUp.indices.filter { state.faceUp[it] && !state.matched[it] }
@@ -63,6 +65,7 @@ fun MemoryBoard(
                     val cell = rowIndex * state.puzzle.width + columnIndex
                     val isFaceUp = state.faceUp[cell]
                     val isMatched = state.matched[cell]
+                    val isHinted = cell in hintedCells
                     val canFlip = !isMatched && onlyVisibleCell != cell &&
                         !MemoryRules.isWon(state) && !MemoryRules.isLost(state)
                     val cardLabel = memoryCardLabel(
@@ -86,7 +89,7 @@ fun MemoryBoard(
                         contentAlignment = Alignment.Center,
                     ) {
                         Canvas(modifier = Modifier.matchParentSize()) {
-                            val edge = if (isMatched) colors.accent else colors.cardEdge
+                            val edge = if (isMatched || isHinted) colors.accent else colors.cardEdge
                             drawRoundRect(
                                 color = if (isFaceUp) colors.card else colors.cardEdge,
                                 cornerRadius = CornerRadius(8.dp.toPx()),
@@ -94,7 +97,7 @@ fun MemoryBoard(
                             drawRoundRect(
                                 color = edge,
                                 cornerRadius = CornerRadius(8.dp.toPx()),
-                                style = Stroke(width = 1.5.dp.toPx()),
+                                style = Stroke(width = if (isHinted) 3.dp.toPx() else 1.5.dp.toPx()),
                             )
                             if (isFaceUp) {
                                 drawMemorySymbol(symbols[cell], colors.regions.map { it.color }, colors.ink)

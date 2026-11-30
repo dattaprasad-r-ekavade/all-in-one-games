@@ -22,8 +22,8 @@ import com.datathecodie.witgrid.engine.core.Mark
 import com.datathecodie.witgrid.engine.crowns.CrownsState
 import com.datathecodie.witgrid.engine.futoshiki.FutoshikiSign
 import com.datathecodie.witgrid.engine.futoshiki.FutoshikiState
-import com.datathecodie.witgrid.engine.klondike.KlondikeState
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuState
+import com.datathecodie.witgrid.engine.klondike.KlondikeState
 import com.datathecodie.witgrid.engine.minisudoku.MiniSudokuState
 import com.datathecodie.witgrid.engine.mosaic.MosaicState
 import com.datathecodie.witgrid.engine.nonogram.NonogramState
@@ -33,6 +33,7 @@ import com.datathecodie.witgrid.engine.sudoku.SudokuState
 import com.datathecodie.witgrid.engine.tactics.PieceColor
 import com.datathecodie.witgrid.engine.tactics.PieceType
 import com.datathecodie.witgrid.engine.tactics.TacticsState
+import com.datathecodie.witgrid.ui.preview.drawGameThumbnail
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 /** Draws a compact, non-interactive picture of the saved game state. */
@@ -40,6 +41,7 @@ import com.datathecodie.witgrid.ui.theme.WitgridTheme
 internal fun BoardThumbnail(state: Any?, modifier: Modifier = Modifier) {
     val colors = WitgridTheme.colors
     Canvas(modifier.clip(RoundedCornerShape(14.dp))) {
+        if (state != null && drawGameThumbnail(state, colors)) return@Canvas
         val count = when (state) {
             is CrownsState -> state.puzzle.size
             is BinaryState -> state.puzzle.size

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="game_freecell">FreeCell</string>
+    <string name="intro_coach_freecell">Move an ace to its foundation, or use a free cell to uncover one.</string>
+    <string name="play_rules_freecell">All cards start face up across eight columns. Build down in rank by alternating red and black, or use an empty column, and use the four free cells to park one card each. Move a run only when there are enough empty cells and columns to move its cards one at a time. Build the four suit foundations from ace to king to win. Easy has shorter solutions with a free cell to spare, while Medium may take longer or use every free cell. Hard and Expert use all the free cells at some point, with Expert taking more moves to solve. If you have no move beyond shifting a whole pile to an empty column, the deal fails. Continue gives you one extra undo.</string>
     <string name="freecell_select_suffix">Select %1$s</string>
 </resources>

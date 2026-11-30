@@ -83,23 +83,19 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
      * The planner reads the dice stream. The player's hint does not, so generated levels stay put.
      */
     override fun generate(rng: SplitMix64, pack: Pack): YatzyPuzzle {
-        val difficulty = when (pack) {
-            Pack.EASY -> "d1"
-            Pack.MEDIUM -> "d2"
-            Pack.HARD -> "d3"
-            Pack.EXPERT -> "d4"
-        }
+        val difficulty = YatzyCodec.difficultyFor(pack)
         repeat(MAX_GENERATION_ATTEMPTS) {
             val seed = rng.nextLong()
             val puzzle = YatzyPuzzle(
                 "yatzy-${seed.toULong().toString(16)}", pack, difficulty, seed, YatzyCodec.targetFor(pack),
             )
-            if (hintLineWins(puzzle)) return puzzle
+            if (isWinnable(puzzle)) return puzzle
         }
         error("No winnable Yatzy level for $pack after $MAX_GENERATION_ATTEMPTS seeds")
     }
 
-    private fun hintLineWins(puzzle: YatzyPuzzle): Boolean {
+    /** True when the generator planner, which reads the dice stream, reaches the target from the deal. */
+    fun isWinnable(puzzle: YatzyPuzzle): Boolean {
         var state = initialState(puzzle)
         while (!isWon(puzzle, state) && !isLost(puzzle, state)) {
             state = applyAction(state, YatzyGeneratorPlanner.chooseAction(state))

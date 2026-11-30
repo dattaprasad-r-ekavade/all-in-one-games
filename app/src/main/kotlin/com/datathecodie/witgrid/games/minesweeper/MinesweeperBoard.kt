@@ -25,6 +25,7 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperAction
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperRules
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperState
+import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.NumberStyles
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -40,6 +41,7 @@ fun MinesweeperBoard(
 ) {
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
+    val hintedCells = LocalBoardHighlightCells.current
     val board = state.puzzle.board
 
     Row(modifier = modifier.horizontalScroll(rememberScrollState())) {
@@ -85,7 +87,10 @@ fun MinesweeperBoard(
                                 .size(CELL_SIZE)
                                 .padding(CELL_GAP)
                                 .background(cellBackground)
-                                .border(1.dp, colors.ink.copy(alpha = GRID_INK_ALPHA))
+                                .border(
+                                    if (cell in hintedCells) 3.dp else 1.dp,
+                                    if (cell in hintedCells) colors.accent else colors.ink.copy(alpha = GRID_INK_ALPHA),
+                                )
                                 .semantics { contentDescription = accessibleCellLabel }
                                 .combinedClickable(
                                     enabled =

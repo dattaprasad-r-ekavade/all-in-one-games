@@ -14,7 +14,7 @@ import com.datathecodie.witgrid.engine.core.SplitMix64
  * - [Pack.HARD]: no spare free cell, 84 to 88 moves (17 of 60).
  * - [Pack.EXPERT]: no spare free cell, at least 89 moves (9 of 60).
  */
-internal object FreeCellGenerator {
+object FreeCellGenerator {
     private const val MAX_ATTEMPTS = 200
     private const val EASY_MAXIMUM_MOVES = 91
     private const val MEDIUM_MAXIMUM_MOVES = 83
@@ -53,6 +53,12 @@ internal object FreeCellGenerator {
         )
     }
 
+    /** True when the generation solver wins the deal and its line has the pack's length and spare cells. */
+    fun isInPack(puzzle: FreeCellPuzzle): Boolean {
+        val solution = FreeCellSolver.solveForGeneration(FreeCellDeal.deal(puzzle)) ?: return false
+        return matchesPack(puzzle.pack, solution.moves.size, solution.fewestEmptyFreeCells)
+    }
+
     internal fun matchesPack(pack: Pack, moveCount: Int, fewestEmptyFreeCells: Int): Boolean =
         if (fewestEmptyFreeCells > 0) {
             pack == if (moveCount <= EASY_MAXIMUM_MOVES) Pack.EASY else Pack.MEDIUM
@@ -64,7 +70,7 @@ internal object FreeCellGenerator {
             }
         }
 
-    private fun difficultyFor(pack: Pack): String = when (pack) {
+    fun difficultyFor(pack: Pack): String = when (pack) {
         Pack.EASY -> "d1"
         Pack.MEDIUM -> "d2"
         Pack.HARD -> "d3"

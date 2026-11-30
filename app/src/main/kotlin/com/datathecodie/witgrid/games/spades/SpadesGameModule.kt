@@ -16,8 +16,9 @@ import com.datathecodie.witgrid.games.klondike.suitLabelRes
 object SpadesGameModule : MatchGameModule<SpadesMatch, SpadesState, SpadesAction> {
     override val engine = SpadesEngine
     override val category = GameCategory.CARDS
-    override val nameResourceId = R.string.game_unknown
-    override val rulesResourceId = R.string.play_rules
+    override val nameResourceId = R.string.game_spades
+    override val rulesResourceId = R.string.play_rules_spades
+    override val introCoachLineResourceId = R.string.intro_coach_spades
 
     @Composable
     override fun Board(

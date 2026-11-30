@@ -6,13 +6,15 @@ import com.datathecodie.witgrid.engine.numbermerge.NumberMergeEngine
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergePuzzle
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeState
 import com.datathecodie.witgrid.games.EnginePlayGameModule
+import com.datathecodie.witgrid.games.GameCategory
 import com.datathecodie.witgrid.games.PlayGameModule
 
 /** App board for a seeded Number Merge level. */
 object NumberMergeGameModule : PlayGameModule<NumberMergePuzzle, NumberMergeState, NumberMergeAction> by EnginePlayGameModule(
     engine = NumberMergeEngine,
     puzzleOf = NumberMergeState::puzzle,
-    intro = null,
+    intro = Intro.definition,
+    category = GameCategory.SORT_AND_MOVE,
     interstitialRule = { 1 },
 ) {
     @Composable

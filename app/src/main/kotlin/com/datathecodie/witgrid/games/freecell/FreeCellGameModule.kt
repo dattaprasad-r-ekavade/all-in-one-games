@@ -14,7 +14,7 @@ object FreeCellGameModule : PlayGameModule<FreeCellPuzzle, FreeCellState, CardMo
     engine = FreeCellEngine,
     puzzleOf = FreeCellState::puzzle,
     category = GameCategory.CARDS,
-    intro = null,
+    intro = Intro.definition,
     interstitialRule = { 1 },
 ) {
     @Composable
