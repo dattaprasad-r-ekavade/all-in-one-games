@@ -56,9 +56,13 @@ object CrazyEightsEngine : MatchEngine<CrazyEightsMatch, CrazyEightsState, Crazy
         else -> MatchOutcome.LOSS
     }
 
-    /** CE2 replaces this legal first-action baseline with the F3 Monte Carlo player. */
+    /** The search seed comes from this match's seed and move count, so saved states replay choices. */
     override fun computerAction(state: CrazyEightsState, strength: Pack): CrazyEightsAction? =
-        if (sideToMove(state) == null) null else legalActions(state).first()
+        CrazyEightsAi.chooseAction(
+            state = state,
+            strength = strength,
+            seed = state.match.seed xor state.moveCount.toLong(),
+        )
 
     override fun encodeState(state: CrazyEightsState): ByteArray = CrazyEightsStateCodec.encode(state)
 
