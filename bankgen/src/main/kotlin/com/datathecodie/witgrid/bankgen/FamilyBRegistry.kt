@@ -12,6 +12,7 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.freecell.FreeCellDeal
 import com.datathecodie.witgrid.engine.freecell.FreeCellEngine
 import com.datathecodie.witgrid.engine.freecell.FreeCellSolver
+import com.datathecodie.witgrid.engine.hangman.HangmanGenerator
 import com.datathecodie.witgrid.engine.klondike.KlondikeDeal
 import com.datathecodie.witgrid.engine.klondike.KlondikeEngine
 import com.datathecodie.witgrid.engine.klondike.KlondikeGenerator
@@ -88,6 +89,11 @@ internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
         YatzyEngine,
         { YatzyCodec.difficultyFor(it.pack) },
     ) { YatzyEngine.isWinnable(it) },
+    PlayEngineValidator(
+        HangmanBankEngine,
+        { HangmanGenerator.configFor(it.pack).difficulty },
+        HangmanBankEngine::canWin,
+    ),
 )
 
 /**
