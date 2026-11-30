@@ -4,7 +4,6 @@ import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.Pack
-import com.datathecodie.witgrid.engine.core.SplitMix64
 
 object DominoesEngine : MatchEngine<DominoesMatch, DominoesState, DominoesAction> {
     override val id: String = "dominoes"
@@ -90,13 +89,8 @@ object DominoesEngine : MatchEngine<DominoesMatch, DominoesState, DominoesAction
         else -> MatchOutcome.DRAW
     }
 
-    /** x1 supplies a deterministic legal opponent; x2 replaces this with the strength search. */
     override fun computerAction(state: DominoesState, strength: Pack): DominoesAction? {
-        if (sideToMove(state) == null) return null
-        val choices = legalActions(state)
-        if (state.turn == COMPUTER_ID) return choices.first()
-        val seed = state.match.seed xor state.actionCount.toLong() xor strength.ordinal.toLong()
-        return choices[SplitMix64(seed).nextInt(choices.size)]
+        return DominoesAi.chooseAction(state, strength)
     }
 
     override fun encodeState(state: DominoesState): ByteArray = DominoesCodec.encode(state)
