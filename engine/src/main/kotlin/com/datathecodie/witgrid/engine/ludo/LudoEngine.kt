@@ -56,9 +56,9 @@ object LudoEngine : MatchEngine<LudoMatch, LudoState, LudoAction> {
         else -> MatchOutcome.LOSS
     }
 
-    /** x1 baseline; LU2 supplies strength-aware search and state-derived AI seeds. */
+    /** Uses bounded Monte Carlo search and a seed derived from the complete position. */
     override fun computerAction(state: LudoState, strength: Pack): LudoAction? =
-        legalActions(state).firstOrNull()
+        LudoAi.chooseAction(state, strength)
 
     override fun encodeState(state: LudoState): ByteArray = VersionedStateCodec.encode(MAGIC) { output ->
         output.writeLong(state.match.seed)
