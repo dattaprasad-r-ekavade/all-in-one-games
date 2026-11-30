@@ -61,9 +61,17 @@ object SpiderRules {
     /** Applies [action] to [state], throwing [IllegalArgumentException] on any illegal action. */
     fun applyAction(state: SpiderState, action: SpiderAction): SpiderState {
         val nextUndos = if (state.extraUndos > 0) state.extraUndos - 1 else 0
+        val snapshotPrevious = state.copy(previousState = null)
         return when (action) {
-            is SpiderAction.CardMove -> applyCardMove(state, action.fromColumn, action.cardIndex, action.toColumn, nextUndos)
-            is SpiderAction.DealRow -> applyDealRow(state, nextUndos)
+            is SpiderAction.CardMove -> applyCardMove(
+                state,
+                action.fromColumn,
+                action.cardIndex,
+                action.toColumn,
+                snapshotPrevious,
+                nextUndos,
+            )
+            is SpiderAction.DealRow -> applyDealRow(state, snapshotPrevious, nextUndos)
         }
     }
 
@@ -72,6 +80,7 @@ object SpiderRules {
         fromColumn: Int,
         cardIndex: Int,
         toColumn: Int,
+        snapshotPrevious: SpiderState,
         nextUndos: Int,
     ): SpiderState {
         require(fromColumn in 0 until TABLEAU_COLUMNS) { "Invalid source column: $fromColumn" }
@@ -102,12 +111,16 @@ object SpiderRules {
             tableau = nextTableau.map { it.toList() },
             completedRuns = nextCompletedRuns.toList(),
             moveCount = state.moveCount + 1,
-            previousState = state,
+            previousState = snapshotPrevious,
             extraUndos = nextUndos,
         )
     }
 
-    private fun applyDealRow(state: SpiderState, nextUndos: Int): SpiderState {
+    private fun applyDealRow(
+        state: SpiderState,
+        snapshotPrevious: SpiderState,
+        nextUndos: Int,
+    ): SpiderState {
         require(state.stock.size >= TABLEAU_COLUMNS) { "Not enough cards in stock to deal a row" }
         require(state.tableau.none { it.isEmpty() }) { "Cannot deal from stock while any tableau column is empty" }
 
@@ -126,7 +139,7 @@ object SpiderRules {
             completedRuns = nextCompletedRuns.toList(),
             stock = nextStock.toList(),
             moveCount = state.moveCount + 1,
-            previousState = state,
+            previousState = snapshotPrevious,
             extraUndos = nextUndos,
         )
     }

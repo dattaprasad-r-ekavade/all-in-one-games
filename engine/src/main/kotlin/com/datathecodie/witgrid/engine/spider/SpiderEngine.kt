@@ -30,10 +30,10 @@ object SpiderEngine : PlayEngine<SpiderPuzzle, SpiderState, SpiderAction> {
     }
 
     override fun hintAction(puzzle: SpiderPuzzle, state: SpiderState): SpiderAction? =
-        throw NotImplementedError("spider")
+        SpiderSolver.hintAction(state)
 
     override fun generate(rng: SplitMix64, pack: Pack): SpiderPuzzle =
-        throw NotImplementedError("spider")
+        SpiderGenerator.generate(rng, pack)
 
     override fun encodeState(state: SpiderState): ByteArray = SpiderStateCodec.encode(state)
 
