@@ -43,13 +43,13 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | TF7 | Word list: adult and identity words | L | Claude (lead) | Codex | F5 | done |
 | R1A | Review fixes: shared hints and stale taps (Family B) | H | Gemini | Grok | — | active |
 | R1B | Review fixes: Continue checkpoint and match settings (Family C) | M | Grok | Gemini | — | active |
-| RF2 | Review fixes: Hearts, Spades | H | Cursor | Gemini | — | active |
-| RF3 | Review fixes: Crazy Eights, Dominoes | H | Cursor | Gemini | — | active |
-| RF4 | Review fixes: Yatzy, Spider, FreeCell | H | Cursor | Gemini | — | active |
-| RF5 | Review fixes: Number Merge, Sliding Puzzle, Maze Paint | H | Cursor | Codex | — | active |
-| RF6 | Review fixes: Nuts & Bolts, Minesweeper, Shikaku | M | Cursor | Claude | — | active |
-| R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Cursor | Claude | — | active |
-| R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Cursor | Claude | — | active |
+| RF2 | Review fixes: Hearts, Spades | H | Gemini | Codex | — | active |
+| RF3 | Review fixes: Crazy Eights, Dominoes | H | Cursor | Gemini | — | ready |
+| RF4 | Review fixes: Yatzy, Spider, FreeCell | H | Cursor | Gemini | — | ready |
+| RF5 | Review fixes: Number Merge, Sliding Puzzle, Maze Paint | H | Cursor | Codex | — | ready |
+| RF6 | Review fixes: Nuts & Bolts, Minesweeper, Shikaku | M | Cursor | Claude | — | ready |
+| R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | active |
+| R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Cursor | Claude | — | ready |
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | todo |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 review |
@@ -436,7 +436,7 @@ Never remove an assertion without an equal one.
 **Done when:** `./gradlew :app:testDebugUnitTest` passes.
 
 ### RF2 — Review fixes: Hearts, Spades
-Tier H · Build Cursor · Review Gemini
+Tier H · Build Gemini · Review Codex
 Plan: 17.3, 17.4, 8.4 (the paragraphs of these games).
 **Owns:** for each of `hearts`, `spades`: `engine/…/<game>/**`, `app/…/games/<game>/**`, their tests, `app/src/main/res/values/strings_<game>.xml` (new; do not edit `strings.xml`), `docs/reports/ai-<game>.md`.
 **Do:** fix every blocker in the lane review findings file that the prompt names, with the lead notes below (the notes win). Check each finding in the code first; if one is wrong, say so in the handoff. Shared play code (`PlayScreen.kt`, `MatchController.kt`, `WitgridNavigation.kt`) is in R1A and R1B: do not edit it. Strength measurements are R9: do not invent numbers.
@@ -507,7 +507,7 @@ Add a test for each fix. A test that asserted the old wrong behaviour changes to
 **Done when:** the engine and app test packages of these games pass.
 
 ### R7 — Review fixes: Ludo, Reversi, Checkers, Chain Burst
-Tier M · Build Cursor · Review Claude
+Tier M · Build Gemini · Review Codex
 Plan: 17.3, 17.4, 8.4 (the paragraphs of these games).
 **Owns:** for each of `ludo`, `reversi`, `checkers`, `chainburst`: `engine/…/<game>/**`, `app/…/games/<game>/**`, their tests, `app/src/main/res/values/strings_<game>.xml` (new; do not edit `strings.xml`), `docs/reports/ai-<game>.md`.
 **Do:** fix every blocker in the lane review findings file that the prompt names, with the lead notes below (the notes win). Check each finding in the code first; if one is wrong, say so in the handoff. Shared play code (`PlayScreen.kt`, `MatchController.kt`, `WitgridNavigation.kt`) is in R1A and R1B: do not edit it. Strength measurements are R9: do not invent numbers.
