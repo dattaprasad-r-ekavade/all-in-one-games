@@ -1,0 +1,377 @@
+package com.datathecodie.witgrid.games.crazyeights
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.engine.cards.Suit
+import com.datathecodie.witgrid.engine.crazyeights.ActionCard
+import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsAction
+import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsCard
+import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsState
+import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsRules
+import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
+import com.datathecodie.witgrid.ui.theme.WitgridTheme
+
+@Composable
+fun CrazyEightsBoard(
+    state: CrazyEightsState,
+    enabled: Boolean,
+    suggestedAction: CrazyEightsAction?,
+    onAction: (CrazyEightsAction) -> Unit,
+    options: CrazyEightsBoardOptions = LocalCrazyEightsBoardOptions.current,
+    modifier: Modifier = Modifier,
+) {
+    var pendingWildCard by remember(state.moveCount, state.currentPlayer) { mutableStateOf<Int?>(null) }
+    val legalActions = remember(state) { CrazyEightsRules.legalActions(state).toSet() }
+    val colors = WitgridTheme.colors
+    val haptics = rememberBoardHaptics(options.hapticsEnabled)
+    val textMeasurer = rememberTextMeasurer()
+    val humanTurn = enabled && state.currentPlayer == 0 && state.winner == null
+    val suggestedPlay = suggestedAction as? CrazyEightsAction.Play
+    val suggestedWildCardId = suggestedPlay?.cardId?.takeIf { cardId ->
+        state.hands[0].any { it.id == cardId && it.isWild }
+    }
+    val pendingCard = state.hands[0].firstOrNull { it.id == (pendingWildCard ?: suggestedWildCardId) }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(colors.paper)
+            .padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            for (player in 1 until state.hands.size) {
+                OpponentHand(
+                    cardCount = state.hands[player].size,
+                    player = player,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PileCard(
+                card = null,
+                label = stringResource(
+                    R.string.klondike_stock_accessibility,
+                    stringResource(R.string.klondike_card_face_down),
+                    state.stock.size,
+                ),
+                enabled = humanTurn && CrazyEightsBoardInput.canDraw(state),
+                selected = suggestedAction == CrazyEightsAction.Draw,
+                testTag = "crazyeights-stock",
+                onTap = {
+                    haptics.placement()
+                    onAction(CrazyEightsAction.Draw)
+                },
+                textMeasurer = textMeasurer,
+            )
+            PileCard(
+                card = state.discard.lastOrNull(),
+                label = cardDescription(state.discard.lastOrNull()),
+                enabled = false,
+                selected = false,
+                testTag = "crazyeights-discard",
+                onTap = {},
+                textMeasurer = textMeasurer,
+            )
+        }
+
+        pendingCard?.let { card ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                for (suit in Suit.entries) {
+                    SuitChoice(
+                        suit = suit,
+                        selected = suit == suggestedPlay?.chosenSuit,
+                        enabled = humanTurn,
+                        onTap = {
+                            val action = CrazyEightsBoardInput.playAction(state, card.id, suit)
+                            if (action != null) {
+                                haptics.placement()
+                                pendingWildCard = null
+                                onAction(action)
+                            }
+                        },
+                    )
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .testTag("crazyeights-hand"),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            for (card in state.hands[0]) {
+                val hinted = suggestedPlay?.cardId == card.id
+                val playable = legalActions.any { it is CrazyEightsAction.Play && it.cardId == card.id }
+                PileCard(
+                    card = card,
+                    label = cardDescription(card),
+                    enabled = humanTurn && playable,
+                    selected = card.id == pendingWildCard || hinted,
+                    testTag = "crazyeights-card-${card.id}",
+                    onTap = {
+                        if (card.isWild) {
+                            pendingWildCard = if (pendingWildCard == card.id) null else card.id
+                            haptics.mark()
+                        } else {
+                            CrazyEightsBoardInput.playAction(state, card.id)?.let {
+                                haptics.placement()
+                                onAction(it)
+                            }
+                        }
+                    },
+                    textMeasurer = textMeasurer,
+                    modifier = Modifier.width(62.dp).height(90.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OpponentHand(cardCount: Int, player: Int, modifier: Modifier = Modifier) {
+    val colors = WitgridTheme.colors
+    val description = stringResource(R.string.crazyeights_opponent_hand_accessibility, player, cardCount)
+    Column(
+        modifier = modifier.semantics {
+            contentDescription = description
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            repeat(cardCount.coerceAtMost(5)) {
+                Canvas(Modifier.size(width = 22.dp, height = 32.dp).testTag("crazyeights-opponent-$player")) {
+                    drawBack(colors.card, colors.mutedInk)
+                }
+            }
+        }
+        Spacer(Modifier.height(2.dp))
+    }
+}
+
+@Composable
+private fun PileCard(
+    card: CrazyEightsCard?,
+    label: String,
+    enabled: Boolean,
+    selected: Boolean,
+    testTag: String,
+    onTap: () -> Unit,
+    textMeasurer: androidx.compose.ui.text.TextMeasurer,
+    modifier: Modifier = Modifier.size(width = 62.dp, height = 90.dp),
+) {
+    val colors = WitgridTheme.colors
+    val borderColor = if (selected) colors.accent else colors.cardEdge
+    Box(
+        modifier = modifier
+            .testTag(testTag)
+            .semantics {
+                role = Role.Button
+                contentDescription = label
+                this.selected = selected
+                onClick {
+                    if (enabled) onTap()
+                    enabled
+                }
+            }
+            .clickable(enabled = enabled, onClick = onTap),
+    ) {
+        Canvas(Modifier.fillMaxWidth().height(90.dp)) {
+            if (card == null) {
+                drawBack(colors.card, colors.mutedInk)
+                drawRoundRect(borderColor, style = Stroke(1.5.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx()))
+            } else {
+                drawCrazyCard(card, selected, colors.card, colors.ink, colors.cardEdge, colors.accent, textMeasurer)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SuitChoice(suit: Suit, selected: Boolean, enabled: Boolean, onTap: () -> Unit) {
+    val label = stringResource(suitLabelResource(suit))
+    val colors = WitgridTheme.colors
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .semantics {
+                role = Role.Button
+                contentDescription = label
+                this.selected = selected
+                onClick {
+                    if (enabled) onTap()
+                    enabled
+                }
+            }
+            .clickable(enabled = enabled, onClick = onTap),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(36.dp)) {
+            drawCircle(if (selected) colors.accent else colors.cardEdge, style = Stroke(2.dp.toPx()))
+            val ink = if (suit.isRed) colors.accent else colors.ink
+            drawSuitGlyph(suit, Offset(size.width / 2f, size.height / 2f), size.minDimension * 0.23f, ink)
+        }
+    }
+}
+
+@Composable
+private fun cardDescription(card: CrazyEightsCard?): String {
+    val rank = card?.rank?.let { stringResource(rankLabelResource(it)) }
+        ?: card?.action?.let { stringResource(actionNameResource(it)) }
+        ?: stringResource(R.string.klondike_card_face_down)
+    val suit = card?.suit?.let { stringResource(suitLabelResource(it)) }
+        ?: stringResource(R.string.klondike_card_face_down)
+    return stringResource(R.string.klondike_card_accessibility, rank, suit)
+}
+
+private fun rankLabelResource(rank: Int): Int = when (rank) {
+    1 -> R.string.klondike_rank_ace
+    2 -> R.string.klondike_rank_2
+    3 -> R.string.klondike_rank_3
+    4 -> R.string.klondike_rank_4
+    5 -> R.string.klondike_rank_5
+    6 -> R.string.klondike_rank_6
+    7 -> R.string.klondike_rank_7
+    8 -> R.string.klondike_rank_8
+    9 -> R.string.klondike_rank_9
+    10 -> R.string.klondike_rank_10
+    11 -> R.string.klondike_rank_jack
+    12 -> R.string.klondike_rank_queen
+    13 -> R.string.klondike_rank_king
+    else -> throw IllegalArgumentException("Rank must be 1..13, got $rank")
+}
+
+private fun suitLabelResource(suit: Suit): Int = when (suit) {
+    Suit.CLUBS -> R.string.klondike_suit_clubs
+    Suit.DIAMONDS -> R.string.klondike_suit_diamonds
+    Suit.HEARTS -> R.string.klondike_suit_hearts
+    Suit.SPADES -> R.string.klondike_suit_spades
+}
+
+private fun actionNameResource(action: ActionCard): Int = when (action) {
+    ActionCard.COMET -> R.string.crazyeights_action_comet
+    ActionCard.MIRROR -> R.string.crazyeights_action_mirror
+    ActionCard.TOLL -> R.string.crazyeights_action_toll
+    ActionCard.PRISM -> R.string.crazyeights_action_prism
+}
+
+private fun actionSymbol(action: ActionCard): String = when (action) {
+    ActionCard.COMET -> "✦"
+    ActionCard.MIRROR -> "↺"
+    ActionCard.TOLL -> "+2"
+    ActionCard.PRISM -> "◇"
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCrazyCard(
+    card: CrazyEightsCard,
+    selected: Boolean,
+    paper: Color,
+    ink: Color,
+    edge: Color,
+    accent: Color,
+    textMeasurer: androidx.compose.ui.text.TextMeasurer,
+) {
+    drawRoundRect(paper, cornerRadius = CornerRadius(5.dp.toPx()))
+    val cardInk = if (card.suit?.isRed == true) accent else ink
+    card.suit?.let { drawSuitGlyph(it, Offset(size.width * 0.76f, size.height * 0.75f), size.minDimension * 0.15f, cardInk) }
+    val face = when (card.action) {
+        ActionCard.COMET, ActionCard.MIRROR, ActionCard.TOLL, ActionCard.PRISM -> actionSymbol(requireNotNull(card.action))
+        null -> requireNotNull(card.rank).let { if (it == 1) "A" else if (it == 11) "J" else if (it == 12) "Q" else if (it == 13) "K" else it.toString() }
+    }
+    val text = textMeasurer.measure(AnnotatedString(face), style = androidx.compose.ui.text.TextStyle(color = cardInk, fontSize = 22.sp))
+    drawText(text, topLeft = Offset(5.dp.toPx(), 4.dp.toPx()))
+    drawRoundRect(if (selected) accent else edge, style = Stroke(if (selected) 2.5.dp.toPx() else 1.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx()))
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBack(paper: Color, ink: Color) {
+    drawRoundRect(paper, cornerRadius = CornerRadius(5.dp.toPx()))
+    val inset = 5.dp.toPx()
+    drawRoundRect(ink.copy(alpha = 0.22f), topLeft = Offset(inset, inset), size = androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2), cornerRadius = CornerRadius(4.dp.toPx()))
+    drawRoundRect(ink, style = Stroke(1.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx()))
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSuitGlyph(
+    suit: Suit,
+    center: Offset,
+    radius: Float,
+    color: Color,
+) {
+    when (suit) {
+        Suit.DIAMONDS -> {
+            val path = Path().apply {
+                moveTo(center.x, center.y - radius)
+                lineTo(center.x + radius * 0.7f, center.y)
+                lineTo(center.x, center.y + radius)
+                lineTo(center.x - radius * 0.7f, center.y)
+                close()
+            }
+            drawPath(path, color)
+        }
+        Suit.HEARTS -> drawCircle(color, radius * 0.62f, Offset(center.x - radius * 0.35f, center.y - radius * 0.15f))
+        Suit.CLUBS -> drawCircle(color, radius * 0.5f, center)
+        Suit.SPADES -> {
+            val path = Path().apply {
+                moveTo(center.x, center.y - radius)
+                lineTo(center.x + radius * 0.7f, center.y + radius * 0.4f)
+                lineTo(center.x - radius * 0.7f, center.y + radius * 0.4f)
+                close()
+            }
+            drawPath(path, color)
+        }
+    }
+}

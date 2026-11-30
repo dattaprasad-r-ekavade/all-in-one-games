@@ -536,4 +536,11 @@
     <string name="spades_bid_accessibility">Bid %1$s</string>
     <string name="spades_tricks_accessibility">Tricks won: %1$d</string>
     <string name="spades_bid_button_accessibility">Bid %1$d tricks</string>
+    <string name="game_crazyeights">Crazy Eights</string>
+    <string name="play_rules_crazyeights">Match the top card by suit or rank. Empty your hand first.</string>
+    <string name="crazyeights_action_comet">Comet</string>
+    <string name="crazyeights_action_mirror">Mirror</string>
+    <string name="crazyeights_action_toll">Toll</string>
+    <string name="crazyeights_action_prism">Prism</string>
+    <string name="crazyeights_opponent_hand_accessibility">Opponent %1$d, %2$d cards face down</string>
 </resources>
