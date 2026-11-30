@@ -1,8 +1,11 @@
 package com.datathecodie.witgrid.engine.sliding
 
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.SplitMix64
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -127,5 +130,71 @@ class SlidingEngineTest {
         assertThrows(IllegalArgumentException::class.java) {
             SlidingEngine.encodeState(invalidState)
         }
+    }
+
+    @Test
+    fun generatorUsesPackSizesAndProducesDeterministicSolvableLevels() {
+        for (pack in Pack.values()) {
+            val stream = SplitMix64(1L)
+            val levels = List(10) { SlidingEngine.generate(stream, pack) }
+            val repeatedStream = SplitMix64(1L)
+            val repeatedLevels = List(10) { SlidingEngine.generate(repeatedStream, pack) }
+            assertEquals(levels, repeatedLevels)
+            assertEquals(10, levels.size)
+            assertTrue(levels.all { SlidingRules.isSolvable(it.size, it.initialTiles) })
+            assertTrue(levels.all { it.size == SlidingRules.expectedSize(pack) })
+            assertTrue(levels.all { it.pack == pack })
+            assertTrue(levels.all { it.difficulty == "d${pack.ordinal + 1}" })
+            assertTrue(
+                levels.all { SlidingSolver.solveShortest(it.initialTiles, it.size) is SlidingSolver.SolveResult.Solved },
+            )
+        }
+    }
+
+    @Test
+    fun solverFindsShortestPathAndDistinguishesInvalidParityAndLimits() {
+        val twoMovesAway = listOf(1, 2, 3, 4, 5, 6, 0, 7, 8)
+        val solved = SlidingSolver.solveShortest(twoMovesAway, 3)
+        assertTrue(solved is SlidingSolver.SolveResult.Solved)
+        val shortestActions = (solved as SlidingSolver.SolveResult.Solved).actions
+        assertEquals(2, shortestActions.size)
+        var resultTiles = twoMovesAway
+        for (action in shortestActions) resultTiles = SlidingRules.applySlide(resultTiles, 3, action)
+        assertEquals(goal3, resultTiles)
+        assertEquals(
+            SlidingSolver.SolveResult.Unsolvable,
+            SlidingSolver.solveShortest(listOf(1, 2, 3, 4, 5, 6, 8, 7, 0), 3),
+        )
+        assertEquals(
+            SlidingSolver.SolveResult.LimitReached,
+            SlidingSolver.solveShortest(oneSlideFromGoal, 3, maxExploredStates = 1),
+        )
+        assertEquals(
+            SlidingSolver.SolveResult.Solved(emptyList(), 0),
+            SlidingSolver.solveShortest(goal3, 3),
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            SlidingSolver.solveShortest(oneSlideFromGoal, 3, maxExploredStates = 0)
+        }
+    }
+
+    @Test
+    fun hintsOnlyReachTheGoalAndReturnNoHintForWonBoard() {
+        assertEquals(SlideTile(cell = 8), SlidingSolver.hintAction(oneSlideFromGoal, 3))
+        var state = SlidingEngine.initialState(puzzle)
+        while (!SlidingEngine.isWon(puzzle, state)) {
+            val hint = SlidingEngine.hintAction(puzzle, state)
+            assertNotNull(hint)
+            state = SlidingEngine.applyAction(state, requireNotNull(hint))
+        }
+        assertNull(SlidingEngine.hintAction(puzzle, state))
+    }
+
+    @Test
+    fun generatorConfigMatchesEveryPack() {
+        assertEquals(8, SlidingGenerator.configFor(Pack.EASY).scrambleMoves)
+        assertEquals(10, SlidingGenerator.configFor(Pack.MEDIUM).scrambleMoves)
+        assertEquals(12, SlidingGenerator.configFor(Pack.HARD).scrambleMoves)
+        assertEquals(14, SlidingGenerator.configFor(Pack.EXPERT).scrambleMoves)
     }
 }
