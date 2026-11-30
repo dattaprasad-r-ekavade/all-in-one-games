@@ -10,6 +10,10 @@ import com.datathecodie.witgrid.engine.klondike.KlondikeDeal
 import com.datathecodie.witgrid.engine.klondike.KlondikeEngine
 import com.datathecodie.witgrid.engine.klondike.KlondikeGenerator
 import com.datathecodie.witgrid.engine.klondike.KlondikeSolver
+import com.datathecodie.witgrid.engine.spider.SpiderEngine
+import com.datathecodie.witgrid.engine.spider.SpiderGenerator
+import com.datathecodie.witgrid.engine.spider.SpiderDeal
+import com.datathecodie.witgrid.engine.spider.SpiderSolver
 
 internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
     PlayEngineValidator(
@@ -24,6 +28,12 @@ internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
         KlondikeEngine,
         { KlondikeGenerator.configFor(it.pack).difficulty },
     ) { KlondikeSolver.isWinnable(KlondikeDeal.deal(it)) },
+    PlayEngineValidator(
+        SpiderEngine,
+        { SpiderGenerator.configFor(it.pack).difficulty },
+    ) { puzzle ->
+        SpiderSolver.solveVerdict(SpiderDeal.deal(puzzle)) is SpiderSolver.SolveVerdict.Win
+    },
 )
 
 /**
