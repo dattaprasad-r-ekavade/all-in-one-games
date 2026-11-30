@@ -1,5 +1,7 @@
 package com.datathecodie.witgrid.engine.fourinrow
 
+import com.datathecodie.witgrid.engine.ai.AiStrength
+import com.datathecodie.witgrid.engine.ai.AlphaBeta
 import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
@@ -29,6 +31,12 @@ object FourInRowEngine : MatchEngine<FourInRowMatch, FourInRowState, FourInRowAc
     private val seats = listOf(
         MatchPlayer(id = 0, isHuman = true),
         MatchPlayer(id = 1, isHuman = false),
+    )
+
+    private val search = AlphaBeta(
+        engine = this,
+        evaluate = ::evaluatePosition,
+        movePriority = { _, action -> -kotlin.math.abs(action.column - COLUMNS / 2) },
     )
 
     override val id = "fourinrow"
@@ -73,9 +81,14 @@ object FourInRowEngine : MatchEngine<FourInRowMatch, FourInRowState, FourInRowAc
         }
     }
 
-    /** Until the lane's AI card lands, the fallback makes the first legal move. */
-    override fun computerAction(state: FourInRowState, strength: Pack): FourInRowAction? =
-        legalActions(state).firstOrNull()
+    /** Chooses a deterministic, budget-limited move using the match seed and move count. */
+    override fun computerAction(state: FourInRowState, strength: Pack): FourInRowAction? {
+        val moveCount = state.cells.count { it != EMPTY }.toLong()
+        return search.chooseAction(state, AiStrength.forPack(strength), state.match.seed xor moveCount)
+    }
+
+    override fun hintAction(state: FourInRowState): FourInRowAction? =
+        if (sideToMove(state)?.isHuman == true) computerAction(state, Pack.EXPERT) else null
 
     override fun encodeState(state: FourInRowState): ByteArray {
         validateState(state)
@@ -140,5 +153,62 @@ object FourInRowEngine : MatchEngine<FourInRowMatch, FourInRowState, FourInRowAc
         return true
     }
 
+    private fun evaluatePosition(state: FourInRowState, player: MatchPlayer): Int {
+        val opponentId = seats.single { it.id != player.id }.id
+        var score = 0
+        for (row in 0 until ROWS) {
+            for (column in 0 until COLUMNS) {
+                if (column == COLUMNS / 2) {
+                    when (state.cells[columnIndex(column, row)]) {
+                        player.id -> score += CENTER_WEIGHT
+                        opponentId -> score -= CENTER_WEIGHT
+                    }
+                }
+                score += windowScore(state.cells, player.id, opponentId, column, row, 1, 0)
+                score += windowScore(state.cells, player.id, opponentId, column, row, 0, 1)
+                score += windowScore(state.cells, player.id, opponentId, column, row, 1, 1)
+                score += windowScore(state.cells, player.id, opponentId, column, row, 1, -1)
+            }
+        }
+        return score
+    }
+
+    private fun windowScore(
+        cells: List<Int>,
+        playerId: Int,
+        opponentId: Int,
+        column: Int,
+        row: Int,
+        columnStep: Int,
+        rowStep: Int,
+    ): Int {
+        var playerCount = 0
+        var opponentCount = 0
+        repeat(4) { offset ->
+            val nextColumn = column + columnStep * offset
+            val nextRow = row + rowStep * offset
+            if (nextColumn !in 0 until COLUMNS || nextRow !in 0 until ROWS) return 0
+            when (cells[columnIndex(nextColumn, nextRow)]) {
+                playerId -> playerCount++
+                opponentId -> opponentCount++
+            }
+        }
+        if (playerCount > 0 && opponentCount > 0) return 0
+        return when {
+            playerCount == 3 -> THREE_IN_ROW_WEIGHT
+            playerCount == 2 -> TWO_IN_ROW_WEIGHT
+            playerCount == 1 -> ONE_IN_ROW_WEIGHT
+            opponentCount == 3 -> -THREE_IN_ROW_WEIGHT
+            opponentCount == 2 -> -TWO_IN_ROW_WEIGHT
+            opponentCount == 1 -> -ONE_IN_ROW_WEIGHT
+            else -> 0
+        }
+    }
+
     private fun columnIndex(column: Int, row: Int): Int = row * COLUMNS + column
+
+    private const val CENTER_WEIGHT = 3
+    private const val ONE_IN_ROW_WEIGHT = 1
+    private const val TWO_IN_ROW_WEIGHT = 12
+    private const val THREE_IN_ROW_WEIGHT = 120
 }
