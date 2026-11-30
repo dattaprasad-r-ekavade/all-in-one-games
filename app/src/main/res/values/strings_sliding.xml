@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sliding_cell_accessibility">Row %1$d, column %2$d, %3$s, %4$s</string>
+    <string name="sliding_cell_blank">blank</string>
+    <string name="sliding_cell_tile">tile %1$d</string>
+    <string name="sliding_cell_movable">movable</string>
+    <string name="sliding_cell_not_movable">not movable</string>
+</resources>

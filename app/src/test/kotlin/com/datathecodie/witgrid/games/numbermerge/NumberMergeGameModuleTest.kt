@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.games.numbermerge
 
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeAction
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergePuzzle
@@ -64,5 +65,17 @@ class NumberMergeGameModuleTest {
         assertNull(NumberMergeBoardInput.actionForDelta(state, 2f, 0f, minimumDistance = 12f))
         assertNull(NumberMergeBoardInput.actionForDelta(state, -80f, 0f, minimumDistance = 12f))
         assertFalse(NumberMergeBoardInput.canSwipe(state, NumberMergeAction.UP))
+    }
+
+    @Test
+    fun cellAndSwipeLabelsCarryRowColumnAndContent() {
+        val empty = numberMergeCellAccessibility(row = 1, column = 2, tile = 0)
+        assertEquals(NumberMergeCellAccessibility(row = 2, column = 3, empty = true, tile = 0), empty)
+        val tile = numberMergeCellAccessibility(row = 0, column = 0, tile = 8)
+        assertEquals(NumberMergeCellAccessibility(row = 1, column = 1, empty = false, tile = 8), tile)
+        assertEquals(R.string.numbermerge_swipe_left, numberMergeSwipeLabel(NumberMergeAction.LEFT))
+        assertEquals(R.string.numbermerge_swipe_right, numberMergeSwipeLabel(NumberMergeAction.RIGHT))
+        assertEquals(R.string.numbermerge_swipe_up, numberMergeSwipeLabel(NumberMergeAction.UP))
+        assertEquals(R.string.numbermerge_swipe_down, numberMergeSwipeLabel(NumberMergeAction.DOWN))
     }
 }

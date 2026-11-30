@@ -30,6 +30,20 @@ class MazePaintEngineTest {
     }
 
     @Test
+    fun duplicateAndUnsortedWallsAreRejected() {
+        assertThrows(IllegalArgumentException::class.java) {
+            MazePaintCodec.decodeLine("mp-fixture|8|4x3;4;3,1,3|EASY|d1")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            MazePaintCodec.decodeLine("mp-fixture|8|4x3;4;11,1,7,3|EASY|d1")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            MazePaintCodec.decodeLine("mp-fixture|8|4x3;4;1,1,3|EASY|d1")
+        }
+        assertEquals(fixture, MazePaintCodec.decodeLine("mp-fixture|8|4x3;4;1,3,7,11|EASY|d1"))
+    }
+
+    @Test
     fun malformedPuzzlePayloadAndLayoutAreRejected() {
         assertThrows(IllegalArgumentException::class.java) {
             MazePaintCodec.decodeLine("mp|8|4x3;4;1|EASY|d1")

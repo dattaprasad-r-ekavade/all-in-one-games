@@ -62,22 +62,29 @@ class NumberMergeGeneratorSpecTest {
     }
 
     @Test
-    fun seedOneGivesTenLevelsPerPackThatNeedThreeSwipesAndHintsWin() {
+    fun seedOneGivesTenTwoTileDealsPerPackThatHintsWin() {
         for (pack in Pack.values()) {
             val rng = SplitMix64(1)
+            val target = NumberMergeCodec.targetTile(pack)
             repeat(10) {
                 val puzzle = engine.generate(rng, pack)
                 var state = engine.initialState(puzzle)
+                assertEquals(null, puzzle.startingTiles)
+                assertEquals(2, state.tiles.flatten().count { it != 0 }, "${pack.name} opens with two tiles")
+                assertTrue(state.tiles.flatten().all { it <= 4 })
                 assertFalse(engine.isLost(puzzle, state), "A deal start must not be lost")
+                assertFalse(engine.isWon(puzzle, state), "A deal start must not be won")
                 var steps = 0
                 while (!engine.isWon(puzzle, state)) {
-                    assertTrue(steps < 3, "Hints must reach a win within three swipes for ${pack.name}")
+                    // Every spawn adds at least 2, so one swipe for each 2 in the target is ample.
+                    assertTrue(steps < target, "Hints did not reach the ${pack.name} target")
                     val hint = engine.hintAction(puzzle, state)
                     assertNotNull(hint, "A hint must exist until the ${pack.name} level is won")
                     state = engine.applyAction(state, requireNotNull(hint))
                     steps += 1
                 }
-                assertTrue(steps >= 3, "Generated ${pack.name} level must not win in fewer than three swipes")
+                // A spawn adds at most 4, so the target needs at least this many swipes.
+                assertTrue(steps >= target / 4 - 2, "${pack.name} must be a full game")
             }
         }
     }
