@@ -47,6 +47,26 @@ object SlidingRules {
         return next.toList()
     }
 
+    /** Sum of row and column distances of every numbered tile from its goal cell. The blank is ignored. */
+    fun manhattanDistance(size: Int, tiles: List<Int>): Int {
+        validateTiles(size, tiles)
+        return manhattanDistance(size, tiles.toIntArray())
+    }
+
+    internal fun manhattanDistance(size: Int, tiles: IntArray): Int {
+        var distance = 0
+        for (cell in tiles.indices) {
+            val tile = tiles[cell]
+            if (tile == 0) continue
+            val goal = tile - 1
+            val rowDelta = cell / size - goal / size
+            val columnDelta = cell % size - goal % size
+            distance += if (rowDelta < 0) -rowDelta else rowDelta
+            distance += if (columnDelta < 0) -columnDelta else columnDelta
+        }
+        return distance
+    }
+
     fun isWon(size: Int, tiles: List<Int>): Boolean {
         validateTiles(size, tiles)
         val finalTile = size * size - 1

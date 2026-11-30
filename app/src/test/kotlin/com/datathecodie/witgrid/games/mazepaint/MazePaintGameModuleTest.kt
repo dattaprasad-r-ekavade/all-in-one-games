@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.games.mazepaint
 
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.mazepaint.MazePaintCodec
 import com.datathecodie.witgrid.engine.mazepaint.MazePaintDirection
@@ -66,6 +67,39 @@ class MazePaintGameModuleTest {
         )
         val state = MazePaintGameModule.engine.initialState(puzzle)
         assertFalse(MazePaintBoardInput.canRoll(puzzle, state, MazePaintDirection.RIGHT))
+    }
+
+    @Test
+    fun cellStateAndRollActionsDescribeTheBoard() {
+        val puzzle = MazePaintPuzzle(
+            bankId = "mp-a11y",
+            pack = Pack.EASY,
+            difficulty = "d1",
+            width = 4,
+            height = 3,
+            startCell = 4,
+            wallCells = setOf(1, 3, 7, 11),
+        )
+        val state = MazePaintGameModule.engine.initialState(puzzle)
+        assertEquals(MazePaintCellState.WALL, mazePaintCellState(puzzle, state, 1))
+        assertEquals(MazePaintCellState.BALL_PAINTED, mazePaintCellState(puzzle, state, 4))
+        assertEquals(MazePaintCellState.UNPAINTED, mazePaintCellState(puzzle, state, 5))
+        assertEquals(R.string.mazepaint_cell_wall, mazePaintCellStateLabel(MazePaintCellState.WALL))
+        assertEquals(R.string.mazepaint_cell_ball_painted, mazePaintCellStateLabel(MazePaintCellState.BALL_PAINTED))
+        assertEquals(R.string.mazepaint_cell_unpainted, mazePaintCellStateLabel(MazePaintCellState.UNPAINTED))
+        val rolls = mazePaintRollDirections(puzzle, state)
+        assertTrue(rolls.contains(MazePaintDirection.RIGHT))
+        assertFalse(rolls.contains(MazePaintDirection.LEFT))
+        assertEquals(R.string.mazepaint_roll_right, mazePaintRollLabel(MazePaintDirection.RIGHT))
+        assertEquals(0f, MazePaintBallMotion.openingProgress(fromCell = 4, toCell = 6, reduceMotion = false), 0f)
+        assertEquals(1f, MazePaintBallMotion.openingProgress(fromCell = 4, toCell = 6, reduceMotion = true), 0f)
+        assertEquals(1f, MazePaintBallMotion.openingProgress(fromCell = 4, toCell = 4, reduceMotion = false), 0f)
+        val origin = MazePaintBallMotion.center(fromCell = 4, toCell = 6, width = 4, progress = 0f)
+        val destination = MazePaintBallMotion.center(fromCell = 4, toCell = 6, width = 4, progress = 1f)
+        assertEquals(0f, origin.first, 0f)
+        assertEquals(1f, origin.second, 0f)
+        assertEquals(2f, destination.first, 0f)
+        assertEquals(1f, destination.second, 0f)
     }
 
     private class FakeBankSource(private val files: Map<String, String>) : BankSource {

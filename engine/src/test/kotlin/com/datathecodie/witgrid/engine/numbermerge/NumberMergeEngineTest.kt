@@ -124,7 +124,7 @@ class NumberMergeEngineTest {
         val lost = NumberMergeState(fixture, lockedBoard, moveCount = 1, randomDrawCount = 0)
         val continued = engine.applyContinue(lost)
         assertEquals(2, continued.tiles.flatten().count { it == 0 })
-        assertEquals(0, continued.moveCount)
+        assertEquals(lost.moveCount, continued.moveCount)
         assertFalse(engine.isLost(fixture, continued))
         assertThrows(IllegalArgumentException::class.java) {
             engine.applyContinue(engine.initialState(fixture))
@@ -190,10 +190,41 @@ class NumberMergeEngineTest {
                 hint == NumberMergeAction.UP || hint == NumberMergeAction.DOWN)
             state = engine.applyAction(state, requireNotNull(hint))
             steps++
-            assertTrue(steps <= 3, "A generated level must be winnable within its three-swipe merge chain")
+            assertTrue(steps <= 700, "Hints did not reach the Hard target")
         }
+        assertTrue(steps > 250, "1024 needs more than 250 swipes from two small tiles")
         val won = NumberMergeState(fixture.copy(pack = Pack.HARD), boardWith(1024), moveCount = 1, randomDrawCount = 4)
         assertNull(engine.hintAction(won.puzzle, won))
+    }
+
+    @Test
+    fun spawnsFollowTheSplitMixSequenceAtEveryDrawCount() {
+        val empty = List(4) { List(4) { 0 } }
+        for (drawCount in listOf(0, 4, 3_000)) {
+            val random = SplitMix64(42L)
+            repeat(drawCount) { random.nextLong() }
+            val cell = (random.nextLong().toULong() % 16uL).toInt()
+            val value = if (random.nextLong().toULong() % 10uL == 0uL) 4 else 2
+            val spawned = NumberMergeRules.spawn(empty, 42L, drawCount).first
+            assertEquals(value, spawned[cell / 4][cell % 4])
+            assertEquals(1, spawned.flatten().count { it != 0 })
+        }
+    }
+
+    @Test
+    fun hintsWinAfterThePlayerLeavesTheBestLine() {
+        val puzzle = engine.generate(SplitMix64(5), Pack.EASY)
+        var state = engine.initialState(puzzle)
+        repeat(40) { step ->
+            val legal = NumberMergeAction.entries.filter { NumberMergeRules.swipe(state.tiles, it) != state.tiles }
+            state = engine.applyAction(state, legal[step % legal.size])
+        }
+        var steps = 0
+        while (!engine.isWon(puzzle, state)) {
+            state = engine.applyAction(state, requireNotNull(engine.hintAction(puzzle, state)))
+            steps++
+            assertTrue(steps <= 300)
+        }
     }
 
     private fun boardWith(target: Int): List<List<Int>> = listOf(

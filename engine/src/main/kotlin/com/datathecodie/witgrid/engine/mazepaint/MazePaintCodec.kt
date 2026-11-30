@@ -15,9 +15,12 @@ object MazePaintCodec {
         val wallCells = if (fields[2].isEmpty()) {
             emptySet()
         } else {
-            fields[2].split(',').map {
+            val parsed = fields[2].split(',').map {
                 it.toIntOrNull() ?: throw IllegalArgumentException("Invalid wall cell")
-            }.toSet()
+            }
+            require(parsed == parsed.sorted()) { "Wall cells must be listed in ascending order" }
+            require(parsed.distinct().size == parsed.size) { "Wall cells must not contain duplicates" }
+            parsed.toSet()
         }
         val puzzle = MazePaintPuzzle(
             bankId = bank.id,
