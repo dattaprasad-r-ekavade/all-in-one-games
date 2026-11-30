@@ -80,6 +80,20 @@ import com.datathecodie.witgrid.games.skyscrapers.LocalSkyscrapersBoardOptions
 import com.datathecodie.witgrid.games.sudoku.LocalSudokuBoardOptions
 import com.datathecodie.witgrid.games.tactics.LocalTacticsBoardOptions
 import com.datathecodie.witgrid.games.tactics.TacticsBoardOptions
+import com.datathecodie.witgrid.games.tictactoe.LocalTicTacToeBoardOptions
+import com.datathecodie.witgrid.games.fourinrow.LocalFourInRowBoardOptions
+import com.datathecodie.witgrid.games.mancala.LocalMancalaBoardOptions
+import com.datathecodie.witgrid.games.reversi.LocalReversiBoardOptions
+import com.datathecodie.witgrid.games.dotsboxes.LocalDotsBoxesBoardOptions
+import com.datathecodie.witgrid.games.seabattle.LocalSeaBattleBoardOptions
+import com.datathecodie.witgrid.games.checkers.LocalCheckersBoardOptions
+import com.datathecodie.witgrid.games.chainburst.LocalChainBurstBoardOptions
+import com.datathecodie.witgrid.games.hearts.LocalHeartsBoardOptions
+import com.datathecodie.witgrid.games.spades.LocalSpadesBoardOptions
+import com.datathecodie.witgrid.games.crazyeights.LocalCrazyEightsBoardOptions
+import com.datathecodie.witgrid.games.dominoes.LocalDominoesBoardOptions
+import com.datathecodie.witgrid.games.ludo.LocalLudoBoardOptions
+import com.datathecodie.witgrid.games.chess.LocalChessBoardOptions
 import com.datathecodie.witgrid.reminder.AndroidReminderAlarmScheduler
 import com.datathecodie.witgrid.reminder.AndroidReminderPermissionStatus
 import com.datathecodie.witgrid.reminder.ReminderController
@@ -513,47 +527,64 @@ fun WitgridNavigation(navigator: AppNavigator) {
                 val matchingContinueRequest = continueRequest?.takeIf { it.levelRef == levelRef }
                 val matchModule = MatchRegistry.find(levelRef.gameId)
                 if (matchModule != null) {
-                    MatchPlayScreenRoute(
-                        levelRef = levelRef,
-                        module = matchModule,
-                        progressRepository = progressRepository,
-                        persistence = persistence,
-                        allowance = allowance,
-                        hintCredits = (playerData.rewardBalances[RewardType.HINT] ?: 0).toString(),
-                        restartRequestId = matchingRestartRequest?.id,
-                        onRestartRequestConsumed = { requestId ->
-                            if (restartRequest?.id == requestId) restartRequest = null
-                        },
-                        continueRequestId = matchingContinueRequest?.transactionId,
-                        onContinueRequestConsumed = { transactionId ->
-                            if (continueRequest?.transactionId == transactionId) continueRequest = null
-                        },
-                        onConsumeContinueTransaction = { transactionId ->
-                            rewardLedger.allowContinue(transactionId, ContinueReward.typeFor(levelRef.gameId))
-                        },
-                        onRegisterBackAction = { action -> activeBackAction = action },
-                        onCompleted = { recordCompletion ->
-                            persistence.scope.launch {
-                                try {
-                                    if (recordCompletion) interstitialTracker.recordLevelCompleted(levelRef.gameId)
-                                } catch (exception: CancellationException) {
-                                    throw exception
-                                } catch (_: Exception) {
-                                    // Tracking failures must not block the result of a saved match.
+                    CompositionLocalProvider(
+                        LocalTicTacToeBoardOptions provides ticTacToeBoardOptionsFromSettings(playerData.settings),
+                        LocalFourInRowBoardOptions provides fourInRowBoardOptionsFromSettings(playerData.settings),
+                        LocalMancalaBoardOptions provides mancalaBoardOptionsFromSettings(playerData.settings),
+                        LocalReversiBoardOptions provides reversiBoardOptionsFromSettings(playerData.settings),
+                        LocalDotsBoxesBoardOptions provides dotsBoxesBoardOptionsFromSettings(playerData.settings),
+                        LocalSeaBattleBoardOptions provides seaBattleBoardOptionsFromSettings(playerData.settings),
+                        LocalCheckersBoardOptions provides checkersBoardOptionsFromSettings(playerData.settings),
+                        LocalChainBurstBoardOptions provides chainBurstBoardOptionsFromSettings(playerData.settings),
+                        LocalHeartsBoardOptions provides heartsBoardOptionsFromSettings(playerData.settings),
+                        LocalSpadesBoardOptions provides spadesBoardOptionsFromSettings(playerData.settings),
+                        LocalCrazyEightsBoardOptions provides crazyEightsBoardOptionsFromSettings(playerData.settings),
+                        LocalDominoesBoardOptions provides dominoesBoardOptionsFromSettings(playerData.settings),
+                        LocalLudoBoardOptions provides ludoBoardOptionsFromSettings(playerData.settings),
+                        LocalChessBoardOptions provides chessBoardOptionsFromSettings(playerData.settings),
+                    ) {
+                        MatchPlayScreenRoute(
+                            levelRef = levelRef,
+                            module = matchModule,
+                            progressRepository = progressRepository,
+                            persistence = persistence,
+                            allowance = allowance,
+                            hintCredits = (playerData.rewardBalances[RewardType.HINT] ?: 0).toString(),
+                            restartRequestId = matchingRestartRequest?.id,
+                            onRestartRequestConsumed = { requestId ->
+                                if (restartRequest?.id == requestId) restartRequest = null
+                            },
+                            continueRequestId = matchingContinueRequest?.transactionId,
+                            onContinueRequestConsumed = { transactionId ->
+                                if (continueRequest?.transactionId == transactionId) continueRequest = null
+                            },
+                            onConsumeContinueTransaction = { transactionId ->
+                                rewardLedger.allowContinue(transactionId, ContinueReward.typeFor(levelRef.gameId))
+                            },
+                            onRegisterBackAction = { action -> activeBackAction = action },
+                            onCompleted = { recordCompletion ->
+                                persistence.scope.launch {
+                                    try {
+                                        if (recordCompletion) interstitialTracker.recordLevelCompleted(levelRef.gameId)
+                                    } catch (exception: CancellationException) {
+                                        throw exception
+                                    } catch (_: Exception) {
+                                        // Tracking failures must not block the result of a saved match.
+                                    }
+                                    if (navigator.destination.value == currentDestination) {
+                                        navigator.goBack()
+                                        navigator.navigate(AppDestination.Result(levelRef))
+                                    }
                                 }
+                            },
+                            onLost = {
                                 if (navigator.destination.value == currentDestination) {
-                                    navigator.goBack()
-                                    navigator.navigate(AppDestination.Result(levelRef))
+                                    navigator.navigate(AppDestination.LevelFailed(levelRef))
                                 }
-                            }
-                        },
-                        onLost = {
-                            if (navigator.destination.value == currentDestination) {
-                                navigator.navigate(AppDestination.LevelFailed(levelRef))
-                            }
-                        },
-                        onBack = goBack,
-                    )
+                            },
+                            onBack = goBack,
+                        )
+                    }
                     return@Box
                 }
                 val onPlaySolved: (com.datathecodie.witgrid.play.LevelSolvedEvent) -> Unit = { solved ->

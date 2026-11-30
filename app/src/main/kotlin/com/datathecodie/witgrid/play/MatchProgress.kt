@@ -19,6 +19,14 @@ internal data class MatchPosition<S : Any>(
     val losses: Int = 0,
 )
 
+/**
+ * Keep the retry point when the human has only one legal action.
+ * A forced card or a forced draw must not make Continue replay that same loss.
+ * The first action still records a point when none exists.
+ */
+internal fun <S> continueCheckpoint(state: S, existing: S?, legalActionCount: Int): S =
+    if (legalActionCount == 1 && existing != null) existing else state
+
 /** The app stores the retry checkpoint alongside the lane's versioned position. */
 internal object MatchProgressCodec {
     private const val MAGIC = 0x574D4154
