@@ -21,7 +21,7 @@ declare -A GAME=(
   [BE]=blockescape [YA]=yatzy [SH]=shikaku [SP]=spider [FC]=freecell
   [TT]=tictactoe [FR]=fourinrow [MA]=mancala [RV]=reversi [DB]=dotsboxes [SB]=seabattle
   [CK]=checkers [CH]=chainburst [HE]=hearts [SD]=spades [CE]=crazyeights [DO]=dominoes
-  [LU]=ludo [CC]=chess
+  [LU]=ludo [CC]=chess [WS]=wordsearch [HM]=hangman
 )
 
 if [ ! -d "$WT" ]; then

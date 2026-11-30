@@ -133,11 +133,11 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | CCC | Chess intro, config | L | Claude | Codex | CCA, CC2 | todo |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |
 | **Wave 3 — Word games** |||||||
-| WS1–WS3 | Word Search engine | see wave lane table | | | F5 | todo |
+| WS1–WS3 | Word Search engine | see wave lane table | | | F5 | active (PC 1) |
 | WSA | Word Search board | M | Gemini | Codex | WS1 | todo |
 | WSB | Word Search bank | L | Codex | Claude | WS2 | todo |
 | WSC | Word Search intro, config | L | Claude | Codex | WSA, WSB, F4 | todo |
-| HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | todo |
+| HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | active (PC 1) |
 | HMA | Secret Word board | M | Gemini | Codex | HM1 | todo |
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | todo |
 | HMC | Secret Word intro, continue, config | L | Claude | Codex | HMA, HMB, F4 | todo |
