@@ -26,11 +26,15 @@ class DotsBoxesAiTest {
         val initial = DotsBoxesEngine.initialState(DotsBoxesEngine.newMatch(17L, Pack.EASY))
         val afterTop = DotsBoxesEngine.applyAction(initial, line(HORIZONTAL, 0, 0))
         val afterLeft = DotsBoxesEngine.applyAction(afterTop, line(VERTICAL, 0, 0))
-        val state = DotsBoxesEngine.applyAction(afterLeft, line(HORIZONTAL, 1, 0))
+        val afterBottom = DotsBoxesEngine.applyAction(afterLeft, line(HORIZONTAL, 1, 0))
+        val state = DotsBoxesEngine.applyAction(afterBottom, line(HORIZONTAL, 2, 0))
         val winningAction = checkNotNull(DotsBoxesEngine.computerAction(state, Pack.EXPERT))
 
+        assertEquals(0, DotsBoxesEngine.sideToMove(state)?.id)
         assertEquals(DotsBoxesEngine.computerAction(state, Pack.EXPERT), DotsBoxesEngine.hintAction(state))
-        assertEquals(1, DotsBoxesEngine.score(DotsBoxesEngine.applyAction(state, winningAction), playerId = 1))
+        val completed = DotsBoxesEngine.applyAction(state, winningAction)
+        assertEquals(1, completed.boxOwners[0])
+        assertEquals(1, DotsBoxesEngine.score(completed, playerId = 0))
     }
 
     @Test

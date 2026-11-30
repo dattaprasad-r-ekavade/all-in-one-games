@@ -142,13 +142,15 @@ class DotsBoxesSpecRulesTest {
 
     @Test
     fun gameEndsWhenEveryEdgeIsDrawnOnASixBySixBoard() {
-        // Expected: 84 lines (2 * 6 * 7), all 36 boxes owned at the end. Note: 84 edges do not fit in
-        // the Long drawn-edge mask, so this checks that the engine still tracks every edge on the 6x6 board.
+        // Expected: all 84 edges (2 * 6 * 7) are drawn once, every box is owned, and no one is to move.
         val start = DotsBoxesEngine.initialState(DotsBoxesEngine.newMatch(3L, Pack.EXPERT))
         val (end, decisions) = playFirstLegalUntilEnd(start, limit = 84)
         assertEquals(84, decisions)
-        assertTrue(end.boxOwners.none { it == 0 })
+        assertEquals(84, end.turnCount)
+        assertEquals(84, end.drawnEdges.count())
+        assertTrue(end.boxOwners.all { it in 1..2 })
         assertTrue(DotsBoxesEngine.legalActions(end).isEmpty())
+        assertNull(DotsBoxesEngine.sideToMove(end))
     }
 
     @Test

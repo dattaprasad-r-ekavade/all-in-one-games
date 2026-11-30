@@ -64,7 +64,7 @@ internal object DotsBoxesAi {
         }
 
         // With no safe edge, the player to move must open one chain for the other player.
-        val chainSwing = chainLengths(state).sumOf(::openingSwing)
+        val chainSwing = chainLengths(state).sumOf { openingSwing(it) }
         return material + turnSign * chainSwing * CHAIN_SCORE
     }
 

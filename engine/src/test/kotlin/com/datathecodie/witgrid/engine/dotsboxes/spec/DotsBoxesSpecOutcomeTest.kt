@@ -3,6 +3,7 @@ package com.datathecodie.witgrid.engine.dotsboxes.spec
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEngine
+import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEdgeSet
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesMatch
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesState
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -12,7 +13,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 // Outcome reads box owners only (1 = human, 2 = computer, 0 = unclaimed). Human is seat id 0.
-// For 6x6 boards the drawn-edge mask cannot hold all 84 edges, so those fixtures use an empty mask.
 class DotsBoxesSpecOutcomeTest {
     @Test
     fun moreBoxesWinsForTheHuman() {
@@ -39,7 +39,13 @@ class DotsBoxesSpecOutcomeTest {
 
         // Expected: 18 boxes each on 6x6 (36 boxes) is a draw.
         val sixBySix = List(36) { if (it < 18) 1 else 2 }
-        val drawn6 = DotsBoxesState(DotsBoxesMatch(1L, Pack.EXPERT, 6), 0L, sixBySix, 0, 84)
+        val drawn6 = DotsBoxesState(
+            DotsBoxesMatch(1L, Pack.EXPERT, 6),
+            everyEdgeDrawn(6),
+            sixBySix,
+            0,
+            84,
+        )
         assertEquals(MatchOutcome.DRAW, DotsBoxesEngine.outcome(drawn6))
     }
 
@@ -58,7 +64,13 @@ class DotsBoxesSpecOutcomeTest {
     fun outcomeIsOngoingWhileABoxIsUnclaimed() {
         // Expected: one box still unclaimed on a 4x4 board, so the match is ongoing.
         val owners = List(16) { if (it == 5) 0 else if (it < 8) 1 else 2 }
-        val state = DotsBoxesState(DotsBoxesMatch(1L, Pack.EASY, 4), 0L, owners, 0, 10)
+        val state = DotsBoxesState(
+            DotsBoxesMatch(1L, Pack.EASY, 4),
+            DotsBoxesEdgeSet.emptyForBoard(4),
+            owners,
+            0,
+            10,
+        )
         assertEquals(MatchOutcome.ONGOING, DotsBoxesEngine.outcome(state))
     }
 

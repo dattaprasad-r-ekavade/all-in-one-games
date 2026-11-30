@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.games.dotsboxes
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEdgeOrientation
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEngine
@@ -28,7 +29,7 @@ object DotsBoxesGameModule : MatchGameModule<DotsBoxesMatch, DotsBoxesState, Dra
 
     @Composable
     override fun HintDescription(state: DotsBoxesState, action: DrawLine): String =
-        "Draw the ${edgeName(action)}"
+        stringResource(R.string.dotsboxes_hint_action_body, edgeName(action))
 
     @Composable
     override fun Thumbnail(state: DotsBoxesState, modifier: Modifier) {
@@ -36,14 +37,15 @@ object DotsBoxesGameModule : MatchGameModule<DotsBoxesMatch, DotsBoxesState, Dra
     }
 }
 
+@Composable
 internal fun edgeName(action: DrawLine): String {
     val edge = action.edge
     val row = edge.row + 1
     val column = edge.column + 1
     return when (edge.orientation) {
         DotsBoxesEdgeOrientation.HORIZONTAL ->
-            "horizontal line at row $row, column $column"
+            stringResource(R.string.dotsboxes_horizontal_edge, row, column)
         DotsBoxesEdgeOrientation.VERTICAL ->
-            "vertical line at row $row, column $column"
+            stringResource(R.string.dotsboxes_vertical_edge, row, column)
     }
 }

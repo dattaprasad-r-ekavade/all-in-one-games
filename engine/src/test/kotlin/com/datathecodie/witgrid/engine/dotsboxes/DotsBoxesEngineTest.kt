@@ -5,12 +5,26 @@ import com.datathecodie.witgrid.engine.core.Pack
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 
 class DotsBoxesEngineTest {
+    @Test
+    fun edgeSetEqualityAndHashCodeUseWordContents() {
+        val first = DotsBoxesEdgeSet.emptyForBoard(6).withEdge(0).withEdge(83)
+        val matching = DotsBoxesEdgeSet.emptyForBoard(6).withEdge(0).withEdge(83)
+        val different = DotsBoxesEdgeSet.emptyForBoard(6).withEdge(0).withEdge(82)
+
+        assertEquals(first, matching)
+        assertEquals(first.hashCode(), matching.hashCode())
+        assertNotEquals(first, different)
+    }
+
     @Test
     fun strengthSetsBoardSizeAndNewMatchesAreDeterministic() {
         assertEquals(4, DotsBoxesEngine.newMatch(7L, Pack.EASY).boxRows)
@@ -89,7 +103,7 @@ class DotsBoxesEngineTest {
     @Test
     fun fullPositionHasHumanPerspectiveWinLossAndDrawOutcomes() {
         val match = DotsBoxesEngine.newMatch(2L, Pack.EASY)
-        val completeEdges = (1L shl 40) - 1L
+        val completeEdges = everyEdgeDrawn(4)
         val humanWin = DotsBoxesState(match, completeEdges, List(16) { 1 }, 0, 40)
         val humanLoss = DotsBoxesState(match, completeEdges, List(16) { 2 }, 0, 40)
         val draw = DotsBoxesState(match, completeEdges, List(16) { if (it < 8) 1 else 2 }, 0, 40)
@@ -112,14 +126,52 @@ class DotsBoxesEngineTest {
         val bytes = DotsBoxesEngine.encodeState(state)
         val restored = DotsBoxesEngine.decodeState(bytes)
 
+        assertEquals(2, bytes[4].toInt())
         assertEquals(state, restored)
         assertArrayEquals(bytes, DotsBoxesEngine.encodeState(restored))
+        val expertState = DotsBoxesEngine.applyAction(
+            DotsBoxesEngine.initialState(DotsBoxesEngine.newMatch(-81L, Pack.EXPERT)),
+            line(VERTICAL, 5, 6),
+        )
+        val restoredExpert = DotsBoxesEngine.decodeState(DotsBoxesEngine.encodeState(expertState))
+        assertEquals(expertState, restoredExpert)
+        assertTrue(DotsBoxesEngine.isDrawn(restoredExpert, DotsBoxesEdge(VERTICAL, 5, 6)))
         assertThrows(IllegalArgumentException::class.java) {
             DotsBoxesEngine.decodeState(bytes.copyOf(5))
         }
         assertThrows(IllegalArgumentException::class.java) {
             DotsBoxesEngine.decodeState(bytes + byteArrayOf(0))
         }
+    }
+
+    @Test
+    fun codecReadsLegacyOneWordSaves() {
+        val match = DotsBoxesMatch(seed = 12L, strength = Pack.EASY, boxRows = 4)
+        val legacyBytes = ByteArrayOutputStream().also { bytes ->
+            DataOutputStream(bytes).use { output ->
+                output.writeInt(0x44424F58)
+                output.writeByte(1)
+                output.writeLong(match.seed)
+                output.writeUTF(match.strength.name)
+                output.writeInt(match.boxRows)
+                output.writeLong(1L)
+                output.writeInt(1)
+                output.writeInt(1)
+                repeat(match.boxRows * match.boxRows) { output.writeByte(0) }
+            }
+        }.toByteArray()
+
+        val restored = DotsBoxesEngine.decodeState(legacyBytes)
+
+        assertTrue(DotsBoxesEngine.isDrawn(restored, DotsBoxesEdge(HORIZONTAL, 0, 0)))
+        assertEquals(1, restored.turnCount)
+        assertEquals(1, restored.drawnEdges.count())
+    }
+
+    private fun everyEdgeDrawn(boxRows: Int): DotsBoxesEdgeSet {
+        var edges = DotsBoxesEdgeSet.emptyForBoard(boxRows)
+        repeat(2 * boxRows * (boxRows + 1)) { edge -> edges = edges.withEdge(edge) }
+        return edges
     }
 
     private fun line(orientation: DotsBoxesEdgeOrientation, row: Int, column: Int) =

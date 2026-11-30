@@ -14,7 +14,7 @@ class DotsBoxesSpecAiTest {
     @Test
     fun expertTakesAFreeBoxAndThatWinsTheGame() {
         // Position on a 4x4 board: boxes 0 and 1 are free, each with exactly one undrawn side
-        // (their top edges H(0,0) and H(0,1), bits 0 and 1 of the mask). Boxes 2 to 7 belong to the human (6 boxes),
+        // (their top edges H(0,0) and H(0,1), edge indexes 0 and 1). Boxes 2 to 7 belong to the human (6 boxes),
         // boxes 8 to 15 to the computer (8 boxes). The computer is to move.
         val match = DotsBoxesMatch(5L, Pack.EXPERT, 4)
         val owners = List(16) { box ->
@@ -24,7 +24,13 @@ class DotsBoxesSpecAiTest {
                 else -> 2
             }
         }
-        val start = DotsBoxesState(match, everyEdgeDrawn(4) xor 3L, owners, 1, 30)
+        val start = DotsBoxesState(
+            match,
+            everyEdgeDrawn(4).withoutEdge(0).withoutEdge(1),
+            owners,
+            1,
+            30,
+        )
 
         // Expected: Expert takes one of the two free boxes, since each is a free completed box.
         val firstChoice = checkNotNull(DotsBoxesEngine.computerAction(start, Pack.EXPERT))

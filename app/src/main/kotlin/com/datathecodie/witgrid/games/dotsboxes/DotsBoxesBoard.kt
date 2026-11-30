@@ -14,10 +14,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEdge
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEdgeOrientation
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEngine
@@ -39,8 +41,10 @@ fun DotsBoxesBoard(
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val latestOnAction = rememberUpdatedState(onAction)
     val availableActions = DotsBoxesEngine.legalActions(state)
-    val accessibilityActions = availableActions.map { action ->
-        CustomAccessibilityAction("Draw ${edgeName(action)}") {
+    val accessibilityActions = mutableListOf<CustomAccessibilityAction>()
+    for (action in availableActions) {
+        val label = stringResource(R.string.dotsboxes_draw_action_label, edgeName(action))
+        accessibilityActions += CustomAccessibilityAction(label) {
             if (enabled) {
                 haptics.placement()
                 latestOnAction.value(action)

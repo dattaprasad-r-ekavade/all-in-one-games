@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.engine.dotsboxes.spec
 
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEdge
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEdgeOrientation
+import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEdgeSet
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEngine
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesState
 import com.datathecodie.witgrid.engine.dotsboxes.DrawLine
@@ -22,11 +23,12 @@ internal fun vertical(row: Int, column: Int): DrawLine =
 internal fun playLines(start: DotsBoxesState, vararg lines: DrawLine): DotsBoxesState =
     lines.fold(start) { state, line -> DotsBoxesEngine.applyAction(state, line) }
 
-/**
- * Bit mask with every edge of an n x n board drawn. Bit i is the i-th edge in the order
- * horizontal row-major first, then vertical row-major. Valid for boards up to 5x5 (60 edges fit in a Long).
- */
-internal fun everyEdgeDrawn(boxRows: Int): Long = (1L shl (2 * boxRows * (boxRows + 1))) - 1L
+/** Every edge index is set in horizontal row-major then vertical row-major order. */
+internal fun everyEdgeDrawn(boxRows: Int): DotsBoxesEdgeSet {
+    var edges = DotsBoxesEdgeSet.emptyForBoard(boxRows)
+    repeat(2 * boxRows * (boxRows + 1)) { edge -> edges = edges.withEdge(edge) }
+    return edges
+}
 
 /** Plays the first legal line until the match ends, so the result is a real finished game. */
 internal fun playFirstLegalUntilEnd(start: DotsBoxesState, limit: Int): Pair<DotsBoxesState, Int> {

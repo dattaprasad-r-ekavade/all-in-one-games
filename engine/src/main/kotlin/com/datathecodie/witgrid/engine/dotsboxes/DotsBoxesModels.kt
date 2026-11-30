@@ -35,15 +35,21 @@ data class DrawLine(val edge: DotsBoxesEdge)
 /** Box owners use 0 for unclaimed, 1 for the human, and 2 for the computer. */
 data class DotsBoxesState(
     val match: DotsBoxesMatch,
-    val drawnEdges: Long,
+    val drawnEdges: DotsBoxesEdgeSet,
     val boxOwners: List<Int>,
     val playerToMoveId: Int,
     val turnCount: Int,
 ) {
     init {
+        require(drawnEdges.edgeCount == dotsBoxesEdgeCount(match.boxRows))
         require(boxOwners.size == match.boxRows * match.boxRows)
         require(boxOwners.all { it in 0..2 })
         require(playerToMoveId in 0..1)
         require(turnCount >= 0)
     }
 }
+
+internal fun dotsBoxesEdgeCount(boxRows: Int): Int = 2 * boxRows * (boxRows + 1)
+
+internal fun dotsBoxesWordCount(edgeCount: Int): Int =
+    (edgeCount + Long.SIZE_BITS - 1) / Long.SIZE_BITS

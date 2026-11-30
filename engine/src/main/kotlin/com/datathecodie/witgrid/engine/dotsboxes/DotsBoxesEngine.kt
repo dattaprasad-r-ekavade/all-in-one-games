@@ -5,7 +5,11 @@ import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.Pack
-import com.datathecodie.witgrid.engine.core.VersionedStateCodec
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.IOException
 
 object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
     override val id: String = "dotsboxes"
@@ -26,7 +30,7 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
 
     override fun initialState(match: DotsBoxesMatch): DotsBoxesState = DotsBoxesState(
         match = match,
-        drawnEdges = 0L,
+        drawnEdges = DotsBoxesEdgeSet.emptyForBoard(match.boxRows),
         boxOwners = List(match.boxRows * match.boxRows) { 0 },
         playerToMoveId = human.id,
         turnCount = 0,
@@ -61,16 +65,15 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
     override fun applyAction(state: DotsBoxesState, action: DrawLine): DotsBoxesState {
         require(!isFinished(state)) { "The match has ended" }
         val edgeIndex = edgeIndex(state.match.boxRows, action.edge)
-        val edgeMask = 1L shl edgeIndex
-        require(state.drawnEdges and edgeMask == 0L) { "Edge has already been drawn" }
+        require(!state.drawnEdges.containsEdge(edgeIndex)) { "Edge has already been drawn" }
 
-        val drawnEdges = state.drawnEdges or edgeMask
+        val drawnEdges = state.drawnEdges.withEdge(edgeIndex)
         val boxOwners = state.boxOwners.toMutableList()
         val actor = state.playerToMoveId + 1
         var completedBox = false
         for (box in adjacentBoxes(state.match.boxRows, action.edge)) {
             if (boxOwners[box] == 0 && boxEdges(state.match.boxRows, box).all { edge ->
-                    drawnEdges and (1L shl edge) != 0L
+                    drawnEdges.containsEdge(edge)
                 }
             ) {
                 boxOwners[box] = actor
@@ -104,7 +107,7 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
 
     fun isDrawn(state: DotsBoxesState, edge: DotsBoxesEdge): Boolean {
         val index = edgeIndex(state.match.boxRows, edge)
-        return state.drawnEdges and (1L shl index) != 0L
+        return state.drawnEdges.containsEdge(index)
     }
 
     fun score(state: DotsBoxesState, playerId: Int): Int {
@@ -112,40 +115,77 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
         return state.boxOwners.count { it == playerId + 1 }
     }
 
-    override fun encodeState(state: DotsBoxesState): ByteArray =
-        VersionedStateCodec.encode(MAGIC) { output ->
+    override fun encodeState(state: DotsBoxesState): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        DataOutputStream(bytes).use { output ->
+            output.writeInt(MAGIC)
+            output.writeByte(CODEC_VERSION)
             output.writeLong(state.match.seed)
             output.writeUTF(state.match.strength.name)
             output.writeInt(state.match.boxRows)
-            output.writeLong(state.drawnEdges)
+            val words = state.drawnEdges.wordsCopy()
+            output.writeInt(words.size)
+            words.forEach(output::writeLong)
             output.writeInt(state.playerToMoveId)
             output.writeInt(state.turnCount)
             state.boxOwners.forEach(output::writeByte)
         }
+        return bytes.toByteArray()
+    }
 
-    override fun decodeState(bytes: ByteArray): DotsBoxesState =
-        VersionedStateCodec.decode(bytes, MAGIC) { input ->
-            val seed = input.readLong()
-            val strength = try {
-                Pack.valueOf(input.readUTF())
-            } catch (exception: IllegalArgumentException) {
-                throw IllegalArgumentException("Unknown match strength", exception)
+    override fun decodeState(bytes: ByteArray): DotsBoxesState {
+        require(bytes.size <= MAX_SAVE_BYTES) { "State save is too large" }
+        try {
+            return DataInputStream(ByteArrayInputStream(bytes)).use { input ->
+                require(input.readInt() == MAGIC) { "State save belongs to another game" }
+                val version = input.readUnsignedByte()
+                require(version in LEGACY_CODEC_VERSION..CODEC_VERSION) {
+                    "Unsupported state save version: $version"
+                }
+                val seed = input.readLong()
+                val strength = try {
+                    Pack.valueOf(input.readUTF())
+                } catch (exception: IllegalArgumentException) {
+                    throw IllegalArgumentException("Unknown match strength", exception)
+                }
+                val match = DotsBoxesMatch(seed, strength, input.readInt())
+                val drawnEdges = when (version) {
+                    LEGACY_CODEC_VERSION -> DotsBoxesEdgeSet.fromLegacyWordForBoard(
+                        match.boxRows,
+                        input.readLong(),
+                    )
+                    CODEC_VERSION -> {
+                        val wordCount = input.readInt()
+                        val expectedWordCount = dotsBoxesWordCount(dotsBoxesEdgeCount(match.boxRows))
+                        require(wordCount == expectedWordCount) { "Wrong drawn edge word count" }
+                        val words = LongArray(wordCount) { input.readLong() }
+                        DotsBoxesEdgeSet.fromWordsForBoard(match.boxRows, words)
+                    }
+                    else -> throw IllegalArgumentException("Unsupported state save version: $version")
+                }
+                val playerToMoveId = input.readInt()
+                val turnCount = input.readInt()
+                val boxOwners = List(match.boxRows * match.boxRows) { input.readUnsignedByte() }
+                val state = DotsBoxesState(match, drawnEdges, boxOwners, playerToMoveId, turnCount)
+                require(input.available() == 0) { "State save contains trailing data" }
+                require(turnCount == drawnEdges.count()) { "Turn count does not match drawn lines" }
+                require(boxOwners.count { it != 0 } <= turnCount) { "More boxes than turns" }
+                if (version != LEGACY_CODEC_VERSION || match.boxRows < 6) {
+                    for (box in boxOwners.indices) {
+                        val closed = boxEdges(match.boxRows, box).all(drawnEdges::containsEdge)
+                        require(closed == (boxOwners[box] != 0)) {
+                            "Box ownership does not match drawn lines"
+                        }
+                    }
+                }
+                state
             }
-            val match = DotsBoxesMatch(seed, strength, input.readInt())
-            val drawnEdges = input.readLong()
-            val playerToMoveId = input.readInt()
-            val turnCount = input.readInt()
-            val boxOwners = List(match.boxRows * match.boxRows) { input.readUnsignedByte() }
-            val state = DotsBoxesState(match, drawnEdges, boxOwners, playerToMoveId, turnCount)
-            require(drawnEdges and validEdgeMask(match.boxRows).inv() == 0L) { "Unknown drawn edge" }
-            require(turnCount == java.lang.Long.bitCount(drawnEdges)) { "Turn count does not match drawn lines" }
-            require(boxOwners.count { it != 0 } <= turnCount) { "More boxes than turns" }
-            for (box in boxOwners.indices) {
-                val closed = boxEdges(match.boxRows, box).all { edge -> drawnEdges and (1L shl edge) != 0L }
-                require(closed == (boxOwners[box] != 0)) { "Box ownership does not match drawn lines" }
-            }
-            state
+        } catch (exception: IllegalArgumentException) {
+            throw exception
+        } catch (exception: IOException) {
+            throw IllegalArgumentException("Malformed state save", exception)
         }
+    }
 
     private fun isFinished(state: DotsBoxesState): Boolean =
         state.boxOwners.none { it == 0 }
@@ -183,9 +223,8 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
         )
     }
 
-    private fun edgeCount(rows: Int): Int = 2 * rows * (rows + 1)
-
-    private fun validEdgeMask(rows: Int): Long = (1L shl edgeCount(rows)) - 1L
-
     private const val MAGIC = 0x44424F58
+    private const val LEGACY_CODEC_VERSION = 1
+    private const val CODEC_VERSION = 2
+    private const val MAX_SAVE_BYTES = 1_048_576
 }
