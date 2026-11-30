@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="game_memory">Memory Pairs</string>
+    <string name="intro_coach_memory">Turn two cards. A matching pair stays face up.</string>
+    <string name="play_rules_memory">Turn cards one at a time. Two face-up cards that match stay up, and a mismatch turns back on the next tap. The pictures are shapes and colours. Easy is 4 by 4 and Medium is 4 by 6, with no flip limit. Hard is 5 by 6 and allows 36 card turns, and Expert is 6 by 6 and allows 42. You win when every pair is matched. Using the last allowed turn without a win fails the level. Continue adds five extra turns.</string>
     <string name="memory_card_matched_accessibility_label">Card %1$d, symbol %2$d, matched</string>
     <string name="memory_card_face_up_accessibility_label">Card %1$d, symbol %2$d, face up</string>
     <string name="memory_card_face_down_accessibility_label">Card %1$d, face down</string>

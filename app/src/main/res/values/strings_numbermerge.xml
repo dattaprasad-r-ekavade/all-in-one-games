@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="game_numbermerge">Number Merge</string>
+    <string name="intro_coach_numbermerge">Swipe so two equal tiles slide together and merge.</string>
+    <string name="play_rules_numbermerge">Swipe to slide every tile toward that edge. Two equal tiles that meet merge into one tile of the next value. Each swipe then adds a 2, or sometimes a 4, in an empty cell, and the same level always adds the same tiles. A level starts with two tiles. Easy uses a 5 by 5 board and a target of 256, Medium a 4 by 4 board and 512, Hard 1024, and Expert 4096. You win when any tile reaches the target. The level fails when no swipe can move a tile. Continue removes the two smallest tiles.</string>
     <string name="numbermerge_cell_accessibility">Row %1$d, column %2$d, %3$s</string>
     <string name="numbermerge_cell_empty">empty</string>
     <string name="numbermerge_cell_value">%1$d</string>
