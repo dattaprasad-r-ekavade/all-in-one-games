@@ -80,8 +80,8 @@ class ShikakuEngineTest {
         val ids = MutableList(49) { cell -> clueIds[cell] ?: 0 }
         ids[0] = 1
         ids[1] = 1
-        ids[7] = 2
-        ids[8] = 2
+        ids[7] = 7
+        ids[8] = 7
         return ShikakuPuzzle(
             id = "two-partitions",
             size = 7,

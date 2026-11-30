@@ -106,8 +106,8 @@ class ShikakuTechniqueSolverTest {
         val solution = MutableList(49) { cell -> clueIds[cell] ?: 0 }
         solution[0] = 1
         solution[1] = 1
-        solution[7] = 2
-        solution[8] = 2
+        solution[7] = 7
+        solution[8] = 7
         return ShikakuPuzzle(
             id = "two-partitions",
             size = 7,

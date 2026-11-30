@@ -8,32 +8,43 @@ import org.junit.jupiter.api.Test
 
 class ShikakuGeneratorTest {
     @Test
-    fun sameSeedGeneratesTheSameValidUniqueTechniqueSolvedPuzzleForEveryPack() {
+    fun seedOneGeneratesTenDistinctValidUniqueTechniqueSolvedPuzzlesPerPack() {
         Pack.values().forEach { pack ->
-            val puzzle = ShikakuGenerator.generate(SplitMix64(1), pack)
-            val repeated = ShikakuGenerator.generate(SplitMix64(1), pack)
+            val rng = SplitMix64(1)
+            val puzzles = List(10) { ShikakuGenerator.generate(rng, pack) }
 
-            assertEquals(puzzle, repeated, "$pack generation must be deterministic")
-            assertEquals(ShikakuPackBands.sizeForPack(pack), puzzle.size)
-            assertEquals(pack, puzzle.pack)
-            assertTrue(ShikakuRules.isValidSolution(puzzle))
-            assertEquals(1, ShikakuRules.countSolutions(puzzle, limit = 2))
-
-            val grade = ShikakuTechniqueSolver.grade(puzzle)
-            assertEquals(ShikakuGradeCodec.encode(grade), puzzle.storedGrade)
-            assertEquals("single-fitting-rectangle", grade.hardestTechnique?.id)
-            assertTrue(grade.stepCount > 1, "$pack should need multiple hint steps")
             assertEquals(
-                puzzle.clues.count { area -> area != null && area > 1 },
-                grade.stepCount,
+                puzzles.first(),
+                ShikakuGenerator.generate(SplitMix64(1), pack),
+                "$pack generation must be deterministic",
             )
+            assertEquals(10, puzzles.map { it.clues }.toSet().size, "$pack puzzles must be distinct")
+            puzzles.forEach { puzzle ->
+                assertEquals(ShikakuPackBands.sizeForPack(pack), puzzle.size)
+                assertEquals(pack, puzzle.pack)
+                assertTrue(ShikakuRules.isValidSolution(puzzle))
+                assertEquals(1, ShikakuRules.countSolutions(puzzle, limit = 2))
 
-            var state = ShikakuState.initial(puzzle)
-            while (!ShikakuRules.isSolved(puzzle, state)) {
-                val step = requireNotNull(ShikakuTechniqueSolver.nextStep(puzzle, state)) {
-                    "$pack generated puzzle must be solvable with supported techniques"
+                val grade = ShikakuTechniqueSolver.grade(puzzle)
+                assertEquals(ShikakuGradeCodec.encode(grade), puzzle.storedGrade)
+                assertTrue(grade.stepCount > 1, "$pack should need multiple hint steps")
+                val minimumRank = when (pack) {
+                    Pack.EASY -> 0
+                    Pack.MEDIUM -> 1
+                    Pack.HARD, Pack.EXPERT -> 2
                 }
-                state = step.moves.fold(state, ShikakuState::withMove)
+                assertTrue(
+                    (grade.hardestTechnique?.difficultyRank ?: 0) >= minimumRank,
+                    "$pack should use its minimum technique difficulty",
+                )
+
+                var state = ShikakuState.initial(puzzle)
+                while (!ShikakuRules.isSolved(puzzle, state)) {
+                    val step = requireNotNull(ShikakuTechniqueSolver.nextStep(puzzle, state)) {
+                        "$pack generated puzzle must be solvable with supported techniques"
+                    }
+                    state = step.moves.fold(state, ShikakuState::withMove)
+                }
             }
         }
     }
