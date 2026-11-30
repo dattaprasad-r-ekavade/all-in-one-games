@@ -136,7 +136,7 @@ private fun SeaBattleGrid(
     )
 }
 
-private fun DrawScope.drawSeaBattleCell(
+internal fun DrawScope.drawSeaBattleCell(
     bounds: Rect,
     mark: SeaBattleCellMark,
     hinted: Boolean,

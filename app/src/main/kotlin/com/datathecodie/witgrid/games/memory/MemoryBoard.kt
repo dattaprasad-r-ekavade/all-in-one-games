@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,9 +22,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.memory.Flip
 import com.datathecodie.witgrid.engine.memory.MemoryRules
 import com.datathecodie.witgrid.engine.memory.MemoryState
@@ -41,7 +44,7 @@ fun MemoryBoard(
 ) {
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
-    val symbols = MemoryRules.symbolsFor(state.puzzle)
+    val symbols = remember(state.puzzle) { MemoryRules.symbolsFor(state.puzzle) }
     val gap = Spacing.xs
     val visibleUnmatched = state.faceUp.indices.filter { state.faceUp[it] && !state.matched[it] }
     val onlyVisibleCell = visibleUnmatched.singleOrNull()
@@ -62,9 +65,17 @@ fun MemoryBoard(
                     val canFlip = !isMatched && onlyVisibleCell != cell &&
                         !MemoryRules.isWon(state) && !MemoryRules.isLost(state)
                     val label = when {
-                        isMatched -> "Card ${cell + 1}, symbol ${symbols[cell] + 1}, matched"
-                        isFaceUp -> "Card ${cell + 1}, symbol ${symbols[cell] + 1}, face up"
-                        else -> "Card ${cell + 1}, face down"
+                        isMatched -> stringResource(
+                            R.string.memory_card_matched_accessibility_label,
+                            cell + 1,
+                            symbols[cell] + 1,
+                        )
+                        isFaceUp -> stringResource(
+                            R.string.memory_card_face_up_accessibility_label,
+                            cell + 1,
+                            symbols[cell] + 1,
+                        )
+                        else -> stringResource(R.string.memory_card_face_down_accessibility_label, cell + 1)
                     }
                     Box(
                         modifier = Modifier
@@ -91,7 +102,7 @@ fun MemoryBoard(
                                 style = Stroke(width = 1.5.dp.toPx()),
                             )
                             if (isFaceUp) {
-                                drawMemorySymbol(symbols[cell], colors.regions.map { it.color })
+                                drawMemorySymbol(symbols[cell], colors.regions.map { it.color }, colors.ink)
                             } else {
                                 val inset = size.minDimension * 0.25f
                                 drawRoundRect(
@@ -113,6 +124,7 @@ fun MemoryBoard(
 private fun DrawScope.drawMemorySymbol(
     symbol: Int,
     palette: List<Color>,
+    inkColor: Color,
 ) {
     val color = palette[symbol % palette.size].copy(alpha = 1f)
     val center = Offset(size.width / 2f, size.height / 2f)
@@ -148,7 +160,7 @@ private fun DrawScope.drawMemorySymbol(
             y = firstPipY + (index / columns) * verticalGap,
         )
         drawCircle(
-            color = Color.Black.copy(alpha = if (index < pipCount) 0.9f else 0.16f),
+            color = inkColor.copy(alpha = if (index < pipCount) 0.9f else 0.16f),
             radius = pipRadius,
             center = pipCenter,
         )

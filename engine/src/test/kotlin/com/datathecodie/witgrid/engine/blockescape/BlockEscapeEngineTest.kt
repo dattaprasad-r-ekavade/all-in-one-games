@@ -85,6 +85,37 @@ class BlockEscapeEngineTest {
     }
 
     @Test
+    fun stateCodecRejectsCorruptTruncatedWrongMagicAndInvalidCoordinates() {
+        val state = BlockEscapeEngine.applyAction(
+            BlockEscapeEngine.initialState(puzzle),
+            SlideBlock(block = 1, steps = 4),
+        )
+        val encoded = BlockEscapeEngine.encodeState(state)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            BlockEscapeEngine.decodeState(byteArrayOf())
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BlockEscapeEngine.decodeState(encoded.copyOf(encoded.size - 1))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BlockEscapeEngine.decodeState(encoded + byteArrayOf(0))
+        }
+
+        val wrongMagic = encoded.copyOf()
+        wrongMagic[0] = (wrongMagic[0].toInt() xor 1).toByte()
+        assertThrows(IllegalArgumentException::class.java) {
+            BlockEscapeEngine.decodeState(wrongMagic)
+        }
+
+        val outOfBoundsBlock = encoded.copyOf()
+        outOfBoundsBlock[outOfBoundsBlock.lastIndex] = 5
+        assertThrows(IllegalArgumentException::class.java) {
+            BlockEscapeEngine.decodeState(outOfBoundsBlock)
+        }
+    }
+
+    @Test
     fun shortestPathAndHintClearOneBlockerBeforeTheKeyExits() {
         val blockedPuzzle = puzzle.copy(
             blocks = listOf(

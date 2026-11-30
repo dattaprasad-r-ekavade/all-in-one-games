@@ -213,4 +213,43 @@ class MemoryEngineTest {
         val restored = engine.decodeState(engine.encodeState(continued))
         assertEquals(continued, restored)
     }
+
+    @Test
+    fun multipleContinuesSurviveSaveAndRestore() {
+        val limited = puzzle.copy(flipLimit = 4)
+        val pairs = MemoryRules.symbolsFor(limited)
+            .withIndex()
+            .groupBy({ it.value }, { it.index })
+            .values
+            .toList()
+        val firstFail = listOf(
+            pairs[0].first(),
+            pairs[1].first(),
+            pairs[2].first(),
+            pairs[3].first(),
+        ).fold(engine.initialState(limited)) { state, cell ->
+            engine.applyAction(state, Flip(cell))
+        }
+        assertTrue(engine.isLost(limited, firstFail))
+
+        val continuedOnce = engine.decodeState(engine.encodeState(engine.applyContinue(firstFail)))
+        assertEquals(5, continuedOnce.extraFlips)
+        assertFalse(engine.isLost(limited, continuedOnce))
+
+        val secondFail = listOf(
+            pairs[4].first(),
+            pairs[5].first(),
+            pairs[6].first(),
+            pairs[7].first(),
+            pairs[0].first(),
+        ).fold(continuedOnce) { state, cell ->
+            engine.applyAction(state, Flip(cell))
+        }
+        assertTrue(engine.isLost(limited, secondFail))
+
+        val continuedTwice = engine.decodeState(engine.encodeState(engine.applyContinue(secondFail)))
+        assertEquals(10, continuedTwice.extraFlips)
+        assertFalse(engine.isLost(limited, continuedTwice))
+        assertEquals(9, continuedTwice.flipCount)
+    }
 }

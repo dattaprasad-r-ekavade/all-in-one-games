@@ -1,14 +1,21 @@
 package com.datathecodie.witgrid.games.seabattle
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.seabattle.SeaBattleAction
 import com.datathecodie.witgrid.engine.seabattle.SeaBattleEngine
 import com.datathecodie.witgrid.engine.seabattle.SeaBattleMatch
 import com.datathecodie.witgrid.engine.seabattle.SeaBattleState
 import com.datathecodie.witgrid.games.MatchGameModule
+import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 /** Connects the Sea Battle board to the Family C match host. */
 object SeaBattleGameModule : MatchGameModule<SeaBattleMatch, SeaBattleState, SeaBattleAction> {
@@ -47,15 +54,32 @@ object SeaBattleGameModule : MatchGameModule<SeaBattleMatch, SeaBattleState, Sea
 
     @Composable
     override fun Thumbnail(state: SeaBattleState, modifier: Modifier) {
-        SeaBattleBoard(
-            state = state,
-            enabled = false,
-            suggestedAction = null,
-            onAction = {},
-            placeFleetLabel = stringResource(R.string.seabattle_place_fleet),
-            humanFleetLabel = stringResource(R.string.seabattle_human_fleet),
-            targetGridLabel = stringResource(R.string.seabattle_target_grid),
-            modifier = modifier,
-        )
+        val colors = WitgridTheme.colors
+        val side = if (state.humanShots.isNotEmpty() || state.humanFleet == null) {
+            SeaBattleBoardSide.COMPUTER
+        } else {
+            SeaBattleBoardSide.HUMAN
+        }
+        Canvas(modifier = modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp))) {
+            drawRect(colors.paper)
+            val boardSize = SeaBattleState.BOARD_SIZE
+            val cellSize = size.width / boardSize
+            for (cell in 0 until SeaBattleState.BOARD_CELLS) {
+                val row = cell / boardSize
+                val column = cell % boardSize
+                val bounds = Rect(
+                    left = column * cellSize,
+                    top = row * cellSize,
+                    right = (column + 1) * cellSize,
+                    bottom = (row + 1) * cellSize,
+                )
+                drawSeaBattleCell(
+                    bounds = bounds,
+                    mark = SeaBattleBoardInput.mark(state, side, cell),
+                    hinted = false,
+                    colors = colors,
+                )
+            }
+        }
     }
 }

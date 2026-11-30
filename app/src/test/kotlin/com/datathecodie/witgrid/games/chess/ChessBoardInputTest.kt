@@ -1,7 +1,9 @@
 package com.datathecodie.witgrid.games.chess
 
 import com.datathecodie.witgrid.engine.chess.ChessEngine
+import com.datathecodie.witgrid.engine.chess.Move
 import com.datathecodie.witgrid.engine.core.Cell
+import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.tactics.PieceColor
 import com.datathecodie.witgrid.engine.tactics.cellToSquare
@@ -44,5 +46,36 @@ class ChessBoardInputTest {
         assertEquals(Cell(63), ChessBoardInput.displayCellToEngineCell(PieceColor.BLACK, Cell(0)))
         assertEquals(Cell(0), ChessBoardInput.displayCellToEngineCell(PieceColor.BLACK, Cell(63)))
         assertEquals(Cell(0), ChessBoardInput.displayCellForEngineCell(PieceColor.BLACK, Cell(63)))
+    }
+
+    @Test
+    fun endedPositionsProduceNoSelectionOrAction() {
+        var drawn = ChessEngine.initialState(ChessEngine.newMatch(seed = 2L, strength = Pack.EASY))
+        val cycle = listOf(
+            Move(squareToCell("g1"), squareToCell("f3")),
+            Move(squareToCell("b8"), squareToCell("c6")),
+            Move(squareToCell("f3"), squareToCell("g1")),
+            Move(squareToCell("c6"), squareToCell("b8")),
+        )
+        repeat(2) {
+            cycle.forEach { move -> drawn = ChessEngine.applyAction(drawn, move) }
+        }
+        assertEquals(MatchOutcome.DRAW, ChessEngine.outcome(drawn))
+
+        val selectAttempt = ChessBoardInput.tap(
+            drawn,
+            selectedFrom = null,
+            displayCell = ChessBoardInput.displayCellForEngineCell(PieceColor.WHITE, squareToCell("g1")),
+        )
+        assertNull(selectAttempt.selectedFrom)
+        assertNull(selectAttempt.action)
+
+        val moveAttempt = ChessBoardInput.tap(
+            drawn,
+            selectedFrom = squareToCell("g1"),
+            displayCell = ChessBoardInput.displayCellForEngineCell(PieceColor.WHITE, squareToCell("f3")),
+        )
+        assertNull(moveAttempt.selectedFrom)
+        assertNull(moveAttempt.action)
     }
 }
