@@ -25,12 +25,19 @@ data class SeaBattleState(
     val humanShots: Set<Int> = emptySet(),
     val computerShots: Set<Int> = emptySet(),
     val humanToMove: Boolean = true,
+    val humanHits: Set<Int> = emptySet(),
+    val computerHits: Set<Int> = emptySet(),
 ) {
     init {
         require(computerFleet.all { it in 0 until BOARD_CELLS })
         require(humanFleet == null || humanFleet.all { it in 0 until BOARD_CELLS })
         require(humanShots.all { it in 0 until BOARD_CELLS })
         require(computerShots.all { it in 0 until BOARD_CELLS })
+        require(humanHits.all { it in humanShots })
+        require(computerHits.all { it in computerShots })
+        require(humanHits.all { it in computerFleet })
+        require(computerFleet.isNotEmpty() || humanHits.isEmpty())
+        require(humanFleet == null || computerHits.all { it in humanFleet })
     }
 
     companion object {

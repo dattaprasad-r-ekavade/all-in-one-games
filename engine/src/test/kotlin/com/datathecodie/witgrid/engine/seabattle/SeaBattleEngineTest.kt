@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.engine.seabattle
 
+import com.datathecodie.witgrid.engine.ai.compareStrengths
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -26,6 +27,7 @@ class SeaBattleEngineTest {
         assertEquals(MatchOutcome.ONGOING, SeaBattleEngine.outcome(state))
         assertEquals(SeaBattleEngine.players(match)[0], SeaBattleEngine.sideToMove(state))
         assertEquals(1, SeaBattleEngine.legalActions(state).size)
+        assertEquals(SeaBattleEngine.legalActions(state).single(), SeaBattleEngine.hintAction(state))
     }
 
     @Test
@@ -75,8 +77,12 @@ class SeaBattleEngineTest {
         val afterComputer = SeaBattleEngine.applyAction(afterHuman, SeaBattleAction.Fire(0))
         assertEquals(SeaBattleEngine.players(match)[0], SeaBattleEngine.sideToMove(afterComputer))
         assertEquals(99, SeaBattleEngine.legalActions(afterComputer).size)
-        assertEquals(SeaBattleAction.Fire(0), SeaBattleEngine.hintAction(afterComputer))
-        assertNull(SeaBattleEngine.computerAction(afterComputer, Pack.EASY))
+        assertTrue(checkNotNull(SeaBattleEngine.hintAction(afterComputer)) in SeaBattleEngine.legalActions(afterComputer))
+        assertEquals(
+            SeaBattleEngine.hintAction(afterComputer),
+            SeaBattleEngine.hintAction(afterComputer),
+        )
+        assertNotNull(SeaBattleEngine.computerAction(afterComputer, Pack.EASY))
         assertThrows(IllegalArgumentException::class.java) {
             SeaBattleEngine.applyAction(afterComputer, SeaBattleAction.Fire(99))
         }
@@ -114,6 +120,61 @@ class SeaBattleEngineTest {
         assertEquals(MatchOutcome.ONGOING, SeaBattleEngine.outcome(restored))
         assertThrows(IllegalArgumentException::class.java) {
             SeaBattleEngine.decodeState(byteArrayOf(0, 0, 0, 0, 1))
+        }
+    }
+
+    @Test
+    fun shotFeedbackIsRecordedAndRoundTrips() {
+        val match = SeaBattleEngine.newMatch(19L, Pack.EXPERT)
+        val initial = SeaBattleEngine.initialState(match)
+        val placed = SeaBattleEngine.applyAction(initial, SeaBattleAction.PlaceFleet(validFleet))
+        val computerFleetHit = initial.computerFleet.first()
+        val afterHuman = SeaBattleEngine.applyAction(placed, SeaBattleAction.Fire(computerFleetHit))
+        val computerShot = checkNotNull(SeaBattleEngine.computerAction(afterHuman, Pack.EXPERT)) as SeaBattleAction.Fire
+        val afterComputer = SeaBattleEngine.applyAction(afterHuman, computerShot)
+        val restored = SeaBattleEngine.decodeState(SeaBattleEngine.encodeState(afterComputer))
+
+        assertEquals(setOf(computerFleetHit), afterHuman.humanHits)
+        assertEquals(computerShot.cell in validFleet.flatMap { ship ->
+            (0 until ship.length).map { offset ->
+                if (ship.orientation == ShipOrientation.HORIZONTAL) ship.startCell + offset
+                else ship.startCell + offset * SeaBattleState.BOARD_SIZE
+            }
+        }, afterComputer.computerHits.contains(computerShot.cell))
+        assertEquals(afterComputer.humanHits, restored.humanHits)
+        assertEquals(afterComputer.computerHits, restored.computerHits)
+        assertEquals(afterComputer, restored)
+    }
+
+    @Test
+    fun huntAndTargetUsesRevealedHitAndReturnsOnlyUnfiredCells() {
+        val hitCell = 44
+        val possibleTargetCells = setOf(34, 43, 45, 54)
+        val shots = (0 until SeaBattleState.BOARD_CELLS).toSet() - possibleTargetCells - hitCell
+        val shot = checkNotNull(SeaBattleAi.chooseShot(shots + hitCell, setOf(hitCell), Pack.EXPERT, seed = 811L))
+
+        assertTrue(shot in possibleTargetCells)
+        assertTrue(shot !in shots + hitCell)
+        assertEquals(
+            shot,
+            SeaBattleAi.chooseShot(shots + hitCell, setOf(hitCell), Pack.EXPERT, seed = 811L),
+        )
+        assertNull(SeaBattleAi.chooseShot((0 until 100).toSet(), emptySet(), Pack.EXPERT, seed = 1L))
+    }
+
+    @Test
+    fun strongerPacksBeatThePreviousPackAcrossOneHundredSeededMatches() {
+        for ((weaker, stronger) in Pack.entries.zipWithNext()) {
+            val result = compareStrengths(
+                engine = SeaBattleEngine,
+                first = stronger,
+                second = weaker,
+                games = 100,
+                seed = 52_001L,
+            )
+
+            assertEquals(100, result.firstWins + result.secondWins + result.draws)
+            assertTrue(result.firstWins > 60) { "$stronger over $weaker: $result" }
         }
     }
 

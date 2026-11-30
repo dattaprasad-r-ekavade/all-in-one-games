@@ -4,7 +4,6 @@ import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.Pack
-import com.datathecodie.witgrid.engine.core.SplitMix64
 import com.datathecodie.witgrid.engine.core.VersionedStateCodec
 import java.io.DataInputStream
 import java.io.DataOutputStream
@@ -52,10 +51,20 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
                 require(action.cell in 0 until SeaBattleState.BOARD_CELLS) { "Cell is outside the board" }
                 if (state.humanToMove) {
                     require(action.cell !in state.humanShots) { "Cell has already been fired on" }
-                    state.copy(humanShots = state.humanShots + action.cell, humanToMove = false)
+                    val hit = action.cell in state.computerFleet
+                    state.copy(
+                        humanShots = state.humanShots + action.cell,
+                        humanHits = if (hit) state.humanHits + action.cell else state.humanHits,
+                        humanToMove = false,
+                    )
                 } else {
                     require(action.cell !in state.computerShots) { "Cell has already been fired on" }
-                    state.copy(computerShots = state.computerShots + action.cell, humanToMove = true)
+                    val hit = action.cell in checkNotNull(state.humanFleet)
+                    state.copy(
+                        computerShots = state.computerShots + action.cell,
+                        computerHits = if (hit) state.computerHits + action.cell else state.computerHits,
+                        humanToMove = true,
+                    )
                 }
             }
         }
@@ -70,14 +79,35 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
         return MatchOutcome.ONGOING
     }
 
-    /** Returns a legal deterministic shot until the dedicated hunt-and-target AI is added in x2. */
+    /** Uses the match seed and current shots so every match position has a reproducible AI choice. */
     override fun computerAction(state: SeaBattleState, strength: Pack): SeaBattleAction? {
-        if (sideToMove(state)?.isHuman != false) return null
-        return legalActions(state).firstOrNull()
+        if (sideToMove(state) == null) return null
+        if (state.humanFleet == null) return legalActions(state).firstOrNull()
+        val shots = if (state.humanToMove) state.humanShots else state.computerShots
+        val hits = if (state.humanToMove) state.humanHits else state.computerHits
+        return SeaBattleAi.chooseShot(
+            shots = shots,
+            hits = hits,
+            strength = strength,
+            seed = aiSeed(state, shots),
+        )?.let { cell -> SeaBattleAction.Fire(cell) }
     }
 
     override fun hintAction(state: SeaBattleState): SeaBattleAction? =
-        if (sideToMove(state)?.isHuman == true) legalActions(state).firstOrNull() else null
+        if (sideToMove(state)?.isHuman == true) {
+            if (state.humanFleet == null) {
+                legalActions(state).firstOrNull()
+            } else {
+                SeaBattleAi.chooseShot(
+                    shots = state.humanShots,
+                    hits = state.humanHits,
+                    strength = Pack.EXPERT,
+                    seed = aiSeed(state, state.humanShots),
+                )?.let { cell -> SeaBattleAction.Fire(cell) }
+            }
+        } else {
+            null
+        }
 
     override fun encodeState(state: SeaBattleState): ByteArray = VersionedStateCodec.encode(MAGIC) { output ->
         output.writeLong(state.match.seed)
@@ -88,6 +118,8 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
         writeCells(output, state.humanShots)
         writeCells(output, state.computerShots)
         output.writeBoolean(state.humanToMove)
+        writeCells(output, state.humanHits)
+        writeCells(output, state.computerHits)
     }
 
     override fun decodeState(bytes: ByteArray): SeaBattleState = VersionedStateCodec.decode(bytes, MAGIC) { input ->
@@ -99,9 +131,23 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
         val humanShots = readCells(input)
         val computerShots = readCells(input)
         val humanToMove = input.readBoolean()
-        validateDecodedState(computerFleet, humanFleet, humanShots, computerShots, humanToMove)
-        SeaBattleState(SeaBattleMatch(seed, strength), computerFleet, humanFleet, humanShots, computerShots, humanToMove)
+        val humanHits = readCells(input)
+        val computerHits = readCells(input)
+        validateDecodedState(computerFleet, humanFleet, humanShots, computerShots, humanToMove, humanHits, computerHits)
+        SeaBattleState(
+            match = SeaBattleMatch(seed, strength),
+            computerFleet = computerFleet,
+            humanFleet = humanFleet,
+            humanShots = humanShots,
+            computerShots = computerShots,
+            humanToMove = humanToMove,
+            humanHits = humanHits,
+            computerHits = computerHits,
+        )
     }
+
+    private fun aiSeed(state: SeaBattleState, shots: Set<Int>): Long =
+        state.match.seed xor (shots.hashCode().toLong() shl 32) xor shots.size.toLong()
 
     private fun createFleet(seed: Long): Set<Int> {
         val candidates = mutableListOf<ShipPlacement>()
@@ -188,6 +234,8 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
         humanShots: Set<Int>,
         computerShots: Set<Int>,
         humanToMove: Boolean,
+        humanHits: Set<Int>,
+        computerHits: Set<Int>,
     ) {
         val expectedFleetCells = SeaBattleState.SHIP_LENGTHS.sum()
         require(computerFleet.size == expectedFleetCells) { "Invalid computer fleet in save" }
@@ -197,6 +245,8 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
         }
         require(humanShots.all { it in 0 until SeaBattleState.BOARD_CELLS })
         require(computerShots.all { it in 0 until SeaBattleState.BOARD_CELLS })
+        require(humanHits.all(humanShots::contains)) { "Human hits must be fired cells" }
+        require(computerHits.all(computerShots::contains)) { "Computer hits must be fired cells" }
     }
 
     private val HUMAN = MatchPlayer(id = 0, isHuman = true)
@@ -209,5 +259,5 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
         ShipPlacement(2, 40, ShipOrientation.HORIZONTAL),
     )
 
-    private const val MAGIC = 0x53425431
+    private const val MAGIC = 0x53425432
 }
