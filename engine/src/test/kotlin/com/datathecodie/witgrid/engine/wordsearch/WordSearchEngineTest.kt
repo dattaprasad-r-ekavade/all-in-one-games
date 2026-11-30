@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.engine.wordsearch
 
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.SplitMix64
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -83,4 +84,71 @@ class WordSearchEngineTest {
             WordSearchStateCodec.encode(progress.copy(foundWords = setOf("MISSING")))
         }
     }
+
+    @Test
+    fun hintsAloneFindEveryWordAndStopAfterWinning() {
+        var state = WordSearchEngine.initialState(fixture)
+        while (!WordSearchEngine.isWon(fixture, state)) {
+            val hint = WordSearchEngine.hintAction(fixture, state)
+            assertTrue(hint != null)
+            state = WordSearchEngine.applyAction(state, requireNotNull(hint))
+        }
+
+        assertTrue(WordSearchEngine.isWon(fixture, state))
+        assertEquals(null, WordSearchEngine.hintAction(fixture, state))
+    }
+
+    @Test
+    fun seedOneGeneratesTenWinnableLevelsPerPackDeterministically() {
+        for (pack in Pack.entries) {
+            val firstStream = SplitMix64(1L)
+            val secondStream = SplitMix64(1L)
+            repeat(10) {
+                val first = WordSearchEngine.generate(firstStream, pack)
+                val second = WordSearchEngine.generate(secondStream, pack)
+                assertEquals(first, second)
+                assertEquals(pack, first.pack)
+                assertEquals(WordSearchGenerator.configFor(pack).difficulty, first.difficulty)
+                var state = WordSearchEngine.initialState(first)
+                while (!WordSearchEngine.isWon(first, state)) {
+                    val hint = WordSearchEngine.hintAction(first, state)
+                    assertTrue(hint != null)
+                    state = WordSearchEngine.applyAction(state, requireNotNull(hint))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun themeGenerationExcludesBlockedWordsFromTheGrid() {
+        val puzzle = WordSearchEngine.generate(
+            rng = SplitMix64(73L),
+            pack = Pack.EASY,
+            themeWords = listOf("apple", "berry", "cabin", "daisy", "eagle", "field", "grape", "cat", "dog"),
+            forbiddenWords = setOf("cat", "dog"),
+        )
+
+        assertFalse(gridContains(puzzle, "CAT"))
+        assertFalse(gridContains(puzzle, "DOG"))
+    }
+
+    @Test
+    fun wordSearchDoesNotAllowContinue() {
+        val state = WordSearchEngine.initialState(fixture)
+        assertThrows(IllegalArgumentException::class.java) {
+            WordSearchEngine.applyContinue(state)
+        }
+    }
+
+    private fun gridContains(puzzle: WordSearchPuzzle, word: String): Boolean =
+        (0 until puzzle.cellCount).any { start ->
+            WordSearchDirection.entries.any { direction ->
+                val end = direction.step(start, word.length - 1, puzzle.width, puzzle.height)
+                end != null && word.indices.all { offset ->
+                    val row = start / puzzle.width + direction.rowStep * offset
+                    val column = start % puzzle.width + direction.columnStep * offset
+                    puzzle.rows[row][column] == word[offset]
+                }
+            }
+        }
 }
