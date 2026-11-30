@@ -34,11 +34,23 @@ object NutsBoltsEngine : PlayEngine<NutsBoltsPuzzle, NutsBoltsState, NutsBoltsAc
             NutsBoltsRules.capacityFor(puzzle.pack),
         )
 
-    override fun hintAction(puzzle: NutsBoltsPuzzle, state: NutsBoltsState): NutsBoltsAction? {
+    override fun hintAction(puzzle: NutsBoltsPuzzle, state: NutsBoltsState): NutsBoltsAction? =
+        hintAction(puzzle, state, maxShortestExploredStates = NutsBoltsSolver.MAX_EXPLORED_STATES)
+
+    internal fun hintAction(
+        puzzle: NutsBoltsPuzzle,
+        state: NutsBoltsState,
+        maxShortestExploredStates: Int,
+        maxGreedyExploredStates: Int = NutsBoltsSolver.MAX_GREEDY_EXPLORED_STATES,
+    ): NutsBoltsAction? {
         if (isWon(puzzle, state) || isLost(puzzle, state)) return null
         val capacity = NutsBoltsRules.capacityFor(puzzle.pack)
-        val solution = NutsBoltsSolver.solve(state.bolts, capacity) ?: return null
-        return solution.firstOrNull()
+        return NutsBoltsSolver.hintAction(
+            bolts = state.bolts,
+            capacity = capacity,
+            maxShortestExploredStates = maxShortestExploredStates,
+            maxGreedyExploredStates = maxGreedyExploredStates,
+        )
     }
 
     override fun generate(rng: SplitMix64, pack: Pack): NutsBoltsPuzzle =

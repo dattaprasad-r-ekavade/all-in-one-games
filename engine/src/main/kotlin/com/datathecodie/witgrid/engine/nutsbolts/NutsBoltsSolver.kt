@@ -3,55 +3,118 @@ package com.datathecodie.witgrid.engine.nutsbolts
 import java.util.PriorityQueue
 
 /**
- * A* search solver for Nuts & Bolts.
+ * Search solver for Nuts & Bolts.
  *
- * Explores legal forward moves using:
- *   h = 0 if boundaries == 0 else max(boundaries, spread)
- * where boundaries is the number of colour changes across all bolts,
- * and spread is the sum of (bolts containing colour - 1) across all colours.
+ * [solveShortest] runs A* with an admissible, consistent heuristic equal to the number of
+ * colour boundaries across all bolts (adjacent nuts of different colours). Because `isWon`
+ * allows a colour to remain split across multiple pure bolts, colour spread is excluded from
+ * the shortest-win heuristic.
  *
- * Canonical state keys are used for the closed set and distance tracking,
- * pruning bolt permutations and redundant moves into empty bolts.
+ * [solveGreedy] runs a bounded greedy weighted search (`boundaries * 2 + spread`) used as a
+ * fallback by [hintAction] when [solveShortest] reaches its exploration limit.
  *
- * Returns a shortest action sequence to reach a won state, or null if unsolvable.
+ * Canonical state keys are used for deduplication, pruning bolt permutations and redundant
+ * moves into empty bolts.
  */
 object NutsBoltsSolver {
     const val MAX_EXPLORED_STATES = 150_000
+    const val MAX_GREEDY_EXPLORED_STATES = 50_000
+    private const val GREEDY_HEURISTIC_WEIGHT = 4
 
-    var maxExploredNodesSeen: Int = 0
-        internal set
+    /** Result of running a bounded Nuts & Bolts search, including the explored state count. */
+    sealed interface SolveResult {
+        val exploredStates: Int
 
-    var lastExploredNodes: Int = 0
-        internal set
+        data class Solved(
+            val actions: List<NutsBoltsAction>,
+            override val exploredStates: Int,
+        ) : SolveResult
 
-    /** Solves [bolts] with [capacity], returning an action sequence to win, or null if unsolvable. */
-    fun solve(bolts: List<List<Int>>, capacity: Int): List<NutsBoltsAction>? {
+        data class Unsolvable(
+            override val exploredStates: Int,
+        ) : SolveResult
+
+        data class LimitReached(
+            override val exploredStates: Int,
+        ) : SolveResult
+    }
+
+    /** Result of resolving a hint, distinguishing unsolvable boards from search limits. */
+    sealed interface HintResult {
+        val shortestExploredStates: Int
+        val greedyExploredStates: Int
+
+        data class Found(
+            val action: NutsBoltsAction,
+            override val shortestExploredStates: Int,
+            override val greedyExploredStates: Int,
+        ) : HintResult
+
+        data class AlreadyWon(
+            override val shortestExploredStates: Int = 0,
+            override val greedyExploredStates: Int = 0,
+        ) : HintResult
+
+        data class Unsolvable(
+            override val shortestExploredStates: Int,
+            override val greedyExploredStates: Int,
+        ) : HintResult
+
+        data class LimitReached(
+            override val shortestExploredStates: Int,
+            override val greedyExploredStates: Int,
+        ) : HintResult
+    }
+
+    /**
+     * Solves [bolts] with [capacity] using admissible A*, returning the shortest action sequence
+     * to win, or null if unsolvable or the exploration limit is reached.
+     */
+    fun solve(
+        bolts: List<List<Int>>,
+        capacity: Int,
+        maxExploredStates: Int = MAX_EXPLORED_STATES,
+    ): List<NutsBoltsAction>? =
+        (solveShortest(bolts, capacity, maxExploredStates) as? SolveResult.Solved)?.actions
+
+    /**
+     * Searches for a shortest winning path from [bolts] with [capacity], exploring at most
+     * [maxExploredStates] states and reporting whether the board was solved, unsolvable,
+     * or stopped by the limit.
+     */
+    fun solveShortest(
+        bolts: List<List<Int>>,
+        capacity: Int,
+        maxExploredStates: Int = MAX_EXPLORED_STATES,
+    ): SolveResult {
         require(capacity in 1..7) { "Bolt capacity must be in 1..7, was $capacity" }
-        if (NutsBoltsRules.isWon(bolts, capacity)) return emptyList()
-        if (NutsBoltsRules.legalMoves(bolts, capacity).isEmpty()) return null
+        require(maxExploredStates > 0) { "maxExploredStates must be positive, was $maxExploredStates" }
+        if (NutsBoltsRules.isWon(bolts, capacity)) return SolveResult.Solved(emptyList(), 0)
+        if (NutsBoltsRules.legalMoves(bolts, capacity).isEmpty()) return SolveResult.Unsolvable(0)
 
         val startKey = canonicalKey(bolts, capacity)
         val startH = heuristic(bolts)
 
-        val openSet = PriorityQueue<AStarNode>()
+        val openSet = PriorityQueue<SearchNode>()
         val gScore = HashMap<CanonicalStateKey, Int>()
 
         var insertionCounter = 0L
-        val startNode = AStarNode(
-            bolts = bolts,
-            key = startKey,
-            parent = null,
-            action = null,
-            g = 0,
-            h = startH,
-            insertionOrder = insertionCounter++,
+        openSet.add(
+            SearchNode(
+                bolts = bolts,
+                key = startKey,
+                parent = null,
+                action = null,
+                g = 0,
+                h = startH,
+                f = startH,
+                insertionOrder = insertionCounter++,
+            ),
         )
-
-        openSet.add(startNode)
         gScore[startKey] = 0
 
         var explored = 0
-        while (openSet.isNotEmpty() && explored < MAX_EXPLORED_STATES) {
+        while (openSet.isNotEmpty() && explored < maxExploredStates) {
             val current = openSet.poll() ?: break
 
             // Skip stale entries when a strictly shorter path to this canonical state already exists.
@@ -63,8 +126,7 @@ object NutsBoltsSolver {
             explored++
 
             if (NutsBoltsRules.isWon(current.bolts, capacity)) {
-                recordExplored(explored)
-                return reconstructPath(current)
+                return SolveResult.Solved(reconstructPath(current), explored)
             }
 
             val moves = legalMoves(current.bolts, capacity)
@@ -82,36 +144,199 @@ object NutsBoltsSolver {
                 gScore[nextKey] = nextG
                 val nextH = heuristic(nextBolts)
 
-                val nextNode = AStarNode(
-                    bolts = nextBolts,
-                    key = nextKey,
-                    parent = current,
-                    action = action,
-                    g = nextG,
-                    h = nextH,
-                    insertionOrder = insertionCounter++,
+                openSet.add(
+                    SearchNode(
+                        bolts = nextBolts,
+                        key = nextKey,
+                        parent = current,
+                        action = action,
+                        g = nextG,
+                        h = nextH,
+                        f = nextG + nextH,
+                        insertionOrder = insertionCounter++,
+                    ),
                 )
-                openSet.add(nextNode)
             }
         }
 
-        recordExplored(explored)
-        return null
-    }
+        // Drain stale frontier entries so an exhausted graph is never misclassified as LimitReached.
+        while (openSet.isNotEmpty()) {
+            val peek = openSet.peek()
+            val recordedG = gScore[peek.key]
+            if (recordedG != null && peek.g > recordedG) {
+                openSet.poll()
+            } else {
+                break
+            }
+        }
 
-    /** Returns true if [bolts] with [capacity] can be solved from its current position. */
-    fun isWinnable(bolts: List<List<Int>>, capacity: Int): Boolean = solve(bolts, capacity) != null
-
-    private fun recordExplored(explored: Int) {
-        lastExploredNodes = explored
-        if (explored > maxExploredNodesSeen) {
-            maxExploredNodesSeen = explored
+        return if (openSet.isEmpty()) {
+            SolveResult.Unsolvable(explored)
+        } else {
+            SolveResult.LimitReached(explored)
         }
     }
 
-    private fun reconstructPath(goalNode: AStarNode): List<NutsBoltsAction> {
+    /**
+     * Runs a bounded greedy weighted search for *some* winning path from [bolts] with [capacity].
+     * Used as a fallback when [solveShortest] hits its exploration limit.
+     */
+    fun solveGreedy(
+        bolts: List<List<Int>>,
+        capacity: Int,
+        maxExploredStates: Int = MAX_GREEDY_EXPLORED_STATES,
+    ): SolveResult {
+        require(capacity in 1..7) { "Bolt capacity must be in 1..7, was $capacity" }
+        require(maxExploredStates > 0) { "maxExploredStates must be positive, was $maxExploredStates" }
+        if (NutsBoltsRules.isWon(bolts, capacity)) return SolveResult.Solved(emptyList(), 0)
+        if (NutsBoltsRules.legalMoves(bolts, capacity).isEmpty()) return SolveResult.Unsolvable(0)
+
+        val startKey = canonicalKey(bolts, capacity)
+        val startH = greedyHeuristic(bolts)
+
+        val openSet = PriorityQueue<SearchNode>()
+        val visited = HashSet<CanonicalStateKey>()
+
+        var insertionCounter = 0L
+        openSet.add(
+            SearchNode(
+                bolts = bolts,
+                key = startKey,
+                parent = null,
+                action = null,
+                g = 0,
+                h = startH,
+                f = GREEDY_HEURISTIC_WEIGHT * startH,
+                insertionOrder = insertionCounter++,
+            ),
+        )
+        visited.add(startKey)
+
+        var explored = 0
+        while (openSet.isNotEmpty() && explored < maxExploredStates) {
+            val current = openSet.poll() ?: break
+            explored++
+
+            if (NutsBoltsRules.isWon(current.bolts, capacity)) {
+                return SolveResult.Solved(reconstructPath(current), explored)
+            }
+
+            val moves = legalMoves(current.bolts, capacity)
+            val nextG = current.g + 1
+
+            for (action in moves) {
+                val nextBolts = NutsBoltsRules.applyMove(current.bolts, action.from, action.to, capacity)
+                val nextKey = canonicalKey(nextBolts, capacity)
+                if (!visited.add(nextKey)) {
+                    continue
+                }
+
+                val nextH = greedyHeuristic(nextBolts)
+                openSet.add(
+                    SearchNode(
+                        bolts = nextBolts,
+                        key = nextKey,
+                        parent = current,
+                        action = action,
+                        g = nextG,
+                        h = nextH,
+                        f = nextG + GREEDY_HEURISTIC_WEIGHT * nextH,
+                        insertionOrder = insertionCounter++,
+                    ),
+                )
+            }
+        }
+
+        return if (openSet.isEmpty()) {
+            SolveResult.Unsolvable(explored)
+        } else {
+            SolveResult.LimitReached(explored)
+        }
+    }
+
+    /**
+     * Resolves a hint for [bolts] with [capacity], first attempting [solveShortest] up to
+     * [maxShortestExploredStates] and falling back to [solveGreedy] up to [maxGreedyExploredStates]
+     * only when the shortest-win search reaches its limit.
+     */
+    fun hintSearch(
+        bolts: List<List<Int>>,
+        capacity: Int,
+        maxShortestExploredStates: Int = MAX_EXPLORED_STATES,
+        maxGreedyExploredStates: Int = MAX_GREEDY_EXPLORED_STATES,
+    ): HintResult {
+        return when (val shortest = solveShortest(bolts, capacity, maxShortestExploredStates)) {
+            is SolveResult.Solved -> {
+                val action = shortest.actions.firstOrNull()
+                if (action == null) {
+                    HintResult.AlreadyWon(shortestExploredStates = shortest.exploredStates)
+                } else {
+                    HintResult.Found(
+                        action = action,
+                        shortestExploredStates = shortest.exploredStates,
+                        greedyExploredStates = 0,
+                    )
+                }
+            }
+            is SolveResult.Unsolvable -> HintResult.Unsolvable(
+                shortestExploredStates = shortest.exploredStates,
+                greedyExploredStates = 0,
+            )
+            is SolveResult.LimitReached -> {
+                when (val greedy = solveGreedy(bolts, capacity, maxGreedyExploredStates)) {
+                    is SolveResult.Solved -> {
+                        val action = greedy.actions.firstOrNull()
+                        if (action == null) {
+                            HintResult.AlreadyWon(
+                                shortestExploredStates = shortest.exploredStates,
+                                greedyExploredStates = greedy.exploredStates,
+                            )
+                        } else {
+                            HintResult.Found(
+                                action = action,
+                                shortestExploredStates = shortest.exploredStates,
+                                greedyExploredStates = greedy.exploredStates,
+                            )
+                        }
+                    }
+                    is SolveResult.Unsolvable -> HintResult.Unsolvable(
+                        shortestExploredStates = shortest.exploredStates,
+                        greedyExploredStates = greedy.exploredStates,
+                    )
+                    is SolveResult.LimitReached -> HintResult.LimitReached(
+                        shortestExploredStates = shortest.exploredStates,
+                        greedyExploredStates = greedy.exploredStates,
+                    )
+                }
+            }
+        }
+    }
+
+    /** Returns the first move of a winning path for [bolts], or null if won or unsolvable. */
+    fun hintAction(
+        bolts: List<List<Int>>,
+        capacity: Int,
+        maxShortestExploredStates: Int = MAX_EXPLORED_STATES,
+        maxGreedyExploredStates: Int = MAX_GREEDY_EXPLORED_STATES,
+    ): NutsBoltsAction? =
+        (hintSearch(bolts, capacity, maxShortestExploredStates, maxGreedyExploredStates) as? HintResult.Found)?.action
+
+    /** Returns true if [bolts] with [capacity] can be solved from its current position. */
+    fun isWinnable(
+        bolts: List<List<Int>>,
+        capacity: Int,
+        maxShortestExploredStates: Int = MAX_EXPLORED_STATES,
+        maxGreedyExploredStates: Int = MAX_GREEDY_EXPLORED_STATES,
+    ): Boolean = when (solveShortest(bolts, capacity, maxShortestExploredStates)) {
+        is SolveResult.Solved -> true
+        is SolveResult.Unsolvable -> false
+        is SolveResult.LimitReached ->
+            solveGreedy(bolts, capacity, maxGreedyExploredStates) is SolveResult.Solved
+    }
+
+    private fun reconstructPath(goalNode: SearchNode): List<NutsBoltsAction> {
         val path = ArrayList<NutsBoltsAction>(goalNode.g)
-        var curr: AStarNode? = goalNode
+        var curr: SearchNode? = goalNode
         while (curr?.parent != null) {
             path.add(curr.action!!)
             curr = curr.parent
@@ -120,8 +345,27 @@ object NutsBoltsSolver {
         return path
     }
 
+    /**
+     * Admissible and consistent lower bound on moves to win: each legal move can eliminate at most
+     * one adjacent colour boundary, and every won state has zero boundaries.
+     */
     internal fun heuristic(bolts: List<List<Int>>): Int {
         var boundaries = 0
+        for (bolt in bolts) {
+            for (i in 0 until bolt.size - 1) {
+                if (bolt[i] != bolt[i + 1]) {
+                    boundaries++
+                }
+            }
+        }
+        return boundaries
+    }
+
+    /** Stronger, non-admissible heuristic for bounded greedy fallback search. */
+    internal fun greedyHeuristic(bolts: List<List<Int>>): Int {
+        val boundaries = heuristic(bolts)
+        if (boundaries == 0) return 0
+
         var maxColour = 0
         for (bolt in bolts) {
             for (colour in bolt) {
@@ -129,14 +373,7 @@ object NutsBoltsSolver {
             }
         }
         val colourBoltCounts = IntArray(maxColour + 1)
-
         for (bolt in bolts) {
-            if (bolt.isEmpty()) continue
-            for (i in 0 until bolt.size - 1) {
-                if (bolt[i] != bolt[i + 1]) {
-                    boundaries++
-                }
-            }
             for (i in bolt.indices) {
                 val colour = bolt[i]
                 var seenEarlierInBolt = false
@@ -152,17 +389,13 @@ object NutsBoltsSolver {
             }
         }
 
-        // Won states have zero boundaries, so h must be zero even if a colour spans multiple pure bolts.
-        if (boundaries == 0) return 0
-
         var spread = 0
         for (c in 1..maxColour) {
             if (colourBoltCounts[c] > 1) {
                 spread += (colourBoltCounts[c] - 1)
             }
         }
-
-        return maxOf(boundaries, spread)
+        return boundaries * 2 + spread
     }
 
     internal fun legalMoves(bolts: List<List<Int>>, capacity: Int): List<NutsBoltsAction> {
@@ -200,18 +433,17 @@ object NutsBoltsSolver {
         return actions
     }
 
-    private class AStarNode(
+    private class SearchNode(
         val bolts: List<List<Int>>,
         val key: CanonicalStateKey,
-        val parent: AStarNode?,
+        val parent: SearchNode?,
         val action: NutsBoltsAction?,
         val g: Int,
         val h: Int,
+        val f: Int,
         val insertionOrder: Long,
-    ) : Comparable<AStarNode> {
-        val f: Int = g + h
-
-        override fun compareTo(other: AStarNode): Int {
+    ) : Comparable<SearchNode> {
+        override fun compareTo(other: SearchNode): Int {
             val fComp = this.f.compareTo(other.f)
             if (fComp != 0) return fComp
             val hComp = this.h.compareTo(other.h)
