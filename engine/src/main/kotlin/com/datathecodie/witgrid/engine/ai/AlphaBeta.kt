@@ -18,7 +18,8 @@ class AlphaBeta<P : Any, S : Any, A : Any>(
 ) {
     /**
      * Uses the last complete depth. If the budget cannot finish depth one, chooses among the
-     * successors it evaluated. Equal scores keep their search order.
+     * successors it evaluated. Equal scores keep their search order. [seed] must come from this
+     * match state, such as the match seed combined with its move count, and must not be constant.
      */
     fun chooseAction(state: S, strength: AiStrength, seed: Long): A? {
         val player = engine.sideToMove(state) ?: return null
@@ -37,8 +38,13 @@ class AlphaBeta<P : Any, S : Any, A : Any>(
             for (action in ordered) {
                 if (!budget.visit()) break
                 // A full window per root action gives exact depth-limited scores for weakening.
-                val score = search.score(engine.applyAction(state, action), depth - 1, -WIN_SCORE, WIN_SCORE)
-                    ?: break
+                val score = search.score(
+                    engine.applyAction(state, action),
+                    depth - 1,
+                    -WIN_SCORE,
+                    WIN_SCORE,
+                    ply = 1,
+                ) ?: break
                 iteration += ScoredAction(action, score)
             }
             if (iteration.size < ordered.size) {
@@ -47,7 +53,7 @@ class AlphaBeta<P : Any, S : Any, A : Any>(
             }
             candidates = iteration
             if (!search.reachedHorizon ||
-                (strength.weakerMovePercent == 0 && iteration.any { it.score == WIN_SCORE })
+                (strength.weakerMovePercent == 0 && iteration.any { it.score > HEURISTIC_LIMIT })
             ) {
                 break
             }
@@ -67,16 +73,16 @@ class AlphaBeta<P : Any, S : Any, A : Any>(
         var reachedHorizon = false
             private set
 
-        fun score(state: S, depth: Int, lowerBound: Int, upperBound: Int): Int? {
+        fun score(state: S, depth: Int, lowerBound: Int, upperBound: Int, ply: Int): Int? {
             when (engine.outcome(state)) {
-                MatchOutcome.WIN -> return if (player.isHuman) WIN_SCORE else -WIN_SCORE
-                MatchOutcome.LOSS -> return if (player.isHuman) -WIN_SCORE else WIN_SCORE
+                MatchOutcome.WIN -> return if (player.isHuman) WIN_SCORE - ply else -WIN_SCORE + ply
+                MatchOutcome.LOSS -> return if (player.isHuman) -WIN_SCORE + ply else WIN_SCORE - ply
                 MatchOutcome.DRAW -> return 0
                 MatchOutcome.ONGOING -> Unit
             }
             if (depth == 0) {
                 reachedHorizon = true
-                return evaluate(state, player).coerceIn(-WIN_SCORE + 1, WIN_SCORE - 1)
+                return evaluate(state, player).coerceIn(-HEURISTIC_LIMIT, HEURISTIC_LIMIT)
             }
             // Games such as Mancala may give a seat consecutive turns.
             val maximising = checkNotNull(engine.sideToMove(state)).id == player.id
@@ -88,7 +94,7 @@ class AlphaBeta<P : Any, S : Any, A : Any>(
             for (action in actions) {
                 if (!budget.visit()) return null
                 val child = engine.applyAction(state, action)
-                val score = score(child, depth - 1, lower, upper) ?: return null
+                val score = score(child, depth - 1, lower, upper, ply + 1) ?: return null
                 if (maximising) {
                     best = maxOf(best, score)
                     lower = maxOf(lower, best)
@@ -106,5 +112,6 @@ class AlphaBeta<P : Any, S : Any, A : Any>(
 
     private companion object {
         const val WIN_SCORE = Int.MAX_VALUE
+        const val HEURISTIC_LIMIT = WIN_SCORE / 2
     }
 }
