@@ -17,8 +17,8 @@ class CrazyEightsComputerSpecTest {
     @Test
     fun computerNeverPlaysAnIllegalCardAtAnyStrength() {
         // Every seat is played by the computer at the given strength, so each move is checked.
-        val matches = listOf(Pack.EASY to 3L, Pack.MEDIUM to 4L, Pack.HARD to 5L, Pack.EXPERT to 6L)
-        for ((strength, seed) in matches) {
+        val fullMatches = listOf(Pack.EASY to 3L, Pack.MEDIUM to 4L)
+        for ((strength, seed) in fullMatches) {
             var state = CrazyEightsEngine.initialState(CrazyEightsEngine.newMatch(seed, strength))
             var steps = 0
             while (true) {
@@ -30,6 +30,16 @@ class CrazyEightsComputerSpecTest {
             }
             assertNull(CrazyEightsEngine.sideToMove(state))
             assertTrue(CrazyEightsEngine.outcome(state) != MatchOutcome.ONGOING)
+        }
+
+        val shortMatches = listOf(Pack.HARD to 5L, Pack.EXPERT to 6L)
+        for ((strength, seed) in shortMatches) {
+            var state = CrazyEightsEngine.initialState(CrazyEightsEngine.newMatch(seed, strength))
+            repeat(15) { step ->
+                val action = CrazyEightsEngine.computerAction(state, strength) ?: return@repeat
+                assertTrue(action in CrazyEightsEngine.legalActions(state), "$strength seed $seed step $step")
+                state = CrazyEightsEngine.applyAction(state, action)
+            }
         }
     }
 

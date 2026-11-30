@@ -107,7 +107,7 @@ fun CrazyEightsBoard(
                 enabled = humanTurn && CrazyEightsBoardInput.canDraw(state),
                 selected = suggestedAction == CrazyEightsAction.Draw,
                 testTag = "crazyeights-stock",
-                onClick = {
+                onTap = {
                     haptics.placement()
                     onAction(CrazyEightsAction.Draw)
                 },
@@ -119,7 +119,7 @@ fun CrazyEightsBoard(
                 enabled = false,
                 selected = false,
                 testTag = "crazyeights-discard",
-                onClick = {},
+                onTap = {},
                 textMeasurer = textMeasurer,
             )
         }
@@ -134,7 +134,7 @@ fun CrazyEightsBoard(
                         suit = suit,
                         selected = suit == suggestedPlay?.chosenSuit,
                         enabled = humanTurn,
-                        onClick = {
+                        onTap = {
                             val action = CrazyEightsBoardInput.playAction(state, card.id, suit)
                             if (action != null) {
                                 haptics.placement()
@@ -164,7 +164,7 @@ fun CrazyEightsBoard(
                     enabled = humanTurn && playable,
                     selected = card.id == pendingWildCard || hinted,
                     testTag = "crazyeights-card-${card.id}",
-                    onClick = {
+                    onTap = {
                         if (card.isWild) {
                             pendingWildCard = if (pendingWildCard == card.id) null else card.id
                             haptics.mark()
@@ -186,8 +186,7 @@ fun CrazyEightsBoard(
 @Composable
 private fun OpponentHand(cardCount: Int, player: Int, modifier: Modifier = Modifier) {
     val colors = WitgridTheme.colors
-    val label = stringResource(R.string.klondike_card_face_down)
-    val description = stringResource(R.string.klondike_stock_accessibility, label, cardCount)
+    val description = stringResource(R.string.crazyeights_opponent_hand_accessibility, player, cardCount)
     Column(
         modifier = modifier.semantics {
             contentDescription = description
@@ -212,7 +211,7 @@ private fun PileCard(
     enabled: Boolean,
     selected: Boolean,
     testTag: String,
-    onClick: () -> Unit,
+    onTap: () -> Unit,
     textMeasurer: androidx.compose.ui.text.TextMeasurer,
     modifier: Modifier = Modifier.size(width = 62.dp, height = 90.dp),
 ) {
@@ -226,11 +225,11 @@ private fun PileCard(
                 contentDescription = label
                 this.selected = selected
                 onClick {
-                    if (enabled) onClick()
+                    if (enabled) onTap()
                     enabled
                 }
             }
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, onClick = onTap),
     ) {
         Canvas(Modifier.fillMaxWidth().height(90.dp)) {
             if (card == null) {
@@ -244,7 +243,7 @@ private fun PileCard(
 }
 
 @Composable
-private fun SuitChoice(suit: Suit, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun SuitChoice(suit: Suit, selected: Boolean, enabled: Boolean, onTap: () -> Unit) {
     val label = stringResource(suitLabelResource(suit))
     val colors = WitgridTheme.colors
     Box(
@@ -255,11 +254,11 @@ private fun SuitChoice(suit: Suit, selected: Boolean, enabled: Boolean, onClick:
                 contentDescription = label
                 this.selected = selected
                 onClick {
-                    if (enabled) onClick()
+                    if (enabled) onTap()
                     enabled
                 }
             }
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, onClick = onTap),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(36.dp)) {
@@ -273,7 +272,7 @@ private fun SuitChoice(suit: Suit, selected: Boolean, enabled: Boolean, onClick:
 @Composable
 private fun cardDescription(card: CrazyEightsCard?): String {
     val rank = card?.rank?.let { stringResource(rankLabelResource(it)) }
-        ?: card?.action?.let(::actionSymbol)
+        ?: card?.action?.let { stringResource(actionNameResource(it)) }
         ?: stringResource(R.string.klondike_card_face_down)
     val suit = card?.suit?.let { stringResource(suitLabelResource(it)) }
         ?: stringResource(R.string.klondike_card_face_down)
@@ -302,6 +301,13 @@ private fun suitLabelResource(suit: Suit): Int = when (suit) {
     Suit.DIAMONDS -> R.string.klondike_suit_diamonds
     Suit.HEARTS -> R.string.klondike_suit_hearts
     Suit.SPADES -> R.string.klondike_suit_spades
+}
+
+private fun actionNameResource(action: ActionCard): Int = when (action) {
+    ActionCard.COMET -> R.string.crazyeights_action_comet
+    ActionCard.MIRROR -> R.string.crazyeights_action_mirror
+    ActionCard.TOLL -> R.string.crazyeights_action_toll
+    ActionCard.PRISM -> R.string.crazyeights_action_prism
 }
 
 private fun actionSymbol(action: ActionCard): String = when (action) {

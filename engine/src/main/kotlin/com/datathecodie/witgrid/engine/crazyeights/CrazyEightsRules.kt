@@ -63,7 +63,7 @@ object CrazyEightsRules {
     private fun play(state: CrazyEightsState, action: CrazyEightsAction.Play): CrazyEightsState {
         val player = state.currentPlayer
         val card = state.hands[player].single { it.id == action.cardId }
-        val hands = state.hands.mapIndexed { index, hand ->
+        var hands = state.hands.mapIndexed { index, hand ->
             if (index == player) hand.filterNot { it.id == card.id } else hand
         }
         val winner = if (hands[player].isEmpty()) player else null
@@ -80,6 +80,7 @@ object CrazyEightsRules {
             ActionCard.TOLL -> {
                 val target = nextSeat(player, direction)
                 val drawn = drawCards(state, hands, stock, shuffleCount, target, 2)
+                hands = drawn.hands
                 stock = drawn.stock
                 shuffleCount = drawn.shuffleCount
                 discard = drawn.discard

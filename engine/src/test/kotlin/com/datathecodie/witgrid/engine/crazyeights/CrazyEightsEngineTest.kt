@@ -82,6 +82,8 @@ class CrazyEightsEngineTest {
         val afterToll = CrazyEightsRules.applyAction(tollState, CrazyEightsAction.Play(toll.id))
         assertEquals(2, afterToll.currentPlayer)
         assertEquals(3, afterToll.hands[1].size)
+        val totalCardsAfterToll = afterToll.hands.sumOf { it.size } + afterToll.stock.size + afterToll.discard.size
+        assertEquals(CrazyEightsRules.TOTAL_CARDS, totalCardsAfterToll)
     }
 
     @Test

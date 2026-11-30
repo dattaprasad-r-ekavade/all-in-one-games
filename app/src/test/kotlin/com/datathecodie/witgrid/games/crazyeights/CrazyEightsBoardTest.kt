@@ -18,10 +18,22 @@ class CrazyEightsBoardTest {
     fun legalCardActionsPlayHandBuiltFixtureToTheEnd() {
         val match = CrazyEightsMatch(seed = 42L, strength = Pack.EASY)
         val hands = listOf(
-            listOf(CrazyEightsCard(id = 0, suit = Suit.HEARTS, rank = 2)),
-            listOf(CrazyEightsCard(id = 1, suit = Suit.HEARTS, rank = 3)),
-            listOf(CrazyEightsCard(id = 2, suit = Suit.HEARTS, rank = 4)),
-            listOf(CrazyEightsCard(id = 3, suit = Suit.HEARTS, rank = 6)),
+            listOf(
+                CrazyEightsCard(id = 0, suit = Suit.HEARTS, rank = 2),
+                CrazyEightsCard(id = 5, suit = Suit.HEARTS, rank = 3),
+            ),
+            listOf(
+                CrazyEightsCard(id = 1, suit = Suit.HEARTS, rank = 3),
+                CrazyEightsCard(id = 6, suit = Suit.HEARTS, rank = 4),
+            ),
+            listOf(
+                CrazyEightsCard(id = 2, suit = Suit.HEARTS, rank = 4),
+                CrazyEightsCard(id = 7, suit = Suit.HEARTS, rank = 5),
+            ),
+            listOf(
+                CrazyEightsCard(id = 3, suit = Suit.HEARTS, rank = 6),
+                CrazyEightsCard(id = 8, suit = Suit.HEARTS, rank = 7),
+            ),
         )
         var state = CrazyEightsState(
             match = match,
@@ -32,8 +44,9 @@ class CrazyEightsBoardTest {
             currentPlayer = 0,
         )
 
-        repeat(hands.size) { player ->
-            val card = state.hands[player].single()
+        repeat(hands.size * 2) {
+            val currentPlayer = state.currentPlayer
+            val card = state.hands[currentPlayer].first()
             val action = CrazyEightsBoardInput.playAction(state, card.id)
             assertNotNull(action)
             state = CrazyEightsRules.applyAction(state, requireNotNull(action))
