@@ -40,39 +40,77 @@ data class TicTacToeState(
         val oCount = board.count { it == TicTacToeMark.O }
         require(xCount == oCount || xCount == oCount + 1)
         require(turn == if (xCount == oCount) 0 else 1)
-        require(cachedOutcome == MatchOutcome.ONGOING || turn == 1 - TicTacToeRules.winnerTurn(board))
+        val xLine = TicTacToeRules.winningLine(board, match.boardSize, match.winLength, TicTacToeMark.X)
+        val oLine = TicTacToeRules.winningLine(board, match.boardSize, match.winLength, TicTacToeMark.O)
+        require(xLine == null || oLine == null) { "Both players cannot have a winning line" }
+        if (xLine != null) {
+            require(turn == 1) { "X cannot win when it is X's turn" }
+            require(TicTacToeRules.hasSingleLastMoveWin(board, match.boardSize, match.winLength, TicTacToeMark.X, xLine)) {
+                "Winning X board could not result from a legal last move"
+            }
+        }
+        if (oLine != null) {
+            require(turn == 0) { "O cannot win when it is O's turn" }
+            require(TicTacToeRules.hasSingleLastMoveWin(board, match.boardSize, match.winLength, TicTacToeMark.O, oLine)) {
+                "Winning O board could not result from a legal last move"
+            }
+        }
     }
 }
 
 object TicTacToeRules {
     internal fun outcome(board: List<TicTacToeMark?>, boardSize: Int, winLength: Int): MatchOutcome {
-        if (hasWinningLine(board, boardSize, winLength)) {
-            return if (winnerTurn(board) == 0) MatchOutcome.WIN else MatchOutcome.LOSS
+        val xWins = winningLine(board, boardSize, winLength, TicTacToeMark.X) != null
+        val oWins = winningLine(board, boardSize, winLength, TicTacToeMark.O) != null
+        require(!(xWins && oWins)) { "Both players cannot have a winning line" }
+        return when {
+            xWins -> MatchOutcome.WIN
+            oWins -> MatchOutcome.LOSS
+            board.all { it != null } -> MatchOutcome.DRAW
+            else -> MatchOutcome.ONGOING
         }
-        return if (board.all { it != null }) MatchOutcome.DRAW else MatchOutcome.ONGOING
     }
 
-    fun hasWinningLine(board: List<TicTacToeMark?>, boardSize: Int, winLength: Int): Boolean {
+    fun hasWinningLine(board: List<TicTacToeMark?>, boardSize: Int, winLength: Int): Boolean =
+        winningLine(board, boardSize, winLength, TicTacToeMark.X) != null ||
+            winningLine(board, boardSize, winLength, TicTacToeMark.O) != null
+
+    internal fun winningLine(
+        board: List<TicTacToeMark?>,
+        boardSize: Int,
+        winLength: Int,
+        mark: TicTacToeMark,
+    ): List<Int>? {
         require(boardSize > 0 && winLength in 1..boardSize)
         require(board.size == boardSize * boardSize)
         for (row in 0 until boardSize) {
             for (column in 0 until boardSize) {
-                val mark = board[row * boardSize + column] ?: continue
-                if (hasRun(board, boardSize, row, column, 1, 0, winLength, mark) ||
-                    hasRun(board, boardSize, row, column, 0, 1, winLength, mark) ||
-                    hasRun(board, boardSize, row, column, 1, 1, winLength, mark) ||
-                    hasRun(board, boardSize, row, column, 1, -1, winLength, mark)
-                ) return true
+                if (board[row * boardSize + column] != mark) continue
+                for ((rowStep, columnStep) in directions) {
+                    if (hasRun(board, boardSize, row, column, rowStep, columnStep, winLength, mark)) {
+                        return (0 until winLength).map { offset ->
+                            (row + offset * rowStep) * boardSize + column + offset * columnStep
+                        }
+                    }
+                }
             }
         }
-        return false
+        return null
     }
 
-    internal fun winnerTurn(board: List<TicTacToeMark?>): Int {
-        val xCount = board.count { it == TicTacToeMark.X }
-        val oCount = board.count { it == TicTacToeMark.O }
-        return if (xCount > oCount) 0 else 1
+    internal fun hasSingleLastMoveWin(
+        board: List<TicTacToeMark?>,
+        boardSize: Int,
+        winLength: Int,
+        mark: TicTacToeMark,
+        firstLine: List<Int>,
+    ): Boolean = firstLine.any { cell ->
+        val withoutLastMove = board.toMutableList()
+        withoutLastMove[cell] = null
+        winningLine(withoutLastMove, boardSize, winLength, mark) == null
     }
+
+    private val directions = listOf(1 to 0, 0 to 1, 1 to 1, 1 to -1)
 
     private fun hasRun(
         board: List<TicTacToeMark?>,

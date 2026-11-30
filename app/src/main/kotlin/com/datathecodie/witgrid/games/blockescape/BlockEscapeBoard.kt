@@ -22,8 +22,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
@@ -130,6 +132,25 @@ private fun BlockTile(
         orientationLabel,
         block.length,
     )
+    val moveLeftLabel = stringResource(R.string.blockescape_action_move_left)
+    val moveRightLabel = stringResource(R.string.blockescape_action_move_right)
+    val moveUpLabel = stringResource(R.string.blockescape_action_move_up)
+    val moveDownLabel = stringResource(R.string.blockescape_action_move_down)
+    val accessibilityMoves = remember(state, block.id) {
+        BlockEscapeBoardInput.accessibilityMoves(state, block.id)
+    }
+    val accessibilityActions = accessibilityMoves.map { move ->
+        val label = when (move.direction) {
+            BlockMoveDirection.LEFT -> moveLeftLabel
+            BlockMoveDirection.RIGHT -> moveRightLabel
+            BlockMoveDirection.UP -> moveUpLabel
+            BlockMoveDirection.DOWN -> moveDownLabel
+        }
+        CustomAccessibilityAction(label = label) {
+            onAction(move.action)
+            true
+        }
+    }
     val blockWidth = if (block.orientation == BlockOrientation.HORIZONTAL) {
         block.length * cellSizeDp
     } else {
@@ -148,12 +169,14 @@ private fun BlockTile(
             .clip(RoundedCornerShape(9.dp))
             .background(if (block.isKey) colors.accent else colors.cardEdge)
             .clickable(
+                enabled = !state.escaped,
                 role = Role.Button,
                 onClick = {
                     BlockEscapeBoardInput.accessibilityAction(state, block.id)?.let(onAction)
                 },
             )
             .pointerInput(state, block.id, cellSizePx) {
+                if (state.escaped) return@pointerInput
                 var delta = Offset.Zero
                 detectDragGestures(
                     onDragEnd = {
@@ -170,6 +193,9 @@ private fun BlockTile(
             .semantics {
                 role = Role.Button
                 contentDescription = blockLabel
+                if (accessibilityActions.isNotEmpty()) {
+                    customActions = accessibilityActions
+                }
             },
         contentAlignment = Alignment.Center,
     ) {

@@ -34,11 +34,103 @@ class BlockEscapeBoardTest {
         assertEquals(SlideBlock(1, -1), blockerMove)
         state = BlockEscapeEngine.applyAction(state, blockerMove!!)
 
-        val keyMove = BlockEscapeBoardInput.accessibilityAction(state, 0)
-        assertEquals(SlideBlock(0, 6), keyMove)
-        state = BlockEscapeEngine.applyAction(state, keyMove!!)
+        repeat(4) {
+            val step = BlockEscapeBoardInput.accessibilityAction(state, 0)
+            assertEquals(SlideBlock(0, 1), step)
+            state = BlockEscapeEngine.applyAction(state, step!!)
+        }
+        val exitMove = BlockEscapeBoardInput.accessibilityAction(state, 0)
+        assertEquals(SlideBlock(0, 2), exitMove)
+        state = BlockEscapeEngine.applyAction(state, exitMove!!)
 
         assertTrue(BlockEscapeEngine.isWon(puzzle, state))
+        assertNull(BlockEscapeBoardInput.accessibilityAction(state, 0))
+        assertNull(BlockEscapeBoardInput.actionForDrag(state, 0, cellPx, 0f, cellPx))
+    }
+
+    @Test
+    fun keyBlockExitsWithOneCellDragAtTheExit() {
+        val cleared = BlockEscapeEngine.applyAction(
+            BlockEscapeEngine.initialState(puzzle),
+            SlideBlock(1, -1),
+        )
+        val atExit = BlockEscapeEngine.applyAction(cleared, SlideBlock(0, 4))
+        val cellPx = 50f
+
+        val exitMove = BlockEscapeBoardInput.actionForDrag(atExit, 0, cellPx, 0f, cellPx)
+        assertEquals(SlideBlock(0, 2), exitMove)
+        val won = BlockEscapeEngine.applyAction(atExit, exitMove!!)
+        assertTrue(BlockEscapeEngine.isWon(puzzle, won))
+    }
+
+    @Test
+    fun accessibilityActionStepsOneCellAndFallsBackToReverse() {
+        val start = BlockEscapeEngine.initialState(puzzle)
+        assertNull(BlockEscapeBoardInput.accessibilityAction(start, 0))
+
+        val cleared = BlockEscapeEngine.applyAction(start, SlideBlock(1, -1))
+        assertEquals(SlideBlock(0, 1), BlockEscapeBoardInput.accessibilityAction(cleared, 0))
+
+        val movedDown = BlockEscapeEngine.applyAction(start, SlideBlock(1, 3))
+        assertEquals(SlideBlock(1, -1), BlockEscapeBoardInput.accessibilityAction(movedDown, 1))
+    }
+
+    @Test
+    fun accessibilityMovesListsOnlyLegalDirectionsAndMovesBackTwoSteps() {
+        val start = BlockEscapeEngine.initialState(puzzle)
+        assertTrue(BlockEscapeBoardInput.accessibilityMoves(start, 0).isEmpty())
+        assertEquals(
+            listOf(
+                BlockAccessibilityMove(BlockMoveDirection.UP, SlideBlock(1, -1)),
+                BlockAccessibilityMove(BlockMoveDirection.DOWN, SlideBlock(1, 1)),
+            ),
+            BlockEscapeBoardInput.accessibilityMoves(start, 1),
+        )
+
+        val cleared = BlockEscapeEngine.applyAction(start, SlideBlock(1, -1))
+        assertEquals(
+            listOf(BlockAccessibilityMove(BlockMoveDirection.DOWN, SlideBlock(1, 1))),
+            BlockEscapeBoardInput.accessibilityMoves(cleared, 1),
+        )
+
+        var state = BlockEscapeEngine.applyAction(cleared, SlideBlock(0, 3))
+        assertEquals(
+            listOf(
+                BlockAccessibilityMove(BlockMoveDirection.LEFT, SlideBlock(0, -1)),
+                BlockAccessibilityMove(BlockMoveDirection.RIGHT, SlideBlock(0, 1)),
+            ),
+            BlockEscapeBoardInput.accessibilityMoves(state, 0),
+        )
+
+        repeat(2) {
+            val leftMove = BlockEscapeBoardInput.accessibilityMoves(state, 0)
+                .single { it.direction == BlockMoveDirection.LEFT }
+            state = BlockEscapeEngine.applyAction(state, leftMove.action)
+        }
+        assertEquals(1, state.blocks.first { it.id == 0 }.column)
+    }
+
+    @Test
+    fun accessibilityMovesExitsAtEdgeAndListsNothingAfterEscape() {
+        val cleared = BlockEscapeEngine.applyAction(
+            BlockEscapeEngine.initialState(puzzle),
+            SlideBlock(1, -1),
+        )
+        val atEdge = BlockEscapeEngine.applyAction(cleared, SlideBlock(0, 4))
+        assertEquals(
+            listOf(
+                BlockAccessibilityMove(BlockMoveDirection.LEFT, SlideBlock(0, -1)),
+                BlockAccessibilityMove(BlockMoveDirection.RIGHT, SlideBlock(0, 2)),
+            ),
+            BlockEscapeBoardInput.accessibilityMoves(atEdge, 0),
+        )
+
+        val exitMove = BlockEscapeBoardInput.accessibilityMoves(atEdge, 0)
+            .single { it.direction == BlockMoveDirection.RIGHT }
+        val won = BlockEscapeEngine.applyAction(atEdge, exitMove.action)
+        assertTrue(BlockEscapeEngine.isWon(puzzle, won))
+        assertTrue(BlockEscapeBoardInput.accessibilityMoves(won, 0).isEmpty())
+        assertTrue(BlockEscapeBoardInput.accessibilityMoves(won, 1).isEmpty())
     }
 
     @Test

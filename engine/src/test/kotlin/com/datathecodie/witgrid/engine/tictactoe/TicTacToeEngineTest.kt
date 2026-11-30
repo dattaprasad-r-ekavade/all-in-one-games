@@ -102,6 +102,89 @@ class TicTacToeEngineTest {
         }
     }
 
+    @Test
+    fun stateAndDecodeRejectIllegalTerminalBoardsAndAttributeWinnerToLineOwner() {
+        val easyMatch = TicTacToeEngine.newMatch(10L, Pack.EASY)
+
+        // X has a line (XXX / OO. / O..) with turn = 0 (3 X, 3 O): impossible after X won.
+        val xWinOnHumanTurn = listOf(
+            TicTacToeMark.X, TicTacToeMark.X, TicTacToeMark.X,
+            TicTacToeMark.O, TicTacToeMark.O, null,
+            TicTacToeMark.O, null, null,
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            TicTacToeState(easyMatch, xWinOnHumanTurn, 0)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            TicTacToeEngine.decodeState(encodeRawTicTacToeState(easyMatch, 0, xWinOnHumanTurn))
+        }
+
+        // O has a line with turn = 1 (4 X, 3 O): impossible after O won.
+        val oWinOnComputerTurn = listOf(
+            TicTacToeMark.O, TicTacToeMark.X, TicTacToeMark.X,
+            TicTacToeMark.O, TicTacToeMark.X, null,
+            TicTacToeMark.O, null, TicTacToeMark.X,
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            TicTacToeEngine.decodeState(encodeRawTicTacToeState(easyMatch, 1, oWinOnComputerTurn))
+        }
+
+        // Both X and O have winning lines.
+        val bothLines = listOf(
+            TicTacToeMark.X, TicTacToeMark.X, TicTacToeMark.X,
+            TicTacToeMark.O, TicTacToeMark.O, TicTacToeMark.O,
+            TicTacToeMark.X, null, null,
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            TicTacToeEngine.decodeState(encodeRawTicTacToeState(easyMatch, 1, bothLines))
+        }
+
+        // 5x5 parallel X lines with no single legal last move.
+        val mediumMatch = TicTacToeEngine.newMatch(11L, Pack.MEDIUM)
+        val parallelXLines = listOf(
+            TicTacToeMark.X, TicTacToeMark.X, TicTacToeMark.X, TicTacToeMark.X, null,
+            TicTacToeMark.O, null, TicTacToeMark.O, null, TicTacToeMark.O,
+            TicTacToeMark.X, TicTacToeMark.X, TicTacToeMark.X, TicTacToeMark.X, null,
+            TicTacToeMark.O, null, TicTacToeMark.O, null, TicTacToeMark.O,
+            TicTacToeMark.O, null, null, null, null,
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            TicTacToeEngine.decodeState(encodeRawTicTacToeState(mediumMatch, 1, parallelXLines))
+        }
+
+        // Legal intersecting fork win by X (row 2 and column 0 share cell 6) is accepted as WIN.
+        val forkWin = TicTacToeState(
+            match = easyMatch,
+            board = listOf(
+                TicTacToeMark.X, TicTacToeMark.O, TicTacToeMark.O,
+                TicTacToeMark.X, TicTacToeMark.O, TicTacToeMark.O,
+                TicTacToeMark.X, TicTacToeMark.X, TicTacToeMark.X,
+            ),
+            turn = 1,
+        )
+        assertEquals(MatchOutcome.WIN, TicTacToeEngine.outcome(forkWin))
+        assertEquals(forkWin, TicTacToeEngine.decodeState(TicTacToeEngine.encodeState(forkWin)))
+    }
+
+    private fun encodeRawTicTacToeState(
+        match: TicTacToeMatch,
+        turn: Int,
+        board: List<TicTacToeMark?>,
+    ): ByteArray {
+        val bytes = java.io.ByteArrayOutputStream()
+        java.io.DataOutputStream(bytes).use { output ->
+            output.writeInt(0x54545431)
+            output.writeByte(1)
+            output.writeLong(match.seed)
+            output.writeByte(match.strength.ordinal)
+            output.writeByte(match.boardSize)
+            output.writeByte(match.winLength)
+            output.writeByte(turn)
+            board.forEach { output.writeByte(it?.code ?: 0) }
+        }
+        return bytes.toByteArray()
+    }
+
     private fun play(state: TicTacToeState, vararg cells: Int): TicTacToeState {
         var current = state
         cells.forEach { cell ->

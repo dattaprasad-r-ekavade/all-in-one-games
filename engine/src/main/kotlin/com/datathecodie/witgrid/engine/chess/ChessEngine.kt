@@ -80,7 +80,16 @@ object ChessEngine : MatchEngine<ChessMatch, ChessState, Move> {
 
     override fun decodeState(bytes: ByteArray): ChessState = ChessStateCodec.decode(bytes)
 
-    internal fun positionKey(board: TacticsBoard): String = board.toFen()
+    internal fun positionKey(board: TacticsBoard): String {
+        val fen = board.toFen()
+        val enPassant = board.enPassant ?: return fen
+        val hasLegalEnPassant = board.legalMoves().any { move ->
+            move.to == enPassant && board.pieceAt(move.from)?.type == PieceType.PAWN
+        }
+        if (hasLegalEnPassant) return fen
+        val lastSpace = fen.lastIndexOf(' ')
+        return "${fen.substring(0, lastSpace)} -"
+    }
 
     private fun aiSeed(state: ChessState): Long = state.match.seed xor
         state.positionHistory.hashCode().toLong() xor

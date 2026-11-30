@@ -249,8 +249,12 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
         }
         require(humanShots.all { it in 0 until SeaBattleState.BOARD_CELLS })
         require(computerShots.all { it in 0 until SeaBattleState.BOARD_CELLS })
-        require(humanHits.all(humanShots::contains)) { "Human hits must be fired cells" }
-        require(computerHits.all(computerShots::contains)) { "Computer hits must be fired cells" }
+        require(humanHits == humanShots.intersect(computerFleet)) {
+            "Human hits must equal shots on the computer fleet"
+        }
+        require(computerHits == computerShots.intersect(humanFleet.orEmpty())) {
+            "Computer hits must equal shots on the human fleet"
+        }
     }
 
     private val HUMAN = MatchPlayer(id = 0, isHuman = true)

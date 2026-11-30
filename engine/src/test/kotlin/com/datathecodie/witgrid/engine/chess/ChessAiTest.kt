@@ -6,6 +6,7 @@ import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.tactics.PieceColor
+import com.datathecodie.witgrid.engine.tactics.TacticsBoard
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -76,7 +77,7 @@ class ChessAiTest {
     }
 
     @Test
-    fun twoShortEasyAgainstHardGamesKeepMovesLegalAndFinishOrReachTheCap() {
+    fun twoShortEasyAgainstHardGamesAreDeterministicAndHardFindsMateInOne() {
         val moveLimit = 60
         for (game in 0..1) {
             val match = ChessMatch(
@@ -84,19 +85,38 @@ class ChessAiTest {
                 strength = Pack.HARD,
                 humanColor = if (game == 0) PieceColor.WHITE else PieceColor.BLACK,
             )
-            var state = ChessEngine.initialState(match)
-            var plies = 0
+            val (firstState, firstPlies) = playBoundedGame(match, moveLimit)
+            val (secondState, secondPlies) = playBoundedGame(match, moveLimit)
 
-            while (ChessEngine.outcome(state) == MatchOutcome.ONGOING && plies < moveLimit) {
-                val strength = if (state.board.sideToMove == PieceColor.WHITE) Pack.EASY else Pack.HARD
-                val action = requireNotNull(ChessEngine.computerAction(state, strength))
-                assertTrue(action in ChessEngine.legalActions(state))
-                state = ChessEngine.applyAction(state, action)
-                plies++
-            }
-
-            assertTrue(plies > 0)
-            assertTrue(ChessEngine.outcome(state) != MatchOutcome.ONGOING || plies == moveLimit)
+            assertTrue(firstPlies > 0)
+            assertEquals(firstPlies, secondPlies)
+            assertEquals(firstState, secondState)
+            assertEquals(ChessEngine.positionKey(firstState.board), firstState.positionHistory.last())
+            assertTrue(firstState.halfmoveClock in 0..firstPlies)
         }
+
+        val mateBoard = TacticsBoard.fromFen("7k/5Q2/5K2/8/8/8/8/8 w - -")
+        val mateState = ChessState(
+            match = ChessMatch(seed = 5L, strength = Pack.HARD),
+            board = mateBoard,
+            halfmoveClock = 0,
+            positionHistory = listOf(ChessEngine.positionKey(mateBoard)),
+        )
+        val mateMove = requireNotNull(ChessEngine.computerAction(mateState, Pack.HARD))
+        assertEquals(Move(Cell(13), Cell(14)), mateMove)
+        assertEquals(MatchOutcome.WIN, ChessEngine.outcome(ChessEngine.applyAction(mateState, mateMove)))
+    }
+
+    private fun playBoundedGame(match: ChessMatch, moveLimit: Int): Pair<ChessState, Int> {
+        var state = ChessEngine.initialState(match)
+        var plies = 0
+        while (ChessEngine.outcome(state) == MatchOutcome.ONGOING && plies < moveLimit) {
+            val strength = if (state.board.sideToMove == PieceColor.WHITE) Pack.EASY else Pack.HARD
+            val action = requireNotNull(ChessEngine.computerAction(state, strength))
+            assertTrue(action in ChessEngine.legalActions(state))
+            state = ChessEngine.applyAction(state, action)
+            plies++
+        }
+        return state to plies
     }
 }

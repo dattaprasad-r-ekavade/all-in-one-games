@@ -130,6 +130,25 @@ class SeaBattleEngineTest {
         assertThrows(IllegalArgumentException::class.java) {
             SeaBattleEngine.decodeState(byteArrayOf(0, 0, 0, 0, 1))
         }
+
+        val omittedHumanHit = placed.copy(
+            humanShots = setOf(initial.computerFleet.first()),
+            humanHits = emptySet(),
+            humanToMove = false,
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            SeaBattleEngine.decodeState(SeaBattleEngine.encodeState(omittedHumanHit))
+        }
+
+        val omittedComputerHit = placed.copy(
+            humanShots = setOf((0 until SeaBattleState.BOARD_CELLS).first { it !in initial.computerFleet }),
+            computerShots = setOf(checkNotNull(placed.humanFleet).first()),
+            computerHits = emptySet(),
+            humanToMove = true,
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            SeaBattleEngine.decodeState(SeaBattleEngine.encodeState(omittedComputerHit))
+        }
     }
 
     @Test

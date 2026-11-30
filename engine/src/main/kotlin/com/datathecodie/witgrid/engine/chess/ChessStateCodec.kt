@@ -37,7 +37,7 @@ object ChessStateCodec {
 
     private fun isPositionKey(value: String): Boolean = try {
         val parsed = TacticsBoard.fromFen(value)
-        parsed.toFen() == value
+        ChessEngine.positionKey(parsed) == value
     } catch (exception: IllegalArgumentException) {
         false
     }

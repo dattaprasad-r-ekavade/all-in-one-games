@@ -14,9 +14,11 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.engine.chess.ChessEngine
 import com.datathecodie.witgrid.engine.chess.ChessState
 import com.datathecodie.witgrid.engine.chess.Move
 import com.datathecodie.witgrid.engine.core.Cell
+import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.tactics.Piece
 import com.datathecodie.witgrid.engine.tactics.PieceColor
 import com.datathecodie.witgrid.engine.tactics.PieceType
@@ -44,8 +46,15 @@ fun ChessBoard(
     val textMeasurer = rememberTextMeasurer()
     val coordinateStyle = NumberStyles.cell.copy(color = colors.ink, fontSize = 10.sp)
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
-    val legalTargets = remember(state, selectedFrom) {
-        selectedFrom?.let { from -> board.legalMoves().filter { it.from == from }.map { it.to }.toSet() }.orEmpty()
+    val isOngoing = ChessEngine.outcome(state) == MatchOutcome.ONGOING
+    val legalTargets = remember(state, selectedFrom, isOngoing) {
+        if (!isOngoing) {
+            emptySet()
+        } else {
+            selectedFrom?.let { from ->
+                ChessEngine.legalActions(state).filter { it.from == from }.map { it.to }.toSet()
+            }.orEmpty()
+        }
     }
 
     BoardCanvas(
@@ -96,7 +105,7 @@ fun ChessBoard(
             }
         },
         onCellTap = { displayCell ->
-            if (enabled) {
+            if (enabled && isOngoing) {
                 val tap = ChessBoardInput.tap(state, selectedFrom, displayCell)
                 if (tap.action != null) {
                     selectedFrom = null
