@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.engine.hangman.spec
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -92,24 +93,19 @@ class SecretWordGuessSpecTest {
     }
 
     @Test
-    fun guessingTheSameCorrectLetterAgainChangesNothing() {
-        // Plan 17.5 does not say what a repeat guess does. This test assumes it is ignored:
-        // a second a leaves the pattern `_a_a_a` and the wrong count at 0 (not a wrong guess).
+    fun repeatedCorrectGuessThrowsAndPreservesFirstGuess() {
         val once = secretWordGuess(engine.initialState(banana), 'a')
-        val twice = secretWordGuess(once, 'a')
-        assertEquals(secretWordPattern(secretWordAnswer(banana), once), secretWordPattern(secretWordAnswer(banana), twice))
-        assertEquals(0, secretWordWrongCount(twice))
+        assertThrows(IllegalArgumentException::class.java) { secretWordGuess(once, 'a') }
+        assertEquals("_a_a_a", secretWordPattern(secretWordAnswer(banana), once))
+        assertEquals(0, secretWordWrongCount(once))
     }
 
     @Test
-    fun guessingTheSameWrongLetterAgainDoesNotCountTwice() {
-        // Plan 17.5 does not say what a repeat wrong guess does. This test assumes it is
-        // ignored: z twice gives a wrong count of 1, not 2. Counting repeats would let
-        // one letter lose the level on its own.
+    fun repeatedWrongGuessThrowsAndPreservesFirstGuess() {
         val once = secretWordGuess(engine.initialState(banana), 'z')
-        val twice = secretWordGuess(once, 'z')
-        assertEquals(1, secretWordWrongCount(twice))
-        assertFalse(engine.isLost(banana, twice))
+        assertThrows(IllegalArgumentException::class.java) { secretWordGuess(once, 'z') }
+        assertEquals(1, secretWordWrongCount(once))
+        assertFalse(engine.isLost(banana, once))
     }
 
     @Test
