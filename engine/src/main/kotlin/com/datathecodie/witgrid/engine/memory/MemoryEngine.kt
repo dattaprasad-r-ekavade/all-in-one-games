@@ -1,24 +1,41 @@
 package com.datathecodie.witgrid.engine.memory
 
-/** Public x1 rules facade; generation and hint support are added by the later engine card. */
-object MemoryEngine {
-    const val id: String = "memory"
+import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.PlayEngine
+import com.datathecodie.witgrid.engine.core.SplitMix64
 
-    fun decodePuzzle(line: String): MemoryPuzzle = MemoryCodec.decodeLine(line)
+/** Family B engine facade for Memory Pairs. */
+object MemoryEngine : PlayEngine<MemoryPuzzle, MemoryState, Flip> {
+    override val id: String = "memory"
 
-    fun encodePuzzle(puzzle: MemoryPuzzle): String = MemoryCodec.encodePuzzle(puzzle)
+    override fun decodePuzzle(line: String): MemoryPuzzle = MemoryCodec.decodeLine(line)
 
-    fun initialState(puzzle: MemoryPuzzle): MemoryState = MemoryRules.initialState(puzzle)
+    override fun encodePuzzle(puzzle: MemoryPuzzle): String = MemoryCodec.encodePuzzle(puzzle)
 
-    fun applyAction(state: MemoryState, action: Flip): MemoryState = MemoryRules.applyFlip(state, action)
+    override fun initialState(puzzle: MemoryPuzzle): MemoryState = MemoryRules.initialState(puzzle)
 
-    fun isWon(puzzle: MemoryPuzzle, state: MemoryState): Boolean =
+    override fun applyAction(state: MemoryState, action: Flip): MemoryState = MemoryRules.applyFlip(state, action)
+
+    override fun isWon(puzzle: MemoryPuzzle, state: MemoryState): Boolean =
         puzzle == state.puzzle && MemoryRules.isWon(state)
 
-    fun isLost(puzzle: MemoryPuzzle, state: MemoryState): Boolean =
+    override fun isLost(puzzle: MemoryPuzzle, state: MemoryState): Boolean =
         puzzle == state.puzzle && MemoryRules.isLost(state)
 
-    fun encodeState(state: MemoryState): ByteArray = MemoryCodec.encodeState(state)
+    override fun hintAction(puzzle: MemoryPuzzle, state: MemoryState): Flip? =
+        MemorySolver.hintAction(puzzle, state)
 
-    fun decodeState(bytes: ByteArray): MemoryState = MemoryCodec.decodeState(bytes)
+    override fun generate(rng: SplitMix64, pack: Pack): MemoryPuzzle = MemoryGenerator.generate(rng, pack)
+
+    override fun encodeState(state: MemoryState): ByteArray = MemoryCodec.encodeState(state)
+
+    override fun decodeState(bytes: ByteArray): MemoryState = MemoryCodec.decodeState(bytes)
+
+    override fun applyContinue(state: MemoryState): MemoryState {
+        require(isLost(state.puzzle, state)) { "Continue only applies after failure" }
+        val currentLimit = state.puzzle.flipLimit ?: 0
+        return state.copy(puzzle = state.puzzle.copy(flipLimit = currentLimit + CONTINUE_EXTRA_FLIPS))
+    }
+
+    const val CONTINUE_EXTRA_FLIPS: Int = 5
 }

@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.engine.memory
 
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.SplitMix64
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -145,5 +146,56 @@ class MemoryEngineTest {
         assertThrows(IllegalArgumentException::class.java) {
             engine.decodeState(byteArrayOf(1, 2, 3))
         }
+    }
+
+    @Test
+    fun generatorIsRepeatableAndProducesTenHintSolvableDealsPerPack() {
+        for (pack in Pack.values()) {
+            val first = SplitMix64(1)
+            val second = SplitMix64(1)
+            repeat(10) {
+                val puzzle = engine.generate(first, pack)
+                assertEquals(puzzle, engine.generate(second, pack))
+                var state = engine.initialState(puzzle)
+                while (!engine.isWon(puzzle, state)) {
+                    val hint = engine.hintAction(puzzle, state)
+                    assertTrue(hint != null, "Expected a hint for $pack deal ${puzzle.bankId}")
+                    state = engine.applyAction(state, requireNotNull(hint))
+                }
+                assertFalse(engine.isLost(puzzle, state))
+                assertTrue(puzzle.flipLimit == null || state.flipCount <= puzzle.flipLimit)
+            }
+        }
+    }
+
+    @Test
+    fun hintCompletesAnAlreadyStartedPairAndReturnsNullAtEnd() {
+        var state = engine.applyAction(engine.initialState(puzzle), Flip(1))
+        val hint = requireNotNull(engine.hintAction(puzzle, state))
+        assertEquals(8, hint.cell)
+        state = engine.applyAction(state, hint)
+        assertEquals(Flip(2), engine.hintAction(puzzle, state))
+
+        val won = MemoryRules.symbolsFor(puzzle)
+            .withIndex()
+            .groupBy({ it.value }, { it.index })
+            .values
+            .fold(engine.initialState(puzzle)) { current, pair ->
+                engine.applyAction(engine.applyAction(current, Flip(pair[0])), Flip(pair[1]))
+            }
+        assertEquals(null, engine.hintAction(puzzle, won))
+    }
+
+    @Test
+    fun continueAddsFiveFlipsAfterFailure() {
+        val limited = puzzle.copy(flipLimit = 2)
+        val failed = engine.applyAction(
+            engine.applyAction(engine.initialState(limited), Flip(0)),
+            Flip(1),
+        )
+        val continued = engine.applyContinue(failed)
+        assertEquals(7, continued.puzzle.flipLimit)
+        assertFalse(engine.isLost(continued.puzzle, continued))
+        assertEquals(2, continued.flipCount)
     }
 }
