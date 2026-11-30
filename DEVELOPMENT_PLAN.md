@@ -11,22 +11,22 @@ This plan replaces the game design document (the GDD PDF in this folder) where t
 <!-- progress:start -->
 ## Progress
 
-Updated 29 Nov 2026 from the status column in `docs/TASKS.md`. Rebuild with `python scripts/progress.py`.
+Updated 30 Nov 2026 from the status column in `docs/TASKS.md`. Rebuild with `python scripts/progress.py`.
 
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         █░░░░░░░░░░░░░░░░░░░   5 %  (9 of 168 done)
+All tasks                         █▒░░░░░░░░░░░░░░░░░░   6 %  (11 of 170 done, 2 in progress)
 
-Launch                            ██░░░░░░░░░░░░░░░░░░  10 %  (1 of 10 done)
+Launch                            ██▒▒░░░░░░░░░░░░░░░░   9 %  (1 of 11 done, 1 in progress)
 Expansion foundations             █████████████░░░░░░░  67 %  (4 of 6 done)
-Wave 1 — Solo games               █░░░░░░░░░░░░░░░░░░░   6 %  (4 of 68 done)
+Wave 1 — Solo games               ██░░░░░░░░░░░░░░░░░░   9 %  (6 of 69 done, 1 in progress)
 Wave 2 — Against the computer     ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 71 done)
 Wave 3 — Word games               ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 13 done)
 
 Expansion games, by lane
-  Nuts & Bolts                    ███░░░░░░░░░░░░░░░░░  17 %  (1 of 6 done)
-  Minesweeper                     ███░░░░░░░░░░░░░░░░░  17 %  (1 of 6 done)
+  Nuts & Bolts                    ███████░░░░░░░░░░░░░  33 %  (2 of 6 done)
+  Minesweeper                     ██████▒▒▒░░░░░░░░░░░  29 %  (2 of 7 done, 1 in progress)
   Maze Paint                      ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
   Number Merge                    ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
   Sliding Puzzle                  ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
