@@ -124,6 +124,7 @@
     <string name="game_tube_count">%1$d tubes</string>
     <string name="game_tube_count_range">%1$d to %2$d tubes</string>
     <string name="game_klondike_deal">Draw 1</string>
+    <string name="dominoes_draw">Draw tile</string>
     <string name="game_descriptor_binary">Fill each row and column with equal numbers of both symbols.</string>
     <string name="game_descriptor_futoshiki">Fill the grid with numbers, following the inequality clues.</string>
     <string name="game_descriptor_mosaic">Reveal the pattern using the numbered cell clues.</string>
