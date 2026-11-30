@@ -1,5 +1,7 @@
 package com.datathecodie.witgrid.engine.reversi
 
+import com.datathecodie.witgrid.engine.ai.AiStrength
+import com.datathecodie.witgrid.engine.ai.AlphaBeta
 import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
@@ -9,6 +11,14 @@ import com.datathecodie.witgrid.engine.core.VersionedStateCodec
 /** Standard 8 by 8 Reversi rules with black (human) moving first. */
 object ReversiEngine : MatchEngine<ReversiMatch, ReversiState, ReversiAction> {
     override val id: String = "reversi"
+
+    private val search by lazy {
+        AlphaBeta(
+            engine = this,
+            evaluate = ::evaluatePosition,
+            movePriority = ::movePriority,
+        )
+    }
 
     override fun newMatch(seed: Long, strength: Pack): ReversiMatch = ReversiMatch(seed, strength)
 
@@ -64,9 +74,12 @@ object ReversiEngine : MatchEngine<ReversiMatch, ReversiState, ReversiAction> {
         }
     }
 
-    /** Baseline legal choice until the lane's x2 card supplies the F3 strength search. */
+    /** Searches the position with F3 alpha-beta and a Reversi square-weight table. */
     override fun computerAction(state: ReversiState, strength: Pack): ReversiAction? =
-        legalActions(state).firstOrNull()
+        search.chooseAction(state, AiStrength.forPack(strength), aiSeed(state))
+
+    override fun hintAction(state: ReversiState): ReversiAction? =
+        if (sideToMove(state)?.isHuman == true) computerAction(state, Pack.EXPERT) else null
 
     override fun encodeState(state: ReversiState): ByteArray = VersionedStateCodec.encode(MAGIC) { output ->
         output.writeLong(state.match.seed)
@@ -126,6 +139,64 @@ object ReversiEngine : MatchEngine<ReversiMatch, ReversiState, ReversiAction> {
             (legalPlacements(board, ReversiDisc.BLACK).isEmpty() &&
                 legalPlacements(board, ReversiDisc.WHITE).isEmpty())
 
+    private fun evaluatePosition(state: ReversiState, player: MatchPlayer): Int {
+        val playerDisc = discFor(player.id)
+        val opponentDisc = opposite(playerDisc)
+        var positionScore = 0
+        state.board.forEachIndexed { index, disc ->
+            when (disc) {
+                playerDisc -> positionScore += POSITION_TABLE[index]
+                opponentDisc -> positionScore -= POSITION_TABLE[index]
+                ReversiDisc.EMPTY -> Unit
+            }
+        }
+
+        val playerMoves = legalPlacements(state.board, playerDisc).size
+        val opponentMoves = legalPlacements(state.board, opponentDisc).size
+        val playerDiscs = state.board.count { it == playerDisc }
+        val opponentDiscs = state.board.count { it == opponentDisc }
+        val emptySquares = state.board.count { it == ReversiDisc.EMPTY }
+        val discWeight = when {
+            emptySquares <= 12 -> 16
+            emptySquares <= 24 -> 5
+            else -> 1
+        }
+        val cornerDifference = CORNER_CELLS.sumOf { cell ->
+            when (state.board[cell]) {
+                playerDisc -> 1
+                opponentDisc -> -1
+                ReversiDisc.EMPTY -> 0
+            }
+        }
+
+        return positionScore +
+            (playerMoves - opponentMoves) * MOBILITY_WEIGHT +
+            cornerDifference * CORNER_WEIGHT +
+            (playerDiscs - opponentDiscs) * discWeight
+    }
+
+    private fun movePriority(state: ReversiState, action: ReversiAction): Int = when (action) {
+        is ReversiAction.Place -> {
+            val playerDisc = discFor(state.currentPlayerId)
+            val before = state.board.count { it == playerDisc }
+            val after = applyAction(state, action).board.count { it == playerDisc }
+            POSITION_TABLE[action.cell] * MOVE_POSITION_WEIGHT + after - before
+        }
+
+        ReversiAction.Pass -> 0
+    }
+
+    private fun aiSeed(state: ReversiState): Long {
+        var value = state.match.seed xor
+            (state.currentPlayerId.toLong() shl 56) xor
+            (state.match.strength.ordinal.toLong() shl 48)
+        state.board.forEachIndexed { index, disc ->
+            val discCode = (disc.ordinal + 1).toLong()
+            value = (value xor (discCode shl ((index and 7) * 8))) * SEED_MIX_MULTIPLIER
+        }
+        return value xor state.board.count { it != ReversiDisc.EMPTY }.toLong()
+    }
+
     private fun discFor(playerId: Int): ReversiDisc =
         if (playerId == HUMAN.id) ReversiDisc.BLACK else ReversiDisc.WHITE
 
@@ -149,6 +220,25 @@ object ReversiEngine : MatchEngine<ReversiMatch, ReversiState, ReversiAction> {
 
     private val HUMAN = MatchPlayer(0, isHuman = true)
     private val COMPUTER = MatchPlayer(1, isHuman = false)
+
+    private val CORNER_CELLS = listOf(0, 7, 56, 63)
+
+    /** Standard Reversi square values: corners anchor discs; corner-adjacent squares are risky. */
+    private val POSITION_TABLE = intArrayOf(
+        120, -20, 20, 5, 5, 20, -20, 120,
+        -20, -40, -5, -5, -5, -5, -40, -20,
+        20, -5, 15, 3, 3, 15, -5, 20,
+        5, -5, 3, 3, 3, 3, -5, 5,
+        5, -5, 3, 3, 3, 3, -5, 5,
+        20, -5, 15, 3, 3, 15, -5, 20,
+        -20, -40, -5, -5, -5, -5, -40, -20,
+        120, -20, 20, 5, 5, 20, -20, 120,
+    )
+
+    private const val MOBILITY_WEIGHT = 8
+    private const val CORNER_WEIGHT = 24
+    private const val MOVE_POSITION_WEIGHT = 16
+    private const val SEED_MIX_MULTIPLIER = -7046029254386353131L
 
     private const val MAGIC = 0x52565253
 }

@@ -138,6 +138,37 @@ class ReversiEngineTest {
     }
 
     @Test
+    fun everyStrengthReturnsARepeatableLegalChoiceAndHintsUseExpert() {
+        val initial = ReversiEngine.initialState(ReversiEngine.newMatch(381L, Pack.EASY))
+        val legalActions = ReversiEngine.legalActions(initial)
+
+        for (strength in Pack.entries) {
+            val choice = checkNotNull(ReversiEngine.computerAction(initial, strength))
+            assertTrue(choice in legalActions)
+            assertEquals(choice, ReversiEngine.computerAction(initial, strength))
+        }
+        assertEquals(
+            ReversiEngine.computerAction(initial, Pack.EXPERT),
+            ReversiEngine.hintAction(initial),
+        )
+
+        val computerTurn = ReversiEngine.applyAction(initial, ReversiAction.Place(19))
+        assertNull(ReversiEngine.hintAction(computerTurn))
+    }
+
+    @Test
+    fun aForcedPassIsBothTheComputerChoiceAndTheHumanHint() {
+        val match = ReversiEngine.newMatch(74L, Pack.MEDIUM)
+        val board = MutableList(64) { ReversiDisc.EMPTY }
+        board[0] = ReversiDisc.WHITE
+        board[1] = ReversiDisc.BLACK
+        val noBlackMove = ReversiState(match, board, currentPlayerId = 0)
+
+        assertEquals(ReversiAction.Pass, ReversiEngine.computerAction(noBlackMove, Pack.EASY))
+        assertEquals(ReversiAction.Pass, ReversiEngine.hintAction(noBlackMove))
+    }
+
+    @Test
     fun stateRejectsInvalidBoardAndPlayer() {
         val match = ReversiEngine.newMatch(0L, Pack.EASY)
         assertThrows(IllegalArgumentException::class.java) { ReversiState(match, emptyList(), 0) }
