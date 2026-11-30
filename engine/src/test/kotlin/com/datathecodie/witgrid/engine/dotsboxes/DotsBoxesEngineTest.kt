@@ -38,8 +38,14 @@ class DotsBoxesEngineTest {
         assertEquals(DotsBoxesEngine.players(match).first(), DotsBoxesEngine.sideToMove(state))
         assertEquals(40, DotsBoxesEngine.legalActions(state).size)
         assertEquals(MatchOutcome.ONGOING, DotsBoxesEngine.outcome(state))
-        assertEquals(DotsBoxesEngine.legalActions(state).first(), DotsBoxesEngine.hintAction(state))
-        assertEquals(DotsBoxesEngine.legalActions(state).first(), DotsBoxesEngine.computerAction(state, Pack.EASY))
+        assertEquals(
+            DotsBoxesEngine.computerAction(state, Pack.EXPERT),
+            DotsBoxesEngine.hintAction(state),
+        )
+        assertTrue(
+            DotsBoxesEngine.computerAction(state, Pack.EASY)
+                ?.let { it in DotsBoxesEngine.legalActions(state) } == true,
+        )
         assertEquals(0, DotsBoxesEngine.score(state, playerId = 0))
         assertEquals(0, DotsBoxesEngine.score(state, playerId = 1))
         assertFalse(DotsBoxesEngine.isDrawn(state, DotsBoxesEngine.legalActions(state).first().edge))

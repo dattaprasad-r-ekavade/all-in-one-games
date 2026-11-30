@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.engine.dotsboxes
 
+import com.datathecodie.witgrid.engine.ai.AiStrength
 import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
@@ -97,9 +98,9 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
         }
     }
 
-    /** DB2 replaces this legal fallback with the four-strength search. */
+    /** Uses the selected search budget and derives tie-breaking randomness from this match state. */
     override fun computerAction(state: DotsBoxesState, strength: Pack): DrawLine? =
-        legalActions(state).firstOrNull()
+        DotsBoxesAi.chooseAction(state, AiStrength.forPack(strength))
 
     fun isDrawn(state: DotsBoxesState, edge: DotsBoxesEdge): Boolean {
         val index = edgeIndex(state.match.boxRows, edge)
