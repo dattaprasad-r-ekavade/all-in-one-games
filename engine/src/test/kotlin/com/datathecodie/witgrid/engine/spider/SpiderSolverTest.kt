@@ -41,7 +41,7 @@ class SpiderSolverTest {
         val result = SpiderSolver.solveVerdict(state)
         assertTrue(result is SpiderSolver.SolveVerdict.Win)
         val moves = (result as SpiderSolver.SolveVerdict.Win).result.moves
-        assertEquals(listOf(SpiderAction.CardMove(fromColumn = 1, toColumn = 0)), moves)
+        assertEquals(listOf(SpiderAction.CardMove(fromColumn = 1, cardIndex = 0, toColumn = 0)), moves)
         assertEquals(moves, SpiderSolver.solve(state))
         assertEquals(moves.first(), SpiderSolver.hintAction(state))
 

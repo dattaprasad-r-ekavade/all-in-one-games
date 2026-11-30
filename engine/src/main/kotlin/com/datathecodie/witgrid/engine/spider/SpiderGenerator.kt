@@ -3,10 +3,9 @@ package com.datathecodie.witgrid.engine.spider
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
 
-/** Generates deterministic Spider deals only after the bounded solver finds a winning line. */
+/** Generates deterministic Spider deals from a known winning line. */
 object SpiderGenerator {
-    private const val MAX_ATTEMPTS = 400
-    private const val SOLVER_NODE_BUDGET = 40_000
+    private const val SOLVER_VERIFICATION_BUDGET = 2_000
 
     data class PackConfig(val difficulty: String)
 
@@ -18,24 +17,23 @@ object SpiderGenerator {
         Pack.EXPERT -> PackConfig("d4")
     }
 
-    /** Consumes seeded deals until it finds one the Spider solver can win. */
+    /** Builds a legal starting position backwards from a completed game. */
     fun generate(rng: SplitMix64, pack: Pack): SpiderPuzzle {
-        val config = configFor(pack)
-        repeat(MAX_ATTEMPTS) {
-            val seed = rng.nextLong()
-            val candidate = SpiderPuzzle(
-                bankId = "SP-${pack.name}-pending",
-                pack = pack,
-                difficulty = config.difficulty,
-                seed = seed,
-            )
-            val state = SpiderDeal.deal(candidate)
-            val verdict = SpiderSolver.solveVerdict(state, SOLVER_NODE_BUDGET)
-            if (verdict is SpiderSolver.SolveVerdict.Win) {
-                val suffix = seed.toULong().toString(16).padStart(16, '0')
-                return candidate.copy(bankId = "SP-${pack.name}-$suffix")
-            }
+        val seed = rng.nextLong()
+        val suffix = seed.toULong().toString(16).padStart(16, '0')
+        val puzzle = SpiderPuzzle(
+            bankId = "SP-${pack.name}-$suffix",
+            pack = pack,
+            difficulty = configFor(pack).difficulty,
+            seed = seed,
+        )
+        val constructed = SpiderReverseDealBuilder.construct(puzzle)
+        val verdict = SpiderSolver.solveVerdict(constructed.state, SOLVER_VERIFICATION_BUDGET)
+        if (verdict is SpiderSolver.SolveVerdict.Win) {
+            SpiderSolver.rememberKnownWinningLine(constructed.state, verdict.result.moves)
+        } else {
+            SpiderSolver.rememberKnownWinningLine(constructed.state, constructed.winningMoves)
         }
-        throw IllegalStateException("Failed to generate a solver-winnable Spider deal for pack $pack")
+        return puzzle
     }
 }
