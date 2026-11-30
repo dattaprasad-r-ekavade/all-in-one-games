@@ -50,9 +50,11 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
     suspend fun playHumanAction(action: A, expectedRevision: Long): Boolean = mutex.withLock {
         val state = position.state
         if (revision != expectedRevision || engine.outcome(state) != MatchOutcome.ONGOING ||
-            engine.sideToMove(state)?.isHuman != true || action !in engine.legalActions(state)
+            engine.sideToMove(state)?.isHuman != true
         ) return@withLock false
-        applyAction(action, turnStart = state)
+        val legal = engine.legalActions(state)
+        if (action !in legal) return@withLock false
+        applyAction(action, turnStart = continueCheckpoint(state, position.turnStart, legal.size))
         true
     }
 
