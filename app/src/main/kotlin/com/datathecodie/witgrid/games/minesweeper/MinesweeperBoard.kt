@@ -1,0 +1,118 @@
+package com.datathecodie.witgrid.games.minesweeper
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.engine.core.Cell
+import com.datathecodie.witgrid.engine.minesweeper.MinesweeperAction
+import com.datathecodie.witgrid.engine.minesweeper.MinesweeperRules
+import com.datathecodie.witgrid.engine.minesweeper.MinesweeperState
+import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
+import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.theme.WitgridTheme
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun MinesweeperBoard(
+    state: MinesweeperState,
+    onAction: (MinesweeperAction) -> Unit,
+    onUndo: () -> Unit,
+    options: MinesweeperBoardOptions = LocalMinesweeperBoardOptions.current,
+    modifier: Modifier = Modifier,
+) {
+    val colors = WitgridTheme.colors
+    val haptics = rememberBoardHaptics(options.hapticsEnabled)
+    val board = state.puzzle.board
+
+    Row(modifier = modifier.horizontalScroll(rememberScrollState())) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            for (row in 0 until board.rows) {
+                Row {
+                    for (column in 0 until board.columns) {
+                        val cell = board.cell(row, column)
+                        val index = cell.index
+                        val revealed = state.revealed[index]
+                        val flagged = state.flagged[index]
+                        val wasHit = state.hitMine == cell
+                        val clue = if (revealed && !state.mines[index]) {
+                            MinesweeperRules.adjacentMineCount(board, state.mines, cell)
+                        } else {
+                            null
+                        }
+                        val cellLabel = stringResource(
+                            R.string.board_cell_accessibility_label,
+                            row + 1,
+                            column + 1,
+                        )
+                        val cellBackground = when {
+                            wasHit -> colors.accent
+                            revealed -> colors.paper
+                            flagged -> colors.accentSoft
+                            else -> colors.card
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(CELL_SIZE)
+                                .padding(CELL_GAP)
+                                .background(cellBackground)
+                                .border(1.dp, colors.ink.copy(alpha = GRID_INK_ALPHA))
+                                .semantics { contentDescription = cellLabel }
+                                .combinedClickable(
+                                    enabled =
+                                        MinesweeperBoardInput.actionForCell(state, index, flag = false) != null ||
+                                        MinesweeperBoardInput.actionForCell(state, index, flag = true) != null,
+                                    onClick = {
+                                        MinesweeperBoardInput.actionForCell(state, index, flag = false)?.let { action ->
+                                            haptics.mark()
+                                            onAction(action)
+                                        }
+                                    },
+                                    onLongClick = {
+                                        MinesweeperBoardInput.actionForCell(state, index, flag = true)?.let { action ->
+                                            haptics.placement()
+                                            onAction(action)
+                                        }
+                                    },
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            when {
+                                flagged -> Text("⚑", style = NumberStyles.clue, color = colors.ink)
+                                clue != null && clue > 0 -> Text(
+                                    text = clue.toString(),
+                                    style = NumberStyles.clue,
+                                    color = colors.ink,
+                                    textAlign = TextAlign.Center,
+                                )
+                                wasHit -> Text("✹", style = NumberStyles.clue, color = colors.paper)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val CELL_SIZE = 36.dp
+private val CELL_GAP = 1.dp
+private const val GRID_INK_ALPHA = 0.42f
