@@ -55,16 +55,16 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 done |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | done |
 | NBB | Nuts & Bolts bank | L | Gemini | Claude | NB2 | active |
-| NBC | Nuts & Bolts intro, extra bolt, config | L | Gemini (XCA) | Claude | NBA, NBB, F4 | active |
+| NBC | Nuts & Bolts intro, extra bolt, config | L | Cursor (XCA) | Claude | NBA, NBB, F4 | active |
 | MI1–MI3 | Minesweeper engine | see wave lane table | | | — | MI1 done, MI2 done, MI3 done |
 | MIF | Minesweeper solver: safety check, soundness test, file split | M | Gemini | Claude | MI2 | done |
 | MIA | Minesweeper board | M | Gemini | Codex | MI1 | done |
 | MIB | Minesweeper bank | L | Gemini | Claude | MIF | active |
-| MIC | Minesweeper intro, continue, config | L | Gemini (XCA) | Claude | MIA, MIB, F4 | active |
+| MIC | Minesweeper intro, continue, config | L | Cursor (XCA) | Claude | MIA, MIB, F4 | active |
 | MP1–MP3 | Maze Paint engine | see wave lane table | | | — | MP1 done, MP2 done, MP3 done |
 | MPA | Maze Paint board | M | Gemini | Codex | MP1 | done |
 | MPB | Maze Paint bank | L | Gemini | Claude | MP2 | active |
-| MPC | Maze Paint intro, config | L | Gemini (XCA) | Claude | MPA, MPB, F4 | active |
+| MPC | Maze Paint intro, config | L | Cursor (XCA) | Claude | MPA, MPB, F4 | active |
 | NM1–NM3 | Number Merge engine | see wave lane table | | | — | NM1 done, NM2 done, NM3 done |
 | NMA | Number Merge board | M | Gemini | Codex | NM1 | done |
 | NMB | Number Merge bank | L | Cursor | Claude | NM2 | active |
@@ -101,19 +101,19 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | **Wave 2 — Against the computer** |||||||
 | TT1–TT3 | Tic-Tac-Toe engine and AI | see wave lane table | | | F2, F3 | TT1 done, TT2 review, TT3 done |
 | TTA | Tic-Tac-Toe board | M | Gemini | Codex | TT1 | done |
-| TTC | Tic-Tac-Toe intro, config | L | Gemini (XCD) | Claude | TTA, TT2 | active |
+| TTC | Tic-Tac-Toe intro, config | L | Codex (XCD) | Claude | TTA, TT2 | active |
 | FR1–FR3 | Four in a Row engine and AI | see wave lane table | | | F2, F3 | FR1 done, FR2 done, FR3 done |
 | FRA | Four in a Row board | M | Gemini | Codex | FR1 | done |
-| FRC | Four in a Row intro, config | L | Gemini (XCD) | Claude | FRA, FR2 | active |
+| FRC | Four in a Row intro, config | L | Codex (XCD) | Claude | FRA, FR2 | active |
 | MA1–MA3 | Mancala engine and AI | see wave lane table | | | F2, F3 | MA1 done, MA2 done, MA3 done |
 | MAA | Mancala board | M | Gemini | Codex | MA1 | done |
-| MAC | Mancala intro, config | L | Gemini (XCD) | Claude | MAA, MA2 | active |
+| MAC | Mancala intro, config | L | Codex (XCD) | Claude | MAA, MA2 | active |
 | RV1–RV3 | Reversi engine and AI | see wave lane table | | | F2, F3 | RV1 done, RV2 review, RV3 done |
 | RVA | Reversi board | M | Gemini | Codex | RV1 | done |
-| RVC | Reversi intro, config | L | Gemini (XCD) | Claude | RVA, RV2 | active |
+| RVC | Reversi intro, config | L | Codex (XCD) | Claude | RVA, RV2 | active |
 | DB1–DB3 | Dots and Boxes engine and AI | see wave lane table | | | F2, F3 | DB1 done, DB2 done, DB3 done |
 | DBA | Dots and Boxes board | M | Gemini | Codex | DB1 | done |
-| DBC | Dots and Boxes intro, config | L | Gemini (XCD) | Claude | DBA, DB2 | active |
+| DBC | Dots and Boxes intro, config | L | Codex (XCD) | Claude | DBA, DB2 | active |
 | SB1–SB3 | Sea Battle engine and AI | see wave lane table | | | F2, F3 | SB1 done, SB2 review, SB3 done |
 | SBA | Sea Battle board | M | Gemini | Codex | SB1 | done |
 | SBC | Sea Battle intro, config | L | Cursor (XCE) | Claude | SBA, SB2 | active |
@@ -602,10 +602,10 @@ Tier M. The 25 xC cards are done in six batches. The agents write only the files
 
 | Batch | Build | Games |
 |---|---|---|
-| XCA | Gemini | nutsbolts, minesweeper, mazepaint |
+| XCA | Cursor | nutsbolts, minesweeper, mazepaint |
 | XCB | Cursor | numbermerge, sliding, memory, blockescape |
 | XCC | Codex | yatzy, shikaku, spider, freecell |
-| XCD | Gemini | tictactoe, fourinrow, mancala, reversi, dotsboxes |
+| XCD | Codex | tictactoe, fourinrow, mancala, reversi, dotsboxes |
 | XCE | Cursor | seabattle, checkers, chainburst, chess, ludo |
 | XCF | Codex | hearts, spades, crazyeights, dominoes |
 
