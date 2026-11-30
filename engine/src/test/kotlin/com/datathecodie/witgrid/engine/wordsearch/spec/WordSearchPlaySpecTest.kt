@@ -48,7 +48,7 @@ class WordSearchPlaySpecTest {
 
     @Test
     fun reversedSelectionOfAPlacedWordAlsoMarksItFound() {
-        // Plan 17.5 does not fix this. Decision for the lead: a drag from the last letter to the
+        // Plan 17.5 does not fix this. Lead decision: a drag from the last letter to the
         // first counts, because the player sees the same letters on the same line.
         val puzzle = allDirectionPuzzle()
         val (start, end) = allDirectionSelections.getValue("CAT")

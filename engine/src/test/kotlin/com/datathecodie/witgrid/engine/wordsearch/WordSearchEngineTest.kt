@@ -17,6 +17,7 @@ class WordSearchEngineTest {
         words = listOf("CAT", "DOG"),
         allowedDirections = setOf(WordSearchDirection.EAST),
     )
+    private val themeWithEmbeddedBlockedWord = listOf("SCATTER", "BERRY", "CABIN", "DAISY", "EAGLE")
 
     @Test
     fun bankLineRoundTripsWithCanonicalDirections() {
@@ -68,6 +69,9 @@ class WordSearchEngineTest {
             WordSearchEngine.applyAction(state, Select(start = 0, end = 3))
         }
         val found = WordSearchEngine.applyAction(state, Select(start = 0, end = 2))
+        assertThrows(IllegalArgumentException::class.java) {
+            WordSearchEngine.applyAction(found, Select(start = 0, end = 2))
+        }
         assertThrows(IllegalArgumentException::class.java) {
             WordSearchEngine.applyAction(found, Select(start = 2, end = 0))
         }
@@ -130,6 +134,48 @@ class WordSearchEngineTest {
 
         assertFalse(gridContains(puzzle, "CAT"))
         assertFalse(gridContains(puzzle, "DOG"))
+    }
+
+    @Test
+    fun themeGenerationAllowsABlockedWordInsideOnePlacedWord() {
+        val puzzle = WordSearchEngine.generate(
+            rng = SplitMix64(73L),
+            pack = Pack.EASY,
+            themeWords = themeWithEmbeddedBlockedWord,
+            forbiddenWords = setOf("cat"),
+        )
+
+        assertTrue("SCATTER" in puzzle.words)
+        assertTrue(gridContains(puzzle, "CAT"))
+    }
+
+    @Test
+    fun themeGenerationRejectsBlockedWordsThatUseFillerOrCrossPlacements() {
+        // Seed 4 spells INK using two letters of CABIN and one filler cell.
+        // Seed 5 spells TEA across SCATTER and EAGLE, sharing one cell with CABIN.
+        for ((seed, blockedWord) in listOf(4L to "INK", 5L to "TEA")) {
+            val unfiltered = WordSearchEngine.generate(SplitMix64(seed), Pack.EASY, themeWithEmbeddedBlockedWord)
+            assertTrue(gridContains(unfiltered, blockedWord), "seed $seed must exercise the block list")
+
+            val filtered = WordSearchEngine.generate(
+                rng = SplitMix64(seed),
+                pack = Pack.EASY,
+                themeWords = themeWithEmbeddedBlockedWord,
+                forbiddenWords = setOf(blockedWord),
+            )
+            assertFalse(gridContains(filtered, blockedWord), "seed $seed must reject $blockedWord")
+        }
+    }
+
+    @Test
+    fun wordsThatAreReversesOfEachOtherCanBothBeFoundOnTheSameLine() {
+        val puzzle = fixture.copy(rows = listOf("TAPX", "XXXX", "XXXX", "XXXX"), words = listOf("TAP", "PAT"),
+            allowedDirections = setOf(WordSearchDirection.EAST, WordSearchDirection.WEST))
+        val first = WordSearchEngine.applyAction(WordSearchEngine.initialState(puzzle), Select(start = 0, end = 2))
+        assertEquals(setOf("TAP"), first.foundWords)
+        val second = WordSearchEngine.applyAction(first, Select(start = 0, end = 2))
+        assertEquals(setOf("TAP", "PAT"), second.foundWords)
+        assertTrue(WordSearchEngine.isWon(puzzle, second))
     }
 
     @Test

@@ -81,9 +81,13 @@ object WordSearchGenerator {
         repeat(MAX_PUZZLE_ATTEMPTS) {
             val words = shuffled(candidates, rng).take(config.wordCount)
             val letters = Array(config.gridSize * config.gridSize) { '\u0000' }
+            // A pack fits in one bit mask, so shared cells can retain every placement they belong to.
+            val placementsByCell = IntArray(letters.size)
             val placedWords = ArrayList<String>(config.wordCount)
-            for (word in words) {
-                if (place(word, letters, config.gridSize, config.allowedDirections, rng)) placedWords += word
+            for ((index, word) in words.withIndex()) {
+                if (place(word, letters, config, rng, placementsByCell, 1 shl index)) {
+                    placedWords += word
+                }
             }
             if (placedWords.size != config.wordCount) return@repeat
 
@@ -91,7 +95,7 @@ object WordSearchGenerator {
                 if (letters[cell] == '\u0000') letters[cell] = alphabet[rng.nextInt(alphabet.length)]
             }
             val rows = letters.toList().chunked(config.gridSize).map { row -> row.joinToString("") }
-            if (containsAny(rows, config.gridSize, blocked)) return@repeat
+            if (containsAccidentalBlockedWord(rows, config.gridSize, blocked, placementsByCell)) return@repeat
 
             val idSuffix = rng.nextLong().toULong().toString(16).padStart(16, '0')
             return WordSearchPuzzle(
@@ -109,11 +113,13 @@ object WordSearchGenerator {
     private fun place(
         word: String,
         letters: Array<Char>,
-        width: Int,
-        directions: Set<WordSearchDirection>,
+        config: PackConfig,
         rng: SplitMix64,
+        placementsByCell: IntArray,
+        placementBit: Int,
     ): Boolean {
-        val directionList = directions.toList()
+        val width = config.gridSize
+        val directionList = config.allowedDirections.toList()
         repeat(PLACEMENT_TRIES_PER_WORD) {
             val start = rng.nextInt(letters.size)
             val direction = directionList[rng.nextInt(directionList.size)]
@@ -125,27 +131,34 @@ object WordSearchGenerator {
                     existing != '\u0000' && existing != word[index]
                 }
             ) return@repeat
-            positions.indices.forEach { index -> letters[positions[index]] = word[index] }
+            for ((index, cell) in positions.withIndex()) {
+                letters[cell] = word[index]
+                placementsByCell[cell] = placementsByCell[cell] or placementBit
+            }
             return true
         }
         return false
     }
 
-    private fun containsAny(
+    private fun containsAccidentalBlockedWord(
         rows: List<String>,
         width: Int,
         words: Set<String>,
+        placementsByCell: IntArray,
     ): Boolean {
         if (words.isEmpty()) return false
         for (start in 0 until width * rows.size) {
             for (direction in WordSearchDirection.entries) {
                 val run = StringBuilder()
                 var cell = start
+                var sharedPlacements = placementsByCell[start]
                 while (true) {
                     val row = cell / width
                     val column = cell % width
                     run.append(rows[row][column])
-                    if (run.length >= 3 && run.toString() in words) return true
+                    // Any shared bit means one placed word accounts for the entire run.
+                    sharedPlacements = sharedPlacements and placementsByCell[cell]
+                    if (sharedPlacements == 0 && run.length >= 3 && run.toString() in words) return true
                     cell = direction.step(start, run.length, width, rows.size) ?: break
                 }
             }

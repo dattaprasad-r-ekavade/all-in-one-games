@@ -1,37 +1,30 @@
 package com.datathecodie.witgrid.engine.wordsearch.spec
 
+import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.PlayEngine
-import com.datathecodie.witgrid.engine.wordsearch.WordSearchAction
+import com.datathecodie.witgrid.engine.core.SplitMix64
+import com.datathecodie.witgrid.engine.wordsearch.Select
+import com.datathecodie.witgrid.engine.wordsearch.WordSearchDirection
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchEngine
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchPuzzle
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchState
+import org.junit.jupiter.api.Assertions.assertThrows
 
-/**
- * Hand-made Word Search boards for the independent spec tests (plan 17.5, WS3).
- *
- * Every engine call the tests make goes through this file, so a name change in WS1 or WS2 is
- * a one-line fix here. Assumed API (the lead confirms or fixes it when WS1 lands):
- * - package `com.datathecodie.witgrid.engine.wordsearch`, engine object `WordSearchEngine`,
- *   a `PlayEngine<WordSearchPuzzle, WordSearchState, WordSearchAction>`;
- * - `WordSearchPuzzle(rows: List<String>, words: List<String>)` builds a fixed board. Rows are
- *   lowercase or uppercase letters, all the same width;
- * - `WordSearchAction.Select(start: Int, end: Int)` takes cell indexes, index = row * width + column;
- * - the state exposes the grid letters and the found words only through [foundWords] and [gridRows] below.
- * - `WordSearchEngine.blockedWordsIn(puzzle)` lists every word from the block list (plan 17.2, F5)
- *   that can be read in any of the eight directions on the grid. An empty list means no extra block-list word.
- *
- * Plan rules the fixtures rely on (plan 17.5): a grid with hidden words in eight directions, drag to
- * select, theme lists from the word asset, and filler letters that do not make extra block-list words.
- */
+/** Hand-made boards and an asset-free theme for the independent Word Search spec tests. */
 internal object WordSearchSpecFixtures {
 
     /** Shared engine under test, typed through the public contract only. */
-    val engine: PlayEngine<WordSearchPuzzle, WordSearchState, WordSearchAction> = WordSearchEngine
+    val engine: PlayEngine<WordSearchPuzzle, WordSearchState, Select> = WordSearchEngine
+
+    private val themeWords = listOf(
+        "BADGER", "BEAR", "CAMEL", "CRANE", "DONKEY", "EAGLE", "FALCON", "HERON",
+        "JAGUAR", "LIZARD", "OTTER", "PANDA", "ROBIN", "TIGER",
+    )
+    private val forbiddenWords = setOf("FOX", "ELK", "OWL")
 
     /**
      * 6x6 board. Each listed word sits in exactly one of the eight directions, with its
-     * start and end cell given as index = row * 6 + column. Filler letters are Q, X, Z, J, V
-     * (no listed word can be read from them).
+     * start and end cell given as index = row * 6 + column.
      *
      * Row 0:  C A T E D Q
      * Row 1:  X X U X O X
@@ -79,31 +72,41 @@ internal object WordSearchSpecFixtures {
     /** Index of the cell at [row] and [column] on the 6x6 board. */
     fun index(row: Int, column: Int): Int = row * WIDTH + column
 
-    fun puzzleOf(rows: List<String>, words: List<String>): WordSearchPuzzle = WordSearchPuzzle(rows, words)
+    fun puzzleOf(rows: List<String>, words: List<String>): WordSearchPuzzle = WordSearchPuzzle(
+        bankId = "WS-SPEC",
+        pack = Pack.EXPERT,
+        difficulty = "d4",
+        rows = rows,
+        words = words,
+        allowedDirections = WordSearchDirection.entries.toSet(),
+    )
 
     fun allDirectionPuzzle(): WordSearchPuzzle = puzzleOf(allDirectionRows, allDirectionWords)
 
-    fun select(start: Int, end: Int): WordSearchAction = WordSearchAction.Select(start, end)
-
-    /** Words the player has found so far in [state]. */
     fun foundWords(state: WordSearchState): Set<String> = state.foundWords
 
-    /** Board letters as rows, read from [state] or the puzzle, for checking the fixture itself. */
-    fun gridRows(puzzle: WordSearchPuzzle): List<String> = puzzle.rows
-
-    /** Applies a selection and returns the new state; the found set after it is what the tests compare. */
     fun applySelection(state: WordSearchState, start: Int, end: Int): WordSearchState =
-        engine.applyAction(state, select(start, end))
+        engine.applyAction(state, Select(start, end))
 
-    /**
-     * Applies a selection that the rules should reject. Returns the state after the attempt:
-     * the same state if the engine rejected it with an exception, or the returned state otherwise.
-     * Both outcomes are accepted by the "changes nothing" tests (see the handoff note).
-     */
-    fun attemptSelection(state: WordSearchState, start: Int, end: Int): WordSearchState =
-        try {
+    fun attemptSelection(state: WordSearchState, start: Int, end: Int): WordSearchState {
+        assertThrows(IllegalArgumentException::class.java) {
             applySelection(state, start, end)
-        } catch (rejected: IllegalArgumentException) {
-            state
         }
+        return state
+    }
+
+    fun generateWithBlockList(rng: SplitMix64, pack: Pack): WordSearchPuzzle =
+        WordSearchEngine.generate(rng, pack, themeWords, forbiddenWords)
+
+    fun blockedWordsIn(puzzle: WordSearchPuzzle): List<String> = forbiddenWords.filter { word ->
+        (0 until puzzle.cellCount).any { start ->
+            puzzle.allowedDirections.any { direction ->
+                word.indices.all { offset ->
+                    val row = start / puzzle.width + direction.rowStep * offset
+                    val column = start % puzzle.width + direction.columnStep * offset
+                    puzzle.rows.getOrNull(row)?.getOrNull(column) == word[offset]
+                }
+            }
+        }
+    }
 }

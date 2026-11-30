@@ -3,9 +3,13 @@ package com.datathecodie.witgrid.engine.wordsearch
 object WordSearchRules {
     fun applySelection(state: WordSearchState, action: Select): WordSearchState {
         require(!isWon(state.puzzle, state)) { "Puzzle is already won" }
-        val word = selectedWord(state.puzzle, action)
-        require(word in state.puzzle.words) { "Selection does not match a remaining word" }
-        require(word !in state.foundWords) { "Word has already been found" }
+        // A player may drag from the last letter to the first, so both readings of the line count.
+        val letters = selectedLetters(state.puzzle, action)
+        val listedWords = listOf(letters, letters.reversed()).filter { it in state.puzzle.words }
+        require(listedWords.isNotEmpty()) { "Selection does not match a listed word" }
+        val word = requireNotNull(listedWords.firstOrNull { it !in state.foundWords }) {
+            "Word has already been found"
+        }
         return state.copy(foundWords = state.foundWords + word)
     }
 
@@ -14,7 +18,7 @@ object WordSearchRules {
 
     fun isLost(puzzle: WordSearchPuzzle, state: WordSearchState): Boolean = false
 
-    private fun selectedWord(puzzle: WordSearchPuzzle, action: Select): String {
+    private fun selectedLetters(puzzle: WordSearchPuzzle, action: Select): String {
         require(action.start in 0 until puzzle.cellCount && action.end in 0 until puzzle.cellCount) {
             "Selection endpoint is outside the grid"
         }

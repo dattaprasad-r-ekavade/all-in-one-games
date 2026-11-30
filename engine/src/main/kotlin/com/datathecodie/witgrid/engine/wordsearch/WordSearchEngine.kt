@@ -29,7 +29,10 @@ object WordSearchEngine : PlayEngine<WordSearchPuzzle, WordSearchState, Select> 
         return WordSearchSolver.findSelection(puzzle, word)
     }
 
-    /** Generates a deterministic puzzle from a small built-in set for callers without word assets. */
+    /**
+     * Generates a deterministic puzzle from a small built-in set for callers without word assets.
+     * Bank generation must use the overload that accepts F5 theme words and the block list.
+     */
     override fun generate(rng: SplitMix64, pack: Pack): WordSearchPuzzle =
         WordSearchGenerator.generate(rng, pack, WordSearchGenerator.DEFAULT_WORDS)
 
