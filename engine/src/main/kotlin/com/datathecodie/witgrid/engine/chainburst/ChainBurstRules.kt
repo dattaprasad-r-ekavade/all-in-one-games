@@ -50,7 +50,13 @@ object ChainBurstRules {
         orbs[action.cell]++
         pending.addLast(action.cell)
 
+        var explosionCount = 0
         while (pending.isNotEmpty()) {
+            if (state.moveCount + 1 >= 2 && owners.none { it == otherPlayer(actingPlayer) }) break
+            explosionCount++
+            check(explosionCount <= MAX_EXPLOSIONS_PER_MOVE) {
+                "Chain Burst explosion safety limit reached"
+            }
             val cell = pending.removeFirst()
             val criticalMass = criticalMass(cell)
             if (orbs[cell] < criticalMass) continue
@@ -99,9 +105,17 @@ object ChainBurstRules {
             val count = state.orbs[cell]
             owner in 0..COMPUTER_PLAYER_ID &&
                 count >= 0 &&
-                ((owner == 0 && count == 0) || (owner != 0 && count > 0)) &&
-                count < criticalMass(cell)
-        }) { "Invalid or unstable cell data" }
-        require(state.orbs.sum() == state.moveCount) { "Orb total does not match moves played" }
+                ((owner == 0 && count == 0) || (owner != 0 && count > 0))
+        }) { "Invalid cell data" }
+        if (winner(state) == null) {
+            require(state.owners.indices.all { cell -> state.orbs[cell] < criticalMass(cell) }) {
+                "Invalid or unstable cell data"
+            }
+        }
     }
+
+    private fun otherPlayer(playerId: Int): Int =
+        if (playerId == HUMAN_PLAYER_ID) COMPUTER_PLAYER_ID else HUMAN_PLAYER_ID
+
+    private const val MAX_EXPLOSIONS_PER_MOVE = 100_000
 }

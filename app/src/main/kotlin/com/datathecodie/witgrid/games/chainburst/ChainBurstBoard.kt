@@ -84,6 +84,9 @@ private fun DrawScope.drawChainBurstCell(
     textMeasurer: TextMeasurer,
     highlighted: Boolean,
 ) {
+    if (highlighted) {
+        drawCircle(textColor, bounds.width * 0.45f, bounds.center, style = Stroke(bounds.width * 0.035f))
+    }
     if (orbCount == 0) return
     val fill = if (owner == ChainBurstRules.HUMAN_PLAYER_ID) humanColor else computerColor
     val radius = bounds.width * if (orbCount == 1) 0.16f else 0.12f
@@ -97,9 +100,6 @@ private fun DrawScope.drawChainBurstCell(
         )
     }
     positions.forEach { center -> drawCircle(fill, radius, center) }
-    if (highlighted) {
-        drawCircle(textColor, bounds.width * 0.45f, bounds.center, style = Stroke(bounds.width * 0.035f))
-    }
     val countStyle = TextStyle(color = textColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
     drawText(textMeasurer.measure(orbCount.toString(), countStyle), topLeft = Offset(bounds.left + 2f, bounds.top + 2f))
 }

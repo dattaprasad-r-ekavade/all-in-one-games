@@ -204,6 +204,25 @@ class ChainBurstSpecTest {
     }
 
     @Test
+    fun crowdedBoardStopsExplodingWhenTheOtherPlayerHasNoCells() {
+        val owners = List(36) { cell -> if (cell == 1) HUMAN else COMPUTER }
+        val orbs = List(36) { cell -> ChainBurstRules.criticalMass(cell) - 1 }
+        val state = ChainBurstState(
+            match = ChainBurstEngine.newMatch(3L, Pack.MEDIUM),
+            owners = owners,
+            orbs = orbs,
+            turnPlayerId = COMPUTER,
+            moveCount = 1,
+        )
+
+        val ended = ChainBurstEngine.applyAction(state, Place(0))
+
+        assertEquals(MatchOutcome.LOSS, ChainBurstEngine.outcome(ended))
+        assertTrue(ended.orbs.any { it >= 4 })
+        assertEquals(ended, ChainBurstEngine.decodeState(ChainBurstEngine.encodeState(ended)))
+    }
+
+    @Test
     fun firstHumanMoveDoesNotEndTheMatchWhileTheComputerHasNoOrbs() {
         // Both seats start with no orbs. The computer has not moved yet, so the empty
         // computer side cannot be a loss after the human's first move (first-turn exception,

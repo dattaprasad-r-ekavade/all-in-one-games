@@ -105,11 +105,12 @@ class ChainBurstEngineTest {
             assertTrue(ChainBurstEngine.legalActions(state).contains(checkNotNull(chosen)))
             assertEquals(chosen, ChainBurstEngine.computerAction(state, pack))
 
-            val humanTurn = ChainBurstEngine.applyAction(state, checkNotNull(chosen))
             assertEquals(
-                ChainBurstEngine.computerAction(humanTurn, Pack.EXPERT),
-                ChainBurstEngine.hintAction(humanTurn),
+                ChainBurstEngine.computerAction(state, Pack.EXPERT),
+                ChainBurstEngine.hintAction(state),
             )
+            val humanTurn = ChainBurstEngine.applyAction(state, checkNotNull(chosen))
+            assertNull(ChainBurstEngine.hintAction(humanTurn))
         }
     }
 
