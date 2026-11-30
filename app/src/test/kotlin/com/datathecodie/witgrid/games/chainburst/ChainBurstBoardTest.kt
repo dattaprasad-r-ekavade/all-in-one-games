@@ -1,0 +1,42 @@
+package com.datathecodie.witgrid.games.chainburst
+
+import com.datathecodie.witgrid.engine.chainburst.ChainBurstEngine
+import com.datathecodie.witgrid.engine.chainburst.ChainBurstMatch
+import com.datathecodie.witgrid.engine.chainburst.ChainBurstRules
+import com.datathecodie.witgrid.engine.chainburst.ChainBurstState
+import com.datathecodie.witgrid.engine.chainburst.Place
+import com.datathecodie.witgrid.engine.core.MatchOutcome
+import com.datathecodie.witgrid.engine.core.Pack
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class ChainBurstBoardTest {
+    @Test
+    fun legalTapCanPlayFixtureToWinAndInvalidTapDoesNothing() {
+        val match = ChainBurstMatch(seed = 17L, strength = Pack.EASY)
+        val owners = MutableList(ChainBurstRules.CELL_COUNT) { 0 }
+        val orbs = MutableList(ChainBurstRules.CELL_COUNT) { 0 }
+        owners[0] = ChainBurstRules.HUMAN_PLAYER_ID
+        orbs[0] = 1
+        owners[1] = ChainBurstRules.COMPUTER_PLAYER_ID
+        orbs[1] = 1
+        val fixture = ChainBurstState(
+            match = match,
+            owners = owners,
+            orbs = orbs,
+            turnPlayerId = ChainBurstRules.HUMAN_PLAYER_ID,
+            moveCount = 2,
+        )
+
+        assertNull(chainBurstActionForTap(fixture, 1, enabled = true))
+        assertNull(chainBurstActionForTap(fixture, 0, enabled = false))
+        val action = chainBurstActionForTap(fixture, 0, enabled = true)
+        assertEquals(Place(0), action)
+
+        val result = ChainBurstEngine.applyAction(fixture, requireNotNull(action))
+        assertEquals(MatchOutcome.WIN, ChainBurstEngine.outcome(result))
+        assertTrue(ChainBurstEngine.legalActions(result).isEmpty())
+    }
+}
