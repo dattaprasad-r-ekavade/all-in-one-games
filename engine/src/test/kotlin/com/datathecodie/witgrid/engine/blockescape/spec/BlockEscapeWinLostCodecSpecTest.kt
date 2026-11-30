@@ -89,12 +89,10 @@ class BlockEscapeWinLostCodecSpecTest {
     @Test
     fun expertSevenByOneBoardWinsOnlyWhenKeyLeavesThroughTheExit() {
         // Expert board is 7 wide. The key (length 2) starts in columns 0-1.
-        // Six steps gives columns 6-7: column 6 is still on the board, so not won.
-        // Seven steps gives columns 7-8: the key has fully left the board. Won.
+        // A partial exit is not a legal move; seven steps fully clears the board. Won.
         val puzzle = fixtureExpert()
         val start = BlockEscapeEngine.initialState(puzzle)
-        val almost = BlockEscapeEngine.applyAction(start, SlideBlock(block = 0, steps = 6))
-        assertFalse(BlockEscapeEngine.isWon(puzzle, almost))
+        assertFalse(BlockEscapeRules.isLegalMove(start, SlideBlock(block = 0, steps = 6)))
         val won = BlockEscapeEngine.applyAction(start, SlideBlock(block = 0, steps = 7))
         assertTrue(BlockEscapeEngine.isWon(puzzle, won))
     }

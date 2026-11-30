@@ -116,7 +116,20 @@ private fun BlockTile(
     onAction: (SlideBlock) -> Unit,
 ) {
     val colors = WitgridTheme.colors
-    val rowLabel = stringResource(R.string.board_cell_accessibility_label, block.row + 1, block.column + 1)
+    val orientationLabel = stringResource(
+        if (block.orientation == BlockOrientation.HORIZONTAL) {
+            R.string.blockescape_orientation_horizontal
+        } else {
+            R.string.blockescape_orientation_vertical
+        },
+    )
+    val blockLabel = stringResource(
+        if (block.isKey) R.string.blockescape_key_accessibility_label else R.string.blockescape_block_accessibility_label,
+        block.row + 1,
+        block.column + 1,
+        orientationLabel,
+        block.length,
+    )
     val blockWidth = if (block.orientation == BlockOrientation.HORIZONTAL) {
         block.length * cellSizeDp
     } else {
@@ -156,7 +169,7 @@ private fun BlockTile(
             }
             .semantics {
                 role = Role.Button
-                contentDescription = rowLabel
+                contentDescription = blockLabel
             },
         contentAlignment = Alignment.Center,
     ) {

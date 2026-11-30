@@ -63,6 +63,12 @@ object BlockEscapeRules {
     fun isLost(state: BlockEscapeState): Boolean = false
 
     private fun canTranslate(state: BlockEscapeState, block: BlockEscapeBlock, steps: Int): Boolean {
+        if (block.isKey && block.orientation == BlockOrientation.HORIZONTAL && steps > 0) {
+            val destination = block.column + steps
+            if (destination + block.length > state.puzzle.boardSize && destination != state.puzzle.boardSize) {
+                return false
+            }
+        }
         val direction = if (steps > 0) 1 else -1
         repeat(kotlin.math.abs(steps)) { offset ->
             val distance = offset + 1

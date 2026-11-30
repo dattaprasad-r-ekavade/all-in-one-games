@@ -49,14 +49,15 @@ class BlockEscapeEngineTest {
         val start = BlockEscapeEngine.initialState(puzzle)
         assertFalse(BlockEscapeEngine.isLost(puzzle, start))
         assertFalse(BlockEscapeRules.isLegalMove(start, SlideBlock(block = 1, steps = -1)))
-        assertFalse(BlockEscapeRules.isLegalMove(start, SlideBlock(block = 0, steps = 2)))
+        assertFalse(BlockEscapeRules.isLegalMove(start, SlideBlock(block = 0, steps = -1)))
+        assertFalse(BlockEscapeRules.isLegalMove(start, SlideBlock(block = 0, steps = 5)))
         val moved = BlockEscapeEngine.applyAction(start, SlideBlock(block = 1, steps = 4))
         assertEquals(4, moved.blocks.single { it.id == 1 }.row)
         assertEquals(1, moved.moveCount)
         assertFalse(BlockEscapeEngine.isWon(puzzle, moved))
         assertFalse(BlockEscapeEngine.isLost(puzzle, moved))
         assertThrows(IllegalArgumentException::class.java) {
-            BlockEscapeEngine.applyAction(start, SlideBlock(block = 1, steps = 4))
+            BlockEscapeEngine.applyAction(moved, SlideBlock(block = 1, steps = 4))
         }
     }
 
@@ -144,9 +145,7 @@ class BlockEscapeEngineTest {
                 assertEquals(generatedPuzzle, BlockEscapeEngine.decodePuzzle(BlockEscapeEngine.encodePuzzle(generatedPuzzle)))
                 val shortestPath = BlockEscapeSolver.shortestSolution(BlockEscapeEngine.initialState(generatedPuzzle))
                 assertNotNull(shortestPath)
-                assertTrue(
-                    shortestPath!!.size in (config.minExitBlockers + 1)..(config.maxExitBlockers + 1),
-                )
+                assertTrue(shortestPath!!.size in config.minMoves..config.maxMoves)
 
                 var state = BlockEscapeEngine.initialState(generatedPuzzle)
                 var hintMoves = 0
@@ -165,17 +164,24 @@ class BlockEscapeEngineTest {
 
     @Test
     fun generatorPackDifficultyUsesIncreasingMinimumMoveCounts() {
-        assertEquals(2..2, BlockEscapeGenerator.configFor(Pack.EASY).let {
-            (it.minExitBlockers + 1)..(it.maxExitBlockers + 1)
-        })
-        assertEquals(3..3, BlockEscapeGenerator.configFor(Pack.MEDIUM).let {
-            (it.minExitBlockers + 1)..(it.maxExitBlockers + 1)
-        })
-        assertEquals(4..4, BlockEscapeGenerator.configFor(Pack.HARD).let {
-            (it.minExitBlockers + 1)..(it.maxExitBlockers + 1)
-        })
-        assertEquals(5..6, BlockEscapeGenerator.configFor(Pack.EXPERT).let {
-            (it.minExitBlockers + 1)..(it.maxExitBlockers + 1)
-        })
+        assertEquals(2..2, BlockEscapeGenerator.configFor(Pack.EASY).let { it.minMoves..it.maxMoves })
+        assertEquals(3..3, BlockEscapeGenerator.configFor(Pack.MEDIUM).let { it.minMoves..it.maxMoves })
+        assertEquals(4..4, BlockEscapeGenerator.configFor(Pack.HARD).let { it.minMoves..it.maxMoves })
+        assertEquals(5..6, BlockEscapeGenerator.configFor(Pack.EXPERT).let { it.minMoves..it.maxMoves })
+    }
+
+    @Test
+    fun generatedMediumLayoutRequiresMovingAnInterlockingBlockFirst() {
+        val puzzle = BlockEscapeEngine.generate(SplitMix64(1), Pack.MEDIUM)
+        val hasInterlock = puzzle.blocks
+            .filter { it.orientation == BlockOrientation.VERTICAL }
+            .any { verticalBlock ->
+                val capRows = puzzle.blocks
+                    .filter { it.orientation == BlockOrientation.HORIZONTAL && it.column == verticalBlock.column }
+                    .map { it.row }
+                0 in capRows && BlockEscapeRules.exitRow(puzzle.boardSize) + 1 in capRows
+            }
+
+        assertTrue(hasInterlock)
     }
 }
