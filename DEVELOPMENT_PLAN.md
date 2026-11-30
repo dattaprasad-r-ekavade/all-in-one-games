@@ -16,17 +16,17 @@ Updated 30 Nov 2026 from the status column in `docs/TASKS.md`. Rebuild with `pyt
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         █▒░░░░░░░░░░░░░░░░░░   6 %  (11 of 170 done, 2 in progress)
+All tasks                         ██░░░░░░░░░░░░░░░░░░   8 %  (13 of 170 done)
 
-Launch                            ██▒▒░░░░░░░░░░░░░░░░   9 %  (1 of 11 done, 1 in progress)
+Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             █████████████░░░░░░░  67 %  (4 of 6 done)
-Wave 1 — Solo games               ██░░░░░░░░░░░░░░░░░░   9 %  (6 of 69 done, 1 in progress)
+Wave 1 — Solo games               ██░░░░░░░░░░░░░░░░░░  10 %  (7 of 69 done)
 Wave 2 — Against the computer     ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 71 done)
 Wave 3 — Word games               ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 13 done)
 
 Expansion games, by lane
   Nuts & Bolts                    ███████░░░░░░░░░░░░░  33 %  (2 of 6 done)
-  Minesweeper                     ██████▒▒▒░░░░░░░░░░░  29 %  (2 of 7 done, 1 in progress)
+  Minesweeper                     █████████░░░░░░░░░░░  43 %  (3 of 7 done)
   Maze Paint                      ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
   Number Merge                    ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
   Sliding Puzzle                  ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)

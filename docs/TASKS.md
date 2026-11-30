@@ -24,7 +24,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | H7 | Hand-test the launch catalog | Human | — | — | — | ready |
 | H6 | Live ad units, staged rollout, weekly review | Human | — | — | H5, H7 | todo |
 | RN1 | Display renames: Number Link, Solitaire, Chess Puzzles, Towers | L | Claude (lead) | — | — | done |
-| CSF | Colour Sort hints: shortest-win search and search limit | M | Gemini | Claude | — | review |
+| CSF | Colour Sort hints: shortest-win search and search limit | M | Gemini | Claude | — | done |
 | **Expansion foundations** |||||||
 | F4 | Home at scale: category sections | M | Codex | Claude | — | done |
 | F1 | Card kit out of Klondike | M | Codex | Claude | — | done |
@@ -38,9 +38,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | NBB | Nuts & Bolts bank | L | Codex | Claude | NB2 | ready |
 | NBC | Nuts & Bolts intro, extra bolt, config | L | Claude | Codex | NBA, NBB, F4 | todo |
 | MI1–MI3 | Minesweeper engine | see wave lane table | | | — | MI1 done, MI2 done, MI3 ready |
-| MIF | Minesweeper solver: safety check, soundness test, file split | M | Gemini | Claude | MI2 | review |
+| MIF | Minesweeper solver: safety check, soundness test, file split | M | Gemini | Claude | MI2 | done |
 | MIA | Minesweeper board | M | Gemini | Codex | MI1 | ready |
-| MIB | Minesweeper bank | L | Codex | Claude | MIF | todo |
+| MIB | Minesweeper bank | L | Codex | Claude | MIF | ready |
 | MIC | Minesweeper intro, continue, config | L | Claude | Codex | MIA, MIB, F4 | todo |
 | MP1–MP3 | Maze Paint engine | see wave lane table | | | — | MP1 ready |
 | MPA | Maze Paint board | M | Gemini | Codex | MP1 | todo |
