@@ -31,6 +31,8 @@ data class TicTacToeState(
     val board: List<TicTacToeMark?>,
     val turn: Int,
 ) {
+    internal val cachedOutcome: MatchOutcome = TicTacToeRules.outcome(board, match.boardSize, match.winLength)
+
     init {
         require(board.size == match.boardSize * match.boardSize)
         require(turn in 0..1)
@@ -38,11 +40,18 @@ data class TicTacToeState(
         val oCount = board.count { it == TicTacToeMark.O }
         require(xCount == oCount || xCount == oCount + 1)
         require(turn == if (xCount == oCount) 0 else 1)
-        require(!TicTacToeRules.hasWinningLine(board, match.boardSize, match.winLength) || turn == 1 - winnerTurn(board))
+        require(cachedOutcome == MatchOutcome.ONGOING || turn == 1 - TicTacToeRules.winnerTurn(board))
     }
 }
 
 object TicTacToeRules {
+    internal fun outcome(board: List<TicTacToeMark?>, boardSize: Int, winLength: Int): MatchOutcome {
+        if (hasWinningLine(board, boardSize, winLength)) {
+            return if (winnerTurn(board) == 0) MatchOutcome.WIN else MatchOutcome.LOSS
+        }
+        return if (board.all { it != null }) MatchOutcome.DRAW else MatchOutcome.ONGOING
+    }
+
     fun hasWinningLine(board: List<TicTacToeMark?>, boardSize: Int, winLength: Int): Boolean {
         require(boardSize > 0 && winLength in 1..boardSize)
         require(board.size == boardSize * boardSize)
@@ -109,17 +118,17 @@ object TicTacToeEngine : MatchEngine<TicTacToeMatch, TicTacToeState, TicTacToePo
     )
 
     override fun sideToMove(state: TicTacToeState): MatchPlayer? =
-        if (outcome(state) == MatchOutcome.ONGOING) players(state.match)[state.turn] else null
+        if (state.cachedOutcome == MatchOutcome.ONGOING) players(state.match)[state.turn] else null
 
     override fun legalActions(state: TicTacToeState): List<TicTacToePosition> {
-        if (outcome(state) != MatchOutcome.ONGOING) return emptyList()
+        if (state.cachedOutcome != MatchOutcome.ONGOING) return emptyList()
         return state.board.indices.filter { state.board[it] == null }.map { index ->
             TicTacToePosition(index / state.match.boardSize, index % state.match.boardSize)
         }
     }
 
     override fun applyAction(state: TicTacToeState, action: TicTacToePosition): TicTacToeState {
-        require(outcome(state) == MatchOutcome.ONGOING) { "Match has ended" }
+        require(state.cachedOutcome == MatchOutcome.ONGOING) { "Match has ended" }
         require(action.row in 0 until state.match.boardSize && action.column in 0 until state.match.boardSize) {
             "Position is outside the board"
         }
@@ -131,12 +140,7 @@ object TicTacToeEngine : MatchEngine<TicTacToeMatch, TicTacToeState, TicTacToePo
     }
 
     override fun outcome(state: TicTacToeState): MatchOutcome {
-        val hasWin = TicTacToeRules.hasWinningLine(state.board, state.match.boardSize, state.match.winLength)
-        if (hasWin) {
-            val winnerIsHuman = TicTacToeRules.winnerTurn(state.board) == 0
-            return if (winnerIsHuman) MatchOutcome.WIN else MatchOutcome.LOSS
-        }
-        return if (state.board.all { it != null }) MatchOutcome.DRAW else MatchOutcome.ONGOING
+        return state.cachedOutcome
     }
 
     override fun computerAction(state: TicTacToeState, strength: Pack): TicTacToePosition? {

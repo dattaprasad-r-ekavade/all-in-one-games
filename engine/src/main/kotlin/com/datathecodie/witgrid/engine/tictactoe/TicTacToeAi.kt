@@ -67,11 +67,8 @@ internal object TicTacToeAi {
 
         var ownCount = 0
         for (offset in 0 until length) {
-            when (state.board[(row + offset * rowStep) * state.match.boardSize + column + offset * columnStep]) {
-                mark -> ownCount++
-                opposite(mark) -> return 0
-                null -> Unit
-            }
+            val cell = state.board[(row + offset * rowStep) * state.match.boardSize + column + offset * columnStep]
+            if (cell == mark) ownCount++ else if (cell != null) return 0
         }
         return if (ownCount == 0) 0 else weights[ownCount]
     }

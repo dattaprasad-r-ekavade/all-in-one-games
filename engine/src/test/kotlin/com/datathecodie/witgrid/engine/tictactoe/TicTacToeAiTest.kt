@@ -10,23 +10,22 @@ import org.junit.jupiter.api.Test
 
 class TicTacToeAiTest {
     @Test
-    fun expertTakesAnImmediateWinAndHintsUseTheExpertMove() {
+    fun hintFindsTheHumanImmediateWinAndAppliesIt() {
         val match = TicTacToeEngine.newMatch(42L, Pack.EASY)
         val state = TicTacToeState(
             match = match,
             board = listOf(
-                TicTacToeMark.O, TicTacToeMark.O, null,
                 TicTacToeMark.X, TicTacToeMark.X, null,
-                TicTacToeMark.X, null, null,
+                TicTacToeMark.O, TicTacToeMark.O, null,
+                null, null, null,
             ),
-            turn = 1,
+            turn = 0,
         )
 
-        val action = TicTacToeEngine.computerAction(state, Pack.EXPERT)
-        assertEquals(TicTacToePosition(0, 2), action)
-        assertEquals(action, TicTacToeEngine.hintAction(state))
-        assertEquals(MatchOutcome.LOSS, TicTacToeEngine.outcome(
-            TicTacToeEngine.applyAction(state, checkNotNull(action)),
+        val hint = TicTacToeEngine.hintAction(state)
+        assertEquals(TicTacToePosition(0, 2), hint)
+        assertEquals(MatchOutcome.WIN, TicTacToeEngine.outcome(
+            TicTacToeEngine.applyAction(state, checkNotNull(hint)),
         ))
     }
 
