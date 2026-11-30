@@ -29,7 +29,7 @@ class ChainBurstAiHarnessTest {
             }
         }
 
-        for ((weaker, stronger) in Pack.entries.zipWithNext()) {
+        val pairResults = Pack.entries.zipWithNext().map { (weaker, stronger) ->
             val report = mutableListOf<String>()
             val result = compareStrengths(
                 engine = timedEngine,
@@ -40,12 +40,17 @@ class ChainBurstAiHarnessTest {
                 printLine = report::add,
             )
 
-            println(report.single())
-            assertEquals(GAMES_PER_PAIR, result.firstWins + result.secondWins + result.draws)
-            assertTrue(result.firstWins > MINIMUM_STRONGER_WINS) { report.single() }
+            val summary = report.single()
+            println(summary)
+            result to summary
         }
 
         println("Slowest Chain Burst Expert move: ${slowestExpertMoveNanos / NANOS_PER_MILLISECOND} ms")
+
+        for ((result, summary) in pairResults) {
+            assertEquals(GAMES_PER_PAIR, result.firstWins + result.secondWins + result.draws)
+            assertTrue(result.firstWins > MINIMUM_STRONGER_WINS) { summary }
+        }
         assertTrue(slowestExpertMoveNanos in 1 until NANOS_PER_SECOND) {
             "Expert must choose each move in under one second"
         }

@@ -3,6 +3,8 @@ package com.datathecodie.witgrid.games.ludo
 /** Integer board coordinates keep token layout stable at every screen size. */
 internal object LudoBoardGeometry {
     const val GRID_SIZE = 15
+    const val DIE_CENTER = 7.5f
+    const val DIE_PIP_RADIUS = 0.22f
 
     val track: List<GridCell> = buildList {
         for (x in 0..13) add(GridCell(x, 0))
@@ -90,12 +92,13 @@ internal object LudoBoardGeometry {
         val baseLayouts = buildList {
             for (player in 0 until PLAYER_COUNT) {
                 for (token in 0 until TOKENS_PER_PLAYER) {
+                    val progress = tokenProgress[player][token]
                     add(
                         LudoTokenLayout(
                             player = player,
                             token = token,
-                            point = tokenPosition(player, token, tokenProgress[player][token]),
-                            sizeFraction = SINGLE_TOKEN_SIZE,
+                            point = tokenPosition(player, token, progress),
+                            sizeFraction = if (progress == FINISHED) FINISHED_TOKEN_SIZE else SINGLE_TOKEN_SIZE,
                         ),
                     )
                 }
@@ -125,10 +128,12 @@ internal object LudoBoardGeometry {
     }
 
     private fun finishedPosition(player: Int, token: Int): GridPoint {
+        if (player == 2) {
+            return FINISHED_PLAYER_TWO_SLOTS[token]
+        }
         val base = when (player) {
             0 -> GridPoint(FINISHED_NEAR, FINISHED_NEAR)
             1 -> GridPoint(FINISHED_FAR, FINISHED_NEAR)
-            2 -> GridPoint(FINISHED_FAR, FINISHED_FAR)
             else -> GridPoint(FINISHED_NEAR, FINISHED_FAR)
         }
         return GridPoint(
@@ -150,11 +155,18 @@ internal object LudoBoardGeometry {
     private const val HOME_LANE_START = 52
     private const val FINISHED = 57
     private const val SINGLE_TOKEN_SIZE = 0.82f
+    private const val FINISHED_TOKEN_SIZE = 0.50f
     private const val TOKEN_GROUP_WIDTH = 0.72f
     private const val TOKEN_GROUP_SIZE_PADDING = 0.08f
-    private const val FINISHED_NEAR = 6.0f
-    private const val FINISHED_FAR = 8.25f
-    private const val FINISHED_SLOT_GAP = 0.75f
+    private const val FINISHED_NEAR = 5.45f
+    private const val FINISHED_FAR = 8.95f
+    private const val FINISHED_SLOT_GAP = 0.60f
+    private val FINISHED_PLAYER_TWO_SLOTS = listOf(
+        GridPoint(8.50f, 9.25f),
+        GridPoint(8.50f, 9.85f),
+        GridPoint(9.25f, 8.50f),
+        GridPoint(9.85f, 8.50f),
+    )
 }
 
 internal data class GridCell(val x: Int, val y: Int)

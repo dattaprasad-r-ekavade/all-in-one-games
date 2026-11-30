@@ -103,7 +103,7 @@ fun LudoBoard(
                     )
                 }
 
-                val center = cellSize * 7.5f
+                val center = cellSize * LudoBoardGeometry.DIE_CENTER
                 drawCircle(colors.card, radius = cellSize * 2.35f, center = androidx.compose.ui.geometry.Offset(center, center))
                 drawCircle(
                     colors.ink,
@@ -112,7 +112,7 @@ fun LudoBoard(
                     style = Stroke(width = 2.dp.toPx()),
                 )
                 state.pendingRoll?.let { roll ->
-                    val pipRadius = cellSize * 0.22f
+                    val pipRadius = cellSize * LudoBoardGeometry.DIE_PIP_RADIUS
                     LudoBoardGeometry.diePips(roll).forEach { pip ->
                         drawCircle(
                             colors.ink,

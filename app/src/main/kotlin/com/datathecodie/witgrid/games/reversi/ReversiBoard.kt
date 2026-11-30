@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -147,13 +148,18 @@ fun ReversiBoard(
             } else {
                 passLabel
             }
+            val passColors = reversiPassVisualColors(colors, passHinted)
             Button(
                 onClick = {
                     haptics.placement()
                     onAction(ReversiAction.Pass)
                 },
                 enabled = enabled,
-                border = if (passHinted) BorderStroke(3.dp, colors.accent) else null,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = passColors.containerColor,
+                    contentColor = passColors.contentColor,
+                ),
+                border = passColors.borderColor?.let { BorderStroke(3.dp, it) },
                 modifier = Modifier
                     .align(Alignment.Center)
                     .semantics {
@@ -176,6 +182,29 @@ internal fun shouldShowReversiPass(state: ReversiState): Boolean =
 
 internal fun isReversiPassHinted(forcedPass: Boolean, suggestedAction: ReversiAction?): Boolean =
     forcedPass && suggestedAction == ReversiAction.Pass
+
+internal data class ReversiPassVisualColors(
+    val containerColor: Color,
+    val contentColor: Color,
+    val borderColor: Color?,
+)
+
+internal fun reversiPassVisualColors(
+    colors: WitgridColors,
+    passHinted: Boolean,
+): ReversiPassVisualColors = if (passHinted) {
+    ReversiPassVisualColors(
+        containerColor = colors.accentSoft,
+        contentColor = colors.ink,
+        borderColor = colors.accent,
+    )
+} else {
+    ReversiPassVisualColors(
+        containerColor = colors.accent,
+        contentColor = colors.onAccent,
+        borderColor = null,
+    )
+}
 
 internal fun reversiSquareContent(disc: ReversiDisc, legal: Boolean): ReversiSquareContent = when {
     disc == ReversiDisc.BLACK -> ReversiSquareContent.BLACK

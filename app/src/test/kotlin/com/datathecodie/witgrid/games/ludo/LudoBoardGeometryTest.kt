@@ -4,6 +4,7 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.ludo.LudoAction
 import com.datathecodie.witgrid.engine.ludo.LudoMatch
 import com.datathecodie.witgrid.engine.ludo.LudoState
+import kotlin.math.hypot
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -46,6 +47,64 @@ class LudoBoardGeometryTest {
             val lastHomeLaneSpace = LudoBoardGeometry.tokenPosition(player, token = 0, progress = 56)
             for (token in 0..3) {
                 assertNotEquals(lastHomeLaneSpace, LudoBoardGeometry.tokenPosition(player, token, 57))
+            }
+        }
+    }
+
+    @Test
+    fun finishedTokenFootprintsClearEveryDiePipAndBoardSpace() {
+        val finishedLayouts = LudoBoardGeometry.layoutTokens(List(4) { List(4) { 57 } })
+        assertEquals(16, finishedLayouts.size)
+
+        for (face in 1..6) {
+            val pips = LudoBoardGeometry.diePips(face)
+            assertEquals(face, pips.size)
+            for (pip in pips) {
+                val pipX = LudoBoardGeometry.DIE_CENTER + pip.x
+                val pipY = LudoBoardGeometry.DIE_CENTER + pip.y
+                for (layout in finishedLayouts) {
+                    val tokenRadius = layout.sizeFraction / 2f
+                    val distance = hypot(layout.point.x - pipX, layout.point.y - pipY)
+                    assertTrue(
+                        distance > tokenRadius + LudoBoardGeometry.DIE_PIP_RADIUS,
+                        "player ${layout.player} token ${layout.token} overlaps die face $face pip ($pipX, $pipY)",
+                    )
+                }
+            }
+        }
+
+        for (i in finishedLayouts.indices) {
+            val first = finishedLayouts[i]
+            val firstRadius = first.sizeFraction / 2f
+            for (j in i + 1 until finishedLayouts.size) {
+                val second = finishedLayouts[j]
+                val secondRadius = second.sizeFraction / 2f
+                val distance = hypot(first.point.x - second.point.x, first.point.y - second.point.y)
+                assertTrue(
+                    distance > firstRadius + secondRadius,
+                    "finished tokens (${first.player}, ${first.token}) and (${second.player}, ${second.token}) overlap",
+                )
+            }
+        }
+
+        val occupiedCells = LudoBoardGeometry.track.toSet() +
+            (0..3).flatMap { LudoBoardGeometry.homeLane(it) } +
+            (0..3).flatMap { player ->
+                val yard = LudoBoardGeometry.yardBounds(player)
+                (yard.left until yard.left + yard.width).flatMap { x ->
+                    (yard.top until yard.top + yard.height).map { y -> GridCell(x, y) }
+                }
+            }
+        for (layout in finishedLayouts) {
+            val radius = layout.sizeFraction / 2f
+            for (cell in occupiedCells) {
+                val closestX = layout.point.x.coerceIn(cell.x.toFloat(), cell.x + 1f)
+                val closestY = layout.point.y.coerceIn(cell.y.toFloat(), cell.y + 1f)
+                val distance = hypot(layout.point.x - closestX, layout.point.y - closestY)
+                assertTrue(
+                    distance > radius,
+                    "finished token (${layout.player}, ${layout.token}) overlaps cell $cell",
+                )
             }
         }
     }
