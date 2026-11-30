@@ -49,7 +49,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | RF5 | Review fixes: Number Merge, Sliding Puzzle, Maze Paint | H | Cursor | Codex | — | active |
 | RF6 | Review fixes: Nuts & Bolts, Minesweeper, Shikaku | M | Cursor | Codex | — | done |
 | R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | done |
-| R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Gemini | Codex | — | review |
+| R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Gemini | Codex | — | done |
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | todo |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 review |
