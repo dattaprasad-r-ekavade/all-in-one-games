@@ -17,34 +17,27 @@ class CrazyEightsBoardTest {
     @Test
     fun legalCardActionsPlayHandBuiltFixtureToTheEnd() {
         val match = CrazyEightsMatch(seed = 42L, strength = Pack.EASY)
+        val deck = CrazyEightsRules.createDeck()
+        fun heart(rank: Int) = deck.single { it.suit == Suit.HEARTS && it.rank == rank }
+
         val hands = listOf(
-            listOf(
-                CrazyEightsCard(id = 0, suit = Suit.HEARTS, rank = 2),
-                CrazyEightsCard(id = 5, suit = Suit.HEARTS, rank = 3),
-            ),
-            listOf(
-                CrazyEightsCard(id = 1, suit = Suit.HEARTS, rank = 3),
-                CrazyEightsCard(id = 6, suit = Suit.HEARTS, rank = 4),
-            ),
-            listOf(
-                CrazyEightsCard(id = 2, suit = Suit.HEARTS, rank = 4),
-                CrazyEightsCard(id = 7, suit = Suit.HEARTS, rank = 5),
-            ),
-            listOf(
-                CrazyEightsCard(id = 3, suit = Suit.HEARTS, rank = 6),
-                CrazyEightsCard(id = 8, suit = Suit.HEARTS, rank = 7),
-            ),
+            listOf(heart(2), heart(6), heart(11)),
+            listOf(heart(3), heart(7), heart(12)),
+            listOf(heart(4), heart(9), heart(13)),
+            listOf(heart(5), heart(10)),
         )
+        val opening = heart(1)
         var state = CrazyEightsState(
             match = match,
             hands = hands,
-            stock = emptyList(),
-            discard = listOf(CrazyEightsCard(id = 4, suit = Suit.HEARTS, rank = 5)),
+            stock = deck - (hands.flatten() + opening).toSet(),
+            discard = listOf(opening),
             activeSuit = Suit.HEARTS,
             currentPlayer = 0,
         )
 
-        repeat(hands.size * 2) {
+        val turnsPerSeat = 2
+        repeat(hands.size * turnsPerSeat) {
             val currentPlayer = state.currentPlayer
             val card = state.hands[currentPlayer].first()
             val action = CrazyEightsBoardInput.playAction(state, card.id)
@@ -54,7 +47,7 @@ class CrazyEightsBoardTest {
 
         assertEquals(3, state.winner)
         assertTrue(CrazyEightsRules.isFinished(state))
-        assertTrue(state.hands.all { it.isEmpty() })
+        assertEquals(hands.map { it.drop(turnsPerSeat) }, state.hands)
         assertTrue(CrazyEightsRules.legalActions(state).isEmpty())
     }
 

@@ -111,7 +111,11 @@ class HeartsMatchSpecTest {
     @Test
     fun codecRoundTripKeepsEveryHiddenHandAndPassSelections() {
         val start = specState(phase = HeartsPhase.PASSING)
-        assertRoundTrip(HeartsEngine.applyAction(start, specComputer(start, Pack.EASY)))
+        val pass = specComputer(start, Pack.EASY) as HeartsAction.Pass
+        val afterPass = HeartsEngine.applyAction(start, pass)
+        assertEquals(pass.cards, afterPass.passSelections[start.turn])
+        assertEquals(afterPass, HeartsEngine.applyAction(start, HeartsAction.Pass(pass.cards.reversed())))
+        assertRoundTrip(afterPass)
 
         val (playing, _) = specPassThrough(0)
         assertRoundTrip(playing)

@@ -65,7 +65,8 @@ class CrazyEightsPlaySpecTest {
     fun eightIsWildAndOffersEverySuitAsTheNextSuit() {
         val eightSpades = standardCard(Suit.SPADES, 8)
         // Active suit is clubs and top is 2 of clubs: spades only matches because the eight is wild.
-        val state = crazyEightsState(listOf(eightSpades), standardCard(Suit.CLUBS, 2), Suit.CLUBS)
+        val fourHearts = standardCard(Suit.HEARTS, 4)
+        val state = crazyEightsState(listOf(eightSpades, fourHearts), standardCard(Suit.CLUBS, 2), Suit.CLUBS)
 
         assertEquals(
             Suit.entries.map { CrazyEightsAction.Play(eightSpades.id, it) },
@@ -167,7 +168,8 @@ class CrazyEightsPlaySpecTest {
     @Test
     fun prismIsWildWithNoFixedSuitAndSetsWhateverSuitIsChosen() {
         val prism = firstActionCard(ActionCard.PRISM)
-        val state = crazyEightsState(listOf(prism), standardCard(Suit.HEARTS, 9), Suit.HEARTS)
+        val fourClubs = standardCard(Suit.CLUBS, 4)
+        val state = crazyEightsState(listOf(prism, fourClubs), standardCard(Suit.HEARTS, 9), Suit.HEARTS)
 
         assertEquals(
             Suit.entries.map { CrazyEightsAction.Play(prism.id, it) },
