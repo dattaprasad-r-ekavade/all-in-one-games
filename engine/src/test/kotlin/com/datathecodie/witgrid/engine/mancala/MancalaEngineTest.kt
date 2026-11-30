@@ -32,16 +32,16 @@ class MancalaEngineTest {
     fun lastSeedInOwnStoreGrantsAnotherTurn() {
         val next = engine.applyAction(engine.initialState(match), MancalaAction(2))
 
-        assertEquals(1, next.seeds[3])
-        assertEquals(1, next.seeds[4])
-        assertEquals(1, next.seeds[5])
+        assertEquals(5, next.seeds[3])
+        assertEquals(5, next.seeds[4])
+        assertEquals(5, next.seeds[5])
         assertEquals(1, next.seeds[6])
         assertEquals(0, next.sideToMove)
     }
 
     @Test
     fun emptyLandingPitCapturesOppositeSeeds() {
-        val state = MancalaState(match, listOf(0, 42, 1, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0), 0)
+        val state = MancalaState(match, listOf(0, 40, 1, 0, 0, 0, 0, 0, 0, 5, 2, 0, 0, 0), 0)
         val next = engine.applyAction(state, MancalaAction(2))
 
         assertEquals(6, next.seeds[6])

@@ -11,19 +11,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.mancala.MancalaAction
 import com.datathecodie.witgrid.engine.mancala.MancalaRules
 import com.datathecodie.witgrid.engine.mancala.MancalaState
@@ -42,7 +43,7 @@ fun MancalaBoard(
 ) {
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
-    val topPits = (7..12).toList()
+    val topPits = (7..12).reversed()
     val bottomPits = (0..5).toList()
     val suggestedBoardIndex = suggestedAction?.let { action ->
         if (state.sideToMove == 0) action.pit else 7 + action.pit
@@ -58,7 +59,10 @@ fun MancalaBoard(
     ) {
         StoreCell(
             count = state.seeds[MancalaRules.NORTH_STORE],
-            description = "North store, ${state.seeds[MancalaRules.NORTH_STORE]} seeds",
+            description = stringResource(
+                R.string.mancala_north_store_accessibility,
+                state.seeds[MancalaRules.NORTH_STORE],
+            ),
             modifier = Modifier.weight(0.8f),
         )
         Column(
@@ -69,7 +73,11 @@ fun MancalaBoard(
                 topPits.forEach { boardIndex ->
                     PitCell(
                         count = state.seeds[boardIndex],
-                        label = "North pit ${boardIndex - 6}, ${state.seeds[boardIndex]} seeds",
+                        label = stringResource(
+                            R.string.mancala_north_pit_accessibility,
+                            13 - boardIndex,
+                            state.seeds[boardIndex],
+                        ),
                         highlighted = suggestedBoardIndex == boardIndex,
                         enabled = enabled && MancalaBoardInput.actionForPit(state, boardIndex, true) != null,
                         modifier = Modifier.weight(1f),
@@ -86,7 +94,11 @@ fun MancalaBoard(
                 bottomPits.forEach { boardIndex ->
                     PitCell(
                         count = state.seeds[boardIndex],
-                        label = "South pit ${boardIndex + 1}, ${state.seeds[boardIndex]} seeds",
+                        label = stringResource(
+                            R.string.mancala_south_pit_accessibility,
+                            boardIndex + 1,
+                            state.seeds[boardIndex],
+                        ),
                         highlighted = suggestedBoardIndex == boardIndex,
                         enabled = enabled && MancalaBoardInput.actionForPit(state, boardIndex, true) != null,
                         modifier = Modifier.weight(1f),
@@ -102,7 +114,10 @@ fun MancalaBoard(
         }
         StoreCell(
             count = state.seeds[MancalaRules.SOUTH_STORE],
-            description = "South store, ${state.seeds[MancalaRules.SOUTH_STORE]} seeds",
+            description = stringResource(
+                R.string.mancala_south_store_accessibility,
+                state.seeds[MancalaRules.SOUTH_STORE],
+            ),
             modifier = Modifier.weight(0.8f),
         )
     }
