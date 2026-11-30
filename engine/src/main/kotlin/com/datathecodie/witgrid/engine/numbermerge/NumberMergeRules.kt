@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.engine.numbermerge
 
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
+import java.util.ArrayDeque
 
 internal object NumberMergeRules {
     fun boardSize(pack: Pack): Int = if (pack == Pack.EASY) 5 else 4
@@ -85,4 +86,34 @@ internal object NumberMergeRules {
     fun hasWon(state: NumberMergeState): Boolean = state.tiles.flatten().any { it >= targetTile(state.puzzle.pack) }
 
     fun isLost(state: NumberMergeState): Boolean = state.moveCount > 0 && !hasWon(state) && !hasMove(state.tiles)
+
+    fun shortestWinningFirstAction(state: NumberMergeState): NumberMergeAction? {
+        data class SearchNode(val state: NumberMergeState, val firstAction: NumberMergeAction?, val depth: Int)
+
+        val pending = ArrayDeque<SearchNode>()
+        val visited = HashSet<Pair<List<List<Int>>, Int>>()
+        pending.addLast(SearchNode(state, null, 0))
+        visited += state.tiles to state.randomDrawCount
+        val maximumDepth = 8
+        while (pending.isNotEmpty()) {
+            val node = pending.removeFirst()
+            if (node.depth == maximumDepth) continue
+            for (action in NumberMergeAction.values()) {
+                val shifted = swipe(node.state.tiles, action)
+                if (shifted == node.state.tiles) continue
+                val spawned = spawn(shifted, node.state.puzzle.seed, node.state.randomDrawCount)
+                val next = node.state.copy(
+                    tiles = spawned.first,
+                    moveCount = node.state.moveCount + 1,
+                    randomDrawCount = spawned.second,
+                )
+                val firstAction = node.firstAction ?: action
+                if (hasWon(next)) return firstAction
+                if (isLost(next)) continue
+                val key = next.tiles to next.randomDrawCount
+                if (visited.add(key)) pending.addLast(SearchNode(next, firstAction, node.depth + 1))
+            }
+        }
+        return null
+    }
 }

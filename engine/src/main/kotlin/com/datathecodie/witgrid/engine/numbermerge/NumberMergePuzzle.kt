@@ -8,4 +8,6 @@ data class NumberMergePuzzle(
     val pack: Pack,
     val difficulty: String,
     val seed: Long,
+    /** Optional seeded board used by generated levels; legacy bank lines still start with two tiles. */
+    val startingTiles: List<List<Int>>? = null,
 )

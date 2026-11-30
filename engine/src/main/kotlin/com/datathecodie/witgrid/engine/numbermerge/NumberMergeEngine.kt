@@ -12,6 +12,10 @@ object NumberMergeEngine : PlayEngine<NumberMergePuzzle, NumberMergeState, Numbe
     override fun encodePuzzle(puzzle: NumberMergePuzzle): String = NumberMergeCodec.encodePuzzle(puzzle)
 
     override fun initialState(puzzle: NumberMergePuzzle): NumberMergeState {
+        puzzle.startingTiles?.let { tiles ->
+            NumberMergeRules.validateBoard(tiles, NumberMergeCodec.boardSize(puzzle.pack))
+            return NumberMergeState(puzzle, tiles.map { it.toList() }, moveCount = 0, randomDrawCount = 0)
+        }
         var tiles = List(NumberMergeCodec.boardSize(puzzle.pack)) { List(NumberMergeCodec.boardSize(puzzle.pack)) { 0 } }
         var drawCount = 0
         repeat(2) {
@@ -37,14 +41,32 @@ object NumberMergeEngine : PlayEngine<NumberMergePuzzle, NumberMergeState, Numbe
     override fun isLost(puzzle: NumberMergePuzzle, state: NumberMergeState): Boolean =
         NumberMergeRules.isLost(state)
 
-    override fun hintAction(puzzle: NumberMergePuzzle, state: NumberMergeState): NumberMergeAction? = null
+    override fun hintAction(puzzle: NumberMergePuzzle, state: NumberMergeState): NumberMergeAction? {
+        if (isWon(puzzle, state) || isLost(puzzle, state)) return null
+        return NumberMergeRules.shortestWinningFirstAction(state)
+    }
 
-    override fun generate(rng: SplitMix64, pack: Pack): NumberMergePuzzle = NumberMergePuzzle(
-        bankId = "nm-seed-${rng.nextLong()}",
-        pack = pack,
-        difficulty = "d${pack.ordinal + 1}",
-        seed = rng.nextLong(),
-    )
+    override fun generate(rng: SplitMix64, pack: Pack): NumberMergePuzzle {
+        val size = NumberMergeCodec.boardSize(pack)
+        val mergeValue = NumberMergeCodec.targetTile(pack) / 2
+        val lane = rng.nextInt(size)
+        val vertical = rng.nextInt(2) == 1
+        val startingTiles = List(size) { MutableList(size) { 0 } }
+        if (vertical) {
+            startingTiles[0][lane] = mergeValue
+            startingTiles[1][lane] = mergeValue
+        } else {
+            startingTiles[lane][0] = mergeValue
+            startingTiles[lane][1] = mergeValue
+        }
+        return NumberMergePuzzle(
+            bankId = "nm-seed-${rng.nextLong()}",
+            pack = pack,
+            difficulty = "d${pack.ordinal + 1}",
+            seed = rng.nextLong(),
+            startingTiles = startingTiles.map { it.toList() },
+        )
+    }
 
     override fun encodeState(state: NumberMergeState): ByteArray = NumberMergeStateCodec.encode(state)
 

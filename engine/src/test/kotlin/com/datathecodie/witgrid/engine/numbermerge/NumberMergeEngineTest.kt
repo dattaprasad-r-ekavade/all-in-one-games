@@ -161,6 +161,36 @@ class NumberMergeEngineTest {
         assertEquals(first, engine.decodePuzzle(engine.encodePuzzle(first)))
     }
 
+    @Test
+    fun generatedLevelsInEveryPackAreWonByFollowingHints() {
+        for (pack in Pack.values()) {
+            val rng = SplitMix64(1)
+            repeat(10) {
+                val puzzle = engine.generate(rng, pack)
+                assertEquals(puzzle, engine.decodePuzzle(engine.encodePuzzle(puzzle)))
+                var state = engine.initialState(puzzle)
+                assertFalse(engine.isLost(puzzle, state))
+                while (!engine.isWon(puzzle, state)) {
+                    val action = engine.hintAction(puzzle, state)
+                    assertTrue(action != null, "Hint should exist for generated ${pack.name} level")
+                    state = engine.applyAction(state, requireNotNull(action))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun hintChoosesImmediateWinAndReturnsNullAtTerminalStates() {
+        val puzzle = engine.generate(SplitMix64(9), Pack.HARD)
+        val start = engine.initialState(puzzle)
+        val hint = engine.hintAction(puzzle, start)
+        assertTrue(hint == NumberMergeAction.LEFT || hint == NumberMergeAction.RIGHT ||
+            hint == NumberMergeAction.UP || hint == NumberMergeAction.DOWN)
+        assertTrue(engine.isWon(puzzle, engine.applyAction(start, requireNotNull(hint))))
+        val won = NumberMergeState(fixture.copy(pack = Pack.HARD), boardWith(1024), moveCount = 1, randomDrawCount = 4)
+        assertNull(engine.hintAction(won.puzzle, won))
+    }
+
     private fun boardWith(target: Int): List<List<Int>> = listOf(
         listOf(target, 0, 0, 0),
         List(4) { 0 },
