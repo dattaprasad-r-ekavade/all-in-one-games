@@ -23,6 +23,8 @@ class DeterminisedMonteCarloTest {
                 state.copy(remaining = 2 + hidden)
             },
             terminalOutcome = NimMatch::outcomeFor,
+            stepCap = { _, _ -> 50 },
+            estimate = { _, _ -> 0 },
             applyAction = { state, action, rng ->
                 nodes++
                 val next = NimMatch.applyAction(state, action)
@@ -51,21 +53,59 @@ class DeterminisedMonteCarloTest {
     }
 
     @Test
-    fun incompletePlayoutCannotStarveAnotherActionOrCountAsAResult() {
+    fun unfinishedBudgetShareIsScoredAndTheNextRootActionGetsItsVisit() {
         val initial = NimMatch.initialState(NimPile(0, Pack.EXPERT, 2))
         val visited = mutableListOf<Int>()
+        var estimates = 0
         val search = DeterminisedMonteCarlo(
             NimMatch,
             determinise = { state, _, _ -> state },
             terminalOutcome = NimMatch::outcomeFor,
+            stepCap = { _, _ -> 10 },
+            estimate = { _, _ ->
+                estimates++
+                -100
+            },
             applyAction = { state, action, _ ->
                 visited += action
                 if (action == 1) state else NimMatch.applyAction(state, action)
             },
         )
-        assertEquals(2, search.chooseAction(initial, AiStrength(2, 100), 0))
+        assertEquals(2, search.chooseAction(initial, AiStrength(2, 0), 0))
         assertEquals(listOf(1, 2), visited)
+        assertEquals(1, estimates)
         assertEquals(1, search.chooseAction(initial, AiStrength(1, 0), 0))
+    }
+
+    @Test
+    fun playoutStepCapScoresEveryRootActionWithACommonDeterminisationPerRound() {
+        val initial = NimMatch.initialState(NimPile(0, Pack.EXPERT, 2))
+        var determinizations = 0
+        val sampledSeeds = mutableListOf<Long>()
+        var estimates = 0
+        val search = DeterminisedMonteCarlo(
+            NimMatch,
+            determinise = { state, _, _ ->
+                determinizations++
+                state.copy(pile = state.pile.copy(seed = determinizations.toLong()))
+            },
+            terminalOutcome = NimMatch::outcomeFor,
+            stepCap = { _, _ -> 3 },
+            estimate = { _, _ ->
+                estimates++
+                0
+            },
+            applyAction = { state, _, _ ->
+                sampledSeeds += state.pile.seed
+                state
+            },
+        )
+
+        assertEquals(1, search.chooseAction(initial, AiStrength(12, 0), 0))
+        assertEquals(2, determinizations)
+        assertEquals(12, sampledSeeds.size)
+        assertTrue(sampledSeeds.chunked(6).all { round -> round.distinct().size == 1 })
+        assertEquals(4, estimates)
     }
 
     @Test
@@ -74,6 +114,8 @@ class DeterminisedMonteCarloTest {
             NimMatch,
             determinise = { state, _, _ -> state },
             terminalOutcome = NimMatch::outcomeFor,
+            stepCap = { _, _ -> 10 },
+            estimate = { _, _ -> 0 },
         )
         val initial = NimMatch.initialState(NimPile(0, Pack.EXPERT, 2))
         assertEquals(2, search.chooseAction(initial, AiStrength(8, 0), 0))
