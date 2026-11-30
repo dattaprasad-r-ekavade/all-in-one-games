@@ -5,10 +5,10 @@ Updated 01 Dec 2026 from the status column in `docs/TASKS.md`. Rebuild with `pyt
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████▒▒▒▒▒▒▒▒░░░░░░  30 %  (57 of 190 done, 78 in progress)
+All tasks                         ██████▒▒▒▒▒▒▒▒░░░░░░  31 %  (58 of 190 done, 77 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
-Expansion foundations             █████████████▒▒▒▒▒▒░  67 %  (16 of 24 done, 7 in progress)
+Expansion foundations             ██████████████▒▒▒▒▒░  71 %  (17 of 24 done, 6 in progress)
 Wave 1 — Solo games               ██▒▒▒▒▒▒▒▒▒▒▒░░░░░░░  10 %  (7 of 69 done, 39 in progress)
 Wave 2 — Against the computer     ███████▒▒▒▒▒▒▒▒▒░░░░  34 %  (24 of 71 done, 32 in progress)
 Wave 3 — Word games               ███████████░░░░░░░░░  53 %  (8 of 15 done)
@@ -47,7 +47,7 @@ Games playable                    ███████░░░░░░░░�
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11.
 
-## Review fixes: 2 of 10 merged
+## Review fixes: 3 of 10 merged
 
 These cards fix the problems that the lane reviews found on 30 Nov 2026.
 
@@ -58,7 +58,7 @@ RF2  ▒▒▒▒▒▒▒▒░░░░  built: test and review  Hearts, Spade
 RF3  ▒▒▒▒▒▒▒▒░░░░  built: test and review  Crazy Eights, Dominoes (Cursor)
 RF4  ▒▒▒▒▒▒▒▒░░░░  built: test and review  Yatzy, Spider, FreeCell (Cursor)
 RF5  ▒▒▒▒░░░░░░░░  building                Number Merge, Sliding Puzzle, Maze Paint (Cursor)
-RF6  ▒▒▒▒▒▒▒▒░░░░  built: test and review  Nuts & Bolts, Minesweeper, Shikaku (Cursor)
+RF6  ████████████  merged                  Nuts & Bolts, Minesweeper, Shikaku (Cursor)
 R7   ████████████  merged                  Ludo, Reversi, Checkers, Chain Burst (Gemini)
 R8   ▒▒▒▒▒▒▒▒░░░░  built: test and review  Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess (Gemini)
 R9   ░░░░░░░░░░░░  waiting                 AI strength runs and reports (Claude (lead))
