@@ -353,4 +353,45 @@ class FreeCellEngineTest {
         assertEquals(puzzle, replayedPuzzle)
         assertEquals(puzzle, engine.decodePuzzle(engine.encodePuzzle(puzzle)))
     }
+
+    @Test
+    fun unknownSolverBudgetIsNeverTreatedAsLoss() {
+        val initial = engine.initialState(testPuzzle)
+        val afterOneMove = engine.applyAction(initial, CardMove.TableauToFreeCell(0, 0))
+        assertNull(FreeCellSolver.solveDetailed(afterOneMove, maxNodes = 1))
+        assertFalse(engine.isLost(testPuzzle, afterOneMove))
+    }
+
+    @Test
+    fun solverResultFewestEmptyFreeCellsMatchesWinningLine() {
+        val generated = FreeCellGenerator.generateVerified(SplitMix64(1L), Pack.MEDIUM)
+        val initial = engine.initialState(generated.puzzle)
+        val result = generated.solution
+        var state = initial
+        var fewestEmpty = state.emptyFreeCellCount
+        for (move in result.moves) {
+            state = engine.applyAction(state, move)
+            fewestEmpty = minOf(fewestEmpty, state.emptyFreeCellCount)
+        }
+        assertTrue(engine.isWon(generated.puzzle, state))
+        assertEquals(fewestEmpty, result.fewestEmptyFreeCells)
+    }
+
+    @Test
+    fun packBandsAreOrderedAndDoNotOverlap() {
+        fun packOf(moveCount: Int, fewestEmptyFreeCells: Int): Pack =
+            Pack.entries.single { FreeCellGenerator.matchesPack(it, moveCount, fewestEmptyFreeCells) }
+
+        for (fewestEmpty in 0..4) {
+            val packs = (60..130).map { packOf(it, fewestEmpty) }
+            assertEquals(packs.sorted(), packs, "A longer line is never easier with $fewestEmpty free cells left")
+        }
+        assertEquals(Pack.EASY, packOf(moveCount = 91, fewestEmptyFreeCells = 1))
+        assertEquals(Pack.MEDIUM, packOf(moveCount = 92, fewestEmptyFreeCells = 1))
+        assertEquals(Pack.MEDIUM, packOf(moveCount = 120, fewestEmptyFreeCells = 2))
+        assertEquals(Pack.MEDIUM, packOf(moveCount = 83, fewestEmptyFreeCells = 0))
+        assertEquals(Pack.HARD, packOf(moveCount = 84, fewestEmptyFreeCells = 0))
+        assertEquals(Pack.HARD, packOf(moveCount = 88, fewestEmptyFreeCells = 0))
+        assertEquals(Pack.EXPERT, packOf(moveCount = 89, fewestEmptyFreeCells = 0))
+    }
 }
