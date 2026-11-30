@@ -14,6 +14,7 @@ internal class BankgenCommandLine(
             "generate" -> generate(arguments.drop(1))
             "validate" -> validate(arguments.drop(1))
             "stats" -> stats(arguments.drop(1))
+            "words" -> WordAssetCommand.run(arguments.drop(1), output)
             "help", "--help", "-h", null -> {
                 output.append(USAGE)
                 0
@@ -108,7 +109,9 @@ internal class BankgenCommandLine(
             bankgen generate --game <id> --daily --seed <s>
             bankgen validate --all
             bankgen stats
+            bankgen words <2of12.txt> <WORD.LST> [<output-file>]
             Bank files are written to app/src/main/assets/bank/.
+            The default word asset is app/src/main/assets/words/english.txt.gz.
 
         """
     }

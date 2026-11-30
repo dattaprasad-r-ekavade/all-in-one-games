@@ -180,7 +180,7 @@ fun SettingsScreen(
     if (showLicences) {
         LaunchedEffect(Unit) {
             licenceText = withContext(Dispatchers.IO) {
-                readInterFontLicence(context, licenceUnavailable)
+                readLicences(context, licenceUnavailable)
             }
         }
         AlertDialog(
@@ -381,8 +381,11 @@ private fun formattedTime(context: Context, hour: Int, minute: Int): String {
     return DateFormat.getTimeFormat(context).format(time.time)
 }
 
-private fun readInterFontLicence(context: Context, unavailableText: String): String = try {
-    context.assets.open("licences/inter-OFL.txt").bufferedReader().use { it.readText() }
-} catch (_: Exception) {
-    unavailableText
-}
+private fun readLicences(context: Context, unavailableText: String): String =
+    listOf("licences/inter-OFL.txt", "licences/words.txt").joinToString("\n\n") { path ->
+        try {
+            context.assets.open(path).bufferedReader().use { it.readText().trimEnd() }
+        } catch (_: java.io.IOException) {
+            unavailableText
+        }
+    }
