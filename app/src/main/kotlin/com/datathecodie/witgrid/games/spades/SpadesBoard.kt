@@ -1,0 +1,206 @@
+package com.datathecodie.witgrid.games.spades
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.core.MatchOutcome
+import com.datathecodie.witgrid.engine.spades.SpadesAction
+import com.datathecodie.witgrid.engine.spades.SpadesEngine
+import com.datathecodie.witgrid.engine.spades.SpadesRules
+import com.datathecodie.witgrid.engine.spades.SpadesState
+import com.datathecodie.witgrid.games.cards.cardMoveDurationMillis
+import com.datathecodie.witgrid.games.cards.drawCardFace
+import com.datathecodie.witgrid.games.cards.drawEmptySlot
+import com.datathecodie.witgrid.games.klondike.rankLabelRes
+import com.datathecodie.witgrid.games.klondike.suitLabelRes
+import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
+import com.datathecodie.witgrid.ui.theme.Spacing
+import com.datathecodie.witgrid.ui.theme.WitgridTheme
+
+@Composable
+fun SpadesBoard(
+    state: SpadesState,
+    enabled: Boolean,
+    suggestedAction: SpadesAction?,
+    onAction: (SpadesAction) -> Unit,
+    options: SpadesBoardOptions = LocalSpadesBoardOptions.current,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = rememberBoardHaptics(options.hapticsEnabled)
+    val colors = WitgridTheme.colors
+    val textMeasurer = rememberTextMeasurer()
+    val canAct = enabled && state.turn == SpadesRules.HUMAN_SEAT &&
+        SpadesEngine.outcome(state) == MatchOutcome.ONGOING
+    val submit: (SpadesAction) -> Unit = { action ->
+        if (canAct && action in SpadesEngine.legalActions(state)) {
+            haptics.placement()
+            onAction(action)
+        }
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth().padding(Spacing.screenMargin),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            state.bids.forEachIndexed { seat, bid ->
+                val seatDescription = stringResource(R.string.spades_seat_accessibility, seat + 1)
+                val bidDescription = stringResource(R.string.spades_bid_accessibility, bid?.toString() ?: "-")
+                val tricksDescription = stringResource(R.string.spades_tricks_accessibility, state.tricksWon[seat])
+                Box(
+                    modifier = Modifier
+                        .testTag("spades-seat-$seat")
+                        .semantics {
+                            contentDescription = listOf(seatDescription, bidDescription, tricksDescription).joinToString(", ")
+                        },
+                ) {
+                    Canvas(modifier = Modifier.size(width = 52.dp, height = 34.dp)) {
+                        drawEmptySlot(colors, suit = null, legalDest = seat == state.turn)
+                    }
+                    androidx.compose.material3.Text(
+                        text = "${bid?.toString() ?: "-"} / ${state.tricksWon[seat]}",
+                        modifier = Modifier.align(Alignment.Center),
+                        color = colors.ink,
+                    )
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().testTag("spades-trick"),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            (0 until SpadesRules.SEAT_COUNT).forEach { seat ->
+                val card = state.currentTrick.firstOrNull { it.seat == seat }?.card
+                if (card == null) {
+                    Canvas(modifier = Modifier.size(width = 52.dp, height = 74.dp)) {
+                        drawEmptySlot(colors, suit = null, legalDest = false)
+                    }
+                } else {
+                    SpadesCardFace(card, selected = false, hinted = false, enabled = false, options = options, onClick = {})
+                }
+            }
+        }
+        if (state.bids.any { it == null }) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(4),
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false).testTag("spades-bids"),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                items(SpadesBoardInput.bidActions(state)) { action ->
+                    BidButton(action, action == suggestedAction, canAct, options) { submit(action) }
+                }
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(4),
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false).testTag("spades-hand"),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                items(state.hands[SpadesRules.HUMAN_SEAT]) { card ->
+                    val legal = card in SpadesBoardInput.playableCards(state)
+                    SpadesCardFace(
+                        card = card,
+                        selected = false,
+                        hinted = suggestedAction == SpadesAction.Play(card),
+                        enabled = canAct && legal,
+                        options = options,
+                        onClick = { SpadesBoardInput.actionForCard(state, card)?.let(submit) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BidButton(
+    action: SpadesAction.Bid,
+    hinted: Boolean,
+    enabled: Boolean,
+    options: SpadesBoardOptions,
+    onClick: () -> Unit,
+) {
+    val colors = WitgridTheme.colors
+    val description = stringResource(R.string.spades_bid_button_accessibility, action.tricks)
+    Box(
+        modifier = Modifier
+            .size(width = 58.dp, height = 44.dp)
+            .animateContentSize(tween(cardMoveDurationMillis(options.reduceMotion)))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = description
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            drawEmptySlot(colors, suit = null, legalDest = hinted && enabled)
+        }
+        androidx.compose.material3.Text(action.tricks.toString(), color = colors.ink)
+    }
+}
+
+@Composable
+private fun SpadesCardFace(
+    card: Card,
+    selected: Boolean,
+    hinted: Boolean,
+    enabled: Boolean,
+    options: SpadesBoardOptions,
+    onClick: () -> Unit,
+) {
+    val colors = WitgridTheme.colors
+    val textMeasurer = rememberTextMeasurer()
+    val description = stringResource(
+        R.string.klondike_card_accessibility,
+        stringResource(rankLabelRes(card.rank)),
+        stringResource(suitLabelRes(card.suit)),
+    )
+    Canvas(
+        modifier = Modifier
+            .size(width = 58.dp, height = 82.dp)
+            .animateContentSize(tween(cardMoveDurationMillis(options.reduceMotion)))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = description
+            },
+    ) {
+        drawCardFace(
+            card = card,
+            selected = selected || hinted,
+            legalDest = enabled,
+            colors = colors,
+            textMeasurer = textMeasurer,
+        )
+    }
+}

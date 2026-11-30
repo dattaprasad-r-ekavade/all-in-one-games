@@ -532,4 +532,8 @@
     <string name="mancala_south_store_accessibility">South store, %1$d seeds</string>
     <string name="mancala_north_pit_accessibility">North pit %1$d, %2$d seeds</string>
     <string name="mancala_south_pit_accessibility">South pit %1$d, %2$d seeds</string>
+    <string name="spades_seat_accessibility">Seat %1$d</string>
+    <string name="spades_bid_accessibility">Bid %1$s</string>
+    <string name="spades_tricks_accessibility">Tricks won: %1$d</string>
+    <string name="spades_bid_button_accessibility">Bid %1$d tricks</string>
 </resources>
