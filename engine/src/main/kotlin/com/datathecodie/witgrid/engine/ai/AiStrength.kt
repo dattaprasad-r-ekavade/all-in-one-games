@@ -41,10 +41,14 @@ internal fun <T> selectScoredAction(
     strength: AiStrength,
     rng: SplitMix64,
 ): T? {
-    val best = candidates.maxWithOrNull(scores) ?: return null
+    val ordered = candidates.sortedWith(scores.reversed())
+    val best = ordered.firstOrNull() ?: return null
     if (strength.weakerMovePercent > 0 && rng.nextInt(100) < strength.weakerMovePercent) {
-        val weaker = candidates.filter { scores.compare(it, best) < 0 }
-        if (weaker.isNotEmpty()) return weaker[rng.nextInt(weaker.size)]
+        val nextBest = ordered.asSequence()
+            .filter { scores.compare(it, best) < 0 }
+            .take(2)
+            .toList()
+        if (nextBest.isNotEmpty()) return nextBest[rng.nextInt(nextBest.size)]
     }
     return best
 }
