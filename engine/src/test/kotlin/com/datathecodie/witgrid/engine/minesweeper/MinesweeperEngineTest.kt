@@ -6,6 +6,7 @@ import com.datathecodie.witgrid.engine.core.SplitMix64
 import com.datathecodie.witgrid.engine.core.VersionedStateCodec
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -314,14 +315,35 @@ class MinesweeperEngineTest {
     }
 
     @Test
-    fun hintActionAndGenerateThrowUntilMi2() {
-        val start = engine.initialState(easyFixture)
-        assertThrows(UnsupportedOperationException::class.java) {
-            engine.hintAction(easyFixture, start)
+    fun hintActionIsNullWhenWonLostOrAmbiguousAndReturnsAfterContinue() {
+        val puzzle = engine.generate(SplitMix64(1), Pack.EASY)
+        val start = engine.initialState(puzzle)
+        assertNotNull(engine.hintAction(puzzle, start))
+
+        val won = revealAllSafe(start)
+        assertTrue(engine.isWon(puzzle, won))
+        assertNull(engine.hintAction(puzzle, won))
+
+        val mine = firstHiddenMine(start)
+        val lost = engine.applyAction(start, MinesweeperAction.Reveal(mine))
+        assertTrue(engine.isLost(puzzle, lost))
+        assertNull(engine.hintAction(puzzle, lost))
+
+        val continued = engine.applyContinue(lost)
+        assertFalse(engine.isLost(puzzle, continued))
+        var state = continued
+        var steps = 0
+        while (!engine.isWon(puzzle, state)) {
+            assertTrue(steps < puzzle.cellCount, "Hints did not reach a win after Continue")
+            val hint = requireNotNull(engine.hintAction(puzzle, state))
+            state = engine.applyAction(state, hint)
+            assertFalse(engine.isLost(puzzle, state))
+            steps++
         }
-        assertThrows(UnsupportedOperationException::class.java) {
-            engine.generate(SplitMix64(1), Pack.EASY)
-        }
+        assertTrue(engine.isWon(puzzle, state))
+        assertNull(engine.hintAction(puzzle, state))
+
+        assertNull(engine.hintAction(easyFixture, handmadeEasyState()))
     }
 
     /**

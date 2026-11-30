@@ -26,10 +26,10 @@ object MinesweeperEngine : PlayEngine<MinesweeperPuzzle, MinesweeperState, Mines
         MinesweeperRules.isLost(state)
 
     override fun hintAction(puzzle: MinesweeperPuzzle, state: MinesweeperState): MinesweeperAction? =
-        throw UnsupportedOperationException("Minesweeper hints are MI2")
+        MinesweeperSolver.hintAction(puzzle, state)
 
     override fun generate(rng: SplitMix64, pack: Pack): MinesweeperPuzzle =
-        throw UnsupportedOperationException("Minesweeper generate is MI2")
+        MinesweeperGenerator.generate(rng, pack)
 
     override fun encodeState(state: MinesweeperState): ByteArray = MinesweeperStateCodec.encode(state)
 
