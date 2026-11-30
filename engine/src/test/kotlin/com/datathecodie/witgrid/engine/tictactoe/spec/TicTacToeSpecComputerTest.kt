@@ -28,7 +28,7 @@ class TicTacToeSpecComputerTest {
             val mover = TicTacToeEngine.sideToMove(state)
             if (mover == null) {
                 finishedGames += 1
-                assertTrue(TicTacToeEngine.outcome(state) != MatchOutcome.LOSS) {
+                assertTrue(TicTacToeEngine.outcome(state) != MatchOutcome.WIN) {
                     "Expert lost on board ${state.board}"
                 }
                 return

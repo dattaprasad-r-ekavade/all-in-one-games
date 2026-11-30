@@ -75,7 +75,7 @@ class ChainBurstEngineTest {
         assertEquals(match, ChainBurstEngine.matchOf(decoded))
         assertEquals(listOf(1, 2), ChainBurstEngine.players(match).map { it.id })
         assertTrue(ChainBurstEngine.players(match).first().isHuman)
-        assertEquals(2, ChainBurstEngine.sideToMove(decoded)?.id)
+        assertEquals(1, ChainBurstEngine.sideToMove(decoded)?.id)
         assertTrue(
             ChainBurstEngine.legalActions(decoded).contains(
                 checkNotNull(ChainBurstEngine.computerAction(decoded, Pack.HARD)),

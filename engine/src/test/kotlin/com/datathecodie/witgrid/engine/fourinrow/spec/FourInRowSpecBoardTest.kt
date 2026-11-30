@@ -108,7 +108,7 @@ class FourInRowSpecBoardTest {
         assertEquals(2, seats.map { it.id }.toSet().size)
         assertEquals(seats, FourInRowEngine.players(FourInRowEngine.newMatch(9L, Pack.HARD)))
 
-        val state = stateAfter(listOf(3, 3, 4))
+        val state = stateAfter(listOf(3, 3, 4), match)
         assertEquals(match, FourInRowEngine.matchOf(state))
         assertTrue(seats.any { it == FourInRowEngine.sideToMove(state) })
     }
@@ -119,8 +119,11 @@ class FourInRowSpecBoardTest {
     private fun computerSeat(): MatchPlayer =
         FourInRowEngine.players(FourInRowMatch(7L, Pack.MEDIUM)).single { !it.isHuman }
 
-    private fun stateAfter(columns: List<Int>): FourInRowState {
-        var state: FourInRowState = FourInRowEngine.initialState(FourInRowMatch(7L, Pack.MEDIUM))
+    private fun stateAfter(
+        columns: List<Int>,
+        match: FourInRowMatch = FourInRowMatch(7L, Pack.MEDIUM),
+    ): FourInRowState {
+        var state: FourInRowState = FourInRowEngine.initialState(match)
         columns.forEach { column ->
             state = FourInRowEngine.applyAction(state, FourInRowAction.Drop(column))
         }

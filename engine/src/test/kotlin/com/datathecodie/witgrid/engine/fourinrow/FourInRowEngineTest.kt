@@ -33,7 +33,8 @@ class FourInRowEngineTest {
         val twice = FourInRowEngine.applyAction(once, FourInRowAction.Drop(3))
 
         assertEquals(0, once.cells[3])
-        assertEquals(1, twice.cells[3])
+        assertEquals(0, twice.cells[3])
+        assertEquals(1, twice.cells[3 + FourInRowEngine.COLUMNS])
         assertEquals(computer, FourInRowEngine.sideToMove(once))
         assertEquals(human, FourInRowEngine.sideToMove(twice))
         assertThrows(IllegalArgumentException::class.java) {
