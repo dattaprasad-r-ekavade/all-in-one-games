@@ -10,6 +10,9 @@ object HangmanStateCodec {
             output.writeUTF(HangmanCodec.encodePuzzle(state.puzzle))
             output.writeInt(state.guessedLetters.size)
             state.guessedLetters.sorted().forEach { letter -> output.writeChar(letter.code) }
+            if (state.extraWrongAllowed > 0) {
+                output.writeInt(state.extraWrongAllowed)
+            }
         }
 
     fun decode(bytes: ByteArray): HangmanState =
@@ -23,6 +26,8 @@ object HangmanStateCodec {
                 require(letter in 'A'..'Z') { "Invalid guessed letter in save" }
                 require(guesses.add(letter)) { "Save contains a repeated guessed letter" }
             }
-            HangmanState(puzzle, guesses)
+            // Saves written before Continue was added end after the guessed letters.
+            val extraWrongAllowed = if (input.available() == 0) 0 else input.readInt()
+            HangmanState(puzzle, guesses, extraWrongAllowed)
         }
 }

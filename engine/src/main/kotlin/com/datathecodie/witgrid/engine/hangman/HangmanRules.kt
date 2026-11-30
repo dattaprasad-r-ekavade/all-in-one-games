@@ -12,7 +12,7 @@ object HangmanRules {
         puzzle.word.all { it in state.guessedLetters }
 
     fun isLost(puzzle: HangmanPuzzle, state: HangmanState): Boolean =
-        wrongGuessCount(puzzle, state) >= MAX_WRONG_GUESSES
+        wrongGuessCount(puzzle, state) >= MAX_WRONG_GUESSES + state.extraWrongAllowed
 
     fun applyGuess(state: HangmanState, action: HangmanAction): HangmanState {
         require(!isWon(state.puzzle, state) && !isLost(state.puzzle, state)) {
