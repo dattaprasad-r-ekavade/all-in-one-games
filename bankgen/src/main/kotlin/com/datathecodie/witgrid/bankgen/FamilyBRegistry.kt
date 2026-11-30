@@ -10,6 +10,9 @@ import com.datathecodie.witgrid.engine.klondike.KlondikeDeal
 import com.datathecodie.witgrid.engine.klondike.KlondikeEngine
 import com.datathecodie.witgrid.engine.klondike.KlondikeGenerator
 import com.datathecodie.witgrid.engine.klondike.KlondikeSolver
+import com.datathecodie.witgrid.engine.sliding.SlidingEngine
+import com.datathecodie.witgrid.engine.sliding.SlidingGenerator
+import com.datathecodie.witgrid.engine.sliding.SlidingPuzzle
 
 internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
     PlayEngineValidator(
@@ -24,7 +27,21 @@ internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
         KlondikeEngine,
         { KlondikeGenerator.configFor(it.pack).difficulty },
     ) { KlondikeSolver.isWinnable(KlondikeDeal.deal(it)) },
+    PlayEngineValidator(
+        SlidingEngine,
+        { SlidingGenerator.configFor(it.pack).difficulty },
+    ) { slidingHintsReachWin(it) },
 )
+
+internal fun slidingHintsReachWin(puzzle: SlidingPuzzle, maxHintMoves: Int = 4_000): Boolean {
+    var state = SlidingEngine.initialState(puzzle)
+    repeat(maxHintMoves) {
+        val hint = SlidingEngine.hintAction(puzzle, state) ?: return false
+        state = SlidingEngine.applyAction(state, hint)
+        if (SlidingEngine.isWon(puzzle, state)) return true
+    }
+    return false
+}
 
 /**
  * Production registry of Family B bank validators.
