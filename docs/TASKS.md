@@ -55,92 +55,92 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 done |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | done |
 | NBB | Nuts & Bolts bank | L | Gemini | Claude | NB2 | active |
-| NBC | Nuts & Bolts intro, extra bolt, config | L | Claude | Codex | NBA, NBB, F4 | todo |
+| NBC | Nuts & Bolts intro, extra bolt, config | L | Cursor (XCA) | Claude | NBA, NBB, F4 | active |
 | MI1–MI3 | Minesweeper engine | see wave lane table | | | — | MI1 done, MI2 done, MI3 done |
 | MIF | Minesweeper solver: safety check, soundness test, file split | M | Gemini | Claude | MI2 | done |
 | MIA | Minesweeper board | M | Gemini | Codex | MI1 | done |
 | MIB | Minesweeper bank | L | Gemini | Claude | MIF | active |
-| MIC | Minesweeper intro, continue, config | L | Claude | Codex | MIA, MIB, F4 | todo |
+| MIC | Minesweeper intro, continue, config | L | Cursor (XCA) | Claude | MIA, MIB, F4 | active |
 | MP1–MP3 | Maze Paint engine | see wave lane table | | | — | MP1 done, MP2 done, MP3 done |
 | MPA | Maze Paint board | M | Gemini | Codex | MP1 | done |
 | MPB | Maze Paint bank | L | Gemini | Claude | MP2 | active |
-| MPC | Maze Paint intro, config | L | Claude | Codex | MPA, MPB, F4 | todo |
+| MPC | Maze Paint intro, config | L | Cursor (XCA) | Claude | MPA, MPB, F4 | active |
 | NM1–NM3 | Number Merge engine | see wave lane table | | | — | NM1 done, NM2 done, NM3 done |
 | NMA | Number Merge board | M | Gemini | Codex | NM1 | done |
 | NMB | Number Merge bank | L | Cursor | Claude | NM2 | active |
-| NMC | Number Merge intro, continue, config | L | Claude | Codex | NMA, NMB, F4 | todo |
+| NMC | Number Merge intro, continue, config | L | Cursor (XCB) | Claude | NMA, NMB, F4 | active |
 | SL1–SL3 | Sliding Puzzle engine | see wave lane table | | | — | SL1 done, SL2 done, SL3 done |
 | SLA | Sliding Puzzle board | M | Gemini | Codex | SL1 | done |
 | SLB | Sliding Puzzle bank | L | Codex | Claude | SL2 | active |
-| SLC | Sliding Puzzle intro, config | L | Claude | Codex | SLA, SLB, F4 | todo |
+| SLC | Sliding Puzzle intro, config | L | Cursor (XCB) | Claude | SLA, SLB, F4 | active |
 | ME1–ME3 | Memory Pairs engine | see wave lane table | | | — | ME1 done, ME2 done, ME3 done |
 | MEA | Memory Pairs board | M | Gemini | Codex | ME1 | done |
 | MEB | Memory Pairs bank | L | Cursor | Claude | ME2 | active |
-| MEC | Memory Pairs intro, continue, config | L | Claude | Codex | MEA, MEB, F4 | todo |
+| MEC | Memory Pairs intro, continue, config | L | Cursor (XCB) | Claude | MEA, MEB, F4 | active |
 | BE1–BE3 | Block Escape engine | see wave lane table | | | — | BE1 done, BE2 done, BE3 done |
 | BEA | Block Escape board | M | Gemini | Codex | BE1 | done |
 | BEB | Block Escape bank | L | Cursor | Claude | BE2 | active |
-| BEC | Block Escape intro, config | L | Claude | Codex | BEA, BEB, F4 | todo |
+| BEC | Block Escape intro, config | L | Cursor (XCB) | Claude | BEA, BEB, F4 | active |
 | YA1–YA3 | Yatzy engine | see wave lane table | | | — | YA1 done, YA2 done, YA3 done |
 | YAA | Yatzy board | M | Gemini | Codex | YA1 | done |
 | YAB | Yatzy bank | L | Cursor | Claude | YA2 | active |
-| YAC | Yatzy intro, extra reroll, config | L | Claude | Codex | YAA, YAB, F4 | todo |
+| YAC | Yatzy intro, extra reroll, config | L | Codex (XCC) | Claude | YAA, YAB, F4 | active |
 | SH1–SH4 | Shikaku lane | see wave lane table | | | — | SH1 done, SH2 done, SH3 done, SH4 done |
 | SHA | Shikaku board | M | Gemini | Codex | SH2 | done |
 | SHB | Shikaku bank | L | Gemini | Claude | SH3 | active |
-| SHC | Shikaku intro, config, strings | L | Claude | Codex | SHA, SHB, F4 | todo |
+| SHC | Shikaku intro, config, strings | L | Codex (XCC) | Claude | SHA, SHB, F4 | active |
 | SP1–SP3 | Spider Solitaire engine | see wave lane table | | | F1 | SP1 done, SP2 done, SP3 done |
 | SPA | Spider Solitaire board | M | Codex | Claude | SP1, F1 | done |
 | SPB | Spider Solitaire winnable-deal bank | L | Codex | Claude | SP2 | active |
-| SPC | Spider Solitaire intro, extra undo, config | L | Claude | Codex | SPA, SPB, F4 | todo |
+| SPC | Spider Solitaire intro, extra undo, config | L | Codex (XCC) | Claude | SPA, SPB, F4 | active |
 | FC1–FC3 | FreeCell engine | see wave lane table | | | F1 | FC1 done, FC2 done, FC3 done |
 | FCA | FreeCell board | M | Codex | Claude | FC1, F1 | done |
 | FCB | FreeCell winnable-deal bank | L | Codex | Claude | FC2 | active |
-| FCC | FreeCell intro, extra undo, config | L | Claude | Codex | FCA, FCB, F4 | todo |
+| FCC | FreeCell intro, extra undo, config | L | Codex (XCC) | Claude | FCA, FCB, F4 | active |
 | H9 | Hand-test Wave 1 games | Human | — | — | Wave 1 xC cards | todo |
 | **Wave 2 — Against the computer** |||||||
 | TT1–TT3 | Tic-Tac-Toe engine and AI | see wave lane table | | | F2, F3 | TT1 done, TT2 review, TT3 done |
 | TTA | Tic-Tac-Toe board | M | Gemini | Codex | TT1 | done |
-| TTC | Tic-Tac-Toe intro, config | L | Claude | Codex | TTA, TT2 | todo |
+| TTC | Tic-Tac-Toe intro, config | L | Codex (XCD) | Claude | TTA, TT2 | active |
 | FR1–FR3 | Four in a Row engine and AI | see wave lane table | | | F2, F3 | FR1 done, FR2 done, FR3 done |
 | FRA | Four in a Row board | M | Gemini | Codex | FR1 | done |
-| FRC | Four in a Row intro, config | L | Claude | Codex | FRA, FR2 | todo |
+| FRC | Four in a Row intro, config | L | Codex (XCD) | Claude | FRA, FR2 | active |
 | MA1–MA3 | Mancala engine and AI | see wave lane table | | | F2, F3 | MA1 done, MA2 done, MA3 done |
 | MAA | Mancala board | M | Gemini | Codex | MA1 | done |
-| MAC | Mancala intro, config | L | Claude | Codex | MAA, MA2 | todo |
+| MAC | Mancala intro, config | L | Codex (XCD) | Claude | MAA, MA2 | active |
 | RV1–RV3 | Reversi engine and AI | see wave lane table | | | F2, F3 | RV1 done, RV2 review, RV3 done |
 | RVA | Reversi board | M | Gemini | Codex | RV1 | done |
-| RVC | Reversi intro, config | L | Claude | Codex | RVA, RV2 | todo |
+| RVC | Reversi intro, config | L | Codex (XCD) | Claude | RVA, RV2 | active |
 | DB1–DB3 | Dots and Boxes engine and AI | see wave lane table | | | F2, F3 | DB1 done, DB2 done, DB3 done |
 | DBA | Dots and Boxes board | M | Gemini | Codex | DB1 | done |
-| DBC | Dots and Boxes intro, config | L | Claude | Codex | DBA, DB2 | todo |
+| DBC | Dots and Boxes intro, config | L | Codex (XCD) | Claude | DBA, DB2 | active |
 | SB1–SB3 | Sea Battle engine and AI | see wave lane table | | | F2, F3 | SB1 done, SB2 review, SB3 done |
 | SBA | Sea Battle board | M | Gemini | Codex | SB1 | done |
-| SBC | Sea Battle intro, config | L | Claude | Codex | SBA, SB2 | todo |
+| SBC | Sea Battle intro, config | L | Cursor (XCE) | Claude | SBA, SB2 | active |
 | CK1–CK3 | Checkers engine and AI | see wave lane table | | | F2, F3 | CK1 done, CK2 review, CK3 done |
 | CKA | Checkers board | M | Gemini | Codex | CK1 | done |
-| CKC | Checkers intro, config | L | Claude | Codex | CKA, CK2 | todo |
+| CKC | Checkers intro, config | L | Cursor (XCE) | Claude | CKA, CK2 | active |
 | CH1–CH3 | Chain Burst engine and AI | see wave lane table | | | F2, F3 | CH1 done, CH2 review, CH3 done |
 | CHA | Chain Burst board | M | Gemini | Codex | CH1 | done |
-| CHC | Chain Burst intro, config | L | Claude | Codex | CHA, CH2 | todo |
+| CHC | Chain Burst intro, config | L | Cursor (XCE) | Claude | CHA, CH2 | active |
 | HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | HE1 done, HE2 review, HE3 done |
 | HEA | Hearts board | M | Codex | Claude | HE1 | done |
-| HEC | Hearts intro, config | L | Claude | Codex | HEA, HE2 | todo |
+| HEC | Hearts intro, config | L | Codex (XCF) | Claude | HEA, HE2 | active |
 | SD1–SD3 | Spades engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | SD1 done, SD2 review, SD3 done |
 | SDA | Spades board | M | Codex | Claude | SD1 | done |
-| SDC | Spades intro, config | L | Claude | Codex | SDA, SD2 | todo |
+| SDC | Spades intro, config | L | Codex (XCF) | Claude | SDA, SD2 | active |
 | CE1–CE3 | Crazy Eights engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | CE1 done, CE2 review, CE3 done |
 | CEA | Crazy Eights board | M | Codex | Claude | CE1 | done |
-| CEC | Crazy Eights intro, config | L | Claude | Codex | CEA, CE2 | todo |
+| CEC | Crazy Eights intro, config | L | Codex (XCF) | Claude | CEA, CE2 | active |
 | DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | DO1 done, DO2 review, DO3 done |
 | DOA | Dominoes board | M | Gemini | Codex | DO1 | done |
-| DOC | Dominoes intro, config | L | Claude | Codex | DOA, DO2 | todo |
+| DOC | Dominoes intro, config | L | Codex (XCF) | Claude | DOA, DO2 | active |
 | LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | LU1 done, LU2 review, LU3 done |
 | LUA | Ludo board | M | Gemini | Codex | LU1 | done |
-| LUC | Ludo intro, config | L | Claude | Codex | LUA, LU2 | todo |
+| LUC | Ludo intro, config | L | Cursor (XCE) | Claude | LUA, LU2 | active |
 | CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 done, CC2 review, CC3 done |
 | CCA | Chess board | M | Codex | Claude | CC1 | done |
-| CCC | Chess intro, config | L | Claude | Codex | CCA, CC2 | todo |
+| CCC | Chess intro, config | L | Cursor (XCE) | Claude | CCA, CC2 | active |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |
 | **Wave 3 — Word games** |||||||
 | WS1–WS3 | Word Search engine | see wave lane table | | | F5 | done |
@@ -596,6 +596,36 @@ The cards named here must also do these items.
 **xB — bank (Family A and B only).** Tier L. Codex, Gemini or Cursor (Grok models; owner decision, 1 Dec 2026). The agent edits files only: the registry line and a `<Game>BankValidatorTest.kt` in `bankgen` (Family A: the registry line and its test). The lead generates the bank files, runs `validate` and writes the report with the measured numbers. **Owns:** `app/src/main/assets/bank/<id>-*.txt.gz`, `docs/reports/bank-<id>.md`, the game's line in `engine/…/Registry.kt` (Family A) or `bankgen/…/FamilyBRegistry.kt` (Family B) and its registry test. 4×150 + 365 daily. Seeds, counts, sizes, histograms and a spread line in the report. **Done when:** `./gradlew :bankgen:run --args="validate --all"` passes.
 
 **xC — intro, Continue, config, registration.** Tier L. **Owns:** `app/…/games/<id>/Intro.kt`, `app/src/main/assets/intro/<id>-intro.txt` (A and B), `app/src/main/res/values/strings.xml` (new keys only), `GameRegistry` / `PlayRegistry` / `MatchRegistry` line, the six `gameNameResource` maps, `playRulesResource`, `INTERSTITIAL_GAME_IDS`, `ConfigKeys` interstitial default, Home motif and result thumbnail, category (F4). Continue as plan 17.3 / 17.4. Run the checklist in `_logs/xC-checklist.txt`. Check the display name in Play search and a trademark database; write the result in the handoff. **Done when:** `./gradlew check` passes (lead batch).
+
+### XCA to XCF — xC batches (1 Dec 2026)
+Tier M. The 25 xC cards are done in six batches. The agents write only the files of each game. The lead does the shared registration (registries, name and rules maps, board options, config keys, Home, Result, bank intro lines) and runs every test.
+
+| Batch | Build | Games |
+|---|---|---|
+| XCA | Cursor | nutsbolts, minesweeper, mazepaint |
+| XCB | Cursor | numbermerge, sliding, memory, blockescape |
+| XCC | Codex | yatzy, shikaku, spider, freecell |
+| XCD | Codex | tictactoe, fourinrow, mancala, reversi, dotsboxes |
+| XCE | Cursor | seabattle, checkers, chainburst, chess, ludo |
+| XCF | Codex | hearts, spades, crazyeights, dominoes |
+
+**Owns, for each game of the batch:** `app/src/main/kotlin/com/datathecodie/witgrid/games/<pkg>/**`, `app/src/test/kotlin/com/datathecodie/witgrid/games/<pkg>/**`, `app/src/main/res/values/strings_<id>.xml` (add to it when it exists). Do not edit any other file.
+
+**Do, for every game:**
+1. Strings in `strings_<id>.xml`: `game_<id>` (display name from plan 17.3 or 17.4), `intro_coach_<id>` (one short line that tells a new player what to do first), `play_rules_<id>` (the full rules from the plan paragraph and the engine, in plain words; 3 to 8 short sentences; include the pack differences, the fail rule and the Continue rule). No forbidden names (AGENTS.md rule 4). Escape apostrophes.
+2. `<Game>Motif.kt` with `internal fun DrawScope.draw<Game>Motif(colors: WitgridColors)`: a small static picture of the game for a 64 dp square tile on Home, code-drawn in the paper-and-ink style, scaled from `size`, with no text smaller than a quarter of the tile. Look at `ui/screens/home/GameBoardPreview.kt` for the style. Each motif must be easy to tell from the others. `<Game>` is the prefix of the game's other classes (for example `NutsBolts`).
+3. A JVM test for the module values below.
+
+**Solo games (XCA, XCB, XCC) also:**
+- `Intro.kt`: `internal object Intro { val definition = GameIntro(levelId = "<PFX>-INTRO-01", coachLineResourceId = R.string.intro_coach_<id>) }`, where PFX is the lane prefix (NB, MI, MP, NM, SL, ME, BE, YA, SH, SP, FC).
+- The `<Game>GameModule`: `intro = Intro.definition`; `interstitialRule` from the plan 17.3 table ("Each 2 levels" is 2, "Each level" or "Each deal" is 1); an explicit `category`: CARDS for spider and freecell, LOGIC for minesweeper and shikaku, BOARD for yatzy, SORT_AND_MOVE for the rest. Spider, Yatzy and Shikaku have no module file: create it (FreeCell is the pattern for Spider, a Family B module for Yatzy, `games/tactics` or another Family A module for Shikaku).
+- In `<Game>Motif.kt`: `internal fun DrawScope.draw<Game>Thumbnail(state: <Game>State, colors: WitgridColors)`: a compact picture of the finished state for the Result screen.
+
+**Games against the computer (XCD, XCE, XCF) also:**
+- The `<Game>GameModule`: `nameResourceId = R.string.game_<id>`, `rulesResourceId = R.string.play_rules_<id>`, `introCoachLineResourceId = R.string.intro_coach_<id>`; keep the category (CARDS for hearts, spades and crazyeights; BOARD for the rest).
+- The rules text must state what each strength changes, and how a match ends (win, loss, draw).
+
+**Done when:** the lead's batch passes `:app:testDebugUnitTest` and `check`.
 
 ### H9, H10, H11 — Hand-test each wave (Human)
 Play 10 levels (or matches) of each pack of each new game on a phone. Note any unfair level, wrong hint, too-strong or too-weak computer, or unclear rule in `FEEDBACK.md`. The lead turns notes into cards.

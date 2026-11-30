@@ -16,40 +16,40 @@ Updated 01 Dec 2026 from the status column in `docs/TASKS.md`. Rebuild with `pyt
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         █████████████▒▒▒░░░░  65 %  (124 of 190 done, 24 in progress)
+All tasks                         █████████████▒▒▒▒▒░░  65 %  (124 of 190 done, 49 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ███████████████████░  96 %  (23 of 24 done)
-Wave 1 — Solo games               █████████████▒▒▒▒░░░  67 %  (46 of 69 done, 11 in progress)
-Wave 2 — Against the computer     █████████████▒▒▒░░░░  63 %  (45 of 71 done, 11 in progress)
+Wave 1 — Solo games               █████████████▒▒▒▒▒▒▒  67 %  (46 of 69 done, 22 in progress)
+Wave 2 — Against the computer     █████████████▒▒▒▒▒▒▒  63 %  (45 of 71 done, 25 in progress)
 Wave 3 — Word games               ███████████▒▒░░░░░░░  53 %  (8 of 15 done, 2 in progress)
 
 Expansion games, by lane
-  Nuts & Bolts                    █████████████▒▒▒▒░░░  67 %  (4 of 6 done, 1 in progress)
-  Minesweeper                     ██████████████▒▒▒░░░  71 %  (5 of 7 done, 1 in progress)
-  Maze Paint                      █████████████▒▒▒▒░░░  67 %  (4 of 6 done, 1 in progress)
-  Number Merge                    █████████████▒▒▒▒░░░  67 %  (4 of 6 done, 1 in progress)
-  Sliding Puzzle                  █████████████▒▒▒▒░░░  67 %  (4 of 6 done, 1 in progress)
-  Memory Pairs                    █████████████▒▒▒▒░░░  67 %  (4 of 6 done, 1 in progress)
-  Block Escape                    █████████████▒▒▒▒░░░  67 %  (4 of 6 done, 1 in progress)
-  Yatzy                           █████████████▒▒▒▒░░░  67 %  (4 of 6 done, 1 in progress)
-  Shikaku                         ██████████████▒▒▒░░░  71 %  (5 of 7 done, 1 in progress)
-  Spider Solitaire                █████████████▒▒▒▒░░░  67 %  (4 of 6 done, 1 in progress)
-  FreeCell                        █████████████▒▒▒▒░░░  67 %  (4 of 6 done, 1 in progress)
-  Tic-Tac-Toe                     ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
-  Four in a Row                   ████████████████░░░░  80 %  (4 of 5 done)
-  Mancala                         ████████████████░░░░  80 %  (4 of 5 done)
-  Reversi                         ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
-  Dots and Boxes                  ████████████████░░░░  80 %  (4 of 5 done)
-  Sea Battle                      ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
-  Checkers                        ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
-  Chain Burst                     ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
-  Hearts                          ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
-  Spades                          ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
-  Crazy Eights                    ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
-  Dominoes                        ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
-  Ludo                            ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
-  Chess                           ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
+  Nuts & Bolts                    █████████████▒▒▒▒▒▒▒  67 %  (4 of 6 done, 2 in progress)
+  Minesweeper                     ██████████████▒▒▒▒▒▒  71 %  (5 of 7 done, 2 in progress)
+  Maze Paint                      █████████████▒▒▒▒▒▒▒  67 %  (4 of 6 done, 2 in progress)
+  Number Merge                    █████████████▒▒▒▒▒▒▒  67 %  (4 of 6 done, 2 in progress)
+  Sliding Puzzle                  █████████████▒▒▒▒▒▒▒  67 %  (4 of 6 done, 2 in progress)
+  Memory Pairs                    █████████████▒▒▒▒▒▒▒  67 %  (4 of 6 done, 2 in progress)
+  Block Escape                    █████████████▒▒▒▒▒▒▒  67 %  (4 of 6 done, 2 in progress)
+  Yatzy                           █████████████▒▒▒▒▒▒▒  67 %  (4 of 6 done, 2 in progress)
+  Shikaku                         ██████████████▒▒▒▒▒▒  71 %  (5 of 7 done, 2 in progress)
+  Spider Solitaire                █████████████▒▒▒▒▒▒▒  67 %  (4 of 6 done, 2 in progress)
+  FreeCell                        █████████████▒▒▒▒▒▒▒  67 %  (4 of 6 done, 2 in progress)
+  Tic-Tac-Toe                     ████████████▒▒▒▒▒▒▒▒  60 %  (3 of 5 done, 2 in progress)
+  Four in a Row                   ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
+  Mancala                         ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
+  Reversi                         ████████████▒▒▒▒▒▒▒▒  60 %  (3 of 5 done, 2 in progress)
+  Dots and Boxes                  ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
+  Sea Battle                      ████████████▒▒▒▒▒▒▒▒  60 %  (3 of 5 done, 2 in progress)
+  Checkers                        ████████████▒▒▒▒▒▒▒▒  60 %  (3 of 5 done, 2 in progress)
+  Chain Burst                     ████████████▒▒▒▒▒▒▒▒  60 %  (3 of 5 done, 2 in progress)
+  Hearts                          ████████████▒▒▒▒▒▒▒▒  60 %  (3 of 5 done, 2 in progress)
+  Spades                          ████████████▒▒▒▒▒▒▒▒  60 %  (3 of 5 done, 2 in progress)
+  Crazy Eights                    ████████████▒▒▒▒▒▒▒▒  60 %  (3 of 5 done, 2 in progress)
+  Dominoes                        ████████████▒▒▒▒▒▒▒▒  60 %  (3 of 5 done, 2 in progress)
+  Ludo                            ████████████▒▒▒▒▒▒▒▒  60 %  (3 of 5 done, 2 in progress)
+  Chess                           ████████████▒▒▒▒▒▒▒▒  60 %  (3 of 5 done, 2 in progress)
   Word Search                     ███████████▒▒▒░░░░░░  57 %  (4 of 7 done, 1 in progress)
   Secret Word                     ███████████▒▒▒░░░░░░  57 %  (4 of 7 done, 1 in progress)
 
@@ -745,7 +745,7 @@ Legend: 🔥 top-chart genre, ▲ popular, ● niche. Effort: S mostly reuse, M 
 
 **Block Escape.** Sliding blocks on a 6x6 board (Expert 7x7); slide the key block out of the exit. Generator: random layout, BFS from the goal for the minimum move count; pack by move count. No fail state. Never "Rush Hour" or "Unblock Me".
 
-**Number Merge.** 4x4 board (Easy 5x5). Swipe merges equal tiles. New tiles come from the state's `SplitMix64`, so a level replays the same. Win when a tile reaches the pack target (Easy 256, Medium 512, Hard 1024, Expert 4096). Fail when no swipe can move. Never name the game or a pack after a number.
+**Number Merge.** 4x4 board (Easy 5x5). Swipe merges equal tiles. New tiles come from the state's `SplitMix64`, so a level replays the same. Win when a tile reaches the pack target (Easy 256, Medium 512, Hard 1024, Expert 4096). Fail when no swipe can move. A deal starts with two tiles. Hints may use the next spawns of the level (owner decision, 1 Dec 2026). Never name the game or a pack after a number.
 
 **Yatzy.** Solo score attack with five dice and three rolls per turn. 15 categories (Scandinavian rules, upper bonus at 63). Win when the final score reaches the pack target (Easy 150, Medium 190, Hard 210, Expert 250). The generator keeps only levels that the hint line wins. A hint uses only the dice that the player sees, so a hint does not guarantee a win. Dice from the state's `SplitMix64`. Code-drawn dice. Never "Yahtzee".
 
