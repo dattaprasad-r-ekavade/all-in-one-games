@@ -1,0 +1,44 @@
+package com.datathecodie.witgrid.games.dotsboxes
+
+import com.datathecodie.witgrid.engine.core.MatchOutcome
+import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEdge
+import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEdgeOrientation
+import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEngine
+import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesMatch
+import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesState
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+
+class DotsBoxesBoardInputTest {
+    @Test
+    fun tapOnTheLastOpenLineFinishesTheMatchFixture() {
+        val match = DotsBoxesMatch(seed = 9L, strength = Pack.EASY, boxRows = 4)
+        val finalEdge = DotsBoxesEdge(DotsBoxesEdgeOrientation.HORIZONTAL, row = 0, column = 0)
+        val edgeCount = 2 * match.boxRows * (match.boxRows + 1)
+        val drawnEdges = ((1L shl edgeCount) - 1L) and 1L.inv()
+        val state = DotsBoxesState(
+            match = match,
+            drawnEdges = drawnEdges,
+            boxOwners = listOf(0) + List(match.boxRows * match.boxRows - 1) { 1 },
+            playerToMoveId = 0,
+            turnCount = edgeCount - 1,
+        )
+
+        val action = DotsBoxesBoardInput.nearestAction(state, x = 0.125f, y = 0f)
+        val selectedAction = requireNotNull(action)
+        val finished = DotsBoxesEngine.applyAction(state, selectedAction)
+
+        assertEquals(finalEdge, selectedAction.edge)
+        assertEquals(MatchOutcome.WIN, DotsBoxesEngine.outcome(finished))
+    }
+
+    @Test
+    fun tapOutsideTheBoardDoesNotCreateAnAction() {
+        val state = DotsBoxesEngine.initialState(DotsBoxesEngine.newMatch(1L, Pack.EASY))
+
+        assertNull(DotsBoxesBoardInput.nearestAction(state, x = -0.01f, y = 0.5f))
+        assertNull(DotsBoxesBoardInput.nearestAction(state, x = 0.5f, y = 1.01f))
+    }
+}
