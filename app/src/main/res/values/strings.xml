@@ -407,6 +407,11 @@
     <string name="settings_more">More</string>
     <string name="settings_off">Off</string>
     <string name="settings_premium_active">Active</string>
+    <string name="nutsbolts_bolt_accessibility">Bolt %1$d, %2$s</string>
+    <string name="nutsbolts_bolt_empty_accessibility">empty</string>
+    <string name="nutsbolts_bolt_colours_accessibility">colours bottom to top %1$s</string>
+    <string name="nutsbolts_colour_accessibility">colour %1$d</string>
+    <string name="nutsbolts_bolt_selected_accessibility">%1$s, selected</string>
     <string name="coloursort_tube_accessibility">Tube %1$d, colours from bottom to top: %2$s</string>
     <string name="coloursort_tube_empty_accessibility">Tube %1$d, empty</string>
     <string name="coloursort_tube_selected_accessibility">%1$s, selected</string>
