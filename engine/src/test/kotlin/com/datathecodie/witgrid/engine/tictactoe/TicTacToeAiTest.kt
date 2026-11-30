@@ -46,7 +46,7 @@ class TicTacToeAiTest {
 
     @Test
     fun eachStrengthWinsMoreThanSixtyOfOneHundredGamesAgainstThePreviousStrength() {
-        for ((weaker, stronger) in Pack.values().zipWithNext()) {
+        for ((weaker, stronger) in Pack.entries.zipWithNext()) {
             val report = mutableListOf<String>()
             val result = compareStrengths(
                 engine = TicTacToeEngine,

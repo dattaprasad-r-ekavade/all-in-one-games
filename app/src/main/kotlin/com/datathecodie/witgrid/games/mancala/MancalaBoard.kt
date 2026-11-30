@@ -160,7 +160,7 @@ private fun StoreCell(count: Int, description: String, modifier: Modifier) {
     val colors = WitgridTheme.colors
     Column(
         modifier = modifier
-            .heightIn(min = 2 * Spacing.minTouchTarget + Spacing.xs)
+            .heightIn(min = Spacing.minTouchTarget * 2 + Spacing.xs)
             .background(colors.card, RoundedCornerShape(Spacing.sm))
             .border(BorderStroke(1.dp, colors.ink), RoundedCornerShape(Spacing.sm))
             .semantics { contentDescription = description }

@@ -194,6 +194,7 @@ private fun TopSlot(
 ) {
     val hit = FreeCellBoardInput.accessibilityHit(state, pile)
     val label = FreeCellBoardInput.pileLabel(state, pile, selection)
+    val description = pileDescription(pile, label.topCard, label.selected)
     val legal = FreeCellBoardInput.isLegalDestination(state, selection, hit)
     val hintCell = when (pile) {
         is FreeCellPile.FreeCell -> Cell(pile.index)
@@ -208,7 +209,7 @@ private fun TopSlot(
             .semantics {
                 role = Role.Button
                 selected = label.selected
-                contentDescription = pileDescription(pile, label.topCard, label.selected)
+                contentDescription = description
                 onClick {
                     onHit(hit)
                     true
@@ -238,6 +239,7 @@ private fun TableauRow(
             val pileId = FreeCellPile.Tableau(column)
             val hit = FreeCellBoardInput.accessibilityHit(state, pileId)
             val label = FreeCellBoardInput.pileLabel(state, pileId, selection)
+            val description = pileDescription(pileId, label.topCard, label.selected)
             val legal = FreeCellBoardInput.isLegalDestination(state, selection, FreeCellHit.Tableau(column, null))
             val hinted = Cell(8 + column) in LocalBoardHighlightCells.current
             val run = selection as? FreeCellSelection.Tableau
@@ -250,7 +252,7 @@ private fun TableauRow(
                     .semantics {
                         role = Role.Button
                         selected = label.selected
-                        contentDescription = pileDescription(pileId, label.topCard, label.selected)
+                        contentDescription = description
                         onClick {
                             onHit(hit)
                             true

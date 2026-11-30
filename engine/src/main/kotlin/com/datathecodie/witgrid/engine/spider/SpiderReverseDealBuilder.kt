@@ -153,7 +153,7 @@ internal object SpiderReverseDealBuilder {
 
         for (sourceBase in sourceVariants) {
             for (targetBase in targetVariants) {
-                val tableau = state.tableau.map { it.toMutableList() }
+                val tableau = state.tableau.toMutableList()
                 tableau[sourceColumn] = sourceBase + suffix
                 tableau[targetColumn] = targetBase + prefix
                 val predecessor = state.copy(
@@ -193,7 +193,7 @@ internal object SpiderReverseDealBuilder {
                 if (sourceColumn == targetColumn) continue
                 val source = state.tableau[sourceColumn]
                 for (sourceBefore in pileVariants(source)) {
-                    val tableau = state.tableau.map { it.toMutableList() }
+                    val tableau = state.tableau.toMutableList()
                     tableau[sourceColumn] = sourceBefore + card
                     tableau[targetColumn] = targetBefore
                     val predecessor = state.copy(
