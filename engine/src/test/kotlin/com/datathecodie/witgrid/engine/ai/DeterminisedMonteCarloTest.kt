@@ -39,7 +39,7 @@ class DeterminisedMonteCarloTest {
             },
         )
 
-        val strength = AiStrength(400, 0)
+        val strength = AiStrength(nodeBudget = 400, weakerMovePercent = 0, playoutStepBudget = 400)
         assertEquals(2, search.chooseAction(initial, strength, 42))
         assertEquals(400, nodes)
         assertTrue(trace.contains(0 to 0) && trace.contains(1 to 0))
@@ -71,10 +71,12 @@ class DeterminisedMonteCarloTest {
                 if (action == 1) state else NimMatch.applyAction(state, action)
             },
         )
-        assertEquals(2, search.chooseAction(initial, AiStrength(2, 0), 0))
-        assertEquals(listOf(1, 2), visited)
+        assertEquals(2, search.chooseAction(initial, AiStrength(2, 0, playoutStepBudget = 2), 0))
+        assertEquals(listOf(1, 2), visited.sorted())
         assertEquals(1, estimates)
-        assertEquals(1, search.chooseAction(initial, AiStrength(1, 0), 0))
+        visited.clear()
+        assertEquals(2, search.chooseAction(initial, AiStrength(1, 0, playoutStepBudget = 1), 0))
+        assertEquals(listOf(2), visited)
     }
 
     @Test
@@ -101,7 +103,7 @@ class DeterminisedMonteCarloTest {
             },
         )
 
-        assertEquals(1, search.chooseAction(initial, AiStrength(12, 0), 0))
+        assertEquals(1, search.chooseAction(initial, AiStrength(12, 0, playoutStepBudget = 12), 0))
         assertEquals(2, determinizations)
         assertEquals(12, sampledSeeds.size)
         assertTrue(sampledSeeds.chunked(6).all { round -> round.distinct().size == 1 })
@@ -118,8 +120,8 @@ class DeterminisedMonteCarloTest {
             estimate = { _, _ -> 0 },
         )
         val initial = NimMatch.initialState(NimPile(0, Pack.EXPERT, 2))
-        assertEquals(2, search.chooseAction(initial, AiStrength(8, 0), 0))
-        assertEquals(1, search.chooseAction(initial, AiStrength(8, 100), 0))
+        assertEquals(2, search.chooseAction(initial, AiStrength(8, 0, playoutStepBudget = 8), 0))
+        assertEquals(1, search.chooseAction(initial, AiStrength(8, 100, playoutStepBudget = 8), 0))
         assertEquals(1, search.chooseAction(NimMatch.applyAction(initial, 1), AiStrength(1, 0), 0))
         assertNull(search.chooseAction(NimMatch.applyAction(initial, 2), AiStrength(1, 0), 0))
     }

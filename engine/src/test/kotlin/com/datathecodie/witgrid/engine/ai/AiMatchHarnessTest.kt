@@ -53,11 +53,13 @@ class AiMatchHarnessTest {
         val strengths = Pack.entries.map(AiStrength::forPack)
         for ((weaker, stronger) in strengths.zipWithNext()) {
             assertTrue(stronger.nodeBudget > weaker.nodeBudget)
+            assertTrue(stronger.playoutStepBudget > weaker.playoutStepBudget)
             assertTrue(stronger.weakerMovePercent < weaker.weakerMovePercent)
         }
         assertEquals(0, strengths.last().weakerMovePercent)
         assertThrows(IllegalArgumentException::class.java) { AiStrength(0, 0) }
         assertThrows(IllegalArgumentException::class.java) { AiStrength(1, 101) }
+        assertThrows(IllegalArgumentException::class.java) { AiStrength(1, 0, playoutStepBudget = 0) }
     }
 
     @Test
