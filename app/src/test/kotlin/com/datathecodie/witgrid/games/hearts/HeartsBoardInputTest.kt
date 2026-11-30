@@ -1,0 +1,52 @@
+package com.datathecodie.witgrid.games.hearts
+
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Suit
+import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.hearts.HeartsAction
+import com.datathecodie.witgrid.engine.hearts.HeartsMatch
+import com.datathecodie.witgrid.engine.hearts.HeartsPhase
+import com.datathecodie.witgrid.engine.hearts.HeartsState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class HeartsBoardInputTest {
+    @Test
+    fun passSelectionNeverExceedsThreeCardsAndRemovesSelectedCards() {
+        val hand = listOf(
+            Card(2, Suit.CLUBS),
+            Card(3, Suit.CLUBS),
+            Card(4, Suit.CLUBS),
+            Card(5, Suit.CLUBS),
+        )
+        val selected = hand.take(3).fold(emptyList<Card>()) { current, card ->
+            HeartsBoardInput.toggleSelection(current, card)
+        }
+
+        assertEquals(hand.take(3), selected)
+        assertEquals(selected.dropLast(1), HeartsBoardInput.toggleSelection(selected, selected.last()))
+        assertEquals(selected, HeartsBoardInput.toggleSelection(selected, hand.last()))
+    }
+
+    @Test
+    fun playActionIsProducedOnlyForLegalCards() {
+        val legalCard = Card(2, Suit.CLUBS)
+        val state = HeartsState(
+            match = HeartsMatch(4L, Pack.EASY),
+            hands = listOf(listOf(legalCard), emptyList(), emptyList(), emptyList()),
+            scores = List(4) { 0 },
+            roundStartScores = List(4) { 0 },
+            phase = HeartsPhase.PLAYING,
+            round = 0,
+            turn = 0,
+            passSelections = List(4) { null },
+            trick = emptyList(),
+            tricksPlayed = 0,
+            heartsBroken = false,
+        )
+
+        assertEquals(HeartsAction.Play(legalCard), HeartsBoardInput.actionForCard(state, legalCard, emptyList()))
+        assertNull(HeartsBoardInput.actionForCard(state, Card(3, Suit.HEARTS), emptyList()))
+    }
+}
