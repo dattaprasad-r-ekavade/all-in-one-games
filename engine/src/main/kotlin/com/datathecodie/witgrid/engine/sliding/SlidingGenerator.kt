@@ -24,9 +24,11 @@ object SlidingGenerator {
         var blank = tiles.lastIndex
         var previousBlank = -1
         var steps = 0
+        // A walk that stops at the first far enough board reaches only a few boards on 3x3.
+        val minimumSteps = config.size * config.size * 4 + rng.nextInt(config.size * config.size * 2)
         while (
             steps < MAX_SCRAMBLE_STEPS &&
-            (SlidingRules.isWon(config.size, tiles) || SlidingRules.manhattanDistance(config.size, tiles) < config.minManhattan)
+            (steps < minimumSteps || SlidingRules.isWon(config.size, tiles) || SlidingRules.manhattanDistance(config.size, tiles) < config.minManhattan)
         ) {
             val neighbors = adjacentCells(blank, config.size)
             val forward = neighbors.filter { it != previousBlank }
