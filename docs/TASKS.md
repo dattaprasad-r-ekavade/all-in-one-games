@@ -34,9 +34,13 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | AIF | AI kit: Monte Carlo budget and win distance | H | Codex | Claude | F3 | review |
 | H8 | Pick the word list and licence | Human | — | — | — | done |
 | F5 | Word list asset | M | Codex | Claude | H8 | done |
-| TF1 | Intake: correct wrong engine tests | M | Gemini | Claude | — | active |
-| TF2 | Intake: lint errors and Block Escape board test | M | Gemini | Claude | — | active |
-| TF3 | Intake: Hearts, Crazy Eights and Chain Burst failures | H | Codex | Claude | — | active |
+| TF1 | Intake: correct wrong engine tests | M | Gemini | Claude | — | done |
+| TF2 | Intake: lint errors and Block Escape board test | M | Gemini | Claude | — | done |
+| TF3 | Intake: Hearts, Crazy Eights and Chain Burst failures | H | Codex | Claude | — | done |
+| TF4 | Intake: Spider generator | H | Codex | Claude | — | active |
+| TF5 | Intake: FreeCell generator | H | Gemini | Claude | — | active |
+| TF6 | Intake: Tic-Tac-Toe strength rule and Yatzy targets | M | Claude (lead) | Codex | — | active |
+| TF7 | Word list: adult and identity words | L | Claude (lead) | Codex | F5 | active |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 review |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | review |
@@ -313,6 +317,38 @@ Plan: 17.4 (Hearts, Crazy Eights, Chain Burst).
 - Chain Burst (1): `crowdedBoardStopsExplodingWhenTheOtherPlayerHasNoCells`.
 Never remove an assertion without an equal one. Do not change AI strength tests or thresholds.
 **Done when:** the engine packages `hearts`, `crazyeights`, `chainburst` pass, except the Chain Burst tests that TF1 owns, and the app package `games.crazyeights` passes.
+
+### TF4 — Intake: Spider generator
+Tier H · Build Codex (high) · Review Claude
+Plan: 17.3 (Spider Solitaire), 6.5, 7.3.
+**Owns:** `engine/…/spider/**` and its tests.
+**Do:** Five Spider tests fail: `SpiderReverseDealBuilder` finds no deal within 12,000 states. Plan 17.3 says: deal from `SplitMix64` and keep seeds that the solver wins. Find the cause and repair the generator.
+- Prefer the plan method (seeded shuffle plus solver). Then remove the reverse builder. If a 4-suit seeded deal is not solvable in a practical budget, report measured numbers before you choose another method.
+- `initialState(puzzle)` must rebuild the deal from the bank line alone, with no search: it runs on a phone.
+- The winning line must not exist only in a process cache: a hint must work after an app restart from a decoded puzzle and state. Follow the Klondike `SolveVerdict` pattern (Unknown is never a loss).
+- Bank generation may be slow (it runs on the developer PC), but use node budgets only, never a clock.
+- Never remove an assertion without an equal one. Do not reduce "10 winnable levels in each pack".
+**Done when:** `./gradlew :engine:test --tests "*engine.spider.*"` passes. Handoff: generation time and solver win rate for each pack, seed 1.
+
+### TF5 — Intake: FreeCell generator
+Tier H · Build Gemini · Review Claude
+Plan: 17.3 (FreeCell).
+**Owns:** `engine/…/freecell/**` and its tests.
+**Do:** Medium finds no deal in 200 attempts. The pack ranges were guesses. The lead gives the measured distribution of solver move count and fewest empty free cells. Set ranges from it so that each pack accepts at least 1 candidate in 10, Easy to Expert still get harder, and the packs do not overlap fully. Record the numbers in the KDoc. Never remove an assertion without an equal one.
+**Done when:** `./gradlew :engine:test --tests "*engine.freecell.*"` passes.
+
+### TF6 — Intake: Tic-Tac-Toe strength rule and Yatzy targets
+Tier M · Build Claude (lead) · Review Codex
+Plan: 17.3 (Yatzy), 17.4 (Tic-Tac-Toe).
+**Owns:** `engine/…/tictactoe/**` tests, `engine/…/yatzy/YatzyCodec.kt`, Yatzy tests, `docs/reports/ai-tictactoe.md`, `docs/reports/bank-yatzy-targets.md`.
+**Owner decision (30 Nov 2026):** Expert against Hard in Tic-Tac-Toe: Expert never loses on 3x3 and wins more games than Hard. Lower pairs keep the 60 % rule. Yatzy: lower the Hard target a little, from a fresh simulation.
+**Done when:** the engine packages `tictactoe` and `yatzy` pass.
+
+### TF7 — Word list: adult and identity words
+Tier L · Build Claude (lead) · Review Codex
+**Owns:** `bankgen/…/words/**`, `app/src/main/assets/words/**`, `engine/…/words/NOTICE`, their tests.
+**Owner decision (30 Nov 2026):** sexual words leave both sets. Identity words leave the playable set only. Drug and violence words stay out of the playable set (F5).
+**Done when:** `./gradlew :bankgen:test` passes, with a test for each rule.
 
 ### F5 — Word list asset
 Tier M · Build Codex · Review Claude
