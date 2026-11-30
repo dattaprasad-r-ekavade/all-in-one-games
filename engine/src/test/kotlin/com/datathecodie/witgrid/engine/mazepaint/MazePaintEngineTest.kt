@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.engine.mazepaint
 
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.SplitMix64
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -24,6 +25,8 @@ class MazePaintEngineTest {
         val encoded = MazePaintCodec.encodePuzzle(puzzle)
         assertEquals("mp-fixture|8|4x3;4;1,3,7,9|EASY|d1", encoded)
         assertEquals(puzzle, MazePaintCodec.decodeLine(encoded))
+        assertEquals("mazepaint", MazePaintEngine.id)
+        assertEquals(puzzle, MazePaintEngine.decodePuzzle(MazePaintEngine.encodePuzzle(puzzle)))
     }
 
     @Test
@@ -99,6 +102,58 @@ class MazePaintEngineTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             MazePaintStateCodec.decode(byteArrayOf(1, 2, 3))
+        }
+    }
+
+    @Test
+    fun hintsAloneReachAWinAndStopAfterWinning() {
+        var state = MazePaintEngine.initialState(fixture)
+        var hintCount = 0
+        while (!MazePaintEngine.isWon(fixture, state)) {
+            val hint = MazePaintEngine.hintAction(fixture, state)
+            assertTrue(hint != null)
+            state = MazePaintEngine.applyAction(state, requireNotNull(hint))
+            hintCount++
+            assertTrue(hintCount <= 100)
+        }
+
+        assertTrue(MazePaintEngine.isWon(fixture, state))
+        assertEquals(null, MazePaintEngine.hintAction(fixture, state))
+    }
+
+    @Test
+    fun solverFindsAWinningPathAndHonoursItsExplorationLimit() {
+        val start = MazePaintEngine.initialState(fixture)
+        val solution = MazePaintSolver.solve(fixture, start)
+        assertTrue(solution != null)
+        var state = start
+        requireNotNull(solution).forEach { action -> state = MazePaintEngine.applyAction(state, action) }
+        assertTrue(MazePaintEngine.isWon(fixture, state))
+        assertEquals(null, MazePaintSolver.solve(fixture, start, maxExploredStates = 1))
+        assertEquals(emptyList<Roll>(), MazePaintSolver.solve(fixture, state))
+    }
+
+    @Test
+    fun mazePaintDoesNotAllowContinue() {
+        val start = MazePaintEngine.initialState(fixture)
+        assertThrows(IllegalArgumentException::class.java) {
+            MazePaintEngine.applyContinue(start)
+        }
+    }
+
+    @Test
+    fun seedOneGeneratesTenWinnableLevelsInEveryPackDeterministically() {
+        for (pack in Pack.entries) {
+            val firstStream = SplitMix64(1L)
+            val secondStream = SplitMix64(1L)
+            repeat(10) {
+                val first = MazePaintEngine.generate(firstStream, pack)
+                val second = MazePaintEngine.generate(secondStream, pack)
+                assertEquals(first, second)
+                assertEquals(pack, first.pack)
+                assertEquals(MazePaintGenerator.configFor(pack).difficulty, first.difficulty)
+                assertTrue(MazePaintSolver.solve(first, MazePaintEngine.initialState(first)) != null)
+            }
         }
     }
 }
