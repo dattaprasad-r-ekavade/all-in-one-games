@@ -1,8 +1,11 @@
 package com.datathecodie.witgrid.engine.blockescape
 
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.SplitMix64
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -44,6 +47,7 @@ class BlockEscapeEngineTest {
     @Test
     fun blocksSlideAlongTheirAxisAndCannotOverlap() {
         val start = BlockEscapeEngine.initialState(puzzle)
+        assertFalse(BlockEscapeEngine.isLost(puzzle, start))
         assertFalse(BlockEscapeRules.isLegalMove(start, SlideBlock(block = 1, steps = -1)))
         assertFalse(BlockEscapeRules.isLegalMove(start, SlideBlock(block = 0, steps = 2)))
         val moved = BlockEscapeEngine.applyAction(start, SlideBlock(block = 1, steps = 4))
@@ -77,5 +81,101 @@ class BlockEscapeEngineTest {
             SlideBlock(block = 1, steps = 4),
         )
         assertEquals(state, BlockEscapeEngine.decodeState(BlockEscapeEngine.encodeState(state)))
+    }
+
+    @Test
+    fun shortestPathAndHintClearOneBlockerBeforeTheKeyExits() {
+        val blockedPuzzle = puzzle.copy(
+            blocks = listOf(
+                BlockEscapeBlock(0, 2, 0, 2, BlockOrientation.HORIZONTAL, isKey = true),
+                BlockEscapeBlock(1, 1, 2, 2, BlockOrientation.VERTICAL),
+            ),
+        )
+        val start = BlockEscapeEngine.initialState(blockedPuzzle)
+        val solution = BlockEscapeSolver.shortestSolution(start)
+
+        assertNotNull(solution)
+        val shortestPath = requireNotNull(solution)
+        assertEquals(2, shortestPath.size)
+        assertEquals(shortestPath.first(), BlockEscapeEngine.hintAction(blockedPuzzle, start))
+        var state = start
+        for (action in shortestPath) state = BlockEscapeEngine.applyAction(state, action)
+        assertTrue(BlockEscapeEngine.isWon(blockedPuzzle, state))
+        assertNull(BlockEscapeEngine.hintAction(blockedPuzzle, state))
+        assertEquals(emptyList<SlideBlock>(), BlockEscapeSolver.shortestSolution(state))
+        assertThrows(IllegalArgumentException::class.java) { BlockEscapeEngine.applyContinue(start) }
+    }
+
+    @Test
+    fun solverReturnsNullWhenTheExitBlockerCannotMove() {
+        val blockedPuzzle = puzzle.copy(
+            blocks = listOf(
+                BlockEscapeBlock(0, 2, 0, 2, BlockOrientation.HORIZONTAL, isKey = true),
+                BlockEscapeBlock(1, 1, 2, 2, BlockOrientation.VERTICAL),
+                BlockEscapeBlock(2, 0, 0, 2, BlockOrientation.HORIZONTAL),
+                BlockEscapeBlock(3, 0, 2, 2, BlockOrientation.HORIZONTAL),
+                BlockEscapeBlock(4, 0, 4, 2, BlockOrientation.HORIZONTAL),
+                BlockEscapeBlock(5, 4, 2, 2, BlockOrientation.VERTICAL),
+            ),
+        )
+        val state = BlockEscapeEngine.initialState(blockedPuzzle)
+
+        assertNull(BlockEscapeSolver.shortestSolution(state))
+        assertNull(BlockEscapeEngine.hintAction(blockedPuzzle, state))
+        assertFalse(BlockEscapeEngine.isLost(blockedPuzzle, state))
+    }
+
+    @Test
+    fun seedOneGeneratesTenWinnableLevelsPerPackAndHintsReachTheExit() {
+        for (pack in Pack.entries) {
+            val config = BlockEscapeGenerator.configFor(pack)
+            val firstRng = SplitMix64(1)
+            val firstBatch = (1..10).map { BlockEscapeEngine.generate(firstRng, pack) }
+            val secondRng = SplitMix64(1)
+            val secondBatch = (1..10).map { BlockEscapeEngine.generate(secondRng, pack) }
+
+            assertEquals(firstBatch, secondBatch)
+            assertEquals(config.boardSize, BlockEscapeRules.boardSizeFor(pack))
+            assertEquals(10, firstBatch.size)
+
+            for (generatedPuzzle in firstBatch) {
+                assertEquals(pack, generatedPuzzle.pack)
+                assertEquals(config.difficulty, generatedPuzzle.difficulty)
+                assertEquals(generatedPuzzle, BlockEscapeEngine.decodePuzzle(BlockEscapeEngine.encodePuzzle(generatedPuzzle)))
+                val shortestPath = BlockEscapeSolver.shortestSolution(BlockEscapeEngine.initialState(generatedPuzzle))
+                assertNotNull(shortestPath)
+                assertTrue(
+                    shortestPath!!.size in (config.minExitBlockers + 1)..(config.maxExitBlockers + 1),
+                )
+
+                var state = BlockEscapeEngine.initialState(generatedPuzzle)
+                var hintMoves = 0
+                while (!BlockEscapeEngine.isWon(generatedPuzzle, state) && hintMoves < 10) {
+                    val hint = BlockEscapeEngine.hintAction(generatedPuzzle, state)
+                    assertNotNull(hint, "Expected a hint for ${generatedPuzzle.bankId}")
+                    val action = requireNotNull(hint)
+                    assertTrue(BlockEscapeRules.isLegalMove(state, action))
+                    state = BlockEscapeEngine.applyAction(state, action)
+                    hintMoves++
+                }
+                assertTrue(BlockEscapeEngine.isWon(generatedPuzzle, state), "Hints should win ${generatedPuzzle.bankId}")
+            }
+        }
+    }
+
+    @Test
+    fun generatorPackDifficultyUsesIncreasingMinimumMoveCounts() {
+        assertEquals(2..2, BlockEscapeGenerator.configFor(Pack.EASY).let {
+            (it.minExitBlockers + 1)..(it.maxExitBlockers + 1)
+        })
+        assertEquals(3..3, BlockEscapeGenerator.configFor(Pack.MEDIUM).let {
+            (it.minExitBlockers + 1)..(it.maxExitBlockers + 1)
+        })
+        assertEquals(4..4, BlockEscapeGenerator.configFor(Pack.HARD).let {
+            (it.minExitBlockers + 1)..(it.maxExitBlockers + 1)
+        })
+        assertEquals(5..6, BlockEscapeGenerator.configFor(Pack.EXPERT).let {
+            (it.minExitBlockers + 1)..(it.maxExitBlockers + 1)
+        })
     }
 }

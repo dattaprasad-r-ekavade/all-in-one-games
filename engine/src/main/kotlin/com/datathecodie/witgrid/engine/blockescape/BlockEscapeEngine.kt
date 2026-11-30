@@ -1,25 +1,42 @@
 package com.datathecodie.witgrid.engine.blockescape
 
-object BlockEscapeEngine {
-    const val id: String = "blockescape"
+import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.PlayEngine
+import com.datathecodie.witgrid.engine.core.SplitMix64
 
-    fun decodePuzzle(line: String): BlockEscapePuzzle = BlockEscapeCodec.decodeLine(line)
+object BlockEscapeEngine : PlayEngine<BlockEscapePuzzle, BlockEscapeState, SlideBlock> {
+    override val id: String = "blockescape"
 
-    fun encodePuzzle(puzzle: BlockEscapePuzzle): String = BlockEscapeCodec.encodePuzzle(puzzle)
+    override fun decodePuzzle(line: String): BlockEscapePuzzle = BlockEscapeCodec.decodeLine(line)
 
-    fun initialState(puzzle: BlockEscapePuzzle): BlockEscapeState =
+    override fun encodePuzzle(puzzle: BlockEscapePuzzle): String = BlockEscapeCodec.encodePuzzle(puzzle)
+
+    override fun initialState(puzzle: BlockEscapePuzzle): BlockEscapeState =
         BlockEscapeState(puzzle, puzzle.blocks.map { it.copy() })
 
-    fun applyAction(state: BlockEscapeState, action: SlideBlock): BlockEscapeState =
+    override fun applyAction(state: BlockEscapeState, action: SlideBlock): BlockEscapeState =
         BlockEscapeRules.applyMove(state, action)
 
-    fun isWon(puzzle: BlockEscapePuzzle, state: BlockEscapeState): Boolean =
+    override fun isWon(puzzle: BlockEscapePuzzle, state: BlockEscapeState): Boolean =
         state.puzzle == puzzle && BlockEscapeRules.isWon(state)
 
-    fun isLost(puzzle: BlockEscapePuzzle, state: BlockEscapeState): Boolean =
+    override fun isLost(puzzle: BlockEscapePuzzle, state: BlockEscapeState): Boolean =
         state.puzzle == puzzle && BlockEscapeRules.isLost(state)
 
-    fun encodeState(state: BlockEscapeState): ByteArray = BlockEscapeStateCodec.encode(state)
+    override fun hintAction(puzzle: BlockEscapePuzzle, state: BlockEscapeState): SlideBlock? {
+        if (isWon(puzzle, state) || isLost(puzzle, state)) return null
+        return BlockEscapeSolver.shortestSolution(state)?.firstOrNull()
+    }
 
-    fun decodeState(bytes: ByteArray): BlockEscapeState = BlockEscapeStateCodec.decode(bytes)
+    override fun generate(rng: SplitMix64, pack: Pack): BlockEscapePuzzle =
+        BlockEscapeGenerator.generate(rng, pack)
+
+    override fun encodeState(state: BlockEscapeState): ByteArray = BlockEscapeStateCodec.encode(state)
+
+    override fun decodeState(bytes: ByteArray): BlockEscapeState = BlockEscapeStateCodec.decode(bytes)
+
+    override fun applyContinue(state: BlockEscapeState): BlockEscapeState {
+        require(isLost(state.puzzle, state)) { "Continue only applies after failure" }
+        return state
+    }
 }
