@@ -43,6 +43,9 @@ New-Item -ItemType Directory -Force $logDir | Out-Null
 if (-not (Test-Path $wt)) {
     git -C $repo worktree add $wt -b $branch $Base
     if ($LASTEXITCODE -ne 0) { throw "git worktree add failed for $branch" }
+} elseif (-not (Test-Path (Join-Path $wt '.git'))) {
+    # An old task folder with the same name holds old code (R2 to R6, 30 Nov 2026).
+    throw "$wt exists but is not a git worktree. Use another task name."
 } else {
     Write-Host "Worktree exists, resuming: $wt"
 }
