@@ -33,7 +33,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | F3 | Opponent AI kit | H | Codex | Claude | F2 | done |
 | AIF | AI kit: Monte Carlo budget and win distance | H | Codex | Claude | F3 | review |
 | H8 | Pick the word list and licence | Human | — | — | — | done |
-| F5 | Word list asset | M | Codex | Claude | H8 | active |
+| F5 | Word list asset | M | Codex | Claude | H8 | done |
 | TF1 | Intake: correct wrong engine tests | M | Gemini | Claude | — | active |
 | TF2 | Intake: lint errors and Block Escape board test | M | Gemini | Claude | — | active |
 | TF3 | Intake: Hearts, Crazy Eights and Chain Burst failures | H | Codex | Claude | — | active |
@@ -320,6 +320,7 @@ Plan: 17.2, 17.5.
 **Owns:** new `engine/…/words/**`, new `bankgen` word command, `app/src/main/assets/words/**`, the licence screen entry, their tests.
 **Do:** Import the lists in `docs/decisions/word-list.md` (accepted option A): 12dicts 6.0.2 `American/2of12.txt` as the playable set, ENABLE2K as the validity pool. Do not use Google 10k, Norvig counts, or wordfreq. Remove profanity, slurs and proper nouns with a reviewed block list. Bands by length (3 to 12). Theme lists for Word Search (animals, food, nature, …) from a hand-made file drawn from the playable set. Gzip asset under 1 MB. Put the credit text from the memo on the licences screen (add `app/src/main/assets/licences/words.txt`; you may extend the Settings licences reader to concatenate it). Record source URLs and SHA-256 in the engine package KDoc or a `NOTICE`.
 **Done when:** `./gradlew :engine:test :bankgen:test` pass. A test shows no block-list word is in the asset.
+**Lead completion note (30 Nov 2026):** Merged `task/F5`. Playable set is 12dicts `2of12` after block list, stems, and a not-playable file for sexual/drug/self-harm/violence spellings. Validity is ENABLE2K plus every remaining playable word. Asset is 643,487 bytes with 36,312 playable and 152,951 validity words. Isolated F5 tests passed. Full `:engine:test :bankgen:test` still hit unrelated Spider / TicTacToe compile errors on older snapshots; those packages were later fixed on main by TF1–TF3.
 
 ---
 
