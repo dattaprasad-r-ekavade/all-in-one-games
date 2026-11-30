@@ -5,14 +5,26 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.crazyeights.ActionCard
 import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsAction
+import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsCard
 import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsRules
 import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsState
+
+internal data class CrazyEightsStringSpec(
+    @StringRes val template: Int,
+    val argumentResourceIds: List<Int> = emptyList(),
+)
 
 internal sealed class CrazyEightsHint(@StringRes val template: Int) {
     data object Draw : CrazyEightsHint(R.string.crazyeights_hint_draw)
     data object Pass : CrazyEightsHint(R.string.crazyeights_hint_pass)
     data class Card(val cardId: Int, val suit: Suit) : CrazyEightsHint(R.string.crazyeights_hint_card)
-    data class Wild(val cardId: Int, val suit: Suit) : CrazyEightsHint(R.string.crazyeights_hint_wild)
+    data class Wild(
+        val cardId: Int,
+        val printedSuit: Suit?,
+        val suit: Suit,
+    ) : CrazyEightsHint(
+        if (printedSuit != null) R.string.crazyeights_hint_wild else R.string.crazyeights_hint_wild_unsuited,
+    )
 }
 
 internal fun describeCrazyEightsHint(state: CrazyEightsState, action: CrazyEightsAction): CrazyEightsHint =
@@ -21,10 +33,56 @@ internal fun describeCrazyEightsHint(state: CrazyEightsState, action: CrazyEight
             if (CrazyEightsRules.stockWillPass(state)) CrazyEightsHint.Pass else CrazyEightsHint.Draw
         is CrazyEightsAction.Play -> {
             val card = state.hands[state.currentPlayer].first { it.id == action.cardId }
-            val suit = action.chosenSuit ?: card.suit ?: state.activeSuit
-            if (card.isWild) CrazyEightsHint.Wild(card.id, suit) else CrazyEightsHint.Card(card.id, suit)
+            if (card.isWild) {
+                val calledSuit = action.chosenSuit ?: card.suit ?: state.activeSuit
+                CrazyEightsHint.Wild(card.id, card.suit, calledSuit)
+            } else {
+                val suit = card.suit ?: action.chosenSuit ?: state.activeSuit
+                CrazyEightsHint.Card(card.id, suit)
+            }
         }
     }
+
+internal fun crazyEightsHintText(state: CrazyEightsState, action: CrazyEightsAction): CrazyEightsStringSpec =
+    when (val hint = describeCrazyEightsHint(state, action)) {
+        CrazyEightsHint.Draw -> CrazyEightsStringSpec(hint.template)
+        CrazyEightsHint.Pass -> CrazyEightsStringSpec(hint.template)
+        is CrazyEightsHint.Card -> {
+            val card = state.hands[state.currentPlayer].first { it.id == hint.cardId }
+            CrazyEightsStringSpec(
+                template = hint.template,
+                argumentResourceIds = listOf(
+                    crazyEightsCardFaceLabel(card),
+                    crazyEightsSuitLabel(hint.suit),
+                ),
+            )
+        }
+        is CrazyEightsHint.Wild -> {
+            val card = state.hands[state.currentPlayer].first { it.id == hint.cardId }
+            val arguments = buildList {
+                add(crazyEightsCardFaceLabel(card))
+                hint.printedSuit?.let { add(crazyEightsSuitLabel(it)) }
+                add(crazyEightsSuitLabel(hint.suit))
+            }
+            CrazyEightsStringSpec(
+                template = hint.template,
+                argumentResourceIds = arguments,
+            )
+        }
+    }
+
+internal fun crazyEightsCardDescription(card: CrazyEightsCard?): CrazyEightsStringSpec =
+    CrazyEightsStringSpec(
+        template = R.string.klondike_card_accessibility,
+        argumentResourceIds = listOf(
+            card?.let(::crazyEightsCardFaceLabel) ?: R.string.crazyeights_wild_suit,
+            card?.suit?.let(::crazyEightsSuitLabel) ?: R.string.crazyeights_wild_suit,
+        ),
+    )
+
+@StringRes
+internal fun crazyEightsCardFaceLabel(card: CrazyEightsCard): Int =
+    card.action?.let(::crazyEightsActionLabel) ?: crazyEightsRankLabel(requireNotNull(card.rank))
 
 @StringRes
 internal fun crazyEightsRankLabel(rank: Int): Int = when (rank) {

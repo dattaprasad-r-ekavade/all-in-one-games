@@ -3,7 +3,8 @@
     <string name="crazyeights_hint_draw">Draw a card</string>
     <string name="crazyeights_hint_pass">Pass</string>
     <string name="crazyeights_hint_card">Play the %1$s of %2$s</string>
-    <string name="crazyeights_hint_wild">Play the %1$s and call %2$s</string>
+    <string name="crazyeights_hint_wild">Play the %1$s of %2$s and call %3$s</string>
+    <string name="crazyeights_hint_wild_unsuited">Play the %1$s and call %2$s</string>
     <string name="crazyeights_stock_draw">Draw pile, %1$d cards</string>
     <string name="crazyeights_stock_pass">Pass</string>
     <string name="crazyeights_active_suit">Called suit, %1$s</string>

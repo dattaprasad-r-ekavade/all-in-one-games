@@ -61,18 +61,17 @@ fun CrazyEightsBoard(
     modifier: Modifier = Modifier,
 ) {
     var pendingWildCard by remember(state.moveCount, state.currentPlayer) { mutableStateOf<Int?>(null) }
-    val legalActions = remember(state) { CrazyEightsRules.legalActions(state).toSet() }
+    val presentation = remember(state, enabled, suggestedAction) {
+        CrazyEightsBoardInput.presentation(state, enabled, suggestedAction)
+    }
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val textMeasurer = rememberTextMeasurer()
-    val humanTurn = enabled && state.currentPlayer == 0 && !CrazyEightsRules.isFinished(state)
-    val calledSuit = stringResource(crazyEightsSuitLabel(state.activeSuit))
-    val calledSuitLabel = stringResource(R.string.crazyeights_active_suit, calledSuit)
+    val humanTurn = presentation.humanTurn
+    val activeSuitMarker = presentation.activeSuitMarker
+    val calledSuit = stringResource(activeSuitMarker.discardSuitResourceId)
     val suggestedPlay = suggestedAction as? CrazyEightsAction.Play
-    val suggestedWildCardId = suggestedPlay?.cardId?.takeIf { cardId ->
-        state.hands[0].any { it.id == cardId && it.isWild }
-    }
-    val pendingCard = state.hands[0].firstOrNull { it.id == (pendingWildCard ?: suggestedWildCardId) }
+    val pendingCard = state.hands[0].firstOrNull { it.id == (pendingWildCard ?: presentation.suggestedWildCardId) }
 
     Column(
         modifier = modifier
@@ -107,7 +106,7 @@ fun CrazyEightsBoard(
                 } else {
                     stringResource(R.string.crazyeights_stock_draw, state.stock.size)
                 },
-                enabled = humanTurn && CrazyEightsBoardInput.canDraw(state),
+                enabled = humanTurn && presentation.canDraw,
                 selected = suggestedAction == CrazyEightsAction.Draw,
                 testTag = "crazyeights-stock",
                 onTap = {
@@ -119,8 +118,8 @@ fun CrazyEightsBoard(
             PileCard(
                 card = state.discard.lastOrNull(),
                 label = stringResource(
-                    R.string.crazyeights_discard_accessibility,
-                    cardDescription(state.discard.lastOrNull()),
+                    activeSuitMarker.discardTemplate,
+                    presentation.discardCardLabel.resolve(),
                     calledSuit,
                 ),
                 enabled = false,
@@ -129,7 +128,7 @@ fun CrazyEightsBoard(
                 onTap = {},
                 textMeasurer = textMeasurer,
             )
-            ActiveSuitMarker(state.activeSuit, calledSuitLabel)
+            ActiveSuitMarker(activeSuitMarker)
         }
 
         pendingCard?.let { card ->
@@ -165,10 +164,10 @@ fun CrazyEightsBoard(
         ) {
             for (card in state.hands[0]) {
                 val hinted = suggestedPlay?.cardId == card.id
-                val playable = legalActions.any { it is CrazyEightsAction.Play && it.cardId == card.id }
+                val playable = card.id in presentation.playableCardIds
                 PileCard(
                     card = card,
-                    label = cardDescription(card),
+                    label = crazyEightsCardDescription(card).resolve(),
                     enabled = humanTurn && playable,
                     selected = card.id == pendingWildCard || hinted,
                     testTag = "crazyeights-card-${card.id}",
@@ -192,7 +191,8 @@ fun CrazyEightsBoard(
 }
 
 @Composable
-private fun ActiveSuitMarker(suit: Suit, label: String) {
+private fun ActiveSuitMarker(marker: CrazyEightsActiveSuitMarker) {
+    val label = marker.label.resolve()
     val colors = WitgridTheme.colors
     Box(
         modifier = Modifier
@@ -202,8 +202,8 @@ private fun ActiveSuitMarker(suit: Suit, label: String) {
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(36.dp)) {
-            val ink = if (suit.isRed) colors.accent else colors.ink
-            drawSuitGlyph(suit, Offset(size.width / 2f, size.height / 2f), size.minDimension * 0.34f, ink)
+            val ink = if (marker.suit.isRed) colors.accent else colors.ink
+            drawSuitGlyph(marker.suit, Offset(size.width / 2f, size.height / 2f), size.minDimension * 0.34f, ink)
         }
     }
 }
@@ -295,13 +295,13 @@ private fun SuitChoice(suit: Suit, selected: Boolean, enabled: Boolean, onTap: (
 }
 
 @Composable
-private fun cardDescription(card: CrazyEightsCard?): String {
-    val rank = card?.rank?.let { stringResource(crazyEightsRankLabel(it)) }
-        ?: card?.action?.let { stringResource(crazyEightsActionLabel(it)) }
-        ?: stringResource(R.string.crazyeights_wild_suit)
-    val suit = card?.suit?.let { stringResource(crazyEightsSuitLabel(it)) }
-        ?: stringResource(R.string.crazyeights_wild_suit)
-    return stringResource(R.string.klondike_card_accessibility, rank, suit)
+internal fun CrazyEightsStringSpec.resolve(): String {
+    if (argumentResourceIds.isEmpty()) return stringResource(template)
+    val arguments = Array<Any>(argumentResourceIds.size) { "" }
+    for (index in argumentResourceIds.indices) {
+        arguments[index] = stringResource(argumentResourceIds[index])
+    }
+    return stringResource(template, *arguments)
 }
 
 private fun actionSymbol(action: ActionCard): String = when (action) {
