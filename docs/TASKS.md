@@ -61,17 +61,17 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | MIA | Minesweeper board | M | Gemini | Codex | MI1 | done |
 | MIB | Minesweeper bank | L | Gemini | Claude | MIF | active |
 | MIC | Minesweeper intro, continue, config | L | Claude | Codex | MIA, MIB, F4 | todo |
-| MP1–MP3 | Maze Paint engine | see wave lane table | | | — | MP1 review, MP2 review, MP3 review |
-| MPA | Maze Paint board | M | Gemini | Codex | MP1 | review |
-| MPB | Maze Paint bank | L | Codex | Claude | MP2 | todo |
+| MP1–MP3 | Maze Paint engine | see wave lane table | | | — | MP1 done, MP2 done, MP3 done |
+| MPA | Maze Paint board | M | Gemini | Codex | MP1 | done |
+| MPB | Maze Paint bank | L | Gemini | Claude | MP2 | active |
 | MPC | Maze Paint intro, config | L | Claude | Codex | MPA, MPB, F4 | todo |
-| NM1–NM3 | Number Merge engine | see wave lane table | | | — | NM1 review, NM2 review, NM3 review |
-| NMA | Number Merge board | M | Gemini | Codex | NM1 | review |
-| NMB | Number Merge bank | L | Codex | Claude | NM2 | todo |
+| NM1–NM3 | Number Merge engine | see wave lane table | | | — | NM1 done, NM2 done, NM3 done |
+| NMA | Number Merge board | M | Gemini | Codex | NM1 | done |
+| NMB | Number Merge bank | L | Cursor | Claude | NM2 | active |
 | NMC | Number Merge intro, continue, config | L | Claude | Codex | NMA, NMB, F4 | todo |
-| SL1–SL3 | Sliding Puzzle engine | see wave lane table | | | — | SL1 review, SL2 review, SL3 review |
-| SLA | Sliding Puzzle board | M | Gemini | Codex | SL1 | review |
-| SLB | Sliding Puzzle bank | L | Codex | Claude | SL2 | todo |
+| SL1–SL3 | Sliding Puzzle engine | see wave lane table | | | — | SL1 done, SL2 done, SL3 done |
+| SLA | Sliding Puzzle board | M | Gemini | Codex | SL1 | done |
+| SLB | Sliding Puzzle bank | L | Codex | Claude | SL2 | active |
 | SLC | Sliding Puzzle intro, config | L | Claude | Codex | SLA, SLB, F4 | todo |
 | ME1–ME3 | Memory Pairs engine | see wave lane table | | | — | ME1 done, ME2 done, ME3 done |
 | MEA | Memory Pairs board | M | Gemini | Codex | ME1 | done |
@@ -151,7 +151,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | done |
 | HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | done |
 | HMA | Secret Word board | M | Gemini | Codex | HM1 | todo |
-| HMB | Secret Word bank | L | Codex | Claude | HM2 | todo |
+| HMB | Secret Word bank | L | Codex | Claude | HM2 | active |
 | HMC | Secret Word intro, continue, config | L | Claude | Codex | HMA, HMB, F4 | todo |
 | H11 | Hand-test Wave 3 games | Human | — | — | Wave 3 xC cards | todo |
 
