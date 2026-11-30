@@ -44,10 +44,11 @@ class ChainBurstSpecTest {
         // Corners have 2 neighbours, edge cells 3, inside cells 4.
         assertEquals(2, ChainBurstRules.criticalMass(0))
         assertEquals(2, ChainBurstRules.criticalMass(5))
+        assertEquals(2, ChainBurstRules.criticalMass(30))
         assertEquals(2, ChainBurstRules.criticalMass(35))
         assertEquals(3, ChainBurstRules.criticalMass(1))
         assertEquals(3, ChainBurstRules.criticalMass(6))
-        assertEquals(3, ChainBurstRules.criticalMass(30))
+        assertEquals(3, ChainBurstRules.criticalMass(31))
         assertEquals(4, ChainBurstRules.criticalMass(7))
         assertEquals(4, ChainBurstRules.criticalMass(14))
         for (cell in 0 until 36) {

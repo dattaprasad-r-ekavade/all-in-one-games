@@ -103,8 +103,11 @@ class LudoEngineTest {
             List(4) { -1 },
             List(4) { -1 },
         )
-        val finished = state(progress = progress, roll = 2).copy(
+        val finished = LudoState(
+            match = LudoMatch(seed = 91L, strength = Pack.HARD),
+            tokenProgress = progress,
             currentPlayer = 1,
+            diceRollCount = 1,
             pendingRoll = null,
             winner = 1,
         )

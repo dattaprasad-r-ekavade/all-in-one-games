@@ -207,9 +207,9 @@ class NutsBoltsMoveSpecTest {
     @Test
     fun hardCapacityIsFiveSoFiveNutBoltRefusesAnyNut() {
         // Hard capacity is 5. A 5-nut bolt is full; a 4-nut bolt on Hard still has room.
-        val full = listOf(listOf(1), listOf(2, 2, 2, 2, 2))
+        val full = listOf(listOf(2), listOf(2, 2, 2, 2, 2))
         assertFalse(NutsBoltsRules.isMoveLegal(full, 0, 1, 5))
-        val roomy = listOf(listOf(1), listOf(2, 2, 2, 2))
+        val roomy = listOf(listOf(2), listOf(2, 2, 2, 2))
         assertTrue(NutsBoltsRules.isMoveLegal(roomy, 0, 1, 5))
     }
 }
