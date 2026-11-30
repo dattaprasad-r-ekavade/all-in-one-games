@@ -37,8 +37,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -68,6 +70,9 @@ import com.datathecodie.witgrid.ui.theme.Spacing
 import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import androidx.compose.ui.tooling.preview.Preview
+
+/** Pile animation length from the board option, not from the composition local's default. */
+internal fun freeCellPileMotionMillis(reduceMotion: Boolean): Int = cardMoveDurationMillis(reduceMotion)
 
 @Composable
 fun FreeCellBoard(
@@ -134,8 +139,8 @@ fun FreeCellBoard(
                 ),
                 verticalArrangement = Arrangement.spacedBy(metrics.rowGapDp.dp),
             ) {
-                TopRow(state, selection, metrics, colors, textMeasurer, onHit)
-                TableauRow(state, selection, metrics, colors, textMeasurer, onHit)
+                TopRow(state, selection, metrics, colors, textMeasurer, onHit, options.reduceMotion)
+                TableauRow(state, selection, metrics, colors, textMeasurer, onHit, { selection = it }, options.reduceMotion)
             }
             if (dragPosition != null) {
                 CardRunOverlay(
@@ -159,11 +164,12 @@ private fun TopRow(
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
     onHit: (FreeCellHit) -> Unit,
+    reduceMotion: Boolean,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(metrics.columnGapDp.dp)) {
         for (index in state.freeCells.indices) {
             val pile = FreeCellPile.FreeCell(index)
-            TopSlot(state, pile, selection, metrics, colors, textMeasurer, "freecell-cell-$index", onHit) { legal ->
+            TopSlot(state, pile, selection, metrics, colors, textMeasurer, "freecell-cell-$index", onHit, reduceMotion) { legal ->
                 val card = state.freeCells[index]
                 if (card == null) drawEmptySlot(colors, null, legal)
                 else drawCardFace(card, selection == FreeCellSelection.FreeCell(index), legal, colors, textMeasurer)
@@ -171,7 +177,7 @@ private fun TopRow(
         }
         for (suit in Suit.entries) {
             val pile = FreeCellPile.Foundation(suit)
-            TopSlot(state, pile, selection, metrics, colors, textMeasurer, "freecell-foundation-${suit.name.lowercase()}", onHit) { legal ->
+            TopSlot(state, pile, selection, metrics, colors, textMeasurer, "freecell-foundation-${suit.name.lowercase()}", onHit, reduceMotion) { legal ->
                 val card = state.foundations[suit].orEmpty().lastOrNull()
                 if (card == null) drawEmptySlot(colors, suit, legal)
                 else drawCardFace(card, false, legal, colors, textMeasurer)
@@ -190,6 +196,7 @@ private fun TopSlot(
     textMeasurer: TextMeasurer,
     testTag: String,
     onHit: (FreeCellHit) -> Unit,
+    reduceMotion: Boolean,
     draw: DrawScope.(legalDestination: Boolean) -> Unit,
 ) {
     val hit = FreeCellBoardInput.accessibilityHit(state, pile)
@@ -205,7 +212,7 @@ private fun TopSlot(
         modifier = Modifier
             .testTag(testTag)
             .size(metrics.cardWidthDp.dp, metrics.cardHeightDp.dp)
-            .animateContentSize(tween(cardMoveDurationMillis(LocalFreeCellBoardOptions.current.reduceMotion)))
+            .animateContentSize(tween(freeCellPileMotionMillis(reduceMotion)))
             .semantics {
                 role = Role.Button
                 selected = label.selected
@@ -231,6 +238,8 @@ private fun TableauRow(
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
     onHit: (FreeCellHit) -> Unit,
+    onSelect: (FreeCellSelection) -> Unit,
+    reduceMotion: Boolean,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(metrics.columnGapDp.dp), verticalAlignment = Alignment.Top) {
         for (column in state.tableau.indices) {
@@ -243,16 +252,32 @@ private fun TableauRow(
             val legal = FreeCellBoardInput.isLegalDestination(state, selection, FreeCellHit.Tableau(column, null))
             val hinted = Cell(8 + column) in LocalBoardHighlightCells.current
             val run = selection as? FreeCellSelection.Tableau
+            val suffixActions = FreeCellBoardInput.legalSuffixes(pile).map { index ->
+                val card = pile[index]
+                val cardName = stringResource(
+                    R.string.klondike_card_accessibility,
+                    stringResource(rankLabelRes(card.rank)),
+                    stringResource(suitLabelRes(card.suit)),
+                )
+                index to stringResource(R.string.freecell_select_suffix, cardName)
+            }
             androidx.compose.foundation.layout.Box(
                 modifier = Modifier
                     .testTag("freecell-column-$column")
                     .width(metrics.cardWidthDp.dp)
                     .height(geometry.columnHeightDp.dp)
-                    .animateContentSize(tween(cardMoveDurationMillis(LocalFreeCellBoardOptions.current.reduceMotion)))
+                    .animateContentSize(tween(freeCellPileMotionMillis(reduceMotion)))
                     .semantics {
                         role = Role.Button
                         selected = label.selected
                         contentDescription = description
+                        customActions = suffixActions.map { (index, actionLabel) ->
+                            CustomAccessibilityAction(actionLabel) {
+                                // Only selects: a tap could move the card that is already selected.
+                                val source = FreeCellBoardInput.selectionAt(state, FreeCellHit.Tableau(column, index))
+                                source?.let(onSelect) != null
+                            }
+                        }
                         onClick {
                             onHit(hit)
                             true

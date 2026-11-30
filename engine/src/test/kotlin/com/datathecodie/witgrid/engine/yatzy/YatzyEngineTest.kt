@@ -4,6 +4,7 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -102,7 +103,7 @@ class YatzyEngineTest {
             puzzle,
             List(5) { 1 },
             1,
-            List(15) { 0 },
+            List(15) { if (it == YatzyCategory.CHANCE.ordinal) 5 else 0 },
             15,
             lastScored = YatzyCategory.FIVE_OF_A_KIND,
         )
@@ -116,9 +117,68 @@ class YatzyEngineTest {
         assertEquals(4, extraRoll.rollsUsed)
         val failedAgain = engine.applyAction(extraRoll, YatzyAction.Score(YatzyCategory.FIVE_OF_A_KIND))
         assertTrue(engine.isLost(puzzle, failedAgain))
-        val continuedAgain = engine.applyContinue(failedAgain)
+        val saved = engine.decodeState(engine.encodeState(failedAgain))
+        assertEquals(extraRoll.rollsUsed, saved.rollsUsed)
+        val continuedAgain = engine.applyContinue(saved)
         assertEquals(null, continuedAgain.scores[YatzyCategory.FIVE_OF_A_KIND.ordinal])
+        assertEquals(extraRoll.rollsUsed, continuedAgain.rollsUsed)
+        val secondBonus = engine.applyAction(continuedAgain, YatzyAction.Roll(0))
+        assertEquals(extraRoll.rollsUsed + 1, secondBonus.rollsUsed)
+        assertNotEquals(extraRoll.dice, secondBonus.dice)
         assertThrows(IllegalArgumentException::class.java) { engine.applyContinue(engine.initialState(puzzle)) }
+    }
+
+    @Test
+    fun secondContinueAfterSaveDrawsANewBonusRoll() {
+        val seedZero = puzzle.copy(bankId = "ya-seed-0", seed = 0L)
+        var state = engine.initialState(seedZero)
+        for (category in YatzyCategory.entries - YatzyCategory.SIXES + YatzyCategory.SIXES) {
+            state = engine.applyAction(state, YatzyAction.Score(category))
+        }
+        assertTrue(engine.isLost(seedZero, state))
+        assertEquals(YatzyCategory.SIXES, state.lastScored)
+
+        val firstContinue = engine.applyContinue(state)
+        val firstBonus = engine.applyAction(firstContinue, YatzyAction.Roll(0))
+        val lostAgain = engine.applyAction(firstBonus, YatzyAction.Score(YatzyCategory.SIXES))
+        val restored = engine.decodeState(engine.encodeState(lostAgain))
+        val secondContinue = engine.applyContinue(restored)
+        val secondBonus = engine.applyAction(secondContinue, YatzyAction.Roll(0))
+
+        assertNotEquals(firstBonus.dice, secondBonus.dice)
+        assertEquals(firstBonus.rollsUsed + 1, secondBonus.rollsUsed)
+    }
+
+    @Test
+    fun decodeRejectsAFinishedCardWithNoLastCategoryAndImpossibleScores() {
+        val finished = List(YatzyCategory.entries.size) { index ->
+            if (index == YatzyCategory.CHANCE.ordinal) 5 else 0
+        }
+        val missingLast = YatzyState(puzzle, List(5) { 1 }, 1, finished, 15, lastScored = null)
+        assertThrows(IllegalArgumentException::class.java) {
+            engine.decodeState(engine.encodeState(missingLast))
+        }
+
+        val scores = MutableList<Int?>(YatzyCategory.entries.size) { null }
+        scores[YatzyCategory.SIXES.ordinal] = 1
+        val impossibleSixes = YatzyState(
+            puzzle,
+            List(5) { 1 },
+            1,
+            scores,
+            1,
+            lastScored = YatzyCategory.SIXES,
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            engine.decodeState(engine.encodeState(impossibleSixes))
+        }
+
+        val zeroChance = YatzyState(
+            puzzle, List(5) { 1 }, 1, List(15) { 0 }, 15, lastScored = YatzyCategory.FIVE_OF_A_KIND,
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            engine.decodeState(engine.encodeState(zeroChance))
+        }
     }
 
     @Test
@@ -175,23 +235,46 @@ class YatzyEngineTest {
     }
 
     @Test
-    fun hintsAreDeterministicAndCanPlayACompleteScorecard() {
+    fun generatorPlannerPlaysACompleteWinningScorecard() {
         val hintPuzzle = puzzle.copy(targetScore = 100)
         var state = engine.initialState(hintPuzzle)
         var actions = 0
 
-        while (!engine.isWon(hintPuzzle, state) && actions < 60) {
-            val hint = engine.hintAction(hintPuzzle, state)
-            assertTrue(hint != null, "A live scorecard should have a hint")
-            assertEquals(hint, engine.hintAction(hintPuzzle, state))
-            state = engine.applyAction(state, requireNotNull(hint))
+        while (!engine.isWon(hintPuzzle, state) && !engine.isLost(hintPuzzle, state) && actions < 60) {
+            val hint = YatzyGeneratorPlanner.chooseAction(state)
+            assertEquals(hint, YatzyGeneratorPlanner.chooseAction(state))
+            state = engine.applyAction(state, hint)
             actions++
         }
 
-        assertTrue(engine.isWon(hintPuzzle, state), "Following hints should finish the scorecard")
+        assertTrue(engine.isWon(hintPuzzle, state), "The generator planner should finish the scorecard")
         assertEquals(YatzyCategory.entries.size, state.turnsPlayed)
         assertEquals(null, engine.hintAction(hintPuzzle, state))
     }
+
+    @Test
+    fun honestHintIsLegalDeterministicAndIgnoresTheDealSeed() {
+        val dice = listOf(1, 5, 6, 6, 3)
+        val scores = List<Int?>(YatzyCategory.entries.size) { null }
+        val first = visibleState(seed = 24L, dice = dice, scores = scores)
+        val second = visibleState(seed = 38L, dice = dice, scores = scores)
+        val hint = engine.hintAction(first.puzzle, first)
+
+        assertEquals(hint, engine.hintAction(second.puzzle, second))
+        assertEquals(hint, engine.hintAction(first.puzzle, first))
+        when (val action = requireNotNull(hint)) {
+            is YatzyAction.Roll -> assertTrue(action.keepMask in 0 until (1 shl YatzyState.DICE_COUNT))
+            is YatzyAction.Score -> assertEquals(null, first.scores[action.category.ordinal])
+        }
+    }
+
+    private fun visibleState(seed: Long, dice: List<Int>, scores: List<Int?>) = YatzyState(
+        puzzle = puzzle.copy(bankId = "ya-visible-$seed", seed = seed),
+        dice = dice,
+        rollsUsed = 1,
+        scores = scores,
+        turnsPlayed = scores.count { it != null },
+    )
 
     @Test
     fun generationIsRepeatableAcrossAStreamOfLevelsInEveryPack() {

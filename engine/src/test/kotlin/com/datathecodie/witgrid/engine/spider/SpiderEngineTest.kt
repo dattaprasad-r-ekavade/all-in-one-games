@@ -142,22 +142,14 @@ class SpiderEngineTest {
 
     @Test
     fun continueRestoresPreviousStateAndSurvivesSaveRoundTrip() {
-        val beforeFatalDeal = SpiderState(
+        // Medium has four copies of each heart and spade. Tops are two ranks apart, and the ten
+        // stock cards are fives and kings, so the deal that covers them leaves no legal move.
+        val beforeFatalDeal = fullDeckState(
             puzzle = testPuzzle,
-            tableau = listOf(
-                listOf(Card(2, Suit.SPADES, true)),
-                listOf(Card(4, Suit.HEARTS, true)),
-                listOf(Card(6, Suit.CLUBS, true)),
-                listOf(Card(8, Suit.DIAMONDS, true)),
-                listOf(Card(10, Suit.SPADES, true)),
-                listOf(Card(12, Suit.HEARTS, true)),
-                listOf(Card(2, Suit.CLUBS, true)),
-                listOf(Card(4, Suit.DIAMONDS, true)),
-                listOf(Card(6, Suit.SPADES, true)),
-                listOf(Card(8, Suit.HEARTS, true)),
-            ),
-            completedRuns = emptyList(),
-            stock = List(10) { Card(13, Suit.SPADES, false) },
+            tops = listOf(2, 4, 6, 8, 10, 12, 2, 4, 6, 8).map { Card(it, Suit.SPADES, true) },
+            stockCards = List(4) { Card(5, Suit.SPADES, false) } +
+                List(4) { Card(5, Suit.HEARTS, false) } +
+                List(2) { Card(13, Suit.SPADES, false) },
             moveCount = 5,
         )
         // Suppose column 9 instead had a single card moved away or we trigger a deadlocked state via DealRow
@@ -191,7 +183,16 @@ class SpiderEngineTest {
 
         val secondContinue = engine.applyContinue(afterGraceAction)
         assertFalse(engine.isLost(testPuzzle, secondContinue))
-        assertEquals(2, secondContinue.extraUndos)
+        assertEquals(1, secondContinue.extraUndos)
+
+        val thirdFatal = engine.applyAction(secondContinue, SpiderAction.DealRow)
+        val thirdRestored = engine.decodeState(engine.encodeState(thirdFatal))
+        assertEquals(0, thirdRestored.extraUndos)
+        assertTrue(engine.isLost(testPuzzle, thirdRestored))
+        val thirdContinue = engine.applyContinue(thirdRestored)
+        assertEquals(1, thirdContinue.extraUndos)
+        assertFalse(engine.isLost(testPuzzle, thirdContinue))
+        assertEquals(beforeFatalDeal.tableau, thirdContinue.tableau)
 
         // Continue throws if not lost.
         assertThrows(IllegalArgumentException::class.java) {
@@ -229,22 +230,22 @@ class SpiderEngineTest {
 
     @Test
     fun eachMoveKeepsOnlyOnePreviousStateAcrossSaveRoundTrip() {
-        val initial = SpiderState(
+        val initial = fullDeckState(
             puzzle = testPuzzle,
-            tableau = listOf(
-                listOf(Card(8, Suit.SPADES, true)),
-                listOf(Card(9, Suit.HEARTS, true)),
-                listOf(Card(7, Suit.CLUBS, true)),
-                emptyList(),
-                emptyList(),
-                emptyList(),
-                emptyList(),
-                emptyList(),
-                emptyList(),
-                emptyList(),
+            tops = listOf(
+                Card(8, Suit.SPADES, true),
+                Card(9, Suit.HEARTS, true),
+                Card(7, Suit.SPADES, true),
+                Card(10, Suit.SPADES, true),
+                Card(11, Suit.SPADES, true),
+                Card(12, Suit.SPADES, true),
+                Card(13, Suit.SPADES, true),
+                Card(10, Suit.HEARTS, true),
+                Card(11, Suit.HEARTS, true),
+                Card(12, Suit.HEARTS, true),
             ),
-            completedRuns = emptyList(),
-            stock = emptyList(),
+            stockCards = emptyList(),
+            moveCount = 0,
         )
         val afterFirst = engine.applyAction(
             initial,
@@ -263,5 +264,37 @@ class SpiderEngineTest {
         assertNotNull(restored.previousState)
         assertEquals(afterFirst.tableau, restored.previousState?.tableau)
         assertNull(restored.previousState?.previousState)
+    }
+
+    /**
+     * A position whose tableau and stock together are exactly one pack deck.
+     * Leftover cards sit face down under column 0 so the named tops and stock stay visible.
+     */
+    private fun fullDeckState(
+        puzzle: SpiderPuzzle,
+        tops: List<Card>,
+        stockCards: List<Card>,
+        moveCount: Int,
+    ): SpiderState {
+        require(tops.size == SpiderRules.TABLEAU_COLUMNS)
+        val remaining = SpiderDeal.buildDeck(puzzle.pack).toMutableList()
+        fun take(rank: Int, suit: Suit): Card {
+            val index = remaining.indexOfFirst { it.rank == rank && it.suit == suit }
+            require(index >= 0) { "Deck has no $rank of $suit" }
+            return remaining.removeAt(index)
+        }
+        val topCards = tops.map { take(it.rank, it.suit).withFaceUp(true) }
+        val stock = stockCards.map { take(it.rank, it.suit).withFaceUp(false) }
+        val buried = remaining.map { it.withFaceUp(false) }
+        val tableau = List(SpiderRules.TABLEAU_COLUMNS) { column ->
+            if (column == 0) buried + topCards[0] else listOf(topCards[column])
+        }
+        return SpiderState(
+            puzzle = puzzle,
+            tableau = tableau,
+            completedRuns = emptyList(),
+            stock = stock,
+            moveCount = moveCount,
+        )
     }
 }

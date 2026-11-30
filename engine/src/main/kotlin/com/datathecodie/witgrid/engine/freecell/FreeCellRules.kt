@@ -6,6 +6,7 @@ import com.datathecodie.witgrid.engine.cards.Suit
 object FreeCellRules {
     const val ACE_RANK = 1
     const val KING_RANK = 13
+    const val MAX_UNDO_STEPS = 10
     const val TABLEAU_COLUMNS = 8
     const val FREE_CELL_COUNT = 4
     const val TOTAL_CARDS = 52
@@ -48,9 +49,16 @@ object FreeCellRules {
         return (emptyFreeCells + 1) shl emptyOtherColumns
     }
 
+    /** A long chain would make every save larger, and each step back needs its own Continue. */
+    private fun keepUndoSteps(state: FreeCellState, steps: Int): FreeCellState {
+        val previous = state.previousState ?: return state
+        return state.copy(previousState = if (steps == 0) null else keepUndoSteps(previous, steps - 1))
+    }
+
     fun applyAction(state: FreeCellState, action: CardMove): FreeCellState {
         val nextUndos = if (state.extraUndos > 0) state.extraUndos - 1 else 0
-        val snapshotPrevious = state.copy(previousState = null)
+        // Continue can step back more than once, including after a save.
+        val snapshotPrevious = keepUndoSteps(state, MAX_UNDO_STEPS - 1)
         return when (action) {
             is CardMove.TableauToTableau -> applyTableauToTableau(
                 state,

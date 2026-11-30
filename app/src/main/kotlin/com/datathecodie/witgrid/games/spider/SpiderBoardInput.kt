@@ -67,9 +67,11 @@ internal object SpiderBoardInput {
         val pile = state.tableau.getOrNull(hit.column) ?: return null
         val index = hit.cardIndex ?: return null
         if (index !in pile.indices || !pile[index].faceUp) return null
-        var base = index
-        while (base > 0 && SpiderRules.isValidMovableRun(pile.subList(base - 1, pile.size))) base--
-        return SpiderSelection(hit.column, base)
+        // The tapped card is the start of the run. A longer face-up run above it stays put,
+        // so a shorter suffix can move when the whole run cannot.
+        val suffix = pile.subList(index, pile.size)
+        if (!SpiderRules.isValidMovableRun(suffix)) return null
+        return SpiderSelection(hit.column, index)
     }
 
     fun accessibilityHit(state: SpiderState, column: Int, selection: SpiderSelection?): SpiderHit.Tableau {

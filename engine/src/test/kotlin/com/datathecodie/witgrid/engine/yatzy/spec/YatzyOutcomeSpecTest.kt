@@ -6,6 +6,7 @@ import com.datathecodie.witgrid.engine.yatzy.YatzyAction
 import com.datathecodie.witgrid.engine.yatzy.YatzyCategory
 import com.datathecodie.witgrid.engine.yatzy.YatzyCodec
 import com.datathecodie.witgrid.engine.yatzy.YatzyEngine
+import com.datathecodie.witgrid.engine.yatzy.YatzyGeneratorPlanner
 import com.datathecodie.witgrid.engine.yatzy.YatzyPuzzle
 import com.datathecodie.witgrid.engine.yatzy.YatzyRules
 import com.datathecodie.witgrid.engine.yatzy.YatzyState
@@ -139,9 +140,10 @@ class YatzyOutcomeSpecTest {
                 val generated = engine.generate(random, pack)
                 var state = engine.initialState(generated)
                 var actions = 0
-                while (actions < 60) {
-                    val action = engine.hintAction(generated, state) ?: break
-                    state = engine.applyAction(state, action)
+                // The bank is accepted by the generator planner, which may read the dice stream.
+                // The player's hint does not, so this check stays on the planner.
+                while (!engine.isWon(generated, state) && !engine.isLost(generated, state) && actions < 60) {
+                    state = engine.applyAction(state, YatzyGeneratorPlanner.chooseAction(state))
                     actions++
                 }
 

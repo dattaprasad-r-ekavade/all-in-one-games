@@ -62,7 +62,9 @@ fun YatzyBoard(
     val isFinished = state.scores.all { it != null }
     val upperScore = YatzyRules.upperScore(state.scores)
     val totalScore = YatzyRules.totalScore(state.scores)
-    val maximumRolls = YatzyState.MAX_ROLLS + if (state.continued) 1 else 0
+    val canKeep = YatzyBoardInput.canKeepDice(state)
+    val promptScore = YatzyBoardInput.promptsToScore(state)
+    val maximumRolls = YatzyRules.rollCeiling(state.rollsUsed, state.continued)
 
     Column(
         modifier = modifier
@@ -94,7 +96,7 @@ fun YatzyBoard(
                     value = value,
                     index = index,
                     selected = keepMask and (1 shl index) != 0,
-                    enabled = !isFinished,
+                    enabled = canKeep,
                     onClick = {
                         keepMask = YatzyBoardInput.toggleKeptDie(keepMask, index)
                         haptics.mark()
@@ -104,7 +106,11 @@ fun YatzyBoard(
             }
         }
         Text(
-            stringResource(R.string.yatzy_roll_status, state.rollsUsed, maximumRolls),
+            stringResource(
+                if (promptScore) R.string.yatzy_score_prompt else R.string.yatzy_roll_status,
+                state.rollsUsed,
+                maximumRolls,
+            ),
             modifier = Modifier.padding(top = 8.dp),
         )
         Button(
@@ -113,7 +119,7 @@ fun YatzyBoard(
                 keepMask = 0
                 haptics.placement()
             },
-            enabled = !isFinished && state.rollsUsed < maximumRolls,
+            enabled = canKeep,
             modifier = Modifier.padding(top = 8.dp),
         ) {
             Text(stringResource(R.string.yatzy_roll))

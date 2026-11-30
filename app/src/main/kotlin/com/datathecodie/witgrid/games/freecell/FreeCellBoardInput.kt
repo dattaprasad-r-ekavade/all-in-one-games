@@ -64,7 +64,10 @@ internal object FreeCellBoardInput {
     fun activeSelection(state: FreeCellState, selection: FreeCellSelection?): FreeCellSelection? {
         return when (selection) {
             null -> null
-            is FreeCellSelection.FreeCell -> if (state.freeCells.getOrNull(selection.index) != null) selection else null
+            is FreeCellSelection.FreeCell -> {
+                val card = state.freeCells.getOrNull(selection.index)
+                if (card != null && card.faceUp) selection else null
+            }
             is FreeCellSelection.Tableau -> {
                 val pile = state.tableau.getOrNull(selection.column)
                 if (pile == null || selection.cardIndex !in pile.indices || !isSelectable(pile, selection.cardIndex)) {
@@ -79,10 +82,9 @@ internal object FreeCellBoardInput {
     fun selectionAt(state: FreeCellState, hit: FreeCellHit): FreeCellSelection? {
         if (isClosed(state)) return null
         return when (hit) {
-            is FreeCellHit.FreeCell -> if (state.freeCells.getOrNull(hit.index) != null) {
-                FreeCellSelection.FreeCell(hit.index)
-            } else {
-                null
+            is FreeCellHit.FreeCell -> {
+                val card = state.freeCells.getOrNull(hit.index)
+                if (card != null && card.faceUp) FreeCellSelection.FreeCell(hit.index) else null
             }
             is FreeCellHit.Foundation -> null
             is FreeCellHit.Tableau -> {
@@ -139,6 +141,18 @@ internal object FreeCellBoardInput {
         }
     }
 
+    /** Every face-up run ending at the top card, shortest first. */
+    fun legalSuffixes(pile: List<Card>): List<Int> {
+        if (pile.isEmpty()) return emptyList()
+        val suffixes = ArrayList<Int>()
+        var index = pile.lastIndex
+        while (index >= 0 && isSelectable(pile, index)) {
+            suffixes.add(index)
+            index--
+        }
+        return suffixes
+    }
+
     fun selectableRunBase(pile: List<Card>): Int? {
         if (pile.isEmpty()) return null
         var base = pile.lastIndex
@@ -150,7 +164,8 @@ internal object FreeCellBoardInput {
         val move = current?.let { freeCellMove(state, it, index) }
         if (move != null) return moved(move)
         if (current == FreeCellSelection.FreeCell(index)) return deselected()
-        return if (state.freeCells[index] != null) selected(FreeCellSelection.FreeCell(index))
+        val occupant = state.freeCells[index]
+        return if (occupant != null && occupant.faceUp) selected(FreeCellSelection.FreeCell(index))
         else if (current != null) deselected() else none(null)
     }
 
@@ -175,6 +190,8 @@ internal object FreeCellBoardInput {
     private fun freeCellMove(state: FreeCellState, selection: FreeCellSelection, target: Int): CardMove? {
         if (target !in state.freeCells.indices) return null
         if (state.freeCells[target] != null) return null
+        val moving = selectedCard(state, selection) ?: return null
+        if (!moving.faceUp) return null
         return when (selection) {
             is FreeCellSelection.FreeCell -> if (selection.index != target) {
                 CardMove.FreeCellToFreeCell(selection.index, target)
@@ -191,7 +208,9 @@ internal object FreeCellBoardInput {
 
     private fun foundationMove(state: FreeCellState, selection: FreeCellSelection?, suit: Suit): CardMove? {
         val card = selectedCard(state, selection) ?: return null
-        if (card.suit != suit || !FreeCellRules.isFoundationPlacementLegal(state.foundations, card)) return null
+        if (!card.faceUp || card.suit != suit || !FreeCellRules.isFoundationPlacementLegal(state.foundations, card)) {
+            return null
+        }
         return when (selection) {
             is FreeCellSelection.FreeCell -> CardMove.FreeCellToFoundation(selection.index)
             is FreeCellSelection.Tableau -> if (selection.cardIndex == state.tableau[selection.column].lastIndex) {
@@ -206,7 +225,7 @@ internal object FreeCellBoardInput {
     private fun tableauMove(state: FreeCellState, selection: FreeCellSelection, target: Int): CardMove? {
         if (target !in state.tableau.indices) return null
         val card = selectedCard(state, selection) ?: return null
-        if (!FreeCellRules.isTableauPlacementLegal(state.tableau[target], card)) return null
+        if (!card.faceUp || !FreeCellRules.isTableauPlacementLegal(state.tableau[target], card)) return null
         return when (selection) {
             is FreeCellSelection.FreeCell -> CardMove.FreeCellToTableau(selection.index, target)
             is FreeCellSelection.Tableau -> {

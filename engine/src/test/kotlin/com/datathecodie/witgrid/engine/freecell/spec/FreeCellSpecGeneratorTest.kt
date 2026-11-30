@@ -4,10 +4,9 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
 import com.datathecodie.witgrid.engine.freecell.FreeCellDeal
 import com.datathecodie.witgrid.engine.freecell.FreeCellEngine
-import com.datathecodie.witgrid.engine.freecell.FreeCellSolver
+import com.datathecodie.witgrid.engine.freecell.FreeCellGenerator
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -16,14 +15,22 @@ import org.junit.jupiter.api.Test
  */
 class FreeCellSpecGeneratorTest {
     @Test
-    fun seedOneGivesTenWinnableEasyLevels() {
-        val pack = Pack.EASY
-        val rng = SplitMix64(1L)
-        repeat(10) { index ->
-            val puzzle = FreeCellEngine.generate(rng, pack)
-            assertEquals(pack, puzzle.pack, "pack $pack level ${index + 1}")
-            val solution = FreeCellSolver.solve(FreeCellDeal.deal(puzzle))
-            assertNotNull(solution, "pack $pack level ${index + 1} must be winnable from its deal")
+    fun seedOneGivesTenReplayedDealsInEveryPack() {
+        for (pack in Pack.entries) {
+            val rng = SplitMix64(1L)
+            repeat(10) { index ->
+                val generated = FreeCellGenerator.generateVerified(rng, pack)
+                val puzzle = generated.puzzle
+                assertEquals(pack, puzzle.pack, "pack $pack level ${index + 1}")
+                var state = FreeCellEngine.initialState(puzzle)
+                for (move in generated.solution.moves) {
+                    state = FreeCellEngine.applyAction(state, move)
+                }
+                assertTrue(
+                    FreeCellEngine.isWon(puzzle, state),
+                    "pack $pack level ${index + 1} must replay to a win",
+                )
+            }
         }
     }
 

@@ -41,13 +41,14 @@ object SpiderEngine : PlayEngine<SpiderPuzzle, SpiderState, SpiderAction> {
 
     /**
      * Applies one rewarded Continue after failure by restoring [SpiderState.previousState]
-     * and granting a one-action grace in [SpiderState.extraUndos] so [isLost] clears for the next action.
+     * and granting one fresh grace action. Spent grace on the restored position is not kept,
+     * so a later fatal deal can be lost again and Continued again.
      */
     override fun applyContinue(state: SpiderState): SpiderState {
         require(isLost(state.puzzle, state)) { "Continue only applies after failure" }
         val target = state.previousState ?: state
         return target.copy(
-            extraUndos = target.extraUndos + 1,
+            extraUndos = 1,
         )
     }
 }
