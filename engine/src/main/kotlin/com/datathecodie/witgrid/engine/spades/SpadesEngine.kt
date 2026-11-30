@@ -44,9 +44,8 @@ object SpadesEngine : MatchEngine<SpadesMatch, SpadesState, SpadesAction> {
         }
     }
 
-    /** F3 replaces this legal fallback with strength-aware bidding and play. */
     override fun computerAction(state: SpadesState, strength: Pack): SpadesAction? =
-        legalActions(state).firstOrNull()
+        SpadesAi.chooseAction(state, strength)
 
     override fun encodeState(state: SpadesState): ByteArray = SpadesStateCodec.encode(state)
     override fun decodeState(bytes: ByteArray): SpadesState = SpadesStateCodec.decode(bytes)
