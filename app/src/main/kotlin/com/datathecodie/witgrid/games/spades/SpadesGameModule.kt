@@ -42,6 +42,6 @@ object SpadesGameModule : MatchGameModule<SpadesMatch, SpadesState, SpadesAction
 
     @Composable
     override fun Thumbnail(state: SpadesState, modifier: Modifier) {
-        SpadesBoard(state, enabled = false, suggestedAction = null, onAction = {}, modifier = modifier)
+        SpadesThumbnail(state, modifier)
     }
 }

@@ -12,6 +12,12 @@ internal object SpadesBoardInput {
     fun playableCards(state: SpadesState): List<Card> =
         SpadesRules.legalActions(state).filterIsInstance<SpadesAction.Play>().map { it.card }
 
+    fun displayedHand(state: SpadesState): List<Card> =
+        state.hands[SpadesRules.HUMAN_SEAT].sortedWith(compareBy({ it.suit.ordinal }, { it.rank }))
+
+    fun isBiddingPhase(state: SpadesState): Boolean =
+        state.completedTricks < SpadesRules.TRICKS_PER_HAND && state.bids.any { it == null }
+
     fun actionForBid(state: SpadesState, bid: Int): SpadesAction.Bid? =
         bidActions(state).firstOrNull { it.tricks == bid }
 

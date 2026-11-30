@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearts_pass_left">Pass 3 cards left</string>
+    <string name="hearts_pass_right">Pass 3 cards right</string>
+    <string name="hearts_pass_across">Pass 3 cards across</string>
+</resources>

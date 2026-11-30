@@ -6,7 +6,21 @@ import com.datathecodie.witgrid.engine.hearts.HeartsPhase
 import com.datathecodie.witgrid.engine.hearts.HeartsRules
 import com.datathecodie.witgrid.engine.hearts.HeartsState
 
+internal enum class HeartsPassDirection {
+    LEFT,
+    RIGHT,
+    ACROSS,
+    HOLD,
+}
+
 internal object HeartsBoardInput {
+    fun passDirection(round: Int): HeartsPassDirection = when (Math.floorMod(round, 4)) {
+        0 -> HeartsPassDirection.LEFT
+        1 -> HeartsPassDirection.RIGHT
+        2 -> HeartsPassDirection.ACROSS
+        else -> HeartsPassDirection.HOLD
+    }
+
     fun actionForCard(state: HeartsState, card: Card, selectedCards: List<Card>): HeartsAction? {
         if (state.phase == HeartsPhase.PASSING) {
             val selected = if (card in selectedCards) selectedCards - card else selectedCards + card

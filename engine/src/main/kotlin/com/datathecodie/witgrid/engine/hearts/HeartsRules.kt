@@ -2,9 +2,11 @@ package com.datathecodie.witgrid.engine.hearts
 
 import com.datathecodie.witgrid.engine.cards.Card
 import com.datathecodie.witgrid.engine.cards.Suit
+import com.datathecodie.witgrid.engine.core.MatchOutcome
 
 object HeartsRules {
     const val PLAYER_COUNT = 4
+    const val HUMAN_SEAT = 0
     const val CARDS_PER_HAND = 13
     const val PASS_COUNT = 3
     const val POINTS_TO_END = 100
@@ -12,6 +14,14 @@ object HeartsRules {
     internal val cardOrder = compareBy<Card>({ it.suit.ordinal }, { it.rank })
 
     fun strength(card: Card): Int = if (card.rank == 1) 14 else card.rank
+
+    fun outcomeFor(state: HeartsState, playerId: Int): MatchOutcome {
+        require(playerId in 0 until PLAYER_COUNT)
+        if (state.phase != HeartsPhase.COMPLETE) return MatchOutcome.ONGOING
+        val lowest = state.scores.minOrNull() ?: return MatchOutcome.DRAW
+        if (state.scores[playerId] > lowest) return MatchOutcome.LOSS
+        return if (state.scores.count { it == lowest } > 1) MatchOutcome.DRAW else MatchOutcome.WIN
+    }
 
     fun passingTarget(playerId: Int, round: Int): Int {
         require(playerId in 0 until PLAYER_COUNT)

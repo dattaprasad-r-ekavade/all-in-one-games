@@ -235,22 +235,25 @@ class SpadesBiddingAndPlaySpecTest {
         repeat(4) { state = SpadesEngine.applyAction(state, SpadesAction.Bid(3)) }
         var plays = 0
         var cardsInHands = state.hands.sumOf { it.size }
-        while (SpadesEngine.legalActions(state).isNotEmpty()) {
+        while (state.handNumber == 0 && SpadesEngine.legalActions(state).isNotEmpty()) {
             val tricksBefore = state.completedTricks
             state = SpadesEngine.applyAction(state, SpadesEngine.legalActions(state).first())
             plays++
             cardsInHands--
-            assertEquals(cardsInHands, state.hands.sumOf { it.size })
-            if (state.completedTricks > tricksBefore) {
-                assertTrue(state.currentTrick.isEmpty())
-                assertEquals(state.leader, state.turn)
+            if (state.handNumber == 0 && SpadesEngine.outcome(state) == MatchOutcome.ONGOING) {
+                assertEquals(cardsInHands, state.hands.sumOf { it.size })
+                if (state.completedTricks > tricksBefore) {
+                    assertTrue(state.currentTrick.isEmpty())
+                    assertEquals(state.leader, state.turn)
+                }
             }
         }
         assertEquals(52, plays)
-        assertEquals(13, state.completedTricks)
-        assertEquals(13, state.tricksWon.sum())
-        assertTrue(state.hands.all { it.isEmpty() })
-        assertNotEquals(MatchOutcome.ONGOING, SpadesEngine.outcome(state))
-        assertNull(SpadesEngine.sideToMove(state))
+        assertEquals(1, state.handNumber)
+        assertEquals(0, state.completedTricks)
+        assertTrue(state.hands.all { it.size == 13 })
+        assertTrue(state.bids.all { it == null })
+        assertEquals(MatchOutcome.ONGOING, SpadesEngine.outcome(state))
+        assertEquals(0, SpadesEngine.sideToMove(state)?.id)
     }
 }

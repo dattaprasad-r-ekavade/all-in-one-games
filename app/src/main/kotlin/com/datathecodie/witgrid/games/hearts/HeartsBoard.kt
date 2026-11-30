@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,14 +23,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
@@ -56,9 +62,15 @@ fun HeartsBoard(
     var selectedCards by remember(state.round, state.turn, state.phase) { mutableStateOf(emptyList<Card>()) }
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val colors = WitgridTheme.colors
-    val textMeasurer = rememberTextMeasurer()
+    val legalActions = remember(state) { HeartsRules.legalActions(state).toSet() }
     val playerHand = state.hands.firstOrNull().orEmpty()
     val isHumanTurn = enabled && state.turn == 0
+    val passPrompt = when (HeartsBoardInput.passDirection(state.round)) {
+        HeartsPassDirection.LEFT -> stringResource(R.string.hearts_pass_left)
+        HeartsPassDirection.RIGHT -> stringResource(R.string.hearts_pass_right)
+        HeartsPassDirection.ACROSS -> stringResource(R.string.hearts_pass_across)
+        HeartsPassDirection.HOLD -> null
+    }
 
     LaunchedEffect(state.round, state.turn, state.phase, enabled) {
         if (isHumanTurn && state.phase == HeartsPhase.PASSING && state.round % 4 == 3) {
@@ -103,6 +115,19 @@ fun HeartsBoard(
                 )
             }
         }
+        if (state.phase == HeartsPhase.PASSING && passPrompt != null) {
+            Text(
+                text = passPrompt,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.ink,
+                modifier = Modifier
+                    .testTag("hearts-pass-direction")
+                    .semantics {
+                        liveRegion = LiveRegionMode.Polite
+                        contentDescription = passPrompt
+                    },
+            )
+        }
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -118,7 +143,7 @@ fun HeartsBoard(
                     highlighted = isSuggested,
                     enabled = isHumanTurn && when (state.phase) {
                         HeartsPhase.PASSING -> state.round % 4 != 3
-                        HeartsPhase.PLAYING -> HeartsAction.Play(card) in HeartsRules.legalActions(state)
+                        HeartsPhase.PLAYING -> HeartsAction.Play(card) in legalActions
                         HeartsPhase.COMPLETE -> false
                     },
                     description = cardDescription(card),
@@ -185,6 +210,14 @@ private fun OpponentPile(cardCount: Int, label: String) {
 @Composable
 private fun ScoreChip(label: String, score: Int) {
     val colors = WitgridTheme.colors
+    val density = LocalDensity.current
+    val textPaint = remember(colors.ink, density) {
+        android.graphics.Paint().apply {
+            color = colors.ink.toArgb()
+            textAlign = android.graphics.Paint.Align.CENTER
+            textSize = with(density) { 12.dp.toPx() }
+        }
+    }
     val description = stringResource(R.string.hearts_score_accessibility, label, score)
     Canvas(
         modifier = Modifier
@@ -195,11 +228,7 @@ private fun ScoreChip(label: String, score: Int) {
             "$label $score",
             size.width / 2f,
             size.height / 2f,
-            android.graphics.Paint().apply {
-                color = colors.ink.toArgb()
-                textAlign = android.graphics.Paint.Align.CENTER
-                textSize = 12.dp.toPx()
-            },
+            textPaint,
         )
     }
 }
@@ -208,9 +237,10 @@ private fun ScoreChip(label: String, score: Int) {
 internal fun HeartsThumbnail(state: HeartsState, modifier: Modifier) {
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
+    val previewCard = (state.hands.firstOrNull()?.firstOrNull() ?: Card(1, Suit.HEARTS, true)).withFaceUp(true)
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(32.dp, 44.dp)) {
-            drawCardFace(state.hands.firstOrNull()?.firstOrNull() ?: Card(1, Suit.HEARTS, true), false, false, colors, textMeasurer)
+            drawCardFace(previewCard, false, false, colors, textMeasurer)
         }
     }
 }

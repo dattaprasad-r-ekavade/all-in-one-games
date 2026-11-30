@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.engine.spades
 
 import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Suit
 
 data class SpadesPlay(val seat: Int, val card: Card)
 
@@ -15,4 +16,7 @@ data class SpadesState(
     val completedTricks: Int = 0,
     val teamScores: List<Int> = listOf(0, 0),
     val spadesBroken: Boolean = false,
+    val teamBags: List<Int> = listOf(0, 0),
+    val handNumber: Int = 0,
+    val voidSuits: List<Set<Suit>> = List(SpadesRules.SEAT_COUNT) { emptySet() },
 )

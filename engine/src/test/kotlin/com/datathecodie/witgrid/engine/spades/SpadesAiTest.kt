@@ -83,6 +83,116 @@ class SpadesAiTest {
         assertEquals(MatchOutcome.DRAW, SpadesAi.outcomeFor(draw, MatchPlayer(0, true)))
     }
 
+    @Test
+    fun determiniseRespectsPubliclyKnownVoidSuitsAndResistsHiddenHandSwaps() {
+        val stateWithCurrentTrickVoid = SpadesState(
+            match = SpadesMatch(seed = 88L, strength = Pack.HARD),
+            hands = listOf(
+                listOf(Card(5, Suit.CLUBS, true), Card(6, Suit.HEARTS, true)),
+                listOf(Card(7, Suit.DIAMONDS, true)),
+                listOf(Card(8, Suit.CLUBS, true), Card(9, Suit.SPADES, true)),
+                listOf(Card(10, Suit.CLUBS, true)),
+            ),
+            bids = listOf(2, 1, 2, 1),
+            tricksWon = listOf(3, 3, 3, 2),
+            currentTrick = listOf(
+                SpadesPlay(0, Card(2, Suit.CLUBS, true)),
+                SpadesPlay(1, Card(2, Suit.DIAMONDS, true)),
+                SpadesPlay(2, Card(3, Suit.CLUBS, true)),
+            ),
+            leader = 0,
+            turn = 3,
+            completedTricks = 11,
+            spadesBroken = false,
+        )
+        // Seat 3 acts; seat 1 discarded a diamond on a club lead so seat 1 cannot receive any club.
+        val actor = MatchPlayer(3, isHuman = false)
+        for (sampleSeed in 1L..20L) {
+            val sampled = SpadesAi.determinise(stateWithCurrentTrickVoid, actor, SplitMix64(sampleSeed))
+            assertTrue(sampled.hands[1].none { it.suit == Suit.CLUBS })
+        }
+
+        // Drive an off-suit discard through the engine, finish the trick, and round-trip the save.
+        val beforeTrickVoid = SpadesState(
+            match = SpadesMatch(seed = 89L, strength = Pack.EXPERT),
+            hands = listOf(
+                listOf(Card(10, Suit.CLUBS, true), Card(5, Suit.HEARTS, true)),
+                listOf(Card(2, Suit.DIAMONDS, true), Card(7, Suit.DIAMONDS, true)),
+                listOf(Card(3, Suit.CLUBS, true), Card(8, Suit.CLUBS, true)),
+                listOf(Card(4, Suit.CLUBS, true), Card(9, Suit.CLUBS, true)),
+            ),
+            bids = listOf(2, 1, 2, 1),
+            tricksWon = listOf(3, 3, 3, 2),
+            currentTrick = emptyList(),
+            leader = 0,
+            turn = 0,
+            completedTricks = 11,
+        )
+        var afterTrickVoid = beforeTrickVoid
+        afterTrickVoid = SpadesEngine.applyAction(afterTrickVoid, SpadesAction.Play(Card(10, Suit.CLUBS, true)))
+        afterTrickVoid = SpadesEngine.applyAction(afterTrickVoid, SpadesAction.Play(Card(2, Suit.DIAMONDS, true)))
+        afterTrickVoid = SpadesEngine.applyAction(afterTrickVoid, SpadesAction.Play(Card(3, Suit.CLUBS, true)))
+        afterTrickVoid = SpadesEngine.applyAction(afterTrickVoid, SpadesAction.Play(Card(4, Suit.CLUBS, true)))
+        assertEquals(12, afterTrickVoid.completedTricks)
+        assertEquals(0, afterTrickVoid.turn)
+        assertEquals(setOf(Suit.CLUBS), afterTrickVoid.voidSuits[1])
+
+        val restored = SpadesEngine.decodeState(SpadesEngine.encodeState(afterTrickVoid))
+        assertEquals(afterTrickVoid, restored)
+        val human = MatchPlayer(0, isHuman = true)
+        for (sampleSeed in 1L..20L) {
+            val sampled = SpadesAi.determinise(restored, human, SplitMix64(sampleSeed))
+            assertTrue(sampled.hands[1].none { it.suit == Suit.CLUBS })
+        }
+
+        val swapped = restored.copy(
+            hands = listOf(
+                restored.hands[0],
+                restored.hands[1],
+                restored.hands[3],
+                restored.hands[2],
+            ),
+        )
+        assertEquals(
+            SpadesAi.determinise(restored, human, SplitMix64(99L)),
+            SpadesAi.determinise(swapped, human, SplitMix64(99L)),
+        )
+    }
+
+    @Test
+    fun playoutStopsAtHandBoundaryAndSeedDiffersAcrossHands() {
+        val state = SpadesState(
+            match = SpadesMatch(seed = 70L, strength = Pack.EXPERT),
+            hands = listOf(
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                listOf(Card(5, Suit.HEARTS, true)),
+            ),
+            bids = listOf(4, 3, 3, 3),
+            tricksWon = listOf(5, 3, 5, 0),
+            currentTrick = listOf(
+                SpadesPlay(0, Card(2, Suit.HEARTS, true)),
+                SpadesPlay(1, Card(3, Suit.HEARTS, true)),
+                SpadesPlay(2, Card(4, Suit.HEARTS, true)),
+            ),
+            leader = 0,
+            turn = 3,
+            completedTricks = 12,
+            teamScores = listOf(20, 10),
+            teamBags = listOf(9, 1),
+        )
+        val boundary = SpadesAi.applyPlayoutAction(state, SpadesAction.Play(Card(5, Suit.HEARTS, true)), SplitMix64(1L))
+        assertEquals(1, boundary.handNumber)
+        assertTrue(boundary.hands.all { it.isEmpty() })
+        assertEquals(listOf(-7, -50), boundary.teamScores)
+        assertEquals(listOf(2, 1), boundary.teamBags)
+
+        val handZero = SpadesEngine.initialState(SpadesEngine.newMatch(70L, Pack.EASY))
+        val handOne = handZero.copy(handNumber = 1)
+        assertNotEquals(SpadesAi.seedFor(handZero), SpadesAi.seedFor(handOne))
+    }
+
     private fun stateDuringSecondTrick(): SpadesState {
         var state = SpadesEngine.initialState(SpadesEngine.newMatch(211L, Pack.MEDIUM))
         repeat(SpadesRules.SEAT_COUNT) {

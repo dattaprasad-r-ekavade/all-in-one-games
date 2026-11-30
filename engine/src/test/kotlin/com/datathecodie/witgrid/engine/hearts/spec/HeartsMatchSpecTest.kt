@@ -76,9 +76,31 @@ class HeartsMatchSpecTest {
     fun outcomeUsesTheLowestScoreFromTheHumanView() {
         assertEquals(MatchOutcome.WIN, HeartsEngine.outcome(completed(listOf(20, 35, 45, 51))))
         assertEquals(MatchOutcome.LOSS, HeartsEngine.outcome(completed(listOf(40, 20, 35, 51))))
-        // Plan 17.4 does not say how a tie is scored. The human tied for lowest is a draw,
-        // which matches the engine's own tests.
+        assertEquals(MatchOutcome.LOSS, HeartsEngine.outcome(completed(listOf(90, 80, 80, 114))))
         assertEquals(MatchOutcome.DRAW, HeartsEngine.outcome(completed(listOf(20, 20, 35, 51))))
+    }
+
+    @Test
+    fun shootingTheMoonGivesZeroToShooterAndTwentySixToEveryOtherSeat() {
+        val state = specState(
+            phase = HeartsPhase.PLAYING,
+            hands = listOf(
+                listOf(specCard("AC")),
+                listOf(specCard("2C")),
+                listOf(specCard("3C")),
+                listOf(specCard("AH")),
+            ),
+            scores = listOf(35, 10, 20, 5),
+            round = 0,
+            tricksPlayed = 12,
+            heartsBroken = true,
+        ).copy(roundStartScores = listOf(10, 10, 20, 5))
+
+        var current = state
+        repeat(4) { current = HeartsEngine.applyAction(current, HeartsEngine.legalActions(current).first()) }
+
+        assertEquals(1, current.round)
+        assertEquals(listOf(10, 36, 46, 31), current.scores)
     }
 
     @Test
