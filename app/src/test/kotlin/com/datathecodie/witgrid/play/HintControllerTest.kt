@@ -20,9 +20,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -251,7 +253,7 @@ class HintControllerTest {
                 interactionMutex = Mutex(),
                 onSaveError = {},
                 onSaveSuccess = {},
-                search = {
+                search = { _ ->
                     attempt += 1
                     if (attempt == 1) {
                         firstStarted.complete(Unit)
@@ -312,7 +314,7 @@ class HintControllerTest {
                 interactionMutex = Mutex(),
                 onSaveError = {},
                 onSaveSuccess = {},
-                search = {
+                search = { _ ->
                     started.complete(Unit)
                     try {
                         CompletableDeferred<Unit>().await()
@@ -354,7 +356,7 @@ class HintControllerTest {
                 interactionMutex = Mutex(),
                 onSaveError = { saveErrors += 1 },
                 onSaveSuccess = {},
-                search = {
+                search = { _ ->
                     if (shouldThrowOnSearch) {
                         throw IllegalStateException("search failure")
                     }
@@ -395,6 +397,231 @@ class HintControllerTest {
             assertFalse(afterStaleApply.pending)
             assertEquals(HintDialogState.NoStep, afterStaleApply.request)
             assertEquals(emptySet<Cell>(), afterStaleApply.highlightedCells)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun hintSessionIgnoresClearFeedbackAndNewRequestsDuringCommitPhaseUntilPublished() = runBlocking {
+        val scope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        try {
+            var searchAttempts = 0
+            val commitStarted = CompletableDeferred<Unit>()
+            val releaseSave = CompletableDeferred<Unit>()
+            val step = sampleStep()
+            val session = HintSession<HintUi, String>(
+                searchScope = scope,
+                persistenceScope = scope,
+                interactionMutex = Mutex(),
+                onSaveError = {},
+                onSaveSuccess = {},
+                search = { beginCommit ->
+                    searchAttempts += 1
+                    assertTrue(beginCommit())
+                    commitStarted.complete(Unit)
+                    withContext(NonCancellable) { releaseSave.await() }
+                    HintSessionResult.Available(
+                        hint = HintUi.Step(step),
+                        state = "state-1",
+                        highlightedCells = step.cells.toSet(),
+                    )
+                },
+                apply = { _, _ -> true },
+            )
+
+            session.requestHint()
+            withTimeout(5_000) { commitStarted.await() }
+            assertTrue(session.state.value.pending)
+            assertTrue(session.state.value.committing)
+
+            assertFalse(session.clearFeedback())
+            session.requestHint()
+            assertEquals(1, searchAttempts)
+            assertTrue(session.state.value.pending)
+            assertTrue(session.state.value.committing)
+
+            releaseSave.complete(Unit)
+            val settled = withTimeout(5_000) { session.state.first { !it.pending } }
+            assertFalse(settled.pending)
+            assertFalse(settled.committing)
+            assertEquals(
+                HintDialogState.Available(
+                    hint = HintUi.Step(step),
+                    state = "state-1",
+                    highlightedCells = step.cells.toSet(),
+                ),
+                settled.request,
+            )
+            assertEquals(step.cells.toSet(), settled.highlightedCells)
+            assertTrue(session.clearFeedback())
+            assertNull(session.state.value.request)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun hintSessionInvalidationBeforeCommitPhaseRejectsCommitAndChargesNothing() = runBlocking {
+        val scope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        try {
+            val readyToCommit = CompletableDeferred<Unit>()
+            val proceedToCommit = CompletableDeferred<Unit>()
+            val searchFinished = CompletableDeferred<Unit>()
+            var commitAccepted: Boolean? = null
+            var chargedCount = 0
+            val session = HintSession<HintUi, String>(
+                searchScope = scope,
+                persistenceScope = scope,
+                interactionMutex = Mutex(),
+                onSaveError = {},
+                onSaveSuccess = {},
+                search = { beginCommit ->
+                    try {
+                        readyToCommit.complete(Unit)
+                        withContext(NonCancellable) {
+                            proceedToCommit.await()
+                            val accepted = beginCommit()
+                            commitAccepted = accepted
+                            if (!accepted) {
+                                HintSessionResult.Stale
+                            } else {
+                                chargedCount += 1
+                                HintSessionResult.Available(
+                                    hint = HintUi.Step(sampleStep()),
+                                    state = "state-1",
+                                    highlightedCells = setOf(Cell(0)),
+                                )
+                            }
+                        }
+                    } finally {
+                        searchFinished.complete(Unit)
+                    }
+                },
+                apply = { _, _ -> true },
+            )
+
+            session.requestHint()
+            withTimeout(5_000) { readyToCommit.await() }
+            assertFalse(session.state.value.committing)
+
+            assertTrue(session.clearFeedback())
+            proceedToCommit.complete(Unit)
+            withTimeout(5_000) { searchFinished.await() }
+
+            assertEquals(false, commitAccepted)
+            assertEquals(0, chargedCount)
+            assertFalse(session.state.value.pending)
+            assertFalse(session.state.value.committing)
+            assertNull(session.state.value.request)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun hintSessionDisposeDuringCommitPhaseAllowsNonCancellableWorkToFinish() = runBlocking {
+        val scope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        try {
+            val commitStarted = CompletableDeferred<Unit>()
+            val releaseAllow = CompletableDeferred<Unit>()
+            val releaseSave = CompletableDeferred<Unit>()
+            val workFinished = CompletableDeferred<Unit>()
+            var charged = false
+            var saved = false
+            val session = HintSession<HintUi, String>(
+                searchScope = scope,
+                persistenceScope = scope,
+                interactionMutex = Mutex(),
+                onSaveError = {},
+                onSaveSuccess = {},
+                search = { beginCommit ->
+                    assertTrue(beginCommit())
+                    commitStarted.complete(Unit)
+                    withContext(NonCancellable) {
+                        releaseAllow.await()
+                        charged = true
+                        releaseSave.await()
+                        saved = true
+                        workFinished.complete(Unit)
+                    }
+                    HintSessionResult.Available(
+                        hint = HintUi.Step(sampleStep()),
+                        state = "state-1",
+                        highlightedCells = setOf(Cell(0)),
+                    )
+                },
+                apply = { _, _ -> true },
+            )
+
+            session.requestHint()
+            withTimeout(5_000) { commitStarted.await() }
+            session.dispose()
+            assertFalse(session.state.value.pending)
+            assertFalse(session.state.value.committing)
+
+            releaseAllow.complete(Unit)
+            releaseSave.complete(Unit)
+            withTimeout(5_000) { workFinished.await() }
+
+            assertTrue(charged)
+            assertTrue(saved)
+            assertFalse(session.state.value.pending)
+            assertFalse(session.state.value.committing)
+            assertNull(session.state.value.request)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun hintSessionEndsPendingAndCommitPhaseWhenCommitThrows() = runBlocking {
+        val scope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        try {
+            var saveErrors = 0
+            var shouldThrow = true
+            val step = sampleStep()
+            val session = HintSession<HintUi, String>(
+                searchScope = scope,
+                persistenceScope = scope,
+                interactionMutex = Mutex(),
+                onSaveError = { saveErrors += 1 },
+                onSaveSuccess = {},
+                search = { beginCommit ->
+                    assertTrue(beginCommit())
+                    if (shouldThrow) {
+                        throw IllegalStateException("save failed")
+                    }
+                    HintSessionResult.Available(
+                        hint = HintUi.Step(step),
+                        state = "state-1",
+                        highlightedCells = step.cells.toSet(),
+                    )
+                },
+                apply = { _, _ -> true },
+            )
+
+            session.requestHint()
+            val afterError = withTimeout(5_000) { session.state.first { !it.pending } }
+            assertFalse(afterError.pending)
+            assertFalse(afterError.committing)
+            assertNull(afterError.request)
+            assertEquals(1, saveErrors)
+            assertTrue(session.clearFeedback())
+
+            shouldThrow = false
+            session.requestHint()
+            val recovered = withTimeout(5_000) { session.state.first { !it.pending && it.request != null } }
+            assertFalse(recovered.pending)
+            assertFalse(recovered.committing)
+            assertEquals(
+                HintDialogState.Available(
+                    hint = HintUi.Step(step),
+                    state = "state-1",
+                    highlightedCells = step.cells.toSet(),
+                ),
+                recovered.request,
+            )
         } finally {
             scope.cancel()
         }

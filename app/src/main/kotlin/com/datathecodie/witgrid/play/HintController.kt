@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -157,6 +158,7 @@ internal data class HintSessionState<out H : Any, out S : Any>(
     val request: HintDialogState<H, S>? = null,
     val highlightedCells: Set<Cell> = emptySet(),
     val pending: Boolean = false,
+    val committing: Boolean = false,
 )
 
 /**
@@ -168,18 +170,26 @@ internal class HintSession<H : Any, S : Any>(
     private val interactionMutex: Mutex,
     private val onSaveError: () -> Unit,
     private val onSaveSuccess: () -> Unit,
-    private val search: suspend () -> HintSessionResult<H, S>,
+    private val search: suspend (beginCommit: () -> Boolean) -> HintSessionResult<H, S>,
     private val apply: suspend (H, S) -> Boolean,
 ) {
     private val stateLock = Any()
     private var generation = 0L
     private var activeSearchJob: Job? = null
+    private var committingGeneration: Long? = null
     private val mutableState = MutableStateFlow(HintSessionState<H, S>())
 
     val state: StateFlow<HintSessionState<H, S>> = mutableState.asStateFlow()
 
-    fun clearFeedback() {
+    /**
+     * Clears hint feedback and cancels any pre-commit search, or returns `false` during commit
+     * so conflicting board moves do not clear feedback or queue.
+     */
+    fun clearFeedback(): Boolean {
         val jobToCancel = synchronized(stateLock) {
+            if (isCommittingLocked()) {
+                return false
+            }
             generation += 1
             val previousJob = activeSearchJob
             activeSearchJob = null
@@ -187,16 +197,21 @@ internal class HintSession<H : Any, S : Any>(
             previousJob
         }
         jobToCancel?.cancel()
+        return true
     }
 
     fun dismiss() {
         synchronized(stateLock) {
+            if (isCommittingLocked()) return
             mutableState.value = mutableState.value.copy(request = null)
         }
     }
 
     fun requestHint() {
         val (previousJob, requestGeneration) = synchronized(stateLock) {
+            if (isCommittingLocked()) {
+                return
+            }
             generation += 1
             val priorJob = activeSearchJob
             activeSearchJob = null
@@ -206,10 +221,28 @@ internal class HintSession<H : Any, S : Any>(
         previousJob?.cancel()
 
         val job = searchScope.launch(start = CoroutineStart.LAZY) {
-            try {
-                val result = search()
+            val currentJob = coroutineContext[Job]
+            val beginCommit: () -> Boolean = {
                 synchronized(stateLock) {
+                    if (
+                        generation != requestGeneration ||
+                        activeSearchJob !== currentJob ||
+                        currentJob?.isActive != true
+                    ) {
+                        false
+                    } else {
+                        committingGeneration = requestGeneration
+                        mutableState.value = mutableState.value.copy(committing = true)
+                        true
+                    }
+                }
+            }
+            try {
+                val result = search(beginCommit)
+                synchronized(stateLock) {
+                    endCommitLocked(requestGeneration)
                     if (generation == requestGeneration) {
+                        activeSearchJob = null
                         mutableState.value = when (result) {
                             is HintSessionResult.Available -> HintSessionState(
                                 request = HintDialogState.Available(
@@ -218,34 +251,49 @@ internal class HintSession<H : Any, S : Any>(
                                     highlightedCells = result.highlightedCells,
                                 ),
                                 highlightedCells = result.highlightedCells,
-                                pending = true,
+                                pending = false,
+                                committing = false,
                             )
                             HintSessionResult.NoStep -> HintSessionState(
                                 request = HintDialogState.NoStep,
                                 highlightedCells = emptySet(),
-                                pending = true,
+                                pending = false,
+                                committing = false,
                             )
                             HintSessionResult.NotAllowed -> HintSessionState(
                                 request = HintDialogState.NotAllowed,
                                 highlightedCells = emptySet(),
-                                pending = true,
+                                pending = false,
+                                committing = false,
                             )
-                            HintSessionResult.Stale -> HintSessionState(pending = true)
+                            HintSessionResult.Stale -> HintSessionState(
+                                pending = false,
+                                committing = false,
+                            )
                         }
                     }
                 }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                val shouldReport = synchronized(stateLock) { generation == requestGeneration }
+                val shouldReport = synchronized(stateLock) {
+                    endCommitLocked(requestGeneration)
+                    val active = generation == requestGeneration
+                    if (active) {
+                        activeSearchJob = null
+                        mutableState.value = mutableState.value.copy(pending = false, committing = false)
+                    }
+                    active
+                }
                 if (shouldReport) {
                     onSaveError()
                 }
             } finally {
                 synchronized(stateLock) {
+                    endCommitLocked(requestGeneration)
                     if (generation == requestGeneration) {
                         activeSearchJob = null
-                        mutableState.value = mutableState.value.copy(pending = false)
+                        mutableState.value = mutableState.value.copy(pending = false, committing = false)
                     }
                 }
             }
@@ -268,7 +316,7 @@ internal class HintSession<H : Any, S : Any>(
 
     fun applyHint(hint: H, forState: S) {
         val applyGeneration = synchronized(stateLock) {
-            if (mutableState.value.pending) return
+            if (mutableState.value.pending || isCommittingLocked()) return
             mutableState.value = mutableState.value.copy(pending = true)
             generation
         }
@@ -290,7 +338,7 @@ internal class HintSession<H : Any, S : Any>(
                             mutableState.value = HintSessionState(
                                 request = HintDialogState.NoStep,
                                 highlightedCells = emptySet(),
-                                pending = true,
+                                pending = false,
                             )
                             null
                         }
@@ -302,7 +350,16 @@ internal class HintSession<H : Any, S : Any>(
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                onSaveError()
+                val shouldReport = synchronized(stateLock) {
+                    val active = generation == applyGeneration
+                    if (active) {
+                        mutableState.value = mutableState.value.copy(pending = false)
+                    }
+                    active
+                }
+                if (shouldReport) {
+                    onSaveError()
+                }
             } finally {
                 synchronized(stateLock) {
                     if (generation == applyGeneration) {
@@ -314,7 +371,23 @@ internal class HintSession<H : Any, S : Any>(
     }
 
     fun dispose() {
-        clearFeedback()
+        val jobToCancel = synchronized(stateLock) {
+            generation += 1
+            committingGeneration = null
+            val previousJob = activeSearchJob
+            activeSearchJob = null
+            mutableState.value = HintSessionState()
+            previousJob
+        }
+        jobToCancel?.cancel()
+    }
+
+    private fun isCommittingLocked(): Boolean = committingGeneration != null
+
+    private fun endCommitLocked(requestGeneration: Long) {
+        if (committingGeneration == requestGeneration) {
+            committingGeneration = null
+        }
     }
 }
 
@@ -324,12 +397,14 @@ internal suspend fun <R> authorizeHint(
     onAllowed: suspend () -> Unit,
     available: () -> R,
     notAllowed: R,
-): R = when (allowance.allowHint(hintKey)) {
-    HintAllowanceDecision.Denied -> notAllowed
-    HintAllowanceDecision.AlreadyCharged -> available()
-    HintAllowanceDecision.Allowed -> {
-        onAllowed()
-        available()
+): R = withContext(NonCancellable) {
+    when (allowance.allowHint(hintKey)) {
+        HintAllowanceDecision.Denied -> notAllowed
+        HintAllowanceDecision.AlreadyCharged -> available()
+        HintAllowanceDecision.Allowed -> {
+            onAllowed()
+            available()
+        }
     }
 }
 

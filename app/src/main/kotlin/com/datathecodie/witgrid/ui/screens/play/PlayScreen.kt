@@ -219,8 +219,8 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 interactionMutex = interactionMutex,
                 onSaveError = { saveFailed = true },
                 onSaveSuccess = { saveFailed = false },
-                search = {
-                    when (val result = controller.requestHint(latestAllowance)) {
+                search = { beginCommit ->
+                    when (val result = controller.requestHint(latestAllowance, beginCommit)) {
                         is PlayHintResult.Available -> HintSessionResult.Available(
                             hint = result.hint,
                             state = result.state,
@@ -307,22 +307,20 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
             }
         }
 
+        fun performBoardInteraction(action: suspend () -> Unit) {
+            if (hintSession.clearFeedback()) {
+                perform(action)
+            }
+        }
         val onMoves: (List<Move>) -> Unit = { moves ->
-            hintSession.clearFeedback()
-            perform {
+            performBoardInteraction {
                 if (controller.applyGesture(moves)) {
                     introMoves += 1
                 }
             }
         }
-        val onUndo: () -> Unit = {
-            hintSession.clearFeedback()
-            perform { controller.undo() }
-        }
-        val onRedo: () -> Unit = {
-            hintSession.clearFeedback()
-            perform { controller.redo() }
-        }
+        val onUndo: () -> Unit = { performBoardInteraction { controller.undo() } }
+        val onRedo: () -> Unit = { performBoardInteraction { controller.redo() } }
         val statusMessage = when (hintUiState.request) {
             HintDialogState.NoStep -> stringResource(R.string.hint_unavailable)
             HintDialogState.NotAllowed -> stringResource(R.string.hint_allowance_unavailable)
@@ -345,7 +343,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 canUndo = snapshot.canUndo,
                 canRedo = snapshot.canRedo,
                 hintCredits = hintCredits,
-                onRestart = { hintSession.clearFeedback(); perform { controller.restart() } },
+                onRestart = { performBoardInteraction { controller.restart() } },
                 saveFailed = saveFailed,
                 introCoachLine = introCoachLine,
                 statusMessage = visibleStatusMessage,
@@ -546,8 +544,8 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 interactionMutex = interactionMutex,
                 onSaveError = { saveFailed = true },
                 onSaveSuccess = { saveFailed = false },
-                search = {
-                    when (val result = controller.requestHint(latestAllowance)) {
+                search = { beginCommit ->
+                    when (val result = controller.requestHint(latestAllowance, beginCommit)) {
                         is PlayActionHintResult.Available -> HintSessionResult.Available(
                             hint = result.action,
                             state = result.state,
@@ -632,22 +630,20 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
             }
         }
 
+        fun performBoardInteraction(action: suspend () -> Unit) {
+            if (hintSession.clearFeedback()) {
+                perform(action)
+            }
+        }
         val onAction: (A) -> Unit = { action ->
-            hintSession.clearFeedback()
-            perform {
+            performBoardInteraction {
                 if (controller.applyAction(action)) {
                     introMoves += 1
                 }
             }
         }
-        val onUndo: () -> Unit = {
-            hintSession.clearFeedback()
-            perform { controller.undo() }
-        }
-        val onRedo: () -> Unit = {
-            hintSession.clearFeedback()
-            perform { controller.redo() }
-        }
+        val onUndo: () -> Unit = { performBoardInteraction { controller.undo() } }
+        val onRedo: () -> Unit = { performBoardInteraction { controller.redo() } }
         val statusMessage = when (hintUiState.request) {
             HintDialogState.NoStep -> stringResource(R.string.hint_unavailable)
             HintDialogState.NotAllowed -> stringResource(R.string.hint_allowance_unavailable)
@@ -660,7 +656,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 canUndo = snapshot.canUndo,
                 canRedo = snapshot.canRedo,
                 hintCredits = hintCredits,
-                onRestart = { hintSession.clearFeedback(); perform { controller.restart() } },
+                onRestart = { performBoardInteraction { controller.restart() } },
                 saveFailed = saveFailed,
                 introCoachLine = introCoachLine,
                 statusMessage = statusMessage,

@@ -29,13 +29,19 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -848,6 +854,322 @@ class PlayControllerTest {
         assertEquals(1, controller.snapshot.value.hintsUsed)
     }
 
+    @Test
+    fun suspendingSaveAfterApprovalIgnoresMovesAndShowsHintWithUsageSaved() = runBlocking {
+        val searchScope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        val persistenceScope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        try {
+            val saveStarted = CompletableDeferred<Unit>()
+            val releaseSave = CompletableDeferred<Unit>()
+            val repository = FakeProgressRepository().apply {
+                var suspendNextSave = true
+                suspendOnSave = {
+                    if (suspendNextSave) {
+                        suspendNextSave = false
+                        saveStarted.complete(Unit)
+                        releaseSave.await()
+                    }
+                }
+            }
+            val allowance = SuspendableTrackingAllowance()
+            val controller = PlayController.open(
+                gameModule = testModule,
+                level = fourCellTestLevel,
+                progressRepository = repository,
+                clock = FakeClock(10_000),
+            )
+            val interactionMutex = Mutex()
+            val hintSession = createPlayHintSession(
+                searchScope = searchScope,
+                persistenceScope = persistenceScope,
+                interactionMutex = interactionMutex,
+                controller = controller,
+                allowance = allowance,
+            )
+            var queuedInteraction = false
+            fun performBoardInteraction(action: suspend () -> Unit) {
+                if (hintSession.clearFeedback()) {
+                    queuedInteraction = true
+                    persistenceScope.launch { interactionMutex.withLock { action() } }
+                }
+            }
+
+            hintSession.requestHint()
+            withTimeout(5_000) { saveStarted.await() }
+
+            assertEquals(1, allowance.chargedHintKeys.size)
+            assertTrue(hintSession.state.value.pending)
+            assertTrue(hintSession.state.value.committing)
+
+            performBoardInteraction { controller.applyGesture(listOf(Move.SetMark(Cell(0), Mark.CROSSED))) }
+            performBoardInteraction { controller.undo() }
+            performBoardInteraction { controller.redo() }
+            performBoardInteraction { controller.restart() }
+            hintSession.requestHint()
+            assertFalse(queuedInteraction)
+            assertFalse(controller.applyMove(Move.SetMark(Cell(0), Mark.CROSSED)))
+
+            releaseSave.complete(Unit)
+            val settled = withTimeout(5_000) { hintSession.state.first { !it.pending } }
+
+            assertFalse(settled.pending)
+            assertFalse(settled.committing)
+            assertTrue(settled.request is HintDialogState.Available)
+            assertEquals(setOf(Cell(0)), settled.highlightedCells)
+            assertEquals(1, controller.snapshot.value.hintsUsed)
+            assertEquals(List(4) { Mark.EMPTY }, controller.snapshot.value.state.marks)
+            assertFalse(controller.snapshot.value.canUndo)
+            assertEquals(1, repository.writes.size)
+            assertEquals(1, repository.lastSaved().hintsUsed)
+            assertFalse(queuedInteraction)
+
+            assertTrue(hintSession.clearFeedback())
+            assertTrue(controller.applyMove(Move.SetMark(Cell(1), Mark.FILLED)))
+            assertEquals(listOf(Mark.EMPTY, Mark.FILLED, Mark.EMPTY, Mark.EMPTY), controller.snapshot.value.state.marks)
+        } finally {
+            searchScope.cancel()
+            persistenceScope.cancel()
+        }
+    }
+
+    @Test
+    fun invalidatingBeforeCommitPhaseChargesNothing() = runBlocking {
+        val searchScope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        val persistenceScope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        try {
+            val directRepository = FakeProgressRepository()
+            val directAllowance = SuspendableTrackingAllowance()
+            val directController = PlayController.open(
+                gameModule = testModule,
+                level = fourCellTestLevel,
+                progressRepository = directRepository,
+                clock = FakeClock(10_000),
+            )
+            assertEquals(
+                PlayHintResult.Stale,
+                directController.requestHint(directAllowance) { false },
+            )
+            assertTrue(directAllowance.requestedHintKeys.isEmpty())
+            assertTrue(directAllowance.chargedHintKeys.isEmpty())
+            assertEquals(0, directController.snapshot.value.hintsUsed)
+            assertTrue(directRepository.writes.isEmpty())
+
+            val repository = FakeProgressRepository()
+            val allowance = SuspendableTrackingAllowance()
+            val controller = PlayController.open(
+                gameModule = testModule,
+                level = fourCellTestLevel,
+                progressRepository = repository,
+                clock = FakeClock(10_000),
+            )
+            lateinit var hintSession: HintSession<HintUi, TestState>
+            var sessionResult: PlayHintResult<TestState>? = null
+            val resultRecorded = CompletableDeferred<Unit>()
+            hintSession = HintSession(
+                searchScope = searchScope,
+                persistenceScope = persistenceScope,
+                interactionMutex = Mutex(),
+                onSaveError = {},
+                onSaveSuccess = {},
+                search = { beginCommit ->
+                    val result = controller.requestHint(allowance) {
+                        assertTrue(hintSession.clearFeedback())
+                        beginCommit()
+                    }
+                    sessionResult = result
+                    resultRecorded.complete(Unit)
+                    when (result) {
+                        is PlayHintResult.Available -> HintSessionResult.Available(
+                            hint = result.hint,
+                            state = result.state,
+                            highlightedCells = result.hint.cells.toSet(),
+                        )
+                        PlayHintResult.NoStep -> HintSessionResult.NoStep
+                        PlayHintResult.NotAllowed -> HintSessionResult.NotAllowed
+                        PlayHintResult.Stale -> HintSessionResult.Stale
+                    }
+                },
+                apply = { _, _ -> false },
+            )
+
+            hintSession.requestHint()
+            withTimeout(5_000) { resultRecorded.await() }
+            val settled = withTimeout(5_000) { hintSession.state.first { !it.pending } }
+
+            assertEquals(PlayHintResult.Stale, sessionResult)
+            assertFalse(settled.committing)
+            assertNull(settled.request)
+            assertTrue(allowance.requestedHintKeys.isEmpty())
+            assertTrue(allowance.chargedHintKeys.isEmpty())
+            assertEquals(0, controller.snapshot.value.hintsUsed)
+            assertTrue(repository.writes.isEmpty())
+        } finally {
+            searchScope.cancel()
+            persistenceScope.cancel()
+        }
+    }
+
+    @Test
+    fun disposeDuringCommitPhaseFinishesNonCancellableChargeAndSaveAndSameBoardIsAlreadyCharged() = runBlocking {
+        val searchScope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        val persistenceScope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        try {
+            val allowStarted = CompletableDeferred<Unit>()
+            val releaseAllow = CompletableDeferred<Unit>()
+            val saveStarted = CompletableDeferred<Unit>()
+            val releaseSave = CompletableDeferred<Unit>()
+            val saveFinished = CompletableDeferred<Unit>()
+            val allowance = SuspendableTrackingAllowance(
+                suspendOnAllow = {
+                    allowStarted.complete(Unit)
+                    releaseAllow.await()
+                },
+            )
+            val repository = FakeProgressRepository().apply {
+                var suspendFirstSave = true
+                suspendOnSave = {
+                    if (suspendFirstSave) {
+                        suspendFirstSave = false
+                        saveStarted.complete(Unit)
+                        releaseSave.await()
+                    }
+                }
+                onSaveCompleted = { saveFinished.complete(Unit) }
+            }
+            val controller = PlayController.open(
+                gameModule = testModule,
+                level = fourCellTestLevel,
+                progressRepository = repository,
+                clock = FakeClock(10_000),
+            )
+            val hintSession = createPlayHintSession(
+                searchScope = searchScope,
+                persistenceScope = persistenceScope,
+                interactionMutex = Mutex(),
+                controller = controller,
+                allowance = allowance,
+            )
+
+            hintSession.requestHint()
+            withTimeout(5_000) { allowStarted.await() }
+            hintSession.dispose()
+            searchScope.cancel()
+            assertFalse(hintSession.state.value.pending)
+            assertFalse(hintSession.state.value.committing)
+
+            releaseAllow.complete(Unit)
+            withTimeout(5_000) { saveStarted.await() }
+            releaseSave.complete(Unit)
+            withTimeout(5_000) { saveFinished.await() }
+            withTimeout(5_000) { controller.snapshot.first { it.hintsUsed == 1 } }
+            controller.pauseForBackground()
+
+            assertEquals(1, allowance.chargedHintKeys.size)
+            assertEquals(1, controller.snapshot.value.hintsUsed)
+            assertEquals(1, repository.lastSaved().hintsUsed)
+
+            val reopened = PlayController.open(
+                gameModule = testModule,
+                level = fourCellTestLevel,
+                progressRepository = repository,
+                clock = FakeClock(20_000),
+            )
+            val repeatResult = reopened.requestHint(allowance)
+            assertTrue(repeatResult is PlayHintResult.Available)
+            assertEquals(1, allowance.chargedHintKeys.size)
+            assertEquals(1, reopened.snapshot.value.hintsUsed)
+        } finally {
+            searchScope.cancel()
+            persistenceScope.cancel()
+        }
+    }
+
+    @Test
+    fun errorInAllowHintOrSaveEndsPendingAndCommitPhaseWithoutIncrementingHintsUsed() = runBlocking {
+        val searchScope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        val persistenceScope = CoroutineScope(coroutineContext + SupervisorJob(coroutineContext[Job]))
+        try {
+            val repository = FakeProgressRepository().apply {
+                throwOnSave = { IllegalStateException("disk full") }
+            }
+            val allowance = SuspendableTrackingAllowance()
+            val controller = PlayController.open(
+                gameModule = testModule,
+                level = fourCellTestLevel,
+                progressRepository = repository,
+                clock = FakeClock(10_000),
+            )
+            var saveErrors = 0
+            val hintSession = createPlayHintSession(
+                searchScope = searchScope,
+                persistenceScope = persistenceScope,
+                interactionMutex = Mutex(),
+                controller = controller,
+                allowance = allowance,
+                onSaveError = { saveErrors += 1 },
+            )
+
+            hintSession.requestHint()
+            val afterSaveError = withTimeout(5_000) { hintSession.state.first { !it.pending } }
+            assertFalse(afterSaveError.pending)
+            assertFalse(afterSaveError.committing)
+            assertNull(afterSaveError.request)
+            assertEquals(1, saveErrors)
+            assertEquals(0, controller.snapshot.value.hintsUsed)
+            assertTrue(hintSession.clearFeedback())
+
+            repository.throwOnSave = null
+            allowance.chargedHintKeys.clear()
+            allowance.throwOnAllow = { IllegalStateException("allowance failure") }
+            hintSession.requestHint()
+            val afterAllowError = withTimeout(5_000) { hintSession.state.first { !it.pending } }
+            assertFalse(afterAllowError.pending)
+            assertFalse(afterAllowError.committing)
+            assertNull(afterAllowError.request)
+            assertEquals(2, saveErrors)
+            assertEquals(0, controller.snapshot.value.hintsUsed)
+            assertTrue(hintSession.clearFeedback())
+
+            allowance.throwOnAllow = null
+            assertTrue(controller.applyMove(Move.SetMark(Cell(0), Mark.FILLED)))
+            assertEquals(Mark.FILLED, controller.snapshot.value.state.marks[0])
+        } finally {
+            searchScope.cancel()
+            persistenceScope.cancel()
+        }
+    }
+
+    private fun createPlayHintSession(
+        searchScope: CoroutineScope,
+        persistenceScope: CoroutineScope,
+        interactionMutex: Mutex,
+        controller: PlayController<TestPuzzle, TestState>,
+        allowance: Allowance,
+        onSaveError: () -> Unit = {},
+    ): HintSession<HintUi, TestState> = HintSession(
+        searchScope = searchScope,
+        persistenceScope = persistenceScope,
+        interactionMutex = interactionMutex,
+        onSaveError = onSaveError,
+        onSaveSuccess = {},
+        search = { beginCommit ->
+            when (val result = controller.requestHint(allowance, beginCommit)) {
+                is PlayHintResult.Available -> HintSessionResult.Available(
+                    hint = result.hint,
+                    state = result.state,
+                    highlightedCells = result.hint.cells.toSet(),
+                )
+                PlayHintResult.NoStep -> HintSessionResult.NoStep
+                PlayHintResult.NotAllowed -> HintSessionResult.NotAllowed
+                PlayHintResult.Stale -> HintSessionResult.Stale
+            }
+        },
+        apply = { hint, state ->
+            val step = hint as? HintUi.Step ?: return@HintSession false
+            controller.applyRevealedHint(step.hintStep, state)
+        },
+    )
+
     private fun solvingMoves() = listOf(
         Move.SetMark(Cell(0), Mark.FILLED),
         Move.SetMark(Cell(1), Mark.FILLED),
@@ -948,6 +1270,9 @@ class PlayControllerTest {
     private class FakeProgressRepository : ProgressRepository {
         private val saved = mutableMapOf<Triple<String, String, Long>, LevelProgress>()
         val writes = mutableListOf<LevelProgress>()
+        var suspendOnSave: (suspend () -> Unit)? = null
+        var throwOnSave: (() -> Throwable)? = null
+        var onSaveCompleted: (() -> Unit)? = null
 
         override fun observeLevelProgress(gameId: String, levelId: String): Flow<LevelProgress?> =
             flowOf(latest(gameId, levelId))
@@ -965,9 +1290,12 @@ class PlayControllerTest {
             saved.values.filter { it.gameId == gameId && it.levelId == levelId }.mapNotNull { it.bestTimeMillis }.minOrNull()
 
         override suspend fun saveLevelProgress(progress: LevelProgress) {
+            suspendOnSave?.invoke()
+            throwOnSave?.let { throw it() }
             val copy = progress.copy(stateBytes = progress.stateBytes.copyOf())
             saved[Triple(progress.gameId, progress.levelId, progress.attemptNumber)] = copy
             writes += copy
+            onSaveCompleted?.invoke()
         }
 
         override suspend fun deleteLevelProgress(gameId: String, levelId: String) {
@@ -1017,6 +1345,27 @@ class PlayControllerTest {
 
         override suspend fun allowHint(hintKey: String): HintAllowanceDecision {
             hintKeys += hintKey
+            return HintAllowanceDecision.Allowed
+        }
+
+        override suspend fun allowCheck(): Boolean = true
+    }
+
+    private class SuspendableTrackingAllowance(
+        var suspendOnAllow: (suspend () -> Unit)? = null,
+        var throwOnAllow: (() -> Throwable)? = null,
+    ) : Allowance {
+        val chargedHintKeys = linkedSetOf<String>()
+        val requestedHintKeys = mutableListOf<String>()
+
+        override suspend fun allowHint(hintKey: String): HintAllowanceDecision {
+            requestedHintKeys += hintKey
+            if (hintKey in chargedHintKeys) {
+                return HintAllowanceDecision.AlreadyCharged
+            }
+            suspendOnAllow?.invoke()
+            throwOnAllow?.let { throw it() }
+            chargedHintKeys += hintKey
             return HintAllowanceDecision.Allowed
         }
 
