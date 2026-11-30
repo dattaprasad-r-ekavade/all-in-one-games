@@ -3,7 +3,6 @@ package com.datathecodie.witgrid.games.hearts
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.datathecodie.witgrid.R
-import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.hearts.HeartsAction
 import com.datathecodie.witgrid.engine.hearts.HeartsEngine
 import com.datathecodie.witgrid.engine.hearts.HeartsMatch
@@ -14,8 +13,9 @@ import com.datathecodie.witgrid.games.MatchGameModule
 object HeartsGameModule : MatchGameModule<HeartsMatch, HeartsState, HeartsAction> {
     override val engine = HeartsEngine
     override val category = GameCategory.CARDS
-    override val nameResourceId = R.string.game_unknown
-    override val rulesResourceId = R.string.play_rules
+    override val nameResourceId = R.string.game_hearts
+    override val rulesResourceId = R.string.play_rules_hearts
+    override val introCoachLineResourceId = R.string.intro_coach_hearts
 
     @Composable
     override fun Board(state: HeartsState, enabled: Boolean, suggestedAction: HeartsAction?, onAction: (HeartsAction) -> Unit) {

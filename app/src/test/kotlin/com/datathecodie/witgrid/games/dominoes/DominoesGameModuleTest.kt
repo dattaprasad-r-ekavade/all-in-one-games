@@ -10,12 +10,28 @@ import com.datathecodie.witgrid.engine.dominoes.DominoesAction
 import com.datathecodie.witgrid.engine.dominoes.DominoesEngine
 import com.datathecodie.witgrid.engine.dominoes.DominoesMatch
 import com.datathecodie.witgrid.engine.dominoes.DominoesState
+import com.datathecodie.witgrid.games.GameCategory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class DominoesGameModuleTest {
+    @Test
+    fun exposesBoardMatchResourcesAndCoachesOnlyTheFirstEasyMatch() {
+        val module = DominoesGameModule
+
+        assertEquals("dominoes", module.id)
+        assertEquals(GameCategory.BOARD, module.category)
+        assertEquals(R.string.game_dominoes, module.nameResourceId)
+        assertEquals(R.string.play_rules_dominoes, module.rulesResourceId)
+        assertEquals(R.string.intro_coach_dominoes, module.introCoachLineResourceId)
+        assertEquals(R.string.intro_coach_dominoes, module.levelRef(Pack.EASY, 1L).introCoachLineResourceId)
+        assertNull(module.levelRef(Pack.EASY, 2L).introCoachLineResourceId)
+        assertNull(module.levelRef(Pack.MEDIUM, 1L).introCoachLineResourceId)
+    }
+
     @Test
     fun legalActionsPlaySeededFixtureToAnOutcome() {
         var state: DominoesState = DominoesEngine.initialState(DominoesEngine.newMatch(FIXTURE_SEED, Pack.EASY))
