@@ -1,0 +1,34 @@
+Witgrid English word asset
+
+Both source lists are public domain. Please credit Alan Beale for 12dicts
+and Alan Beale and M. Cooper for ENABLE2K.
+
+Playable source: 12dicts 6.0.2, American/2of12.txt
+Download: https://downloads.sourceforge.net/wordlist/12dicts-6.0.2.zip
+Licence and documentation: https://wordlist.aspell.net/12dicts-readme/
+Archive SHA-256: 64ac1d35acb66b550c7ebc56e080b62e0bad8f5984d72059dc2e05ac48780e52
+Extracted 2of12.txt SHA-256: 235f1d8bb6155ffae3797b514e55916ae8905acb77ec08bb643cf0440e84ff1a
+
+Validity source: ENABLE2K, WORD.LST
+Download: https://raw.githubusercontent.com/en-wl/wordlist/cbd0e208d5ac3786e221166f95e805efaeb2316f/other/enable2k.zip
+Licence and documentation: https://github.com/BartMassey/wordlists/blob/main/README-enable2k.txt
+Archive SHA-256: 44e2dd5c16c14336e8d4075a2f625af55a47cbb8b9f9ebcb7fcc3b5b1e1f0e5e
+Extracted WORD.LST SHA-256: f1e9b50e535a31d0d8451f7b373bb7966637d225e256a7c485983a0c7545fcd3
+
+Import with the bankgen words command, passing the extracted 2of12.txt
+and WORD.LST paths in that order. The default destination is
+app/src/main/assets/words/english.txt.gz. The importer keeps lowercase
+ASCII words of length 3–12. The exact-match block list and unambiguous
+prefix stems are stripped from both pools. Sexual, drug, self-harm and
+violence spellings are stripped from the playable pool only; they may
+remain in validity, which is never shown as an answer. Every remaining
+playable word is copied into validity so an "is this a word?" check
+accepts Secret Word answers. Themes are checked against the filtered
+playable pool.
+
+Load the gzip off the main thread. The expanded lists are on the order
+of 10^5 strings.
+
+The gzip contains ASCII text with LF line endings. The [playable] and
+[validity] sections are ordered by length and then spelling. The
+[theme <id>] sections are ordered by ID, with sorted playable words.

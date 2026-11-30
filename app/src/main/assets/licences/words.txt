@@ -1,0 +1,1 @@
+English word lists in this app come from ENABLE (Alan Beale and M. Cooper), released to the public domain, and from 12dicts (Alan Beale), released to the public domain. Please mention those sources if you reuse the lists. The lists themselves are not copyrighted by Data The Codie.
