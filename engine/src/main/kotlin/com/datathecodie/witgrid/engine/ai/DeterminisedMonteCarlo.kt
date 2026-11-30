@@ -27,9 +27,10 @@ class DeterminisedMonteCarlo<P : Any, S : Any, A : Any>(
 ) {
     /**
      * Samples root actions round-robin, using one determinisation and random event stream per
-     * round. A playout counts at its step cap; one cut short by the node budget is also scored with
-     * [estimate]. Equal means keep the engine's legal-action order. [seed] must come from this
-     * match state, such as the match seed combined with its move count, and must not be constant.
+     * round. A playout counts at its step cap; one cut short by [AiStrength.playoutStepBudget] is
+     * also scored with [estimate]. Equal means keep the engine's legal-action order. [seed] must
+     * come from this match state, such as the match seed combined with its move count, and must not
+     * be constant.
      */
     fun chooseAction(state: S, strength: AiStrength, seed: Long): A? {
         val player = engine.sideToMove(state) ?: return null
@@ -38,7 +39,7 @@ class DeterminisedMonteCarlo<P : Any, S : Any, A : Any>(
         if (legal.size == 1) return legal.single()
 
         val rng = SplitMix64(seed)
-        val budget = NodeBudget(strength.nodeBudget)
+        val budget = NodeBudget(strength.playoutStepBudget)
         val candidates = legal.map { SampledAction(it) }
         // A partial final pass must not always give the first legal actions extra steps.
         var firstActionIndex = rng.nextInt(legal.size)
