@@ -18,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,18 +59,20 @@ import com.datathecodie.witgrid.games.mosaic.MosaicBoard
 import com.datathecodie.witgrid.games.nonogram.NonogramBoard
 import com.datathecodie.witgrid.games.skyscrapers.SkyscrapersBoard
 import com.datathecodie.witgrid.play.Allowance
-import com.datathecodie.witgrid.play.HintAllowanceDecision
-import com.datathecodie.witgrid.play.HintController
-import com.datathecodie.witgrid.play.HintRequest
+import com.datathecodie.witgrid.play.HintDialogState
+import com.datathecodie.witgrid.play.HintSession
+import com.datathecodie.witgrid.play.HintSessionResult
 import com.datathecodie.witgrid.play.HintUi
 import com.datathecodie.witgrid.play.LevelSolvedEvent
 import com.datathecodie.witgrid.play.PlayActionController
+import com.datathecodie.witgrid.play.PlayActionHintResult
 import com.datathecodie.witgrid.play.PlayController
-import java.security.MessageDigest
+import com.datathecodie.witgrid.play.PlayHintResult
 import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
@@ -99,6 +102,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
     onConsumeContinueTransaction: suspend (String) -> Boolean = { false },
     onFailed: () -> Unit = {},
     hintCredits: String? = null,
+    hintDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     val introCoachLineResourceId = levelRef.introCoachLineResourceId
     val introCoachLine = if (introCoachLineResourceId == null) {
@@ -149,6 +153,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                     level = level,
                     progressRepository = progressRepository,
                     mistakeLimitEnabled = mistakeLimitEnabled,
+                    hintDispatcher = hintDispatcher,
                 ).also { openedController ->
                     when {
                         restartRequestId != null || openedController.snapshot.value.solved -> openedController.restart()
@@ -204,7 +209,39 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
     if (controller == null) {
         PlayLoadingScreen(loadFailed, onBack)
     } else {
+        val snapshot by controller.snapshot.collectAsState()
+        val hintScope = rememberCoroutineScope()
+        val latestAllowance by rememberUpdatedState(allowance)
+        val hintSession = remember(controller, hintScope, scope, interactionMutex) {
+            HintSession<HintUi, S>(
+                searchScope = hintScope,
+                persistenceScope = scope,
+                interactionMutex = interactionMutex,
+                onSaveError = { saveFailed = true },
+                onSaveSuccess = { saveFailed = false },
+                search = { beginCommit ->
+                    when (val result = controller.requestHint(latestAllowance, beginCommit)) {
+                        is PlayHintResult.Available -> HintSessionResult.Available(
+                            hint = result.hint,
+                            state = result.state,
+                            highlightedCells = result.hint.cells.toSet(),
+                        )
+                        PlayHintResult.NoStep -> HintSessionResult.NoStep
+                        PlayHintResult.NotAllowed -> HintSessionResult.NotAllowed
+                        PlayHintResult.Stale -> HintSessionResult.Stale
+                    }
+                },
+                apply = { hint, state ->
+                    val step = hint as? HintUi.Step ?: return@HintSession false
+                    controller.applyRevealedHint(step.hintStep, state)
+                },
+            )
+        }
+        DisposableEffect(hintSession) {
+            onDispose { hintSession.dispose() }
+        }
         val leave: () -> Unit = {
+            hintSession.dispose()
             perform {
                 controller.pauseForBackground()
                 onBack()
@@ -212,6 +249,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
         }
         DisposableEffect(controller) {
             onRegisterBackAction {
+                hintSession.dispose()
                 try {
                     interactionMutex.withLock {
                         controller.pauseForBackground()
@@ -240,9 +278,9 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 perform { controller.pauseForBackground() }
             }
         }
-        val snapshot by controller.snapshot.collectAsState()
         LaunchedEffect(controller, snapshot.failed) {
             if (snapshot.failed) {
+                hintSession.dispose()
                 try {
                     interactionMutex.withLock { controller.pauseForBackground() }
                     latestOnFailed()
@@ -253,72 +291,39 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 }
             }
         }
-        val hintController = remember(controller) {
-            HintController(
-                currentMistakes = { controller.snapshot.value.mistakes },
-                nextStep = controller::nextHint,
-                applyStep = controller::applyRevealedHint,
-                recordHintUse = controller::recordHintUse,
-                allowance = allowance,
-                boardKey = controller::currentBoardFingerprint,
-            )
-        }
-        var hintRequest by remember(controller) { mutableStateOf<HintRequest?>(null) }
-        var highlightedCells by remember(controller) { mutableStateOf(emptySet<Cell>()) }
-        var feedbackGeneration by remember(controller) { mutableStateOf(0L) }
-        var hintOperationPending by remember(controller) { mutableStateOf(false) }
+        val hintUiState by hintSession.state.collectAsState()
         var enlargedBoardMode by remember(controller) { mutableStateOf(false) }
         var introMoves by remember(controller) { mutableStateOf(0) }
         var introCells by remember(controller) { mutableStateOf(emptySet<Cell>()) }
-        LaunchedEffect(controller, snapshot.state, levelRef.isIntro) {
-            introCells = if (levelRef.isIntro && introMoves < INTRO_SPOTLIGHT_FREE_AFTER_MOVES) {
-                controller.nextHint()?.cells?.toSet().orEmpty()
-            } else emptySet()
-        }
-
-        fun clearFeedback() {
-            feedbackGeneration += 1
-            hintRequest = null
-            highlightedCells = emptySet()
-        }
-
-        val onMoves: (List<Move>) -> Unit = { moves ->
-            clearFeedback()
-            perform { controller.applyGesture(moves); introMoves += 1 }
-        }
-        val onUndo: () -> Unit = {
-            clearFeedback()
-            perform { controller.undo() }
-        }
-        val onRedo: () -> Unit = {
-            clearFeedback()
-            perform { controller.redo() }
-        }
-        val onRequestHint: () -> Unit = {
-            if (!hintOperationPending) {
-                hintOperationPending = true
-                clearFeedback()
-                val generation = feedbackGeneration
-                scope.launch {
-                    try {
-                        val request = interactionMutex.withLock { hintController.requestHint() }
-                        if (feedbackGeneration == generation) {
-                            hintRequest = request
-                            highlightedCells = (request as? HintRequest.Available)?.hint?.cells?.toSet().orEmpty()
-                        }
-                    } catch (exception: CancellationException) {
-                        throw exception
-                    } catch (_: Exception) {
-                        saveFailed = true
-                    } finally {
-                        hintOperationPending = false
-                    }
+        val needsIntroSpotlight = levelRef.isIntro && introMoves < INTRO_SPOTLIGHT_FREE_AFTER_MOVES
+        LaunchedEffect(controller, snapshot.state, needsIntroSpotlight) {
+            introCells = emptySet()
+            if (needsIntroSpotlight) {
+                val capturedState = snapshot.state
+                val cells = controller.nextHint(capturedState)?.cells?.toSet().orEmpty()
+                if (controller.snapshot.value.state == capturedState) {
+                    introCells = cells
                 }
             }
         }
-        val statusMessage = when (val request = hintRequest) {
-            HintRequest.NoStep -> stringResource(R.string.hint_unavailable)
-            HintRequest.NotAllowed -> stringResource(R.string.hint_allowance_unavailable)
+
+        fun performBoardInteraction(action: suspend () -> Unit) {
+            if (hintSession.clearFeedback()) {
+                perform(action)
+            }
+        }
+        val onMoves: (List<Move>) -> Unit = { moves ->
+            performBoardInteraction {
+                if (controller.applyGesture(moves)) {
+                    introMoves += 1
+                }
+            }
+        }
+        val onUndo: () -> Unit = { performBoardInteraction { controller.undo() } }
+        val onRedo: () -> Unit = { performBoardInteraction { controller.redo() } }
+        val statusMessage = when (hintUiState.request) {
+            HintDialogState.NoStep -> stringResource(R.string.hint_unavailable)
+            HintDialogState.NotAllowed -> stringResource(R.string.hint_allowance_unavailable)
             else -> null
         }
         val puzzleStatus = playPuzzleStatus(snapshot.state)
@@ -338,11 +343,11 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 canUndo = snapshot.canUndo,
                 canRedo = snapshot.canRedo,
                 hintCredits = hintCredits,
-                onRestart = { clearFeedback(); perform { controller.restart() } },
+                onRestart = { performBoardInteraction { controller.restart() } },
                 saveFailed = saveFailed,
                 introCoachLine = introCoachLine,
                 statusMessage = visibleStatusMessage,
-                hintOperationPending = hintOperationPending,
+                hintOperationPending = hintUiState.pending,
                 enlargedBoardMode = enlargedBoardMode,
                 onToggleEnlargedBoard = { enlargedBoardMode = !enlargedBoardMode },
                 board = board,
@@ -350,7 +355,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 modeTools = modeTools,
                 onUndo = onUndo,
                 onRedo = onRedo,
-                onRequestHint = onRequestHint,
+                onRequestHint = hintSession::requestHint,
                 onBack = leave,
                 onSkipIntro = onSkipIntro,
             )
@@ -358,7 +363,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
         val flaggedCells = if (snapshot.mistakeLimitEnabled) snapshot.mistakes.toSet() else emptySet()
         val ruleConflictCells = RuleConflicts.cells(snapshot.state)
         CompositionLocalProvider(
-            LocalBoardHighlightCells provides (highlightedCells + flaggedCells + ruleConflictCells + introSpotlightCells(levelRef.isIntro, introMoves, introCells)),
+            LocalBoardHighlightCells provides (hintUiState.highlightedCells + flaggedCells + ruleConflictCells + introSpotlightCells(levelRef.isIntro, introMoves, introCells)),
             LocalBoardViewportMode provides BoardViewportMode(enlargedBoardMode, embedded = true),
         ) {
             when (val state = snapshot.state) {
@@ -382,29 +387,12 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 else -> layout({ gameModule.Board(snapshot.state, onMoves, onUndo) }, {}, null)
             }
         }
-        when (val request = hintRequest) {
-            is HintRequest.Available -> HintDialog(
+        when (val request = hintUiState.request) {
+            is HintDialogState.Available -> HintDialog(
                 hint = request.hint,
-                applyPending = hintOperationPending,
-                onDismiss = { hintRequest = null },
-                onApply = {
-                    val step = request.hint as? HintUi.Step
-                    if (step != null && !hintOperationPending) {
-                        hintOperationPending = true
-                        perform {
-                            try {
-                                if (hintController.apply(step)) {
-                                    clearFeedback()
-                                } else {
-                                    hintRequest = HintRequest.NoStep
-                                    highlightedCells = emptySet()
-                                }
-                            } finally {
-                                hintOperationPending = false
-                            }
-                        }
-                    }
-                },
+                applyPending = hintUiState.pending,
+                onDismiss = hintSession::dismiss,
+                onApply = { hintSession.applyHint(request.hint, request.state) },
             )
             else -> Unit
         }
@@ -444,6 +432,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
     onConsumeContinueTransaction: suspend (String) -> Boolean = { false },
     onFailed: () -> Unit = {},
     hintCredits: String? = null,
+    hintDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     val introCoachLineResourceId = levelRef.introCoachLineResourceId
     val introCoachLine = introCoachLineResourceId?.let { stringResource(it) }
@@ -489,6 +478,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                     playModule = playModule,
                     level = level,
                     progressRepository = progressRepository,
+                    hintDispatcher = hintDispatcher,
                 ).also { openedController ->
                     when {
                         restartRequestId != null || openedController.snapshot.value.solved -> openedController.restart()
@@ -544,7 +534,36 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
     if (controller == null) {
         PlayLoadingScreen(loadFailed, onBack)
     } else {
+        val snapshot by controller.snapshot.collectAsState()
+        val hintScope = rememberCoroutineScope()
+        val latestAllowance by rememberUpdatedState(allowance)
+        val hintSession = remember(controller, hintScope, scope, interactionMutex) {
+            HintSession<A, S>(
+                searchScope = hintScope,
+                persistenceScope = scope,
+                interactionMutex = interactionMutex,
+                onSaveError = { saveFailed = true },
+                onSaveSuccess = { saveFailed = false },
+                search = { beginCommit ->
+                    when (val result = controller.requestHint(latestAllowance, beginCommit)) {
+                        is PlayActionHintResult.Available -> HintSessionResult.Available(
+                            hint = result.action,
+                            state = result.state,
+                            highlightedCells = hintCellsForAction(result.action),
+                        )
+                        PlayActionHintResult.NoStep -> HintSessionResult.NoStep
+                        PlayActionHintResult.NotAllowed -> HintSessionResult.NotAllowed
+                        PlayActionHintResult.Stale -> HintSessionResult.Stale
+                    }
+                },
+                apply = controller::applyRevealedHintAction,
+            )
+        }
+        DisposableEffect(hintSession) {
+            onDispose { hintSession.dispose() }
+        }
         val leave: () -> Unit = {
+            hintSession.dispose()
             perform {
                 controller.pauseForBackground()
                 onBack()
@@ -552,6 +571,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
         }
         DisposableEffect(controller) {
             onRegisterBackAction {
+                hintSession.dispose()
                 try {
                     interactionMutex.withLock {
                         controller.pauseForBackground()
@@ -580,9 +600,9 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 perform { controller.pauseForBackground() }
             }
         }
-        val snapshot by controller.snapshot.collectAsState()
         LaunchedEffect(controller, snapshot.failed) {
             if (snapshot.failed) {
+                hintSession.dispose()
                 try {
                     interactionMutex.withLock { controller.pauseForBackground() }
                     latestOnFailed()
@@ -594,77 +614,39 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
             }
         }
 
-        var actionHintRequest by remember(controller) { mutableStateOf<ActionHintRequest<A>?>(null) }
-        var highlightedCells by remember(controller) { mutableStateOf(emptySet<Cell>()) }
-        var feedbackGeneration by remember(controller) { mutableStateOf(0L) }
-        var hintOperationPending by remember(controller) { mutableStateOf(false) }
+        val hintUiState by hintSession.state.collectAsState()
         var enlargedBoardMode by remember(controller) { mutableStateOf(false) }
         var introMoves by remember(controller) { mutableStateOf(0) }
         var introCells by remember(controller) { mutableStateOf(emptySet<Cell>()) }
-        LaunchedEffect(controller, snapshot.state, levelRef.isIntro) {
-            introCells = if (levelRef.isIntro && introMoves < INTRO_SPOTLIGHT_FREE_AFTER_MOVES) {
-                controller.hintAction()?.let(::hintCellsForAction).orEmpty()
-            } else emptySet()
-        }
-
-        fun clearFeedback() {
-            feedbackGeneration += 1
-            actionHintRequest = null
-            highlightedCells = emptySet()
-        }
-
-        val onAction: (A) -> Unit = { action ->
-            clearFeedback()
-            perform { controller.applyAction(action); introMoves += 1 }
-        }
-        val onUndo: () -> Unit = {
-            clearFeedback()
-            perform { controller.undo() }
-        }
-        val onRedo: () -> Unit = {
-            clearFeedback()
-            perform { controller.redo() }
-        }
-        val onRequestHint: () -> Unit = {
-            if (!hintOperationPending) {
-                hintOperationPending = true
-                clearFeedback()
-                val generation = feedbackGeneration
-                scope.launch {
-                    try {
-                        val request = interactionMutex.withLock {
-                            val action = controller.hintAction()
-                            if (action == null) {
-                                ActionHintRequest.NoStep
-                            } else {
-                                val hintKey = stableActionHintKey(controller.currentBoardFingerprint(), action)
-                                when (allowance.allowHint(hintKey)) {
-                                    HintAllowanceDecision.Denied -> ActionHintRequest.NotAllowed
-                                    HintAllowanceDecision.AlreadyCharged -> ActionHintRequest.Available(action, hintCellsForAction(action))
-                                    HintAllowanceDecision.Allowed -> {
-                                        controller.recordHintUse(hintKey)
-                                        ActionHintRequest.Available(action, hintCellsForAction(action))
-                                    }
-                                }
-                            }
-                        }
-                        if (feedbackGeneration == generation) {
-                            actionHintRequest = request
-                            highlightedCells = (request as? ActionHintRequest.Available)?.highlightedCells.orEmpty()
-                        }
-                    } catch (exception: CancellationException) {
-                        throw exception
-                    } catch (_: Exception) {
-                        saveFailed = true
-                    } finally {
-                        hintOperationPending = false
-                    }
+        val needsIntroSpotlight = levelRef.isIntro && introMoves < INTRO_SPOTLIGHT_FREE_AFTER_MOVES
+        LaunchedEffect(controller, snapshot.state, needsIntroSpotlight) {
+            introCells = emptySet()
+            if (needsIntroSpotlight) {
+                val capturedState = snapshot.state
+                val cells = controller.hintAction(capturedState)?.let(::hintCellsForAction).orEmpty()
+                if (controller.snapshot.value.state == capturedState) {
+                    introCells = cells
                 }
             }
         }
-        val statusMessage = when (actionHintRequest) {
-            ActionHintRequest.NoStep -> stringResource(R.string.hint_unavailable)
-            ActionHintRequest.NotAllowed -> stringResource(R.string.hint_allowance_unavailable)
+
+        fun performBoardInteraction(action: suspend () -> Unit) {
+            if (hintSession.clearFeedback()) {
+                perform(action)
+            }
+        }
+        val onAction: (A) -> Unit = { action ->
+            performBoardInteraction {
+                if (controller.applyAction(action)) {
+                    introMoves += 1
+                }
+            }
+        }
+        val onUndo: () -> Unit = { performBoardInteraction { controller.undo() } }
+        val onRedo: () -> Unit = { performBoardInteraction { controller.redo() } }
+        val statusMessage = when (hintUiState.request) {
+            HintDialogState.NoStep -> stringResource(R.string.hint_unavailable)
+            HintDialogState.NotAllowed -> stringResource(R.string.hint_allowance_unavailable)
             else -> null
         }
         val layout: @Composable (@Composable () -> Unit, @Composable () -> Unit, (@Composable () -> Unit)?) -> Unit = { board, controls, modeTools ->
@@ -674,11 +656,11 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 canUndo = snapshot.canUndo,
                 canRedo = snapshot.canRedo,
                 hintCredits = hintCredits,
-                onRestart = { clearFeedback(); perform { controller.restart() } },
+                onRestart = { performBoardInteraction { controller.restart() } },
                 saveFailed = saveFailed,
                 introCoachLine = introCoachLine,
                 statusMessage = statusMessage,
-                hintOperationPending = hintOperationPending,
+                hintOperationPending = hintUiState.pending,
                 enlargedBoardMode = enlargedBoardMode,
                 onToggleEnlargedBoard = { enlargedBoardMode = !enlargedBoardMode },
                 board = board,
@@ -686,13 +668,13 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 modeTools = modeTools,
                 onUndo = onUndo,
                 onRedo = onRedo,
-                onRequestHint = onRequestHint,
+                onRequestHint = hintSession::requestHint,
                 onBack = leave,
                 onSkipIntro = onSkipIntro,
             )
         }
         CompositionLocalProvider(
-            LocalBoardHighlightCells provides (highlightedCells + RuleConflicts.cells(snapshot.state) + introSpotlightCells(levelRef.isIntro, introMoves, introCells)),
+            LocalBoardHighlightCells provides (hintUiState.highlightedCells + RuleConflicts.cells(snapshot.state) + introSpotlightCells(levelRef.isIntro, introMoves, introCells)),
             LocalBoardViewportMode provides BoardViewportMode(enlargedBoardMode, embedded = true),
         ) {
             when (val state = snapshot.state) {
@@ -709,39 +691,17 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 else -> layout({ playModule.Board(snapshot.state, onAction, onUndo) }, {}, null)
             }
         }
-        when (val request = actionHintRequest) {
-            is ActionHintRequest.Available -> ActionHintDialog(
-                action = request.action,
-                state = snapshot.state,
-                applyPending = hintOperationPending,
-                onDismiss = { actionHintRequest = null },
-                onApply = {
-                    if (!hintOperationPending) {
-                        hintOperationPending = true
-                        perform {
-                            try {
-                                if (controller.applyRevealedHintAction(request.action)) {
-                                    clearFeedback()
-                                } else {
-                                    actionHintRequest = ActionHintRequest.NoStep
-                                    highlightedCells = emptySet()
-                                }
-                            } finally {
-                                hintOperationPending = false
-                            }
-                        }
-                    }
-                },
+        when (val request = hintUiState.request) {
+            is HintDialogState.Available -> ActionHintDialog(
+                action = request.hint,
+                state = request.state,
+                applyPending = hintUiState.pending,
+                onDismiss = hintSession::dismiss,
+                onApply = { hintSession.applyHint(request.hint, request.state) },
             )
             else -> Unit
         }
     }
-}
-
-private sealed interface ActionHintRequest<out A : Any> {
-    data class Available<A : Any>(val action: A, val highlightedCells: Set<Cell>) : ActionHintRequest<A>
-    data object NoStep : ActionHintRequest<Nothing>
-    data object NotAllowed : ActionHintRequest<Nothing>
 }
 
 private fun hintCellsForAction(action: Any): Set<Cell> = when (action) {
@@ -753,13 +713,6 @@ private fun hintCellsForAction(action: Any): Set<Cell> = when (action) {
     is CardMove.TableauToFoundation -> setOf(Cell(7 + action.fromColumn), Cell(3))
     is CardMove.FoundationToTableau -> setOf(Cell(3 + action.suit.ordinal), Cell(7 + action.toColumn))
     else -> emptySet()
-}
-
-private fun stableActionHintKey(boardFingerprint: String, action: Any): String {
-    val fingerprint = "$boardFingerprint|action:$action".toByteArray(Charsets.UTF_8)
-    return MessageDigest.getInstance("SHA-256").digest(fingerprint).joinToString("") { byte ->
-        (byte.toInt() and 0xff).toString(16).padStart(2, '0')
-    }
 }
 
 private suspend fun <P : Any, S : Any, A : Any> finalizePendingActionContinue(

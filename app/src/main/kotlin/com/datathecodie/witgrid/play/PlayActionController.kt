@@ -7,7 +7,11 @@ import com.datathecodie.witgrid.engine.core.History
 import com.datathecodie.witgrid.games.GameLevel
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.PlayGameModule
+import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +20,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.security.MessageDigest
+import kotlinx.coroutines.withContext
 
 /**
  * Play state snapshot for Family B [PlayGameModule] levels.
@@ -34,6 +38,16 @@ data class PlayActionSnapshot<S : Any>(
     val bestTimeMillis: Long?,
 )
 
+sealed interface PlayActionHintResult<out S : Any, out A : Any> {
+    data class Available<S : Any, A : Any>(val action: A, val state: S) : PlayActionHintResult<S, A>
+
+    data object NoStep : PlayActionHintResult<Nothing, Nothing>
+
+    data object NotAllowed : PlayActionHintResult<Nothing, Nothing>
+
+    data object Stale : PlayActionHintResult<Nothing, Nothing>
+}
+
 /**
  * Coordinates Family B action play, timer, persistence, and Continue revives for [PlayGameModule].
  */
@@ -42,6 +56,7 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
     private val level: GameLevel<P>,
     private val progressRepository: ProgressRepository,
     private val clock: MonotonicClock,
+    private val hintDispatcher: CoroutineDispatcher,
     initialState: S,
     restoredProgress: LevelProgress?,
     bankBestTimeMillis: Long?,
@@ -51,8 +66,17 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
         val resumedAtMillis: Long?,
     )
 
+    private data class Verdict<S>(val state: S, val won: Boolean, val lost: Boolean)
+
+    // A loss check can run a solver, so each position is judged only once.
+    @Volatile
+    private var lastVerdict: Verdict<S>? = null
+
     private val mutationMutex = Mutex()
+    @Volatile
+    private var hintCommitInProgress = false
     private var history = History(initialState)
+    private var stateVersion = 0L
     private var backgroundPaused = false
     private var hintsUsed = restoredProgress?.hintsUsed ?: 0
     private var pendingContinueTransactionId = restoredProgress?.pendingContinueTransactionId
@@ -83,67 +107,178 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
         mutableSnapshot.update { it.copy(elapsedTimeMillis = currentElapsedTimeMillis()) }
     }
 
-    fun hintAction(): A? = playModule.hintAction(level, snapshot.value.state)
-
-    fun currentBoardFingerprint(): String {
-        val encodedState = playModule.encodeState(snapshot.value.state)
-        val digest = MessageDigest.getInstance("SHA-256").digest(encodedState).joinToString("") { byte ->
-            (byte.toInt() and 0xff).toString(16).padStart(2, '0')
+    suspend fun hintAction(state: S = snapshot.value.state): A? =
+        withContext(hintDispatcher) {
+            playModule.hintAction(level, state)
         }
-        return "${level.ref.gameId}:${level.ref.levelId}:${level.ref.levelNumber ?: 0}:$digest"
+
+    fun currentBoardFingerprint(): String = boardFingerprintFor(snapshot.value.state)
+
+    private fun boardFingerprintFor(state: S): String {
+        val encodedState = playModule.encodeState(state)
+        return "${level.ref.gameId}:${level.ref.levelId}:${level.ref.levelNumber ?: 0}:${sha256Hex(encodedState)}"
     }
 
-    suspend fun applyAction(action: A): Boolean = mutationMutex.withLock {
-        if (isFrozen(history.present) || hasPendingContinueTransaction()) return@withLock false
-        val currentState = history.present
-        val nextState = playModule.applyAction(currentState, action)
-        if (playModule.encodeState(currentState).contentEquals(playModule.encodeState(nextState))) {
-            return@withLock false
+    /** Searches off-lock on [hintDispatcher] and charges only if the board did not change. */
+    suspend fun requestHint(
+        allowance: Allowance,
+        beginCommit: () -> Boolean = { true },
+    ): PlayActionHintResult<S, A> {
+        if (hintCommitInProgress) return PlayActionHintResult.Stale
+        val captured = mutationMutex.withLock {
+            if (isFrozen(history.present) || hasPendingContinueTransaction()) {
+                null
+            } else {
+                history.present to stateVersion
+            }
+        } ?: return PlayActionHintResult.NoStep
+        val (capturedState, capturedVersion) = captured
+
+        val action = withContext(hintDispatcher) {
+            playModule.hintAction(level, capturedState)
         }
-        // In Arrows, a mistake costs a life and must not be undoable.
-        val isArrowsMistake = currentState is ArrowsState &&
-            nextState is ArrowsState &&
-            nextState.mistakes > currentState.mistakes
-        if (isArrowsMistake) {
-            saveHistory(History(nextState), hintsUsed, forceSave = true)
-        } else {
+        coroutineContext.ensureActive()
+
+        return mutationMutex.withLock {
+            coroutineContext.ensureActive()
+            if (
+                isFrozen(history.present) ||
+                hasPendingContinueTransaction() ||
+                stateVersion != capturedVersion ||
+                history.present != capturedState
+            ) {
+                return@withLock PlayActionHintResult.Stale
+            }
+            if (action == null) {
+                return@withLock PlayActionHintResult.NoStep
+            }
+            if (!beginCommit()) {
+                return@withLock PlayActionHintResult.Stale
+            }
+            hintCommitInProgress = true
+            try {
+                val hintKey = stableActionHintKey(boardFingerprintFor(capturedState), action)
+                authorizeHint(
+                    hintKey = hintKey,
+                    allowance = allowance,
+                    onAllowed = {
+                        val nextHintsUsed = hintsUsed + 1
+                        persistCurrentState(nextHintsUsed)
+                        hintsUsed = nextHintsUsed
+                        publishSnapshot()
+                    },
+                    available = { PlayActionHintResult.Available(action, capturedState) },
+                    notAllowed = PlayActionHintResult.NotAllowed,
+                )
+            } finally {
+                hintCommitInProgress = false
+            }
+        }
+    }
+
+    suspend fun applyAction(action: A): Boolean {
+        if (hintCommitInProgress) return false
+        return mutationMutex.withLock {
+            if (isFrozen(history.present) || hasPendingContinueTransaction()) return@withLock false
+            val currentState = history.present
+            val nextState = try {
+                playModule.applyAction(currentState, action)
+            } catch (_: IllegalArgumentException) {
+                return@withLock false
+            }
+            if (playModule.encodeState(currentState).contentEquals(playModule.encodeState(nextState))) {
+                return@withLock false
+            }
+            // In Arrows, a mistake costs a life and must not be undoable.
+            val isArrowsMistake = currentState is ArrowsState &&
+                nextState is ArrowsState &&
+                nextState.mistakes > currentState.mistakes
+            if (isArrowsMistake) {
+                saveHistory(History(nextState), hintsUsed, forceSave = true)
+            } else {
+                saveHistory(history.record(nextState), hintsUsed)
+            }
+        }
+    }
+
+    suspend fun applyHintAction(action: A): Boolean =
+        applyVerifiedHintAction(action, countUsage = true)
+
+    /** Applies an already revealed hint action; usage is recorded when the advice is first shown. */
+    suspend fun applyRevealedHintAction(action: A): Boolean =
+        applyVerifiedHintAction(action, countUsage = false)
+
+    /** Applies a previously revealed hint [action] when the board is still at [expectedState]. */
+    suspend fun applyRevealedHintAction(action: A, expectedState: S): Boolean {
+        if (hintCommitInProgress) return false
+        return mutationMutex.withLock {
+            if (isFrozen(history.present) || hasPendingContinueTransaction()) return@withLock false
+            if (history.present != expectedState) return@withLock false
+            val nextState = try {
+                playModule.applyAction(history.present, action)
+            } catch (_: IllegalArgumentException) {
+                return@withLock false
+            }
             saveHistory(history.record(nextState), hintsUsed)
         }
     }
 
-    suspend fun applyHintAction(action: A): Boolean = mutationMutex.withLock {
-        if (isFrozen(history.present) || hasPendingContinueTransaction()) return@withLock false
-        applyHintLocked(action, countUsage = true)
-    }
-
-    /** Applies an already revealed hint action; usage is recorded when the advice is first shown. */
-    suspend fun applyRevealedHintAction(action: A): Boolean = mutationMutex.withLock {
-        if (isFrozen(history.present) || hasPendingContinueTransaction()) return@withLock false
-        applyHintLocked(action, countUsage = false)
-    }
-
-    private suspend fun applyHintLocked(action: A, countUsage: Boolean): Boolean {
-        if (playModule.hintAction(level, history.present) != action) return false
-        val nextState = playModule.applyAction(history.present, action)
-        return saveHistory(history.record(nextState), hintsUsed + if (countUsage) 1 else 0)
+    private suspend fun applyVerifiedHintAction(action: A, countUsage: Boolean): Boolean {
+        if (hintCommitInProgress) return false
+        val captured = mutationMutex.withLock {
+            if (isFrozen(history.present) || hasPendingContinueTransaction()) {
+                null
+            } else {
+                history.present to stateVersion
+            }
+        } ?: return false
+        val (capturedState, capturedVersion) = captured
+        val verifiedAction = withContext(hintDispatcher) {
+            playModule.hintAction(level, capturedState)
+        }
+        coroutineContext.ensureActive()
+        return mutationMutex.withLock {
+            if (
+                isFrozen(history.present) ||
+                hasPendingContinueTransaction() ||
+                stateVersion != capturedVersion ||
+                history.present != capturedState ||
+                verifiedAction != action
+            ) {
+                return@withLock false
+            }
+            val nextState = try {
+                playModule.applyAction(history.present, action)
+            } catch (_: IllegalArgumentException) {
+                return@withLock false
+            }
+            saveHistory(history.record(nextState), hintsUsed + if (countUsage) 1 else 0)
+        }
     }
 
     suspend fun recordHintUse(hintKey: String) = mutationMutex.withLock {
         if (isFrozen(history.present) || hasPendingContinueTransaction()) return@withLock
         require(hintKey.isNotBlank()) { "Hint key must not be blank" }
-        hintsUsed += 1
-        persistCurrentState()
+        val nextHintsUsed = hintsUsed + 1
+        persistCurrentState(nextHintsUsed)
+        hintsUsed = nextHintsUsed
         publishSnapshot()
     }
 
-    suspend fun undo(): Boolean = mutationMutex.withLock {
-        if (isFailed() || hasPendingContinueTransaction()) return@withLock false
-        saveHistory(history.undo(), hintsUsed)
+    suspend fun undo(): Boolean {
+        if (hintCommitInProgress) return false
+        return mutationMutex.withLock {
+            if (isFailed() || hasPendingContinueTransaction()) return@withLock false
+            saveHistory(history.undo(), hintsUsed)
+        }
     }
 
-    suspend fun redo(): Boolean = mutationMutex.withLock {
-        if (isFailed() || hasPendingContinueTransaction()) return@withLock false
-        saveHistory(history.redo(), hintsUsed)
+    suspend fun redo(): Boolean {
+        if (hintCommitInProgress) return false
+        return mutationMutex.withLock {
+            if (isFailed() || hasPendingContinueTransaction()) return@withLock false
+            saveHistory(history.redo(), hintsUsed)
+        }
     }
 
     /** Applies the game's Continue revive (for Arrows, one extra life) and preserves the board. */
@@ -155,6 +290,7 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
         val revivedState = playModule.applyContinue(lostState)
         preContinueState = lostState
         history = History(revivedState)
+        stateVersion += 1
         pendingContinueTransactionId = transactionId
         val now = clock.nowMillis()
         setTimerRunning(running = runningAt(now) != null, atMillis = now)
@@ -175,7 +311,10 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
     suspend fun rollbackContinueTransaction(transactionId: String): Boolean = mutationMutex.withLock {
         if (pendingContinueTransactionId != transactionId) return@withLock false
         pendingContinueTransactionId = null
-        preContinueState?.let { history = History(it) }
+        preContinueState?.let {
+            history = History(it)
+            stateVersion += 1
+        }
         preContinueState = null
         val now = clock.nowMillis()
         setTimerRunning(running = runningAt(now) != null, atMillis = now)
@@ -184,16 +323,20 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
         true
     }
 
-    suspend fun restart() = mutationMutex.withLock {
-        history = History(playModule.newState(level))
-        hintsUsed = 0
-        pendingContinueTransactionId = null
-        preContinueState = null
-        val now = clock.nowMillis()
-        timerState = TimerState(elapsedMillis = 0L, resumedAtMillis = runningAt(now))
-        solvedEventSent = false
-        persistCurrentState()
-        publishSnapshot()
+    suspend fun restart() {
+        if (hintCommitInProgress) return
+        mutationMutex.withLock {
+            history = History(playModule.newState(level))
+            stateVersion += 1
+            hintsUsed = 0
+            pendingContinueTransactionId = null
+            preContinueState = null
+            val now = clock.nowMillis()
+            timerState = TimerState(elapsedMillis = 0L, resumedAtMillis = runningAt(now))
+            solvedEventSent = false
+            persistCurrentState()
+            publishSnapshot()
+        }
     }
 
     suspend fun pauseForBackground() {
@@ -226,8 +369,7 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
 
         val now = clock.nowMillis()
         val nextState = nextHistory.present
-        val nowWon = playModule.isWon(level, nextState)
-        val nowLost = playModule.isLost(level, nextState)
+        val (_, nowWon, nowLost) = verdictFor(nextState)
         val nextCompleted = completed || nowWon
         val elapsed = elapsedAt(timerState, now)
         val nextBestTime = if (nowWon) {
@@ -251,6 +393,7 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
 
         progressRepository.saveLevelProgress(save)
         history = nextHistory
+        stateVersion += 1
         hintsUsed = nextHintsUsed
         completed = nextCompleted
         bestTimeMillis = nextBestTime
@@ -271,7 +414,7 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
         return true
     }
 
-    private suspend fun persistCurrentState() {
+    private suspend fun persistCurrentState(nextHintsUsed: Int = hintsUsed) {
         val state = history.present
         progressRepository.saveLevelProgress(
             LevelProgress(
@@ -279,7 +422,7 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
                 levelId = level.ref.levelId,
                 stateBytes = playModule.encodeState(state),
                 elapsedTimeMillis = currentElapsedTimeMillis(),
-                hintsUsed = hintsUsed,
+                hintsUsed = nextHintsUsed,
                 completed = completed,
                 bestTimeMillis = bestTimeMillis,
                 mistakesMade = (state as? ArrowsState)?.mistakes ?: 0,
@@ -293,12 +436,15 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
     private fun runningAt(atMillis: Long): Long? =
         atMillis.takeUnless { backgroundPaused || isFrozen(history.present) }
 
-    private fun isFrozen(state: S): Boolean =
-        playModule.isWon(level, state) || playModule.isLost(level, state)
+    private fun verdictFor(state: S): Verdict<S> =
+        lastVerdict?.takeIf { it.state === state }
+            ?: Verdict(state, playModule.isWon(level, state), playModule.isLost(level, state)).also { lastVerdict = it }
 
-    private fun isFailed(): Boolean = playModule.isLost(level, history.present)
+    private fun isFrozen(state: S): Boolean = verdictFor(state).let { it.won || it.lost }
 
-    private fun isSolved(): Boolean = playModule.isWon(level, history.present)
+    private fun isFailed(): Boolean = verdictFor(history.present).lost
+
+    private fun isSolved(): Boolean = verdictFor(history.present).won
 
     private fun hasPendingContinueTransaction(): Boolean = pendingContinueTransactionId != null
 
@@ -316,15 +462,16 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
 
     private fun createSnapshot(): PlayActionSnapshot<S> {
         val state = history.present
+        val verdict = verdictFor(state)
         return PlayActionSnapshot(
             state = state,
             canUndo = history.canUndo,
             canRedo = history.canRedo,
             elapsedTimeMillis = currentElapsedTimeMillis(),
             hintsUsed = hintsUsed,
-            failed = playModule.isLost(level, state),
+            failed = verdict.lost,
             pendingContinueTransactionId = pendingContinueTransactionId,
-            solved = playModule.isWon(level, state),
+            solved = verdict.won,
             completed = completed,
             bestTimeMillis = bestTimeMillis,
         )
@@ -340,6 +487,7 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
             level: GameLevel<P>,
             progressRepository: ProgressRepository,
             clock: MonotonicClock = SystemMonotonicClock,
+            hintDispatcher: CoroutineDispatcher = Dispatchers.Default,
         ): PlayActionController<P, S, A> {
             require(level.ref.gameId == playModule.id) { "Level belongs to another game" }
             val attemptNumber = level.ref.levelNumber ?: 0L
@@ -368,6 +516,7 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
                 level = level,
                 progressRepository = progressRepository,
                 clock = clock,
+                hintDispatcher = hintDispatcher,
                 initialState = restoredState ?: playModule.newState(level),
                 restoredProgress = restoredProgress,
                 bankBestTimeMillis = bankBestTimeMillis,
