@@ -142,11 +142,12 @@ internal class BlockEscapeSearch(private val boardSize: Int, private val blocks:
     private fun positionOf(block: BlockEscapeBlock): Int =
         if (block.orientation == BlockOrientation.HORIZONTAL) block.column else block.row
 
-    private companion object {
-        const val BITS = 3
-        const val POSITION_MASK = 7L
-        const val MAX_BOARD_SIZE = 8
+    companion object {
+        /** Positions of more blocks do not fit in one Long. The bank codec rejects such layouts. */
         const val MAX_BLOCKS = 21
-        val DIRECTIONS = intArrayOf(-1, 1)
+        private const val BITS = 3
+        private const val POSITION_MASK = 7L
+        private const val MAX_BOARD_SIZE = 8
+        private val DIRECTIONS = intArrayOf(-1, 1)
     }
 }

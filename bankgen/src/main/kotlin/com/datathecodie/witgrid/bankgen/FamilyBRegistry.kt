@@ -8,10 +8,8 @@ import com.datathecodie.witgrid.engine.blockescape.BlockEscapeGenerator
 import com.datathecodie.witgrid.engine.coloursort.ColourSortEngine
 import com.datathecodie.witgrid.engine.coloursort.ColourSortGenerator
 import com.datathecodie.witgrid.engine.coloursort.ColourSortSolver
-import com.datathecodie.witgrid.engine.core.Pack
-import com.datathecodie.witgrid.engine.freecell.FreeCellDeal
+import com.datathecodie.witgrid.engine.freecell.FreeCellGenerator
 import com.datathecodie.witgrid.engine.freecell.FreeCellEngine
-import com.datathecodie.witgrid.engine.freecell.FreeCellSolver
 import com.datathecodie.witgrid.engine.hangman.HangmanGenerator
 import com.datathecodie.witgrid.engine.klondike.KlondikeDeal
 import com.datathecodie.witgrid.engine.klondike.KlondikeEngine
@@ -19,20 +17,15 @@ import com.datathecodie.witgrid.engine.klondike.KlondikeGenerator
 import com.datathecodie.witgrid.engine.klondike.KlondikeSolver
 import com.datathecodie.witgrid.engine.mazepaint.MazePaintEngine
 import com.datathecodie.witgrid.engine.mazepaint.MazePaintGenerator
-import com.datathecodie.witgrid.engine.mazepaint.MazePaintSolver
 import com.datathecodie.witgrid.engine.memory.MemoryEngine
 import com.datathecodie.witgrid.engine.memory.MemoryGenerator
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperEngine
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperGenerator
-import com.datathecodie.witgrid.engine.minesweeper.MinesweeperSolver
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeEngine
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsEngine
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsGenerator
-import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsRules
-import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsSolver
 import com.datathecodie.witgrid.engine.sliding.SlidingEngine
 import com.datathecodie.witgrid.engine.sliding.SlidingGenerator
-import com.datathecodie.witgrid.engine.sliding.SlidingRules
 import com.datathecodie.witgrid.engine.spider.SpiderDeal
 import com.datathecodie.witgrid.engine.spider.SpiderEngine
 import com.datathecodie.witgrid.engine.spider.SpiderGenerator
@@ -57,11 +50,11 @@ internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
     PlayEngineValidator(
         NutsBoltsEngine,
         { NutsBoltsGenerator.configFor(it.pack).difficulty },
-    ) { NutsBoltsSolver.isWinnable(it.initialBolts, NutsBoltsRules.capacityFor(it.pack)) },
+    ) { NutsBoltsGenerator.isInPack(it) },
     PlayEngineValidator(
         MinesweeperEngine,
         { MinesweeperGenerator.configFor(it.pack).difficulty },
-    ) { MinesweeperSolver.isSolvable(it) },
+    ) { MinesweeperGenerator.isInPack(it) },
     PlayEngineValidator(
         WordSearchBankEngine,
         { WordSearchGenerator.configFor(it.pack).difficulty },
@@ -69,15 +62,8 @@ internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
     ),
     PlayEngineValidator(
         FreeCellEngine,
-        { puzzle ->
-            when (puzzle.pack) {
-                Pack.EASY -> "d1"
-                Pack.MEDIUM -> "d2"
-                Pack.HARD -> "d3"
-                Pack.EXPERT -> "d4"
-            }
-        },
-    ) { puzzle -> FreeCellSolver.solve(FreeCellDeal.deal(puzzle)) != null },
+        { FreeCellGenerator.difficultyFor(it.pack) },
+    ) { FreeCellGenerator.isInPack(it) },
     PlayEngineValidator(
         SpiderEngine,
         { SpiderGenerator.configFor(it.pack).difficulty },
@@ -87,11 +73,11 @@ internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
     PlayEngineValidator(
         MemoryEngine,
         { MemoryGenerator.configFor(it.pack).difficulty },
-    ) { memoryDealIsProvenWin(it) },
+    ) { MemoryGenerator.isInPack(it) && memoryDealIsProvenWin(it) },
     PlayEngineValidator(
         BlockEscapeEngine,
         { BlockEscapeGenerator.configFor(it.pack).difficulty },
-    ) { blockEscapeCanWin(it) },
+    ) { BlockEscapeGenerator.isInPack(it) },
     PlayEngineValidator(
         YatzyEngine,
         { YatzyCodec.difficultyFor(it.pack) },
@@ -104,16 +90,15 @@ internal val defaultFamilyBValidators: List<PlayBankValidator<*>> = listOf(
     PlayEngineValidator(
         MazePaintEngine,
         { MazePaintGenerator.configFor(it.pack).difficulty },
-    ) { MazePaintSolver.solve(it, MazePaintEngine.initialState(it)) != null },
+    ) { MazePaintGenerator.isInPack(it) },
     PlayEngineValidator(
         NumberMergeEngine,
         { "d${it.pack.ordinal + 1}" },
-    ) { NumberMergeEngine.isWinnable(it) },
-    // Parity is an exact proof for a sliding board.
+    ) { it.startingTiles == null && NumberMergeEngine.isWinnable(it) },
     PlayEngineValidator(
         SlidingEngine,
         { SlidingGenerator.configFor(it.pack).difficulty },
-    ) { SlidingRules.isSolvable(it.size, it.initialTiles) },
+    ) { SlidingGenerator.isInPack(it) },
 )
 
 /**

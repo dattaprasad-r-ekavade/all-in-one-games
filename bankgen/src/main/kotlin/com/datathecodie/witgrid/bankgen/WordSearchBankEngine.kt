@@ -6,6 +6,7 @@ import com.datathecodie.witgrid.engine.core.SplitMix64
 import com.datathecodie.witgrid.engine.words.WordLists
 import com.datathecodie.witgrid.engine.wordsearch.Select
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchEngine
+import com.datathecodie.witgrid.engine.wordsearch.WordSearchGenerator
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchPuzzle
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchState
 import java.nio.file.Files
@@ -34,6 +35,7 @@ internal object WordSearchBankEngine : PlayEngine<WordSearchPuzzle, WordSearchSt
 
     fun canWin(puzzle: WordSearchPuzzle): Boolean {
         if (puzzle.words.any { it.lowercase() !in playableWords }) return false
+        if (!WordSearchGenerator.isInPack(puzzle, forbiddenWords)) return false
 
         var state = initialState(puzzle)
         // A successful selection finds exactly one word.

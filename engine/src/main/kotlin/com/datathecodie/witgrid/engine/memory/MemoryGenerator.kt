@@ -19,6 +19,12 @@ object MemoryGenerator {
         Pack.EXPERT -> PackConfig(6, 6, "d4", 42)
     }
 
+    /** True when the board and the flip limit are those of the pack. */
+    fun isInPack(puzzle: MemoryPuzzle): Boolean {
+        val config = configFor(puzzle.pack)
+        return puzzle.width == config.width && puzzle.height == config.height && puzzle.flipLimit == config.flipLimit
+    }
+
     fun generate(rng: SplitMix64, pack: Pack): MemoryPuzzle {
         val config = configFor(pack)
         val seed = rng.nextLong()

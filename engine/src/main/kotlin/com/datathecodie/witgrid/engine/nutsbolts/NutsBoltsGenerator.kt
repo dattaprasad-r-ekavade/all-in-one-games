@@ -93,6 +93,14 @@ object NutsBoltsGenerator {
         throw IllegalStateException("Failed to generate a valid Nuts & Bolts puzzle for pack $pack")
     }
 
+    /** True when the deal has the pack's bolts and its shortest win is in the pack's band. */
+    fun isInPack(puzzle: NutsBoltsPuzzle): Boolean {
+        val config = configFor(puzzle.pack)
+        return puzzle.initialBolts.size == config.boltCount &&
+            puzzle.initialBolts.flatten().distinct().size == config.colorCount &&
+            acceptsDeal(puzzle.pack, puzzle.initialBolts, config.capacity)
+    }
+
     internal fun acceptsDeal(pack: Pack, bolts: List<List<Int>>, capacity: Int): Boolean =
         NutsBoltsSolver.solve(bolts, capacity)?.let { it.size in solutionLengths(pack) } ?: false
 

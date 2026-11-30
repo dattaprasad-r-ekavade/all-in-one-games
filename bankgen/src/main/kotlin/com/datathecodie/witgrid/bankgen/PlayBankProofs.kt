@@ -1,9 +1,5 @@
 package com.datathecodie.witgrid.bankgen
 
-import com.datathecodie.witgrid.engine.blockescape.BlockEscapeEngine
-import com.datathecodie.witgrid.engine.blockescape.BlockEscapePuzzle
-import com.datathecodie.witgrid.engine.blockescape.BlockEscapeRules
-import com.datathecodie.witgrid.engine.blockescape.BlockEscapeSolver
 import com.datathecodie.witgrid.engine.memory.MemoryEngine
 import com.datathecodie.witgrid.engine.memory.MemoryPuzzle
 import com.datathecodie.witgrid.engine.memory.MemorySolver
@@ -26,21 +22,4 @@ internal fun memoryDealIsProvenWin(puzzle: MemoryPuzzle): Boolean {
         steps++
     }
     return true
-}
-
-/**
- * Proves a win by replaying the solver's shortest path from the fresh deal.
- * Null is not proof: the search either returns a path or reports that it found none.
- * An empty path is the already-escaped state, which is not a fresh-deal win.
- */
-internal fun blockEscapeCanWin(puzzle: BlockEscapePuzzle): Boolean {
-    val start = BlockEscapeEngine.initialState(puzzle)
-    val path = BlockEscapeSolver.shortestSolution(start) ?: return false
-    if (path.isEmpty()) return false
-    var state = start
-    for (action in path) {
-        if (!BlockEscapeRules.isLegalMove(state, action)) return false
-        state = BlockEscapeEngine.applyAction(state, action)
-    }
-    return BlockEscapeEngine.isWon(puzzle, state)
 }

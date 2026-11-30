@@ -40,6 +40,7 @@ object BlockEscapeCodec {
         val boardSize = BlockEscapeRules.boardSizeFor(bank.pack)
         require(bank.size > 0) { "Layout must contain blocks" }
         val blocks = decodePayload(boardSize, bank.payload)
+        require(blocks.size <= BlockEscapeSearch.MAX_BLOCKS) { "Layout has too many blocks" }
         require(blocks.size == bank.size) { "Bank size must equal the block count" }
         return BlockEscapePuzzle(bank.id, bank.pack, bank.difficulty, boardSize, blocks)
     }

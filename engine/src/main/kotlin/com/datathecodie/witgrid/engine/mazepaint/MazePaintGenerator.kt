@@ -85,4 +85,17 @@ object MazePaintGenerator {
         }
         throw IllegalStateException("Failed to generate a Maze Paint puzzle for pack $pack after $MAX_ATTEMPTS attempts")
     }
+
+    /** True when the maze has the pack's size and walls, and a solution in the pack's band. */
+    fun isInPack(puzzle: MazePaintPuzzle): Boolean {
+        val config = configFor(puzzle.pack)
+        if (puzzle.width != config.width || puzzle.height != config.height) return false
+        if (puzzle.wallCells.size != config.wallCount) return false
+        val solution = MazePaintSolver.solve(
+            puzzle,
+            MazePaintEngine.initialState(puzzle),
+            maxDepth = config.maxSolutionRolls,
+        ) ?: return false
+        return solution.size >= config.minSolutionRolls
+    }
 }

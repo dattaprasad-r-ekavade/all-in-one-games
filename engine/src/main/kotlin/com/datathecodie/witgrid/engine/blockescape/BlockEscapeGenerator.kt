@@ -49,6 +49,14 @@ object BlockEscapeGenerator {
         throw IllegalStateException("Failed to generate a valid Block Escape puzzle for pack $pack")
     }
 
+    /** True when all positions fit the search limit and the shortest win is in the pack's band. */
+    fun isInPack(puzzle: BlockEscapePuzzle): Boolean {
+        val config = configFor(puzzle.pack)
+        if (puzzle.boardSize != config.boardSize) return false
+        val component = BlockEscapeSearch(puzzle.boardSize, puzzle.blocks).explore(MAX_STATES) ?: return false
+        return component.distances[0] in config.minMoves..config.maxMoves
+    }
+
     private fun randomLayout(rng: SplitMix64, config: PackConfig): List<BlockEscapeBlock> {
         val size = config.boardSize
         val exitRow = BlockEscapeRules.exitRow(size)

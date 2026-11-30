@@ -54,6 +54,14 @@ object SlidingGenerator {
         )
     }
 
+    /** True when the board is solvable and at least the pack's distance from the goal. */
+    fun isInPack(puzzle: SlidingPuzzle): Boolean {
+        val config = configFor(puzzle.pack)
+        return puzzle.size == config.size &&
+            SlidingRules.isSolvable(puzzle.size, puzzle.initialTiles) &&
+            SlidingRules.manhattanDistance(puzzle.size, puzzle.initialTiles) >= config.minManhattan
+    }
+
     private const val MAX_SCRAMBLE_STEPS: Int = 200_000
 
     private fun adjacentCells(cell: Int, size: Int): List<Int> {
