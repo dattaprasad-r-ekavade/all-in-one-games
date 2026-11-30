@@ -4,6 +4,7 @@ import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.SplitMix64
 import com.datathecodie.witgrid.engine.core.VersionedStateCodec
 import java.io.DataInputStream
 import java.io.DataOutputStream
@@ -15,7 +16,7 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
     override fun newMatch(seed: Long, strength: Pack): SeaBattleMatch = SeaBattleMatch(seed, strength)
 
     override fun initialState(match: SeaBattleMatch): SeaBattleState =
-        SeaBattleState(match = match, computerFleet = createFleet(match.seed))
+        SeaBattleState(match = match, computerFleet = placementCells(createFleet(match.seed)))
 
     override fun matchOf(state: SeaBattleState): SeaBattleMatch = state.match
 
@@ -30,7 +31,7 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
         if (outcome(state) != MatchOutcome.ONGOING) return emptyList()
         if (state.humanFleet == null) {
             check(state.humanToMove)
-            return listOf(SeaBattleAction.PlaceFleet(DEFAULT_HUMAN_FLEET))
+            return listOf(SeaBattleAction.PlaceFleet(createFleet(state.match.seed xor HUMAN_FLEET_SEED_XOR)))
         }
         val fired = if (state.humanToMove) state.humanShots else state.computerShots
         return (0 until SeaBattleState.BOARD_CELLS)
@@ -75,7 +76,9 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
             return MatchOutcome.WIN
         }
         val humanFleet = state.humanFleet ?: return MatchOutcome.ONGOING
-        if (humanFleet.isNotEmpty() && humanFleet.all(state.computerShots::contains)) return MatchOutcome.LOSS
+        if (state.humanShots.isNotEmpty() && humanFleet.isNotEmpty() && humanFleet.all(state.computerShots::contains)) {
+            return MatchOutcome.LOSS
+        }
         return MatchOutcome.ONGOING
     }
 
@@ -149,7 +152,7 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
     private fun aiSeed(state: SeaBattleState, shots: Set<Int>): Long =
         state.match.seed xor (shots.hashCode().toLong() shl 32) xor shots.size.toLong()
 
-    private fun createFleet(seed: Long): Set<Int> {
+    private fun createFleet(seed: Long): List<ShipPlacement> {
         val candidates = mutableListOf<ShipPlacement>()
         for (length in SeaBattleState.SHIP_LENGTHS) {
             for (cell in 0 until SeaBattleState.BOARD_CELLS) {
@@ -164,7 +167,7 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
             candidates[index] = candidates[swap]
             candidates[swap] = placement
         }
-        val fleet = placeShips(SeaBattleState.SHIP_LENGTHS, candidates, 0, emptySet())
+        val fleet = placeShips(SeaBattleState.SHIP_LENGTHS, candidates, 0, emptySet(), emptyList())
         checkNotNull(fleet)
         return fleet
     }
@@ -174,14 +177,15 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
         candidates: List<ShipPlacement>,
         shipIndex: Int,
         occupied: Set<Int>,
-    ): Set<Int>? {
-        if (shipIndex == lengths.size) return occupied
+        selected: List<ShipPlacement>,
+    ): List<ShipPlacement>? {
+        if (shipIndex == lengths.size) return selected
         val length = lengths[shipIndex]
         for (placement in candidates) {
             if (placement.length != length) continue
             val cells = cellsFor(placement) ?: continue
             if (cells.any(occupied::contains)) continue
-            val result = placeShips(lengths, candidates, shipIndex + 1, occupied + cells)
+            val result = placeShips(lengths, candidates, shipIndex + 1, occupied + cells, selected + placement)
             if (result != null) return result
         }
         return null
@@ -251,13 +255,6 @@ object SeaBattleEngine : MatchEngine<SeaBattleMatch, SeaBattleState, SeaBattleAc
 
     private val HUMAN = MatchPlayer(id = 0, isHuman = true)
     private val COMPUTER = MatchPlayer(id = 1, isHuman = false)
-    private val DEFAULT_HUMAN_FLEET = listOf(
-        ShipPlacement(5, 0, ShipOrientation.HORIZONTAL),
-        ShipPlacement(4, 10, ShipOrientation.HORIZONTAL),
-        ShipPlacement(3, 20, ShipOrientation.HORIZONTAL),
-        ShipPlacement(3, 30, ShipOrientation.HORIZONTAL),
-        ShipPlacement(2, 40, ShipOrientation.HORIZONTAL),
-    )
-
     private const val MAGIC = 0x53425432
+    private const val HUMAN_FLEET_SEED_XOR = 0x5EA_BA771E1L
 }

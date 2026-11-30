@@ -28,6 +28,10 @@ class SeaBattleEngineTest {
         assertEquals(SeaBattleEngine.players(match)[0], SeaBattleEngine.sideToMove(state))
         assertEquals(1, SeaBattleEngine.legalActions(state).size)
         assertEquals(SeaBattleEngine.legalActions(state).single(), SeaBattleEngine.hintAction(state))
+        assertEquals(
+            SeaBattleEngine.legalActions(state),
+            SeaBattleEngine.legalActions(SeaBattleEngine.initialState(match)),
+        )
     }
 
     @Test
@@ -96,7 +100,12 @@ class SeaBattleEngineTest {
         val initial = SeaBattleEngine.initialState(SeaBattleEngine.newMatch(23L, Pack.EXPERT))
         val fleet = checkNotNull(SeaBattleEngine.applyAction(initial, SeaBattleAction.PlaceFleet(validFleet)).humanFleet)
         val won = initial.copy(humanFleet = fleet, humanShots = initial.computerFleet)
-        val lost = initial.copy(humanFleet = fleet, computerShots = fleet, humanToMove = false)
+        val lost = initial.copy(
+            humanFleet = fleet,
+            humanShots = setOf(0),
+            computerShots = fleet,
+            humanToMove = false,
+        )
 
         assertEquals(MatchOutcome.WIN, SeaBattleEngine.outcome(won))
         assertEquals(MatchOutcome.LOSS, SeaBattleEngine.outcome(lost))

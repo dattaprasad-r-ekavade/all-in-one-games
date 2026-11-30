@@ -108,7 +108,14 @@ private fun SeaBattleGrid(
         cellDescription = { cell ->
             val row = cell.index / SeaBattleState.BOARD_SIZE + 1
             val column = cell.index % SeaBattleState.BOARD_SIZE + 1
-            stringResource(R.string.board_cell_accessibility_label, row, column)
+            val mark = SeaBattleBoardInput.mark(state, side, cell.index)
+            val markDescription = when (mark) {
+                SeaBattleCellMark.WATER -> stringResource(R.string.seabattle_mark_water)
+                SeaBattleCellMark.SHIP -> stringResource(R.string.seabattle_mark_ship)
+                SeaBattleCellMark.HIT -> stringResource(R.string.seabattle_mark_hit)
+                SeaBattleCellMark.MISS -> stringResource(R.string.seabattle_mark_miss)
+            }
+            stringResource(R.string.seabattle_cell_accessibility_label, row, column, markDescription)
         },
         solved = false,
         reduceMotion = reduceMotion,
