@@ -180,7 +180,7 @@ class BlockEscapeEngineTest {
 
                 var state = BlockEscapeEngine.initialState(generatedPuzzle)
                 var hintMoves = 0
-                while (!BlockEscapeEngine.isWon(generatedPuzzle, state) && hintMoves < 10) {
+                while (!BlockEscapeEngine.isWon(generatedPuzzle, state) && hintMoves < config.maxMoves) {
                     val hint = BlockEscapeEngine.hintAction(generatedPuzzle, state)
                     assertNotNull(hint, "Expected a hint for ${generatedPuzzle.bankId}")
                     val action = requireNotNull(hint)
@@ -195,24 +195,22 @@ class BlockEscapeEngineTest {
 
     @Test
     fun generatorPackDifficultyUsesIncreasingMinimumMoveCounts() {
-        assertEquals(2..2, BlockEscapeGenerator.configFor(Pack.EASY).let { it.minMoves..it.maxMoves })
-        assertEquals(3..3, BlockEscapeGenerator.configFor(Pack.MEDIUM).let { it.minMoves..it.maxMoves })
-        assertEquals(4..4, BlockEscapeGenerator.configFor(Pack.HARD).let { it.minMoves..it.maxMoves })
-        assertEquals(5..6, BlockEscapeGenerator.configFor(Pack.EXPERT).let { it.minMoves..it.maxMoves })
+        val bands = Pack.entries.map { BlockEscapeGenerator.configFor(it).let { config -> config.minMoves..config.maxMoves } }
+        assertEquals(listOf(4..5, 6..8, 9..12, 13..24), bands)
     }
 
     @Test
-    fun generatedMediumLayoutRequiresMovingAnInterlockingBlockFirst() {
-        val puzzle = BlockEscapeEngine.generate(SplitMix64(1), Pack.MEDIUM)
-        val hasInterlock = puzzle.blocks
-            .filter { it.orientation == BlockOrientation.VERTICAL }
-            .any { verticalBlock ->
-                val capRows = puzzle.blocks
-                    .filter { it.orientation == BlockOrientation.HORIZONTAL && it.column == verticalBlock.column }
-                    .map { it.row }
-                0 in capRows && BlockEscapeRules.exitRow(puzzle.boardSize) + 1 in capRows
+    fun generatedLayoutsAreDistinctAndEveryPositionStaysInsideTheSearchLimit() {
+        for (pack in Pack.entries) {
+            val rng = SplitMix64(7)
+            val puzzles = List(20) { BlockEscapeEngine.generate(rng, pack) }
+            assertEquals(20, puzzles.map { it.blocks }.toSet().size)
+            for (puzzle in puzzles) {
+                val component = BlockEscapeSearch(puzzle.boardSize, puzzle.blocks).explore(BlockEscapeGenerator.MAX_STATES)
+                assertNotNull(component)
+                val shortest = requireNotNull(BlockEscapeSolver.shortestSolution(BlockEscapeEngine.initialState(puzzle)))
+                assertEquals(shortest.size, component!!.distances[0])
             }
-
-        assertTrue(hasInterlock)
+        }
     }
 }
