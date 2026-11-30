@@ -1,0 +1,36 @@
+package com.datathecodie.witgrid.games.yatzy
+
+import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.yatzy.YatzyAction
+import com.datathecodie.witgrid.engine.yatzy.YatzyCategory
+import com.datathecodie.witgrid.engine.yatzy.YatzyEngine
+import com.datathecodie.witgrid.engine.yatzy.YatzyPuzzle
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class YatzyBoardTest {
+    @Test
+    fun keptDiceToggleIndependentlyAndRejectInvalidIndex() {
+        assertEquals(0b00101, YatzyBoardInput.toggleKeptDie(0b00100, 0))
+        assertEquals(0b00100, YatzyBoardInput.toggleKeptDie(0b00101, 0))
+        assertThrows(IllegalArgumentException::class.java) { YatzyBoardInput.toggleKeptDie(0, 5) }
+    }
+
+    @Test
+    fun scoringAvailableCategoriesPlaysFixtureToTheEnd() {
+        val puzzle = YatzyPuzzle("ya-board-fixture", Pack.EASY, "d1", 57L, 0)
+        var state = YatzyEngine.initialState(puzzle)
+        YatzyCategory.entries.forEach { category ->
+            val action = YatzyBoardInput.scoreAction(state, category)
+            assertEquals(YatzyAction.Score(category), action)
+            state = YatzyEngine.applyAction(state, requireNotNull(action))
+        }
+
+        assertTrue(YatzyEngine.isWon(puzzle, state))
+        assertNull(YatzyBoardInput.scoreAction(state, YatzyCategory.ONES))
+        assertEquals(YatzyCategory.entries.size, state.turnsPlayed)
+    }
+}
