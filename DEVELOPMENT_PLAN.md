@@ -16,13 +16,13 @@ Updated 30 Nov 2026 from the status column in `docs/TASKS.md`. Rebuild with `pyt
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██▒▒▒▒▒▒▒▒▒▒▒░░░░░░░   8 %  (13 of 171 done, 96 in progress)
+All tasks                         █████▒▒▒▒▒▒▒▒░░░░░░░  23 %  (43 of 190 done, 85 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
-Expansion foundations             ███████████▒▒▒░░░░░░  57 %  (4 of 7 done, 1 in progress)
+Expansion foundations             ████████████▒░░░░░░░  58 %  (14 of 24 done, 2 in progress)
 Wave 1 — Solo games               ██▒▒▒▒▒▒▒▒▒▒▒░░░░░░░  10 %  (7 of 69 done, 39 in progress)
-Wave 2 — Against the computer     ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 71 done, 56 in progress)
-Wave 3 — Word games               ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 13 done)
+Wave 2 — Against the computer     ███▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░  17 %  (12 of 71 done, 44 in progress)
+Wave 3 — Word games               ███████████░░░░░░░░░  53 %  (8 of 15 done)
 
 Expansion games, by lane
   Nuts & Bolts                    ███████▒▒▒▒▒▒░░░░░░░  33 %  (2 of 6 done, 2 in progress)
@@ -37,10 +37,10 @@ Expansion games, by lane
   Spider Solitaire                ███▒▒▒▒▒▒▒▒▒▒░░░░░░░  17 %  (1 of 6 done, 3 in progress)
   FreeCell                        ███▒▒▒▒▒▒▒▒▒▒░░░░░░░  17 %  (1 of 6 done, 3 in progress)
   Tic-Tac-Toe                     ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
-  Four in a Row                   ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
-  Mancala                         ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
+  Four in a Row                   ████████████████░░░░  80 %  (4 of 5 done)
+  Mancala                         ████████████████░░░░  80 %  (4 of 5 done)
   Reversi                         ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
-  Dots and Boxes                  ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
+  Dots and Boxes                  ████████████████░░░░  80 %  (4 of 5 done)
   Sea Battle                      ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
   Checkers                        ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
   Chain Burst                     ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
@@ -50,13 +50,13 @@ Expansion games, by lane
   Dominoes                        ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
   Ludo                            ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
   Chess                           ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
-  Word Search                     ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
-  Secret Word                     ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
+  Word Search                     ███████████░░░░░░░░░  57 %  (4 of 7 done)
+  Secret Word                     ███████████░░░░░░░░░  57 %  (4 of 7 done)
 
 Games playable                    ███████░░░░░░░░░░░░░  34 %  (14 of 41 ready)
 ```
 
-Open human tasks: H0.1, H1, H4, H5, H7, H6, H8, H9, H10, H11.
+Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11.
 <!-- progress:end -->
 
 Labels used in this plan:
@@ -747,7 +747,7 @@ Legend: 🔥 top-chart genre, ▲ popular, ● niche. Effort: S mostly reuse, M 
 
 **Number Merge.** 4x4 board (Easy 5x5). Swipe merges equal tiles. New tiles come from the state's `SplitMix64`, so a level replays the same. Win when a tile reaches the pack target (Easy 256, Medium 512, Hard 1024, Expert 4096). Fail when no swipe can move. Never name the game or a pack after a number.
 
-**Yatzy.** Solo score attack with five dice and three rolls per turn. 15 categories (Scandinavian rules, upper bonus at 63). Win when the final score reaches the pack target (Easy 150, Medium 190, Hard 210, Expert 250). The generator keeps only levels that the hint line wins. Dice from the state's `SplitMix64`. Code-drawn dice. Never "Yahtzee".
+**Yatzy.** Solo score attack with five dice and three rolls per turn. 15 categories (Scandinavian rules, upper bonus at 63). Win when the final score reaches the pack target (Easy 150, Medium 190, Hard 210, Expert 250). The generator keeps only levels that the hint line wins. A hint uses only the dice that the player sees, so a hint does not guarantee a win. Dice from the state's `SplitMix64`. Code-drawn dice. Never "Yahtzee".
 
 **Sliding Puzzle.** 3x3 (Easy) to 6x6 (Expert) numbered tiles. Generator: random solvable permutation (parity check), pack by optimal or bounded move count. Picture tiles are a later option.
 
@@ -768,9 +768,9 @@ Legend: 🔥 top-chart genre, ▲ popular, ● niche. Effort: S mostly reuse, M 
 | CK | Checkers | `checkers` | ▲ | M–L | English draughts (8x8, forced capture). One rule set only. |
 | CH | Chain Burst | `chainburst` | ▲ | M | Orbs explode at critical mass and convert neighbours. 2 players against the computer. [Verify name] |
 | HE | Hearts | `hearts` | ▲ | M–L | F1 card kit; 3 computer players; pass three cards. |
-| SD | Spades | `spades` | 🔥 (US) | L | Partners and bidding; 3 computer players. |
+| SD | Spades | `spades` | 🔥 (US) | L | Partners and bidding; 3 computer players. Match to 200 points with bags. |
 | CE | Crazy Eights | `crazyeights` | 🔥 | L | Shedding game with original card art and action cards of our own design. Never "UNO" or its card names. |
-| DO | Dominoes | `dominoes` | ▲ | M–L | Draw and block games; code-drawn tiles. |
+| DO | Dominoes | `dominoes` | ▲ | M–L | Draw game only at launch (Block is a later option); code-drawn tiles. |
 | LU | Ludo | `ludo` | 🔥 | L | 4 players, dice, 3 computer players. Offline only. Never "Ludo King". |
 | CC | Chess | `chess` | 🔥 dominated | XL | Reuse the `tactics` move rules. Strength by search budget. No online play, no ratings. Last in the wave. |
 

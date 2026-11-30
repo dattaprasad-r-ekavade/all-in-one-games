@@ -31,7 +31,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | F1 | Card kit out of Klondike | M | Codex | Claude | — | done |
 | F2 | Family C `MatchEngine` contract | H | Codex | Claude + human | — | done |
 | F3 | Opponent AI kit | H | Codex | Claude | F2 | done |
-| AIF | AI kit: Monte Carlo budget and win distance | H | Codex | Claude | F3 | review |
+| AIF | AI kit: Monte Carlo budget and win distance | H | Codex | Claude | F3 | done |
 | H8 | Pick the word list and licence | Human | — | — | — | done |
 | F5 | Word list asset | M | Codex | Claude | H8 | done |
 | TF1 | Intake: correct wrong engine tests | M | Gemini | Claude | — | done |
@@ -41,6 +41,10 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | TF5 | Intake: FreeCell generator | H | Gemini | Claude | — | done |
 | TF6 | Intake: Tic-Tac-Toe strength rule and Yatzy targets | M | Claude (lead) | Codex | — | done |
 | TF7 | Word list: adult and identity words | L | Claude (lead) | Codex | F5 | done |
+| R1A | Review fixes: shared hints and stale taps (Family B) | H | Gemini | Grok | — | active |
+| R1B | Review fixes: Continue checkpoint and match settings (Family C) | M | Grok | Gemini | — | active |
+| R2–R8 | Review fixes: game lanes (cards come after R1) | M–H | Gemini, Grok | Claude | R1A, R1B | todo |
+| R9 | AI strength runs and reports | L | Claude (lead) | — | R2, R3, R7 | todo |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 review |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | review |
@@ -92,17 +96,17 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | TT1–TT3 | Tic-Tac-Toe engine and AI | see wave lane table | | | F2, F3 | TT1 review, TT2 review, TT3 review |
 | TTA | Tic-Tac-Toe board | M | Gemini | Codex | TT1 | review |
 | TTC | Tic-Tac-Toe intro, config | L | Claude | Codex | TTA, TT2 | todo |
-| FR1–FR3 | Four in a Row engine and AI | see wave lane table | | | F2, F3 | FR1 review, FR2 review, FR3 review |
-| FRA | Four in a Row board | M | Gemini | Codex | FR1 | review |
+| FR1–FR3 | Four in a Row engine and AI | see wave lane table | | | F2, F3 | FR1 done, FR2 done, FR3 done |
+| FRA | Four in a Row board | M | Gemini | Codex | FR1 | done |
 | FRC | Four in a Row intro, config | L | Claude | Codex | FRA, FR2 | todo |
-| MA1–MA3 | Mancala engine and AI | see wave lane table | | | F2, F3 | MA1 review, MA2 review, MA3 review |
-| MAA | Mancala board | M | Gemini | Codex | MA1 | review |
+| MA1–MA3 | Mancala engine and AI | see wave lane table | | | F2, F3 | MA1 done, MA2 done, MA3 done |
+| MAA | Mancala board | M | Gemini | Codex | MA1 | done |
 | MAC | Mancala intro, config | L | Claude | Codex | MAA, MA2 | todo |
 | RV1–RV3 | Reversi engine and AI | see wave lane table | | | F2, F3 | RV1 review, RV2 review, RV3 review |
 | RVA | Reversi board | M | Gemini | Codex | RV1 | review |
 | RVC | Reversi intro, config | L | Claude | Codex | RVA, RV2 | todo |
-| DB1–DB3 | Dots and Boxes engine and AI | see wave lane table | | | F2, F3 | DB1 review, DB2 review, DB3 review |
-| DBA | Dots and Boxes board | M | Gemini | Codex | DB1 | review |
+| DB1–DB3 | Dots and Boxes engine and AI | see wave lane table | | | F2, F3 | DB1 done, DB2 done, DB3 done |
+| DBA | Dots and Boxes board | M | Gemini | Codex | DB1 | done |
 | DBC | Dots and Boxes intro, config | L | Claude | Codex | DBA, DB2 | todo |
 | SB1–SB3 | Sea Battle engine and AI | see wave lane table | | | F2, F3 | SB1 review, SB2 review, SB3 review |
 | SBA | Sea Battle board | M | Gemini | Codex | SB1 | review |
@@ -133,11 +137,11 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | CCC | Chess intro, config | L | Claude | Codex | CCA, CC2 | todo |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |
 | **Wave 3 — Word games** |||||||
-| WS1–WS3 | Word Search engine | see wave lane table | | | F5 | review |
+| WS1–WS3 | Word Search engine | see wave lane table | | | F5 | done |
 | WSA | Word Search board | M | Gemini | Codex | WS1 | todo |
 | WSB | Word Search bank | L | Codex | Claude | WS2 | todo |
 | WSC | Word Search intro, config | L | Claude | Codex | WSA, WSB, F4 | todo |
-| HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | review |
+| HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | done |
 | WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | done |
 | HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | done |
 | HMA | Secret Word board | M | Gemini | Codex | HM1 | todo |
@@ -397,6 +401,33 @@ Plan: 17.2, 17.5.
 **Lead completion note (30 Nov 2026):** Merged `task/F5`. Playable set is 12dicts `2of12` after block list, stems, and a not-playable file for sexual/drug/self-harm/violence spellings. Validity is ENABLE2K plus every remaining playable word. Asset is 643,487 bytes with 36,312 playable and 152,951 validity words. Isolated F5 tests passed. Full `:engine:test :bankgen:test` still hit unrelated Spider / TicTacToe compile errors on older snapshots; those packages were later fixed on main by TF1–TF3.
 
 ---
+
+### R1A — Review fixes: shared hints and stale taps
+Tier H · Build Gemini · Review Grok
+Plan: 8.4, 17.3.
+**Owns:** `app/…/ui/screens/play/PlayScreen.kt`, `app/…/play/PlayActionController.kt`, `app/…/play/HintController.kt`, `app/…/play/PlayController.kt`, and their tests.
+**Do:**
+1. Hint search must not run on the main thread. Today `controller.hintAction()` runs in the Hint tap handler and in the intro spotlight `LaunchedEffect` of the Family B screen. Run the engine search on a background dispatcher against a captured state. The dispatcher is a constructor parameter with default `Dispatchers.Default`, so that tests can control it.
+2. The search must not hold the interaction mutex or the mutation mutex: a move, Undo, Restart, pause and Back must work during a slow search. After the search, take the lock and compare the current state with the captured state. If the state changed, show nothing, charge nothing and record no use. Only then call the allowance and `recordHintUse`.
+3. Leave the composition or start a new request: cancel the old search, or ignore its result. `hintOperationPending` must always clear.
+4. "Apply hint" must not search again on the main thread. Keep the revealed action with the state it belongs to; apply it only if the state is still the same. If a search is still necessary, run it on the background dispatcher.
+5. The Family A screen uses the same tap pattern (`controller.nextHint`). Apply rules 1 to 4 there too, and keep every `HintController` rule and test.
+6. A fast second tap on a stale board: `PlayActionController.applyAction` throws from the engine and the screen shows "save failed". By contract an illegal action throws `IllegalArgumentException`. Return false for that exception from the engine call only, with no history entry and no save. Do not catch exceptions from encode, persist or win/loss checks.
+**Tests:** stale action returns false and does not change state, history or saves; a save error still throws; hint on a state that changed during the search is not shown and not charged; apply of a hint from an old state returns false; no second search when the state is the same. Use fakes; no Android classes.
+Never remove an assertion without an equal one.
+**Done when:** `./gradlew :app:testDebugUnitTest` passes.
+
+### R1B — Review fixes: Continue checkpoint and match settings
+Tier M · Build Grok · Review Gemini
+Plan: 8.4, 17.2, 17.4.
+**Owns:** `app/…/play/MatchController.kt`, `app/…/play/MatchProgress.kt`, `app/…/nav/MatchBoardOptions.kt` (new), the Family C branch of `app/…/nav/WitgridNavigation.kt`, and their tests (`games/match/`, `nav/`).
+**Do:**
+1. Continue checkpoint. `MatchController.playHumanAction` replaces the checkpoint (`turnStart`) at every human action. A forced action (the last card, a forced draw) then makes Continue replay the same loss. Keep the old checkpoint when the human has exactly one legal action and a checkpoint exists. Replace it when the human has two or more legal actions, or when no checkpoint exists.
+2. The rule must hold after save and load, and for Continue two times in a row. An old save must still load.
+3. Settings. The Family C route does not give the boards the haptics and reduce-motion settings. Add a `MatchBoardOptions.kt` helper that provides every Family C board options local (`tictactoe`, `fourinrow`, `mancala`, `reversi`, `dotsboxes`, `seabattle`, `checkers`, `chainburst`, `hearts`, `spades`, `crazyeights`, `dominoes`, `ludo`, `chess`) from `AppSettings`, with the same pattern as `PlayBoardOptions.kt`. Read each `*BoardOptions.kt` for its real fields. Use the helper around `MatchPlayScreenRoute` in `WitgridNavigation.kt`. Change nothing else in that file.
+**Tests:** forced last action then Continue returns to the last real choice; two forced actions in one turn; a first action that is forced still gives a checkpoint; save and load between; Continue twice; each of the 14 mappings follows the settings (both values).
+Never remove an assertion without an equal one.
+**Done when:** `./gradlew :app:testDebugUnitTest` passes.
 
 ## Waves 1 to 3
 
