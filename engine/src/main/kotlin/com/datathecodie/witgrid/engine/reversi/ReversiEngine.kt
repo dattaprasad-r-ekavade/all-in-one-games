@@ -47,19 +47,29 @@ object ReversiEngine : MatchEngine<ReversiMatch, ReversiState, ReversiAction> {
     }
 
     override fun applyAction(state: ReversiState, action: ReversiAction): ReversiState {
-        require(action in legalActions(state)) { "Action is not legal in this position" }
         val nextPlayerId = 1 - state.currentPlayerId
         return when (action) {
             is ReversiAction.Place -> {
                 val playerDisc = discFor(state.currentPlayerId)
+                require(action.cell in state.board.indices && state.board[action.cell] == ReversiDisc.EMPTY) {
+                    "Action is not legal in this position"
+                }
                 val flips = flippedCells(state.board, action.cell, playerDisc)
+                require(flips.isNotEmpty()) { "Action is not legal in this position" }
                 val board = state.board.toMutableList()
                 board[action.cell] = playerDisc
                 flips.forEach { board[it] = playerDisc }
                 ReversiState(state.match, board.toList(), nextPlayerId)
             }
 
-            ReversiAction.Pass -> ReversiState(state.match, state.board.toList(), nextPlayerId)
+            ReversiAction.Pass -> {
+                val moves = legalPlacements(state.board, discFor(state.currentPlayerId))
+                val opponentMoves = legalPlacements(state.board, opposite(discFor(state.currentPlayerId)))
+                require(moves.isEmpty() && opponentMoves.isNotEmpty()) {
+                    "Action is not legal in this position"
+                }
+                ReversiState(state.match, state.board.toList(), nextPlayerId)
+            }
         }
     }
 
@@ -77,9 +87,6 @@ object ReversiEngine : MatchEngine<ReversiMatch, ReversiState, ReversiAction> {
     /** Searches the position with F3 alpha-beta and a Reversi square-weight table. */
     override fun computerAction(state: ReversiState, strength: Pack): ReversiAction? =
         search.chooseAction(state, AiStrength.forPack(strength), aiSeed(state))
-
-    override fun hintAction(state: ReversiState): ReversiAction? =
-        if (sideToMove(state)?.isHuman == true) computerAction(state, Pack.EXPERT) else null
 
     override fun encodeState(state: ReversiState): ByteArray = VersionedStateCodec.encode(MAGIC) { output ->
         output.writeLong(state.match.seed)
@@ -118,14 +125,12 @@ object ReversiEngine : MatchEngine<ReversiMatch, ReversiState, ReversiAction> {
             val ray = mutableListOf<Int>()
             while (nextRow in 0 until BOARD_SIZE && nextColumn in 0 until BOARD_SIZE) {
                 val nextIndex = indexOf(nextRow, nextColumn)
-                when (board[nextIndex]) {
-                    opponent -> ray += nextIndex
-                    disc -> {
-                        if (ray.isNotEmpty()) result += ray
-                        break
-                    }
-
-                    ReversiDisc.EMPTY -> break
+                val cellDisc = board[nextIndex]
+                if (cellDisc == opponent) {
+                    ray += nextIndex
+                } else {
+                    if (cellDisc == disc && ray.isNotEmpty()) result += ray
+                    break
                 }
                 nextRow += rowStep
                 nextColumn += columnStep
@@ -144,11 +149,8 @@ object ReversiEngine : MatchEngine<ReversiMatch, ReversiState, ReversiAction> {
         val opponentDisc = opposite(playerDisc)
         var positionScore = 0
         state.board.forEachIndexed { index, disc ->
-            when (disc) {
-                playerDisc -> positionScore += POSITION_TABLE[index]
-                opponentDisc -> positionScore -= POSITION_TABLE[index]
-                ReversiDisc.EMPTY -> Unit
-            }
+            if (disc == playerDisc) positionScore += POSITION_TABLE[index]
+            else if (disc == opponentDisc) positionScore -= POSITION_TABLE[index]
         }
 
         val playerMoves = legalPlacements(state.board, playerDisc).size
@@ -162,10 +164,11 @@ object ReversiEngine : MatchEngine<ReversiMatch, ReversiState, ReversiAction> {
             else -> 1
         }
         val cornerDifference = CORNER_CELLS.sumOf { cell ->
-            when (state.board[cell]) {
-                playerDisc -> 1
-                opponentDisc -> -1
-                ReversiDisc.EMPTY -> 0
+            val cellDisc = state.board[cell]
+            when {
+                cellDisc == playerDisc -> 1
+                cellDisc == opponentDisc -> -1
+                else -> 0
             }
         }
 
@@ -176,13 +179,7 @@ object ReversiEngine : MatchEngine<ReversiMatch, ReversiState, ReversiAction> {
     }
 
     private fun movePriority(state: ReversiState, action: ReversiAction): Int = when (action) {
-        is ReversiAction.Place -> {
-            val playerDisc = discFor(state.currentPlayerId)
-            val before = state.board.count { it == playerDisc }
-            val after = applyAction(state, action).board.count { it == playerDisc }
-            POSITION_TABLE[action.cell] * MOVE_POSITION_WEIGHT + after - before
-        }
-
+        is ReversiAction.Place -> POSITION_TABLE[action.cell]
         ReversiAction.Pass -> 0
     }
 
@@ -237,7 +234,6 @@ object ReversiEngine : MatchEngine<ReversiMatch, ReversiState, ReversiAction> {
 
     private const val MOBILITY_WEIGHT = 8
     private const val CORNER_WEIGHT = 24
-    private const val MOVE_POSITION_WEIGHT = 16
     private const val SEED_MIX_MULTIPLIER = -7046029254386353131L
 
     private const val MAGIC = 0x52565253
