@@ -6,9 +6,12 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.blockescape.BlockEscapeState
 import com.datathecodie.witgrid.engine.blockescape.BlockOrientation
 import com.datathecodie.witgrid.engine.blockescape.SlideBlock
+import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Rank
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.freecell.CardMove
 import com.datathecodie.witgrid.engine.freecell.FreeCellState
+import com.datathecodie.witgrid.engine.mazepaint.MazePaintEngine
 import com.datathecodie.witgrid.engine.mazepaint.MazePaintState
 import com.datathecodie.witgrid.engine.mazepaint.Roll
 import com.datathecodie.witgrid.engine.memory.Flip
@@ -21,6 +24,7 @@ import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsAction
 import com.datathecodie.witgrid.engine.sliding.SlideTile
 import com.datathecodie.witgrid.engine.sliding.SlidingState
 import com.datathecodie.witgrid.engine.spider.SpiderAction
+import com.datathecodie.witgrid.engine.spider.SpiderState
 import com.datathecodie.witgrid.engine.yatzy.YatzyAction
 import com.datathecodie.witgrid.engine.yatzy.YatzyState
 import com.datathecodie.witgrid.games.mazepaint.mazePaintRollLabel
@@ -38,7 +42,9 @@ internal fun expansionHintCells(action: Any, state: Any): Set<Cell> = when (acti
     is SpiderAction.DealRow -> emptySet()
     is CardMove -> freeCellHintCells(action, state as? FreeCellState)
     is SlideBlock -> (state as? BlockEscapeState)?.let { blockCells(it, action.block) }.orEmpty()
-    is Roll -> (state as? MazePaintState)?.let { setOf(Cell(it.ballCell)) }.orEmpty()
+    is Roll -> (state as? MazePaintState)?.let {
+        setOf(Cell(it.ballCell), Cell(MazePaintEngine.applyAction(it, action).ballCell))
+    }.orEmpty()
     else -> emptySet()
 }
 
@@ -74,9 +80,9 @@ internal fun expansionHintText(action: Any, state: Any): String? = when (action)
     is MinesweeperAction.Flag -> cellText(R.string.hint_minesweeper_flag, action.cell.index, (state as? MinesweeperState)?.let { MinesweeperRules.boardFor(it.puzzle.pack).columns })
     is Flip -> cellText(R.string.hint_memory, action.cell, (state as? MemoryState)?.puzzle?.width)
     is SlideTile -> (state as? SlidingState)?.let { stringResource(R.string.hint_sliding, it.tiles[action.cell]) }
-    is SpiderAction.CardMove -> stringResource(R.string.hint_spider_move, action.fromColumn + 1, action.toColumn + 1)
+    is SpiderAction.CardMove -> columnMoveText((state as? SpiderState)?.tableau, action.fromColumn, action.cardIndex, action.toColumn)
     is SpiderAction.DealRow -> stringResource(R.string.hint_spider_deal)
-    is CardMove.TableauToTableau -> stringResource(R.string.hint_freecell_columns, action.fromColumn + 1, action.toColumn + 1)
+    is CardMove.TableauToTableau -> columnMoveText((state as? FreeCellState)?.tableau, action.fromColumn, action.cardIndex, action.toColumn)
     is CardMove.TableauToFreeCell -> stringResource(R.string.hint_freecell_park, action.fromColumn + 1)
     is CardMove.TableauToFoundation -> stringResource(R.string.hint_freecell_column_up, action.fromColumn + 1)
     is CardMove.FreeCellToTableau -> stringResource(R.string.hint_freecell_unpark, action.freeCellIndex + 1, action.toColumn + 1)
@@ -88,6 +94,22 @@ internal fun expansionHintText(action: Any, state: Any): String? = when (action)
     is YatzyAction.Score -> stringResource(R.string.hint_yatzy_score, stringResource(action.category.labelResource()))
     is YatzyAction.Roll -> yatzyRollText(action, state as? YatzyState)
     else -> null
+}
+
+/** Names the first card of the run, because the cards above it move too. */
+@Composable
+private fun columnMoveText(tableau: List<List<Card>>?, fromColumn: Int, cardIndex: Int, toColumn: Int): String? {
+    val column = tableau?.getOrNull(fromColumn) ?: return null
+    val start = if (cardIndex < 0) column.lastIndex else cardIndex
+    val card = column.getOrNull(start) ?: return null
+    val resource = if (start == column.lastIndex) R.string.hint_move_card else R.string.hint_move_run
+    return stringResource(
+        resource,
+        stringResource(klondikeRankResource(Rank.fromValue(card.rank))),
+        stringResource(klondikeSuitResource(card.suit)),
+        fromColumn + 1,
+        toColumn + 1,
+    )
 }
 
 @Composable

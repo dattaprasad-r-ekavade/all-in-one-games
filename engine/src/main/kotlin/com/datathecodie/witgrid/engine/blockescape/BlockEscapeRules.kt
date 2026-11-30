@@ -3,6 +3,9 @@ package com.datathecodie.witgrid.engine.blockescape
 import com.datathecodie.witgrid.engine.core.Pack
 
 object BlockEscapeRules {
+    /** The packed search holds at most this many block positions, so no layout may have more. */
+    const val MAX_BLOCKS: Int = 21
+
     fun boardSizeFor(pack: Pack): Int = if (pack == Pack.EXPERT) 7 else 6
 
     fun exitRow(boardSize: Int): Int {
@@ -14,6 +17,7 @@ object BlockEscapeRules {
 
     internal fun validateBlocks(boardSize: Int, blocks: List<BlockEscapeBlock>, requireKey: Boolean) {
         require(boardSize >= 2) { "Board must be at least two cells wide" }
+        require(blocks.size <= MAX_BLOCKS) { "Layout has too many blocks" }
         if (requireKey) require(blocks.isNotEmpty()) { "Layout must contain blocks" }
         require(blocks.map { it.id }.toSet().size == blocks.size) { "Block ids must be unique" }
         if (requireKey) require(blocks.count { it.isKey } == 1) { "Layout must contain exactly one key block" }

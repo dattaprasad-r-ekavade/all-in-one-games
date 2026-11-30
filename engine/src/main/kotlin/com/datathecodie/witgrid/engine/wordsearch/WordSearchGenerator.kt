@@ -120,8 +120,9 @@ object WordSearchGenerator {
         if (puzzle.words.size != config.wordCount || puzzle.allowedDirections != config.allowedDirections) return false
         val blocked = forbiddenWords.map { it.uppercase() }.toSet()
         if (puzzle.words.any { it in blocked }) return false
-        val listed = puzzle.words.flatMap { word ->
-            occurrences(puzzle, setOf(word), puzzle.allowedDirections).map { it.toSet() }
+        // A listed word is placed once. A second copy is filler, so it must not cover a blocked word.
+        val listed = puzzle.words.mapNotNull { word ->
+            occurrences(puzzle, setOf(word), puzzle.allowedDirections).map { it.toSet() }.distinct().singleOrNull()
         }
         return occurrences(puzzle, blocked.filter { it.length >= 3 }.toSet(), WordSearchDirection.entries)
             .all { cells -> listed.any { it.containsAll(cells) } }

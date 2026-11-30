@@ -787,7 +787,7 @@ private fun klondikeHintBody(action: CardMove, state: KlondikeState?): String {
     return stringResource(R.string.hint_klondike_move_card, rank, suit, destination)
 }
 
-private fun klondikeRankResource(rank: Rank): Int = when (rank) {
+internal fun klondikeRankResource(rank: Rank): Int = when (rank) {
     Rank.ACE -> R.string.klondike_rank_ace
     Rank.TWO -> R.string.klondike_rank_2
     Rank.THREE -> R.string.klondike_rank_3
@@ -803,7 +803,7 @@ private fun klondikeRankResource(rank: Rank): Int = when (rank) {
     Rank.KING -> R.string.klondike_rank_king
 }
 
-private fun klondikeSuitResource(suit: Suit): Int = when (suit) {
+internal fun klondikeSuitResource(suit: Suit): Int = when (suit) {
     Suit.CLUBS -> R.string.klondike_suit_clubs
     Suit.DIAMONDS -> R.string.klondike_suit_diamonds
     Suit.HEARTS -> R.string.klondike_suit_hearts

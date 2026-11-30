@@ -5,9 +5,9 @@
     <string name="hint_minesweeper_flag">Row %1$d, column %2$d is a mine. Flag it.</string>
     <string name="hint_memory">Turn the card in row %1$d, column %2$d.</string>
     <string name="hint_sliding">Slide tile %1$d.</string>
-    <string name="hint_spider_move">Move the marked cards from column %1$d to column %2$d.</string>
+    <string name="hint_move_card">Move the %1$s of %2$s from column %3$d to column %4$d.</string>
+    <string name="hint_move_run">Move the run that starts at the %1$s of %2$s from column %3$d to column %4$d.</string>
     <string name="hint_spider_deal">Deal a new row from the stock.</string>
-    <string name="hint_freecell_columns">Move cards from column %1$d to column %2$d.</string>
     <string name="hint_freecell_park">Park the top card of column %1$d in the marked free cell.</string>
     <string name="hint_freecell_column_up">Move the top card of column %1$d to its foundation.</string>
     <string name="hint_freecell_unpark">Move the card from free cell %1$d to column %2$d.</string>

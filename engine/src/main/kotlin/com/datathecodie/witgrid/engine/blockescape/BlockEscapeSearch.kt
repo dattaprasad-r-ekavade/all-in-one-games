@@ -12,7 +12,7 @@ internal class BlockEscapeSearch(private val boardSize: Int, private val blocks:
 
     init {
         require(boardSize in 2..MAX_BOARD_SIZE) { "The search supports boards up to 8x8" }
-        require(blocks.size <= MAX_BLOCKS) { "The search supports up to 21 blocks" }
+        require(blocks.size <= BlockEscapeRules.MAX_BLOCKS) { "Layout has too many blocks" }
     }
 
     /** All positions that moves can reach from the start, with their distance to the exit. */
@@ -142,12 +142,10 @@ internal class BlockEscapeSearch(private val boardSize: Int, private val blocks:
     private fun positionOf(block: BlockEscapeBlock): Int =
         if (block.orientation == BlockOrientation.HORIZONTAL) block.column else block.row
 
-    companion object {
-        /** Positions of more blocks do not fit in one Long. The bank codec rejects such layouts. */
-        const val MAX_BLOCKS = 21
-        private const val BITS = 3
-        private const val POSITION_MASK = 7L
-        private const val MAX_BOARD_SIZE = 8
-        private val DIRECTIONS = intArrayOf(-1, 1)
+    private companion object {
+        const val BITS = 3
+        const val POSITION_MASK = 7L
+        const val MAX_BOARD_SIZE = 8
+        val DIRECTIONS = intArrayOf(-1, 1)
     }
 }

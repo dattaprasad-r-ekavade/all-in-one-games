@@ -41,6 +41,15 @@ class ActionHintsTest {
         assertEquals(setOf(Cell(first), Cell(first + 1)), expansionHintCells(SlideBlock(key.id, 1), state))
     }
 
+    @Test
+    fun aMazePaintHintMarksTheBallAndTheCellWhereItStops() {
+        val puzzle = MazePaintEngine.generate(SplitMix64(1L), Pack.EASY)
+        val state = MazePaintEngine.initialState(puzzle)
+        val roll = requireNotNull(MazePaintEngine.hintAction(puzzle, state))
+        val landing = MazePaintEngine.applyAction(state, roll).ballCell
+        assertEquals(setOf(Cell(state.ballCell), Cell(landing)), expansionHintCells(roll, state))
+    }
+
     private fun <P : Any, S : Any, A : Any> hintCells(engine: PlayEngine<P, S, A>): Set<Cell> {
         val puzzle = engine.generate(SplitMix64(1L), Pack.EASY)
         val state = engine.initialState(puzzle)

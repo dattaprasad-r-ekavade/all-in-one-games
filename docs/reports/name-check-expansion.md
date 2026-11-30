@@ -9,4 +9,7 @@ Lead web search, 1 Dec 2026 (Google and Play Store results). This is not a trade
 | Yatzy | A different name from the Hasbro mark that AGENTS.md forbids. The search described Yatzy as a public-domain variant. |
 | Chain Burst | No game and no mark with this exact name found. CHAIN STRIKE is a registered mark for game software. |
 | Block Escape, Number Merge, Maze Paint | Similar descriptive titles exist. No mark found in the search. |
+| Sea Battle | Many store games have this name or extend it ("Sea Battle 2"). No mark found in the search. Crowded. |
+| Sliding Puzzle | Descriptive. Play lists at least one app with this name. No mark found in the search. |
+| Memory Pairs | Descriptive. An app named "Memory Pairs Game" was announced for Play. No mark found in the search. |
 | Other expansion names | Names of traditional games (Reversi, Checkers, Chess, Hearts, Spades, Dominoes, Ludo, Mancala and so on). Not searched one by one. |

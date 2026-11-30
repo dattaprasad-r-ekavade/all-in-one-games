@@ -32,7 +32,9 @@ object BlockEscapeGenerator {
     fun generate(rng: SplitMix64, pack: Pack): BlockEscapePuzzle {
         val config = configFor(pack)
         repeat(MAX_ATTEMPTS) {
-            val search = BlockEscapeSearch(config.boardSize, randomLayout(rng, config))
+            val layout = randomLayout(rng, config)
+            if (layout.size !in config.blockCounts) return@repeat
+            val search = BlockEscapeSearch(config.boardSize, layout)
             val component = search.explore(MAX_STATES) ?: return@repeat
             val starts = component.states.indices.filter { component.distances[it] in config.minMoves..config.maxMoves }
             if (starts.isEmpty()) return@repeat
@@ -52,7 +54,7 @@ object BlockEscapeGenerator {
     /** True when all positions fit the search limit and the shortest win is in the pack's band. */
     fun isInPack(puzzle: BlockEscapePuzzle): Boolean {
         val config = configFor(puzzle.pack)
-        if (puzzle.boardSize != config.boardSize) return false
+        if (puzzle.boardSize != config.boardSize || puzzle.blocks.size !in config.blockCounts) return false
         val component = BlockEscapeSearch(puzzle.boardSize, puzzle.blocks).explore(MAX_STATES) ?: return false
         return component.distances[0] in config.minMoves..config.maxMoves
     }

@@ -28,9 +28,9 @@ class MazePaintBankValidatorTest {
         assertThrows(IllegalArgumentException::class.java) {
             game.validateLine(parts.copy(difficulty = "d2").encode(), Pack.EASY)
         }
-        // An open board: the ball only rolls along the border, so the middle stays unpainted.
+        // Five walls close the second row, so the ball never reaches the three rows below it.
         val failure = assertThrows(IllegalArgumentException::class.java) {
-            game.validateLine(parts.copy(size = 16, payload = "4x4;0;").encode(), Pack.EASY)
+            game.validateLine(parts.copy(size = 20, payload = "5x5;0;5,6,7,8,9").encode(), Pack.EASY)
         }
         assertTrue(failure.message.orEmpty().contains("not winnable"), failure.message)
     }

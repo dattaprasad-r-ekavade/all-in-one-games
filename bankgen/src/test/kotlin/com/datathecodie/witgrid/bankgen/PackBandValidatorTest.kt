@@ -7,6 +7,9 @@ import com.datathecodie.witgrid.engine.blockescape.BlockOrientation
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.PlayBankLine
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchEngine
+import com.datathecodie.witgrid.engine.wordsearch.WordSearchGenerator
+import com.datathecodie.witgrid.engine.wordsearch.WordSearchPuzzle
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -33,7 +36,11 @@ class PackBandValidatorTest {
                 BlockEscapeBlock(row * 3 + column / 2, row, column, 2, BlockOrientation.HORIZONTAL, isKey = row == 2 && column == 4)
             }
         } + BlockEscapeBlock(21, 0, 6, 2, BlockOrientation.VERTICAL)
-        val line = expertBoard(blocks)
+        assertThrows(IllegalArgumentException::class.java) { expertBoard(blocks) }
+        val payload = blocks.joinToString(";") {
+            "${it.id},${it.row},${it.column},${it.length},${it.orientation.name},${if (it.isKey) 1 else 0}"
+        }
+        val line = PlayBankLine("BE-EXPERT-fixture", blocks.size, payload, Pack.EXPERT, "d4").encode()
         assertThrows(IllegalArgumentException::class.java) { BlockEscapeEngine.decodePuzzle(line) }
     }
 
@@ -66,6 +73,22 @@ class PackBandValidatorTest {
             runCatching { puzzle.copy(rows = rows) }.getOrNull()
         }
         rejects("wordsearch", WordSearchEngine.encodePuzzle(replaced), Pack.EASY)
+    }
+
+    @Test
+    fun wordSearchRejectsASecondCopyOfAWordThatContainsABlockedWord() {
+        val config = WordSearchGenerator.configFor(Pack.EASY)
+        fun grid(secondRow: String) = WordSearchPuzzle(
+            bankId = "WS-EASY-fixture",
+            pack = Pack.EASY,
+            difficulty = config.difficulty,
+            rows = listOf("GRASSQQQ", secondRow, "BEARQQQQ", "FROGQQQQ", "CATQQQQQ", "DOGQQQQQ", "QQQQQQQQ", "QQQQQQQQ"),
+            words = listOf("GRASS", "BEAR", "FROG", "CAT", "DOG"),
+            allowedDirections = config.allowedDirections,
+        )
+        val blocked = setOf("ass")
+        assertTrue(WordSearchGenerator.isInPack(grid("QQQQQQQQ"), blocked))
+        assertFalse(WordSearchGenerator.isInPack(grid("QQGRASSQ"), blocked))
     }
 
     private fun expertBoard(blocks: List<BlockEscapeBlock>): String =
