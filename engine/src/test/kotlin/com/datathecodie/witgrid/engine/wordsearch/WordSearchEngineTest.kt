@@ -168,6 +168,17 @@ class WordSearchEngineTest {
     }
 
     @Test
+    fun wordsThatAreReversesOfEachOtherCanBothBeFoundOnTheSameLine() {
+        val puzzle = fixture.copy(rows = listOf("TAPX", "XXXX", "XXXX", "XXXX"), words = listOf("TAP", "PAT"),
+            allowedDirections = setOf(WordSearchDirection.EAST, WordSearchDirection.WEST))
+        val first = WordSearchEngine.applyAction(WordSearchEngine.initialState(puzzle), Select(start = 0, end = 2))
+        assertEquals(setOf("TAP"), first.foundWords)
+        val second = WordSearchEngine.applyAction(first, Select(start = 0, end = 2))
+        assertEquals(setOf("TAP", "PAT"), second.foundWords)
+        assertTrue(WordSearchEngine.isWon(puzzle, second))
+    }
+
+    @Test
     fun wordSearchDoesNotAllowContinue() {
         val state = WordSearchEngine.initialState(fixture)
         assertThrows(IllegalArgumentException::class.java) {

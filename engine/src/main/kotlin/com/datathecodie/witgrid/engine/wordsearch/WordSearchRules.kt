@@ -5,10 +5,11 @@ object WordSearchRules {
         require(!isWon(state.puzzle, state)) { "Puzzle is already won" }
         // A player may drag from the last letter to the first, so both readings of the line count.
         val letters = selectedLetters(state.puzzle, action)
-        val word = requireNotNull(listOf(letters, letters.reversed()).firstOrNull { it in state.puzzle.words }) {
-            "Selection does not match a listed word"
+        val listedWords = listOf(letters, letters.reversed()).filter { it in state.puzzle.words }
+        require(listedWords.isNotEmpty()) { "Selection does not match a listed word" }
+        val word = requireNotNull(listedWords.firstOrNull { it !in state.foundWords }) {
+            "Word has already been found"
         }
-        require(word !in state.foundWords) { "Word has already been found" }
         return state.copy(foundWords = state.foundWords + word)
     }
 
