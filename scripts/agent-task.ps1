@@ -16,7 +16,7 @@
             (Antigravity CLI 'agy'.)
     grok  : L = grok-4.7-build-fast,     M = grok-4.6,               H = grok-4.7
             (Grok CLI, headless, acceptEdits: it edits files but cannot run Gradle or git; the lead compiles and commits.)
-    cursor: L = composer-2.5,            M = gpt-5.6-sol-high,       H = claude-opus-5-5-high   (-Model overrides)
+    cursor: L = grok-4.7-low,            M = grok-4.7-medium,        H = grok-4.7-high   (Grok models only: owner decision, 30 Nov 2026)
             (Cursor CLI: shell, MCP and web fetch are denied; the lead compiles and commits. Never use --force or --yolo.
             Cursor does not limit file writes to the worktree, so check the other folders after each run.)
 #>
@@ -26,8 +26,6 @@ param(
     [ValidateSet('L', 'M', 'H')][string]$Tier = 'M',
     [string]$Base = 'main',
     [string]$Extra = '',
-    # Cursor model, when the tier default is not the right family.
-    [string]$Model = '',
     # Agents run only their own package tests by default; the lead tests finished branches together with check-batch.ps1.
     [switch]$RunGradle
 )
@@ -201,7 +199,7 @@ if ($Agent -eq 'codex') {
     $ErrorActionPreference = 'Stop'
     $agentOutput | Out-File -FilePath $handoff -Encoding utf8
 } elseif ($Agent -eq 'cursor') {
-    if (-not $Model) { $Model = @{ L = 'composer-2.5'; M = 'gpt-5.6-sol-high'; H = 'claude-opus-5-5-high' }[$Tier] }
+    $model = @{ L = 'grok-4.7-low'; M = 'grok-4.7-medium'; H = 'grok-4.7-high' }[$Tier]
     $cursorPrompt = $prompt + "`nYou have no shell in this mode. Edit files only inside $wt and never edit the .cursor folder. Write the code and tests carefully, then stop. The lead compiles and commits.`n"
     $promptFile = Join-Path $logDir "$Task.prompt.md"
     Set-Content -Path $promptFile -Value $cursorPrompt -Encoding UTF8
@@ -209,7 +207,7 @@ if ($Agent -eq 'codex') {
     New-Item -ItemType Directory -Force $cursorConfig | Out-Null
     Set-Content -Path (Join-Path $cursorConfig 'cli.json') -Encoding ascii -Value '{"permissions":{"allow":["Read(**)","Write(**)"],"deny":["Shell(*)","Mcp(*:*)","WebFetch(*)"]}}'
     $ErrorActionPreference = 'Continue'
-    & (Join-Path $env:LOCALAPPDATA 'cursor-agent\cursor-agent.ps1') -p --trust --output-format text --model $Model --workspace $wt `
+    & (Join-Path $env:LOCALAPPDATA 'cursor-agent\cursor-agent.ps1') -p --trust --output-format text --model $model --workspace $wt `
         "Read the file $promptFile and do exactly what it says. The workspace is the worktree for the task." 2>&1 |
         Tee-Object -Variable agentOutput
     $ErrorActionPreference = 'Stop'

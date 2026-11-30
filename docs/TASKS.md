@@ -44,10 +44,10 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | R1A | Review fixes: shared hints and stale taps (Family B) | H | Gemini | Grok | — | active |
 | R1B | Review fixes: Continue checkpoint and match settings (Family C) | M | Grok | Gemini | — | active |
 | RF2 | Review fixes: Hearts, Spades | H | Gemini | Codex | — | active |
-| RF3 | Review fixes: Crazy Eights, Dominoes | H | Cursor | Gemini | — | ready |
-| RF4 | Review fixes: Yatzy, Spider, FreeCell | H | Cursor | Gemini | — | ready |
+| RF3 | Review fixes: Crazy Eights, Dominoes | H | Cursor | Gemini | — | active |
+| RF4 | Review fixes: Yatzy, Spider, FreeCell | H | Cursor | Gemini | — | active |
 | RF5 | Review fixes: Number Merge, Sliding Puzzle, Maze Paint | H | Cursor | Codex | — | ready |
-| RF6 | Review fixes: Nuts & Bolts, Minesweeper, Shikaku | M | Cursor | Claude | — | ready |
+| RF6 | Review fixes: Nuts & Bolts, Minesweeper, Shikaku | M | Cursor | Claude | — | active |
 | R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | active |
 | R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Cursor | Claude | — | ready |
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | todo |
