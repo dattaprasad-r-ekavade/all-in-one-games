@@ -5,6 +5,8 @@ import com.datathecodie.witgrid.engine.core.PlayEngine
 import com.datathecodie.witgrid.engine.core.SplitMix64
 
 object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
+    private const val MAX_GENERATION_ATTEMPTS = 200
+
     override val id: String = "yatzy"
 
     override fun decodePuzzle(line: String): YatzyPuzzle = YatzyCodec.decodeLine(line)
@@ -72,15 +74,29 @@ object YatzyEngine : PlayEngine<YatzyPuzzle, YatzyState, YatzyAction> {
         return YatzyHintSelector.chooseAction(state)
     }
 
+    /** Keeps only seeds on which the hint line reaches the pack target, so every level is winnable. */
     override fun generate(rng: SplitMix64, pack: Pack): YatzyPuzzle {
-        val seed = rng.nextLong()
         val difficulty = when (pack) {
             Pack.EASY -> "d1"
             Pack.MEDIUM -> "d2"
             Pack.HARD -> "d3"
             Pack.EXPERT -> "d4"
         }
-        return YatzyPuzzle("yatzy-${seed.toULong().toString(16)}", pack, difficulty, seed, YatzyCodec.targetFor(pack))
+        repeat(MAX_GENERATION_ATTEMPTS) {
+            val seed = rng.nextLong()
+            val puzzle = YatzyPuzzle(
+                "yatzy-${seed.toULong().toString(16)}", pack, difficulty, seed, YatzyCodec.targetFor(pack),
+            )
+            if (hintLineWins(puzzle)) return puzzle
+        }
+        error("No winnable Yatzy level for $pack after $MAX_GENERATION_ATTEMPTS seeds")
+    }
+
+    private fun hintLineWins(puzzle: YatzyPuzzle): Boolean {
+        var state = initialState(puzzle)
+        while (true) {
+            state = applyAction(state, hintAction(puzzle, state) ?: return isWon(puzzle, state))
+        }
     }
 
     override fun encodeState(state: YatzyState): ByteArray = YatzyStateCodec.encode(state)

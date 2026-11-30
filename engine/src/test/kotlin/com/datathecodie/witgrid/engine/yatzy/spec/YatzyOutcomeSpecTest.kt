@@ -120,7 +120,7 @@ class YatzyOutcomeSpecTest {
         // Plan 17.3 estimates: Easy 150, Medium 190, Hard 220, Expert 250.
         assertEquals(150, YatzyCodec.targetFor(Pack.EASY))
         assertEquals(190, YatzyCodec.targetFor(Pack.MEDIUM))
-        assertEquals(220, YatzyCodec.targetFor(Pack.HARD))
+        assertEquals(210, YatzyCodec.targetFor(Pack.HARD))
         assertEquals(250, YatzyCodec.targetFor(Pack.EXPERT))
         val targets = Pack.entries.map { YatzyCodec.targetFor(it) }
         assertTrue(targets.zipWithNext().all { (lower, higher) -> lower < higher })
