@@ -1,4 +1,4 @@
-"""Rebuild the progress bars in DEVELOPMENT_PLAN.md from the status column in docs/TASKS.md.
+"""Rebuild docs/PROGRESS.md and the bars in DEVELOPMENT_PLAN.md from the status column in docs/TASKS.md.
 
 Run from the repo root:  python scripts/progress.py
 
@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TASKS = ROOT / "docs" / "TASKS.md"
 PLAN = ROOT / "DEVELOPMENT_PLAN.md"
+PAGE = ROOT / "docs" / "PROGRESS.md"
 START = "<!-- progress:start -->"
 END = "<!-- progress:end -->"
 
@@ -141,6 +142,42 @@ def render(groups):
     ])
 
 
+def read_fixes():
+    """Return [(card, title, builder, state)] for the review fix cards (R1A to R9)."""
+    fixes = []
+    for text in TASKS.read_text(encoding="utf-8").splitlines():
+        cells = [cell.strip() for cell in text.strip("|").split("|")]
+        if text.startswith("| ") and len(cells) >= 7 and re.fullmatch(r"RF?\d[AB]?", cells[0]):
+            fixes.append((cells[0], cells[1].replace("Review fixes: ", ""), cells[3], normalise(cells[6])))
+    return fixes
+
+
+def fix_line(card, title, builder, state):
+    steps = {"done": 3, "review": 2, "active": 1}.get(state, 0)
+    stage = {"done": "merged", "review": "built: test and review", "active": "building"}.get(state, "waiting")
+    filled = "█" * (4 * steps) if state == "done" else "▒" * (4 * steps)
+    return f"{card:<4} {filled:░<12}  {stage:<23} {title} ({builder})"
+
+
+def render_page(block, fixes):
+    body = block.replace(START + "\n", "").replace("\n" + END, "").replace("## Progress", "# Witgrid progress", 1)
+    merged = sum(1 for fix in fixes if fix[3] in DONE)
+    return "\n".join([
+        body,
+        "",
+        f"## Review fixes: {merged} of {len(fixes)} merged",
+        "",
+        "These cards fix the problems that the lane reviews found on 30 Nov 2026.",
+        "",
+        "```text",
+        *[fix_line(*fix) for fix in fixes],
+        "```",
+        "",
+        "A game is playable when its engine, board, bank (solo games) and registration cards are done.",
+        "",
+    ])
+
+
 def main():
     plan = PLAN.read_text(encoding="utf-8")
     block = render(read_index())
@@ -152,6 +189,7 @@ def main():
             sys.exit("Cannot find where to put the progress section.")
         plan = plan.replace(anchor, block + "\n\n" + anchor, 1)
     PLAN.write_text(plan, encoding="utf-8", newline="")
+    PAGE.write_text(render_page(block, read_fixes()), encoding="utf-8", newline="\n")
     sys.stdout.reconfigure(encoding="utf-8")  # the Windows console default cannot print the bar blocks
     print(block)
 

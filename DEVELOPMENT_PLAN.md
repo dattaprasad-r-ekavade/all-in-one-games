@@ -11,17 +11,17 @@ This plan replaces the game design document (the GDD PDF in this folder) where t
 <!-- progress:start -->
 ## Progress
 
-Updated 30 Nov 2026 from the status column in `docs/TASKS.md`. Rebuild with `python scripts/progress.py`.
+Updated 01 Dec 2026 from the status column in `docs/TASKS.md`. Rebuild with `python scripts/progress.py`.
 
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         █████▒▒▒▒▒▒▒▒▒░░░░░░  23 %  (43 of 190 done, 92 in progress)
+All tasks                         ██████▒▒▒▒▒▒▒▒░░░░░░  30 %  (57 of 190 done, 78 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
-Expansion foundations             ████████████▒▒▒▒▒▒▒░  58 %  (14 of 24 done, 9 in progress)
+Expansion foundations             █████████████▒▒▒▒▒▒░  67 %  (16 of 24 done, 7 in progress)
 Wave 1 — Solo games               ██▒▒▒▒▒▒▒▒▒▒▒░░░░░░░  10 %  (7 of 69 done, 39 in progress)
-Wave 2 — Against the computer     ███▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░  17 %  (12 of 71 done, 44 in progress)
+Wave 2 — Against the computer     ███████▒▒▒▒▒▒▒▒▒░░░░  34 %  (24 of 71 done, 32 in progress)
 Wave 3 — Word games               ███████████░░░░░░░░░  53 %  (8 of 15 done)
 
 Expansion games, by lane
@@ -39,16 +39,16 @@ Expansion games, by lane
   Tic-Tac-Toe                     ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
   Four in a Row                   ████████████████░░░░  80 %  (4 of 5 done)
   Mancala                         ████████████████░░░░  80 %  (4 of 5 done)
-  Reversi                         ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
+  Reversi                         ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
   Dots and Boxes                  ████████████████░░░░  80 %  (4 of 5 done)
   Sea Battle                      ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
-  Checkers                        ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
-  Chain Burst                     ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
+  Checkers                        ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
+  Chain Burst                     ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
   Hearts                          ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
   Spades                          ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
   Crazy Eights                    ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
   Dominoes                        ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
-  Ludo                            ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
+  Ludo                            ████████████▒▒▒▒░░░░  60 %  (3 of 5 done, 1 in progress)
   Chess                           ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
   Word Search                     ███████████░░░░░░░░░  57 %  (4 of 7 done)
   Secret Word                     ███████████░░░░░░░░░  57 %  (4 of 7 done)

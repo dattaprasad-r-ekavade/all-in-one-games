@@ -41,15 +41,15 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | TF5 | Intake: FreeCell generator | H | Gemini | Claude | — | done |
 | TF6 | Intake: Tic-Tac-Toe strength rule and Yatzy targets | M | Claude (lead) | Codex | — | done |
 | TF7 | Word list: adult and identity words | L | Claude (lead) | Codex | F5 | done |
-| R1A | Review fixes: shared hints and stale taps (Family B) | H | Gemini | Grok | — | active |
+| R1A | Review fixes: shared hints and stale taps (Family B) | H | Gemini | Grok | — | review |
 | R1B | Review fixes: Continue checkpoint and match settings (Family C) | M | Grok | Gemini | — | done |
-| RF2 | Review fixes: Hearts, Spades | H | Gemini | Codex | — | active |
-| RF3 | Review fixes: Crazy Eights, Dominoes | H | Cursor | Gemini | — | active |
-| RF4 | Review fixes: Yatzy, Spider, FreeCell | H | Cursor | Gemini | — | active |
-| RF5 | Review fixes: Number Merge, Sliding Puzzle, Maze Paint | H | Cursor | Codex | — | ready |
-| RF6 | Review fixes: Nuts & Bolts, Minesweeper, Shikaku | M | Cursor | Claude | — | active |
+| RF2 | Review fixes: Hearts, Spades | H | Gemini | Codex | — | review |
+| RF3 | Review fixes: Crazy Eights, Dominoes | H | Cursor | Gemini | — | review |
+| RF4 | Review fixes: Yatzy, Spider, FreeCell | H | Cursor | Gemini | — | review |
+| RF5 | Review fixes: Number Merge, Sliding Puzzle, Maze Paint | H | Cursor | Codex | — | active |
+| RF6 | Review fixes: Nuts & Bolts, Minesweeper, Shikaku | M | Cursor | Codex | — | review |
 | R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | done |
-| R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Cursor | Claude | — | ready |
+| R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Gemini | Codex | — | review |
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | todo |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 review |
@@ -108,8 +108,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | MA1–MA3 | Mancala engine and AI | see wave lane table | | | F2, F3 | MA1 done, MA2 done, MA3 done |
 | MAA | Mancala board | M | Gemini | Codex | MA1 | done |
 | MAC | Mancala intro, config | L | Claude | Codex | MAA, MA2 | todo |
-| RV1–RV3 | Reversi engine and AI | see wave lane table | | | F2, F3 | RV1 review, RV2 review, RV3 review |
-| RVA | Reversi board | M | Gemini | Codex | RV1 | review |
+| RV1–RV3 | Reversi engine and AI | see wave lane table | | | F2, F3 | RV1 done, RV2 review, RV3 done |
+| RVA | Reversi board | M | Gemini | Codex | RV1 | done |
 | RVC | Reversi intro, config | L | Claude | Codex | RVA, RV2 | todo |
 | DB1–DB3 | Dots and Boxes engine and AI | see wave lane table | | | F2, F3 | DB1 done, DB2 done, DB3 done |
 | DBA | Dots and Boxes board | M | Gemini | Codex | DB1 | done |
@@ -117,11 +117,11 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | SB1–SB3 | Sea Battle engine and AI | see wave lane table | | | F2, F3 | SB1 review, SB2 review, SB3 review |
 | SBA | Sea Battle board | M | Gemini | Codex | SB1 | review |
 | SBC | Sea Battle intro, config | L | Claude | Codex | SBA, SB2 | todo |
-| CK1–CK3 | Checkers engine and AI | see wave lane table | | | F2, F3 | CK1 review, CK2 review, CK3 review |
-| CKA | Checkers board | M | Gemini | Codex | CK1 | review |
+| CK1–CK3 | Checkers engine and AI | see wave lane table | | | F2, F3 | CK1 done, CK2 review, CK3 done |
+| CKA | Checkers board | M | Gemini | Codex | CK1 | done |
 | CKC | Checkers intro, config | L | Claude | Codex | CKA, CK2 | todo |
-| CH1–CH3 | Chain Burst engine and AI | see wave lane table | | | F2, F3 | CH1 review, CH2 review, CH3 review |
-| CHA | Chain Burst board | M | Gemini | Codex | CH1 | review |
+| CH1–CH3 | Chain Burst engine and AI | see wave lane table | | | F2, F3 | CH1 done, CH2 review, CH3 done |
+| CHA | Chain Burst board | M | Gemini | Codex | CH1 | done |
 | CHC | Chain Burst intro, config | L | Claude | Codex | CHA, CH2 | todo |
 | HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | HE1 review, HE2 review, HE3 review |
 | HEA | Hearts board | M | Codex | Claude | HE1 | review |
@@ -135,8 +135,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | DO1 review, DO2 review, DO3 review |
 | DOA | Dominoes board | M | Gemini | Codex | DO1 | review |
 | DOC | Dominoes intro, config | L | Claude | Codex | DOA, DO2 | todo |
-| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | LU1 review, LU2 review, LU3 review |
-| LUA | Ludo board | M | Gemini | Codex | LU1 | review |
+| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | LU1 done, LU2 review, LU3 done |
+| LUA | Ludo board | M | Gemini | Codex | LU1 | done |
 | LUC | Ludo intro, config | L | Claude | Codex | LUA, LU2 | todo |
 | CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 review, CC2 review, CC3 review |
 | CCA | Chess board | M | Codex | Claude | CC1 | review |
