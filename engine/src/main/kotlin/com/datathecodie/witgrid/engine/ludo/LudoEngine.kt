@@ -92,14 +92,19 @@ object LudoEngine : MatchEngine<LudoMatch, LudoState, LudoAction> {
     }
 
     private fun roll(state: LudoState): LudoState {
-        val random = SplitMix64(state.match.seed)
-        repeat(state.diceRollCount) { random.nextInt(DIE_SIDES) }
+        val random = SplitMix64(
+            state.match.seed xor (state.diceRollCount.toLong() * DICE_ROLL_MULTIPLIER),
+        )
         val value = random.nextInt(DIE_SIDES) + 1
-        val rolled = state.copy(diceRollCount = state.diceRollCount + 1, pendingRoll = value)
-        return if (legalMoveTokens(rolled, value).isEmpty()) {
-            rolled.copy(currentPlayer = nextPlayer(state.currentPlayer), pendingRoll = null)
+        val movable = state.tokenProgress[state.currentPlayer].any { canMove(it, value) }
+        return if (movable) {
+            state.copy(diceRollCount = state.diceRollCount + 1, pendingRoll = value)
         } else {
-            rolled
+            state.copy(
+                diceRollCount = state.diceRollCount + 1,
+                pendingRoll = null,
+                currentPlayer = nextPlayer(state.currentPlayer),
+            )
         }
     }
 
@@ -144,11 +149,6 @@ object LudoEngine : MatchEngine<LudoMatch, LudoState, LudoAction> {
         )
     }
 
-    private fun legalMoveTokens(state: LudoState, roll: Int): List<Int> =
-        state.tokenProgress[state.currentPlayer].indices.filter {
-            canMove(state.tokenProgress[state.currentPlayer][it], roll)
-        }
-
     private fun canMove(progress: Int, roll: Int): Boolean = when (progress) {
         YARD -> roll == DIE_SIDES
         FINISHED -> false
@@ -170,6 +170,7 @@ object LudoEngine : MatchEngine<LudoMatch, LudoState, LudoAction> {
     private const val NO_ROLL = 0
     private const val NO_PLAYER = -1
     private const val MAGIC = 0x4C55444F
+    private const val DICE_ROLL_MULTIPLIER = -7046029254386353131L
     private val START_CELLS = listOf(0, 13, 26, 39)
     private val SAFE_CELLS = START_CELLS.toSet() + setOf(8, 21, 34, 47)
 }

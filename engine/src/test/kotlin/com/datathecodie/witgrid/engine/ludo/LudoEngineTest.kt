@@ -26,15 +26,13 @@ class LudoEngineTest {
 
         val rolled = LudoEngine.applyAction(initial, LudoAction.Roll)
         assertEquals(1, rolled.diceRollCount)
-        assertTrue(checkNotNull(rolled.pendingRoll) in 1..6)
-        val moves = LudoEngine.legalActions(rolled)
-        if (rolled.pendingRoll == 6) {
-            assertEquals((0..3).map(LudoAction::MoveToken), moves)
-        } else {
-            assertTrue(moves.isEmpty())
+        if (rolled.pendingRoll == null) {
             assertEquals(1, rolled.currentPlayer)
-            assertNull(rolled.pendingRoll)
-            assertNull(LudoEngine.hintAction(rolled))
+            assertEquals(listOf(LudoAction.Roll), LudoEngine.legalActions(rolled))
+        } else {
+            assertTrue(checkNotNull(rolled.pendingRoll) in 1..6)
+            assertEquals(0, rolled.currentPlayer)
+            assertEquals((0..3).map(LudoAction::MoveToken), LudoEngine.legalActions(rolled))
         }
     }
 

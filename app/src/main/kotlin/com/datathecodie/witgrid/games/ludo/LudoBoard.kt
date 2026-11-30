@@ -18,11 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.ludo.LudoAction
 import com.datathecodie.witgrid.engine.ludo.LudoState
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
@@ -125,6 +127,7 @@ fun LudoBoard(
 
             for (player in 0..3) {
                 for (token in 0..3) {
+                    val tokenDescription = stringResource(R.string.ludo_token_accessibility, player + 1, token + 1)
                     val point = LudoBoardGeometry.tokenPosition(player, token, state.tokenProgress[player][token])
                     val isLegal = enabled && state.currentPlayer == player &&
                         state.pendingRoll != null && LudoAction.MoveToken(token) in
@@ -143,7 +146,7 @@ fun LudoBoard(
                             }
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "${player + 1}, ${token + 1}"
+                                contentDescription = tokenDescription
                             }
                             .testTag("ludo-token-$player-$token"),
                     ) {
@@ -158,6 +161,7 @@ fun LudoBoard(
             }
 
             if (state.pendingRoll == null && enabled) {
+                val rollDescription = stringResource(R.string.ludo_roll_accessibility)
                 Box(
                     modifier = Modifier
                         .align(Alignment.Center)
@@ -170,7 +174,7 @@ fun LudoBoard(
                         }
                         .semantics {
                             role = Role.Button
-                            contentDescription = "⚄"
+                            contentDescription = rollDescription
                         }
                         .testTag("ludo-roll"),
                     contentAlignment = Alignment.Center,

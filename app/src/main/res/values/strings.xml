@@ -194,6 +194,7 @@
     <string name="game_mosaic">Mosaic</string>
     <string name="game_klondike">Solitaire</string>
     <string name="game_tactics">Chess Puzzles</string>
+    <string name="game_ludo">Ludo</string>
     <string name="game_unknown">Game</string>
     <string name="intro_coach_crowns">Place one crown in each row, column, and colour region; crowns never touch, even diagonally. Tap an empty cell for X, tap again for a crown, and tap once more to clear.</string>
     <string name="intro_coach_binary">Each row and column needs three of each symbol, and no three alike may touch.</string>
@@ -324,6 +325,11 @@
     <string name="play_rules_mosaic">Each number is how many cells are filled in its 3 by 3 area (the cell and its neighbours). Fill or Cross cells until every clue is satisfied. Drag to paint, or long press to clear.</string>
     <string name="play_rules_klondike">Draw-1 Klondike. Build tableau down in alternating colours and foundations up in suit from ace to king. Tap a card, then tap a legal pile. If you get stuck, Continue grants one extra undo.</string>
     <string name="play_rules_tactics">Each puzzle has a unique mate. Tap a piece on your side, then tap the square it moves to. You play only the winning side; opponent replies are forced. A pawn that reaches the last rank becomes a queen.</string>
+    <string name="play_rules_ludo">Roll the die to move a token around the track. A six brings a token out of the yard and gives another roll. Land on an opposing token to send it back to the yard. Reach home with an exact roll before the other players.</string>
+    <string name="ludo_roll_accessibility">Roll die</string>
+    <string name="ludo_token_accessibility">Player %1$d, token %2$d</string>
+    <string name="ludo_hint_roll">Roll the die.</string>
+    <string name="ludo_hint_move_token">Move token %1$d.</string>
     <string name="tactics_cell_accessibility_label">Row %1$d, column %2$d, square %3$s, %4$s</string>
     <string name="tactics_square_empty">empty</string>
     <string name="tactics_white_king">white king</string>
