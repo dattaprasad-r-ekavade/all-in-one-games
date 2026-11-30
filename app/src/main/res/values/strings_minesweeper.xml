@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_minesweeper">Minesweeper</string>
+    <string name="intro_coach_minesweeper">Tap a covered cell to open it. The first open area is safe.</string>
+    <string name="play_rules_minesweeper">Tap a covered cell to open it. A number tells how many mines touch that cell, and a long press places or removes a flag. Each level opens a safe area, and the board can be cleared by deduction with no guess. Easy is 8 by 8 with 10 mines, Medium is 12 by 12 with 25, Hard is 16 by 16 with 45, and Expert is 16 by 24 with 80. You win when every safe cell is open. You fail when you open a mine. Continue flags that mine and play goes on.</string>
+</resources>
