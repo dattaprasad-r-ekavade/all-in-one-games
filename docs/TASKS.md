@@ -48,7 +48,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | RF4 | Review fixes: Yatzy, Spider, FreeCell | H | Cursor | Gemini | — | active |
 | RF5 | Review fixes: Number Merge, Sliding Puzzle, Maze Paint | H | Cursor | Codex | — | ready |
 | RF6 | Review fixes: Nuts & Bolts, Minesweeper, Shikaku | M | Cursor | Claude | — | active |
-| R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | active |
+| R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | done |
 | R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Cursor | Claude | — | ready |
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | todo |
 | **Wave 1 — Solo games** |||||||
