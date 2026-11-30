@@ -48,10 +48,10 @@ fun NumberMergeBoard(
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val colors = WitgridTheme.colors
     val dimension = state.tiles.size
-    val leftActionLabel = stringResource(R.string.arrows_direction_left)
-    val rightActionLabel = stringResource(R.string.arrows_direction_right)
-    val upActionLabel = stringResource(R.string.arrows_direction_up)
-    val downActionLabel = stringResource(R.string.arrows_direction_down)
+    val leftActionLabel = stringResource(numberMergeSwipeLabel(NumberMergeAction.LEFT))
+    val rightActionLabel = stringResource(numberMergeSwipeLabel(NumberMergeAction.RIGHT))
+    val upActionLabel = stringResource(numberMergeSwipeLabel(NumberMergeAction.UP))
+    val downActionLabel = stringResource(numberMergeSwipeLabel(NumberMergeAction.DOWN))
     val undoActionLabel = stringResource(R.string.board_undo_action)
 
     Column(
@@ -124,7 +124,18 @@ fun NumberMergeBoard(
                     } else {
                         colors.regions[(Integer.numberOfTrailingZeros(tile) - 1) % colors.regions.size].color
                     }
-                    val label = tile.toString()
+                    val spoken = numberMergeCellAccessibility(rowIndex, columnIndex, tile)
+                    val content = if (spoken.empty) {
+                        stringResource(R.string.numbermerge_cell_empty)
+                    } else {
+                        stringResource(R.string.numbermerge_cell_value, spoken.tile)
+                    }
+                    val label = stringResource(
+                        R.string.numbermerge_cell_accessibility,
+                        spoken.row,
+                        spoken.column,
+                        content,
+                    )
                     Box(
                         modifier = Modifier
                             .weight(1f)

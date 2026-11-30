@@ -145,8 +145,12 @@ class SlidingEngineTest {
             assertTrue(levels.all { it.size == SlidingRules.expectedSize(pack) })
             assertTrue(levels.all { it.pack == pack })
             assertTrue(levels.all { it.difficulty == "d${pack.ordinal + 1}" })
+            assertTrue(levels.all { !SlidingRules.isWon(it.size, it.initialTiles) })
             assertTrue(
-                levels.all { SlidingSolver.solveShortest(it.initialTiles, it.size) is SlidingSolver.SolveResult.Solved },
+                levels.all {
+                    SlidingRules.manhattanDistance(it.size, it.initialTiles) >=
+                        SlidingGenerator.configFor(pack).minManhattan
+                },
             )
         }
     }
@@ -191,10 +195,22 @@ class SlidingEngineTest {
     }
 
     @Test
-    fun generatorConfigMatchesEveryPack() {
-        assertEquals(8, SlidingGenerator.configFor(Pack.EASY).scrambleMoves)
-        assertEquals(10, SlidingGenerator.configFor(Pack.MEDIUM).scrambleMoves)
-        assertEquals(12, SlidingGenerator.configFor(Pack.HARD).scrambleMoves)
-        assertEquals(14, SlidingGenerator.configFor(Pack.EXPERT).scrambleMoves)
+    fun oneHintSharesOneNodeBudgetOverItsWholePath() {
+        val explored = intArrayOf(0)
+        val hard = listOf(8, 6, 7, 2, 5, 4, 3, 0, 1)
+        assertTrue(SlidingSolver.hintAction(hard, 3, explored) != null)
+        assertTrue(explored[0] <= SlidingSolver.HINT_NODE_LIMIT_SMALL)
+
+        explored[0] = 0
+        val mixed = listOf(3, 2, 1, 8, 6, 7, 5, 0, 4)
+        assertTrue(SlidingSolver.hintAction(mixed, 3, explored) != null)
+        assertTrue(explored[0] <= SlidingSolver.HINT_NODE_LIMIT_SMALL)
+    }
+
+    @Test
+    fun packDistanceRisesFromEasyToExpert() {
+        val distances = Pack.entries.map { SlidingGenerator.configFor(it).minManhattan }
+        assertEquals(listOf(8, 18, 34, 56), distances)
+        assertTrue(distances.zipWithNext().all { (lower, higher) -> lower < higher })
     }
 }

@@ -14,15 +14,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import com.datathecodie.witgrid.R
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.drawText
@@ -48,9 +53,21 @@ fun SlidingBoard(
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val textMeasurer = rememberTextMeasurer()
     val hintedCell = LocalBoardHighlightCells.current.firstOrNull()?.index
+    val undoLabel = stringResource(slidingUndoLabel())
+    val latestUndo = rememberUpdatedState(onUndo)
 
     BoxWithConstraints(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(undoLabel) {
+                        haptics.undo()
+                        latestUndo.value()
+                        true
+                    },
+                )
+            },
         contentAlignment = Alignment.Center,
     ) {
         val height = if (constraints.hasBoundedHeight) maxHeight.value else maxWidth.value
@@ -64,12 +81,26 @@ fun SlidingBoard(
                         val cell = rowIndex * state.puzzle.size + columnIndex
                         val tile = state.tiles[cell]
                         val hinted = SlidingBoardInput.isHinted(cell, hintedCell)
+                        val spoken = slidingCellAccessibility(state, cell)
+                        val content = if (spoken.blank) {
+                            stringResource(slidingContentLabel(spoken))
+                        } else {
+                            stringResource(slidingContentLabel(spoken), spoken.tile)
+                        }
+                        val movement = stringResource(slidingMovementLabel(spoken))
+                        val description = stringResource(
+                            R.string.sliding_cell_accessibility,
+                            spoken.row,
+                            spoken.column,
+                            content,
+                            movement,
+                        )
                         Box(
                             modifier = Modifier
                                 .size(metrics.cellSizeDp.dp)
                                 .testTag("sliding-cell-$cell")
                                 .semantics {
-                                    contentDescription = if (tile == 0) "0" else tile.toString()
+                                    contentDescription = description
                                 }
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },

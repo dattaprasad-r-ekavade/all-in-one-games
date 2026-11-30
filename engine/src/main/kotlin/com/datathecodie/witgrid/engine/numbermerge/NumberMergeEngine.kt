@@ -43,41 +43,28 @@ object NumberMergeEngine : PlayEngine<NumberMergePuzzle, NumberMergeState, Numbe
 
     override fun hintAction(puzzle: NumberMergePuzzle, state: NumberMergeState): NumberMergeAction? {
         if (isWon(puzzle, state) || isLost(puzzle, state)) return null
-        return NumberMergeRules.shortestWinningFirstAction(state)
+        return NumberMergePlanner.bestSwipe(state)
     }
 
+    /** Two seeded tiles. A deal is kept only when the planner reaches the pack target. */
     override fun generate(rng: SplitMix64, pack: Pack): NumberMergePuzzle {
-        val size = NumberMergeCodec.boardSize(pack)
-        val target = NumberMergeCodec.targetTile(pack)
-        val mergeLane = rng.nextInt(size)
-        val vertical = rng.nextInt(2) == 1
-        val startingTiles = List(size) { MutableList(size) { 0 } }
-        val highTiles = listOf(target / 2, target / 4, target / 8, target / 8)
-        if (vertical) {
-            highTiles.forEachIndexed { offset, value -> startingTiles[offset][mergeLane] = value }
-        } else {
-            highTiles.forEachIndexed { offset, value -> startingTiles[mergeLane][offset] = value }
+        repeat(MAX_DEALS) {
+            val puzzle = NumberMergePuzzle(
+                bankId = "NM-${pack.name}-${rng.nextLong().toULong().toString(16).padStart(16, '0')}",
+                pack = pack,
+                difficulty = "d${pack.ordinal + 1}",
+                seed = rng.nextLong(),
+            )
+            if (isWinnable(puzzle)) return puzzle
         }
-        repeat(2) {
-            val emptyCells = startingTiles.indices.flatMap { row ->
-                startingTiles[row].indices
-                    .filter { column ->
-                        val outsideMergeLane = if (vertical) column != mergeLane else row != mergeLane
-                        startingTiles[row][column] == 0 && outsideMergeLane
-                    }
-                    .map { column -> row to column }
-            }
-            val cell = emptyCells[rng.nextInt(emptyCells.size)]
-            startingTiles[cell.first][cell.second] = if (rng.nextInt(10) == 0) 4 else 2
-        }
-        return NumberMergePuzzle(
-            bankId = "nm-seed-${rng.nextLong()}",
-            pack = pack,
-            difficulty = "d${pack.ordinal + 1}",
-            seed = rng.nextLong(),
-            startingTiles = startingTiles.map { it.toList() },
-        )
+        error("No winnable Number Merge deal in $MAX_DEALS attempts")
     }
+
+    /** True when the bounded planner reaches the target; false means not proven. */
+    fun isWinnable(puzzle: NumberMergePuzzle): Boolean =
+        NumberMergePlanner.winningLength(initialState(puzzle)) != null
+
+    private const val MAX_DEALS = 20
 
     override fun encodeState(state: NumberMergeState): ByteArray = NumberMergeStateCodec.encode(state)
 
@@ -96,6 +83,6 @@ object NumberMergeEngine : PlayEngine<NumberMergePuzzle, NumberMergeState, Numbe
         val updated = state.tiles.mapIndexed { row, values ->
             values.mapIndexed { column, tile -> if ((row to column) in removedCells) 0 else tile }
         }
-        return state.copy(tiles = updated, moveCount = 0)
+        return state.copy(tiles = updated)
     }
 }

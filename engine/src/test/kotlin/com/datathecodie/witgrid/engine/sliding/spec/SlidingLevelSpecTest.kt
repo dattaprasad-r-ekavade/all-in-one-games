@@ -5,6 +5,7 @@ import com.datathecodie.witgrid.engine.core.SplitMix64
 import com.datathecodie.witgrid.engine.sliding.SlideTile
 import com.datathecodie.witgrid.engine.sliding.SlidingCodec
 import com.datathecodie.witgrid.engine.sliding.SlidingEngine
+import com.datathecodie.witgrid.engine.sliding.SlidingGenerator
 import com.datathecodie.witgrid.engine.sliding.SlidingPuzzle
 import com.datathecodie.witgrid.engine.sliding.SlidingRules
 import com.datathecodie.witgrid.engine.sliding.SlidingState
@@ -95,6 +96,56 @@ class SlidingLevelSpecTest {
         }
         assertTrue(SlidingEngine.isWon(puzzle, state))
         assertFalse(SlidingEngine.isLost(puzzle, state))
+    }
+
+    @Test
+    fun followingHintsAloneWinsTenSeedOneLevelsInEveryPack() {
+        for (pack in Pack.entries) {
+            val stream = SplitMix64(1L)
+            val levels = List(10) { SlidingEngine.generate(stream, pack) }
+            for (puzzle in levels) {
+                assertFalse(SlidingRules.isWon(puzzle.size, puzzle.initialTiles))
+                assertTrue(
+                    SlidingRules.manhattanDistance(puzzle.size, puzzle.initialTiles) >=
+                        SlidingGenerator.configFor(pack).minManhattan,
+                )
+                var state = SlidingEngine.initialState(puzzle)
+                var steps = 0
+                while (!SlidingEngine.isWon(puzzle, state)) {
+                    assertTrue(steps < 4_000, "hints did not reach a win in pack $pack")
+                    val hint = requireNotNull(SlidingEngine.hintAction(puzzle, state)) {
+                        "no hint offered before the win"
+                    }
+                    val blankCell = state.tiles.indexOf(0)
+                    assertTrue(shareEdge(puzzle.size, hint.cell, blankCell))
+                    state = SlidingEngine.applyAction(state, hint)
+                    steps++
+                }
+            }
+        }
+    }
+
+    @Test
+    fun hintsWinFromWellMixedBoardsOfEverySize() {
+        for (pack in Pack.entries) {
+            val puzzle = SlidingEngine.generate(SplitMix64(1L), pack)
+            for (seed in 1L..4L) {
+                val rng = SplitMix64(seed)
+                var state = SlidingEngine.initialState(puzzle)
+                repeat(3_000) {
+                    val blank = state.tiles.indexOf(0)
+                    val cells = state.tiles.indices.filter { shareEdge(puzzle.size, it, blank) }
+                    val next = SlidingEngine.applyAction(state, SlideTile(cells[rng.nextInt(cells.size)]))
+                    if (!SlidingEngine.isWon(puzzle, next)) state = next
+                }
+                var steps = 0
+                while (!SlidingEngine.isWon(puzzle, state)) {
+                    assertTrue(steps < 2_000, "hints did not reach a win in pack $pack")
+                    state = SlidingEngine.applyAction(state, requireNotNull(SlidingEngine.hintAction(puzzle, state)))
+                    steps++
+                }
+            }
+        }
     }
 
     @Test

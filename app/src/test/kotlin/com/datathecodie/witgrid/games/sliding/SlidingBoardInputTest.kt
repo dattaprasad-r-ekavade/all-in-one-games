@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.games.sliding
 
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.sliding.SlideTile
 import com.datathecodie.witgrid.engine.sliding.SlidingEngine
@@ -39,6 +40,27 @@ class SlidingBoardInputTest {
         assertThrows(IllegalArgumentException::class.java) {
             SlidingBoardInput.tapCell(state, 9)
         }
+    }
+
+    @Test
+    fun cellLabelsIncludeRowColumnTileAndWhetherItCanMove() {
+        val state = SlidingEngine.initialState(oneMovePuzzle)
+        val blank = slidingCellAccessibility(state, 7)
+        assertEquals(3, blank.row)
+        assertEquals(2, blank.column)
+        assertTrue(blank.blank)
+        assertFalse(blank.movable)
+        assertEquals(R.string.sliding_cell_blank, slidingContentLabel(blank))
+        assertEquals(R.string.sliding_cell_not_movable, slidingMovementLabel(blank))
+
+        val tile = slidingCellAccessibility(state, 8)
+        assertEquals(3, tile.row)
+        assertEquals(3, tile.column)
+        assertEquals(8, tile.tile)
+        assertTrue(tile.movable)
+        assertEquals(R.string.sliding_cell_tile, slidingContentLabel(tile))
+        assertEquals(R.string.sliding_cell_movable, slidingMovementLabel(tile))
+        assertEquals(R.string.board_undo_action, slidingUndoLabel())
     }
 
     @Test

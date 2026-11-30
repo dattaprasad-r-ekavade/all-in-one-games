@@ -14,11 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -38,8 +35,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
-import com.datathecodie.witgrid.engine.mazepaint.Roll
+import com.datathecodie.witgrid.engine.mazepaint.MazePaintDirection
 import com.datathecodie.witgrid.engine.mazepaint.MazePaintState
+import com.datathecodie.witgrid.engine.mazepaint.Roll
 import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -53,23 +51,28 @@ fun MazePaintBoard(
     modifier: Modifier = Modifier,
 ) {
     val puzzle = state.puzzle
-    var previousBallCell by remember(puzzle.bankId) { mutableStateOf(state.ballCell) }
-    val ballProgress = remember(puzzle.bankId) { Animatable(1f) }
+    val track = remember(puzzle.bankId) { MazePaintBallTrack(state.ballCell) }
+    track.moveTo(state.ballCell)
+    val fromCell = track.fromCell
+    val ballProgress = remember(puzzle.bankId, state.ballCell) {
+        Animatable(MazePaintBallMotion.openingProgress(fromCell, state.ballCell, options.reduceMotion))
+    }
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val latestOnAction = rememberUpdatedState(onAction)
     val highlighted = LocalBoardHighlightCells.current.map { it.index }.toSet()
     val viewConfiguration = LocalViewConfiguration.current
     val colors = WitgridTheme.colors
     val undoLabel = stringResource(R.string.board_undo_action)
+    val rollLabels = MazePaintDirection.entries.map { direction ->
+        direction to stringResource(mazePaintRollLabel(direction))
+    }
 
     LaunchedEffect(state.ballCell, options.reduceMotion) {
-        if (state.ballCell == previousBallCell || options.reduceMotion) {
+        if (state.ballCell == fromCell || options.reduceMotion) {
             ballProgress.snapTo(1f)
-            previousBallCell = state.ballCell
         } else {
             ballProgress.snapTo(0f)
             ballProgress.animateTo(1f, tween(durationMillis = BALL_MOVE_MILLIS))
-            previousBallCell = state.ballCell
         }
     }
 
@@ -78,13 +81,22 @@ fun MazePaintBoard(
             .fillMaxWidth()
             .semantics {
                 collectionInfo = CollectionInfo(rowCount = puzzle.height, columnCount = puzzle.width)
-                customActions = listOf(
-                    CustomAccessibilityAction(undoLabel) {
-                        haptics.undo()
-                        onUndo()
-                        true
-                    },
-                )
+                customActions = rollLabels.mapNotNull { (direction, label) ->
+                    if (!MazePaintBoardInput.canRoll(puzzle, state, direction)) {
+                        null
+                    } else {
+                        CustomAccessibilityAction(label) {
+                            if (!MazePaintBoardInput.canRoll(puzzle, state, direction)) return@CustomAccessibilityAction false
+                            haptics.placement()
+                            latestOnAction.value(Roll(direction))
+                            true
+                        }
+                    }
+                } + CustomAccessibilityAction(undoLabel) {
+                    haptics.undo()
+                    onUndo()
+                    true
+                }
             }
             .pointerInput(state, options.hapticsEnabled, options.reduceMotion, viewConfiguration) {
                 var horizontal = 0f
@@ -159,13 +171,15 @@ fun MazePaintBoard(
                     drawLine(colors.ink, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx())
                 }
 
-                val previousColumn = previousBallCell % puzzle.width
-                val previousRow = previousBallCell / puzzle.width
-                val currentColumn = state.ballCell % puzzle.width
-                val currentRow = state.ballCell / puzzle.width
+                val (ballColumn, ballRow) = MazePaintBallMotion.center(
+                    fromCell,
+                    state.ballCell,
+                    puzzle.width,
+                    ballProgress.value,
+                )
                 val ballCenter = Offset(
-                    (previousColumn + (currentColumn - previousColumn) * ballProgress.value + 0.5f) * cellWidth,
-                    (previousRow + (currentRow - previousRow) * ballProgress.value + 0.5f) * cellHeight,
+                    (ballColumn + 0.5f) * cellWidth,
+                    (ballRow + 0.5f) * cellHeight,
                 )
                 drawCircle(
                     color = colors.accent,
@@ -190,7 +204,16 @@ fun MazePaintBoard(
                         horizontalArrangement = Arrangement.spacedBy(0.dp),
                     ) {
                         for (column in 0 until puzzle.width) {
-                            val label = stringResource(R.string.board_cell_accessibility_label, row + 1, column + 1)
+                            val cell = row * puzzle.width + column
+                            val stateLabel = stringResource(
+                                mazePaintCellStateLabel(mazePaintCellState(puzzle, state, cell)),
+                            )
+                            val label = stringResource(
+                                R.string.mazepaint_cell_accessibility,
+                                row + 1,
+                                column + 1,
+                                stateLabel,
+                            )
                             Box(
                                 modifier = Modifier
                                     .weight(1f)

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numbermerge_cell_accessibility">Row %1$d, column %2$d, %3$s</string>
+    <string name="numbermerge_cell_empty">empty</string>
+    <string name="numbermerge_cell_value">%1$d</string>
+    <string name="numbermerge_swipe_left">Swipe left</string>
+    <string name="numbermerge_swipe_right">Swipe right</string>
+    <string name="numbermerge_swipe_up">Swipe up</string>
+    <string name="numbermerge_swipe_down">Swipe down</string>
+</resources>
