@@ -8,7 +8,7 @@ import com.datathecodie.witgrid.engine.cards.Suit
  *
  * [previousState] retains one immediate prior position so Continue can step back after a fatal move.
  * [extraUndos] is a one-action grace counter granted after Continue (not a spendable undo token):
- * [FreeCellEngine.applyContinue] restores [previousState] and increments [extraUndos] so `isLost`
+ * [FreeCellEngine.applyContinue] restores [previousState] and sets [extraUndos] to one so `isLost`
  * remains suppressed for one grace action; the next [FreeCellEngine.applyAction] decrements it.
  */
 data class FreeCellState(

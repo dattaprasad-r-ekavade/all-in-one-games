@@ -1,0 +1,157 @@
+package com.datathecodie.witgrid.games.chess
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
+import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.engine.chess.ChessState
+import com.datathecodie.witgrid.engine.chess.Move
+import com.datathecodie.witgrid.engine.core.Cell
+import com.datathecodie.witgrid.engine.tactics.Piece
+import com.datathecodie.witgrid.engine.tactics.PieceColor
+import com.datathecodie.witgrid.engine.tactics.PieceType
+import com.datathecodie.witgrid.engine.tactics.cellToSquare
+import com.datathecodie.witgrid.games.tactics.drawTacticsPiece
+import com.datathecodie.witgrid.ui.board.BoardCanvas
+import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
+import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.theme.WitgridTheme
+
+/** Tap-to-move chess board with legal-move markers and an optional AI hint. */
+@Composable
+fun ChessBoard(
+    state: ChessState,
+    enabled: Boolean,
+    suggestedAction: Move?,
+    onAction: (Move) -> Unit,
+    options: ChessBoardOptions = LocalChessBoardOptions.current,
+    modifier: Modifier = Modifier,
+) {
+    var selectedFrom by remember(state) { mutableStateOf<Cell?>(null) }
+    val board = state.board
+    val humanColor = state.match.humanColor
+    val colors = WitgridTheme.colors
+    val textMeasurer = rememberTextMeasurer()
+    val coordinateStyle = NumberStyles.cell.copy(color = colors.ink, fontSize = 10.sp)
+    val haptics = rememberBoardHaptics(options.hapticsEnabled)
+    val legalTargets = remember(state, selectedFrom) {
+        selectedFrom?.let { from -> board.legalMoves().filter { it.from == from }.map { it.to }.toSet() }.orEmpty()
+    }
+
+    BoardCanvas(
+        gridSize = BOARD_SIZE,
+        cellDescription = { displayCell ->
+            val engineCell = ChessBoardInput.displayCellToEngineCell(humanColor, displayCell)
+            describeChessCell(board.pieceAt(engineCell), engineCell)
+        },
+        modifier = modifier,
+        reduceMotion = options.reduceMotion,
+        hapticsEnabled = options.hapticsEnabled,
+        dragPaintEnabled = false,
+        drawCell = { displayCell, bounds ->
+            val engineCell = ChessBoardInput.displayCellToEngineCell(humanColor, displayCell)
+            val row = engineCell.index / BOARD_SIZE
+            val column = engineCell.index % BOARD_SIZE
+            val lightSquare = (row + column) % 2 == 0
+            drawRect(if (lightSquare) colors.card else colors.paper, topLeft = bounds.topLeft, size = bounds.size)
+
+            drawMoveHighlight(bounds, engineCell, selectedFrom, suggestedAction, colors.accentSoft)
+            drawTacticsPiece(board.pieceAt(engineCell), bounds, colors)
+
+            val displayRow = displayCell.index / BOARD_SIZE
+            val displayColumn = displayCell.index % BOARD_SIZE
+            if (displayColumn == 0) {
+                val rank = 8 - row
+                drawText(textMeasurer.measure(rank.toString(), coordinateStyle), topLeft = bounds.topLeft + Offset(2f, 1f))
+            }
+            if (displayRow == BOARD_SIZE - 1) {
+                val file = column
+                drawText(
+                    textMeasurer.measure(('a' + file).toString(), coordinateStyle),
+                    topLeft = bounds.topLeft + Offset(bounds.width - 10f, bounds.height - 13f),
+                )
+            }
+            if (engineCell in legalTargets) {
+                val occupied = board.pieceAt(engineCell) != null
+                drawCircle(
+                    color = colors.accent.copy(alpha = LEGAL_TARGET_ALPHA),
+                    radius = bounds.width * if (occupied) OCCUPIED_TARGET_RADIUS else EMPTY_TARGET_RADIUS,
+                    center = bounds.center,
+                    style = if (occupied) {
+                        androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * TARGET_STROKE_WIDTH)
+                    } else {
+                        androidx.compose.ui.graphics.drawscope.Fill
+                    },
+                )
+            }
+        },
+        onCellTap = { displayCell ->
+            if (enabled) {
+                val tap = ChessBoardInput.tap(state, selectedFrom, displayCell)
+                if (tap.action != null) {
+                    selectedFrom = null
+                    haptics.placement()
+                    onAction(tap.action)
+                } else {
+                    if (tap.selectedFrom != selectedFrom) haptics.mark()
+                    selectedFrom = tap.selectedFrom
+                }
+            }
+        },
+        onDragPaint = {},
+        onLongPress = {},
+        onUndo = {},
+    )
+}
+
+@Composable
+private fun describeChessCell(piece: Piece?, cell: Cell): String = stringResource(
+    R.string.tactics_cell_accessibility_label,
+    cell.index / BOARD_SIZE + 1,
+    cell.index % BOARD_SIZE + 1,
+    cellToSquare(cell),
+    chessPieceLabel(piece),
+)
+
+@Composable
+private fun chessPieceLabel(piece: Piece?): String {
+    if (piece == null) return stringResource(R.string.tactics_square_empty)
+    val resource = when (piece.type) {
+        PieceType.KING -> if (piece.color == PieceColor.WHITE) R.string.tactics_white_king else R.string.tactics_black_king
+        PieceType.QUEEN -> if (piece.color == PieceColor.WHITE) R.string.tactics_white_queen else R.string.tactics_black_queen
+        PieceType.ROOK -> if (piece.color == PieceColor.WHITE) R.string.tactics_white_rook else R.string.tactics_black_rook
+        PieceType.BISHOP -> if (piece.color == PieceColor.WHITE) R.string.tactics_white_bishop else R.string.tactics_black_bishop
+        PieceType.KNIGHT -> if (piece.color == PieceColor.WHITE) R.string.tactics_white_knight else R.string.tactics_black_knight
+        PieceType.PAWN -> if (piece.color == PieceColor.WHITE) R.string.tactics_white_pawn else R.string.tactics_black_pawn
+    }
+    return stringResource(resource)
+}
+
+private fun DrawScope.drawMoveHighlight(
+    bounds: Rect,
+    cell: Cell,
+    selectedFrom: Cell?,
+    suggestedAction: Move?,
+    highlight: androidx.compose.ui.graphics.Color,
+) {
+    val suggested = suggestedAction?.let { cell == it.from || cell == it.to } == true
+    if (suggested) drawRect(highlight, topLeft = bounds.topLeft, size = bounds.size)
+    if (cell == selectedFrom) drawRect(highlight.copy(alpha = SELECTION_ALPHA), topLeft = bounds.topLeft, size = bounds.size)
+}
+
+private const val BOARD_SIZE = 8
+private const val LEGAL_TARGET_ALPHA = 0.72f
+private const val EMPTY_TARGET_RADIUS = 0.13f
+private const val OCCUPIED_TARGET_RADIUS = 0.34f
+private const val TARGET_STROKE_WIDTH = 0.07f
+private const val SELECTION_ALPHA = 0.8f
