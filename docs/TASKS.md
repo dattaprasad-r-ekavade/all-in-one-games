@@ -342,7 +342,7 @@ Plan: 17.3 (FreeCell).
 ### TF6 — Intake: Tic-Tac-Toe strength rule and Yatzy targets
 Tier M · Build Claude (lead) · Review Codex
 Plan: 17.3 (Yatzy), 17.4 (Tic-Tac-Toe).
-**Owns:** `engine/…/tictactoe/**` tests, `engine/…/yatzy/YatzyCodec.kt`, Yatzy tests, `docs/reports/ai-tictactoe.md`, `docs/reports/bank-yatzy-targets.md`.
+**Owns:** `engine/…/tictactoe/**` tests, `engine/…/yatzy/YatzyCodec.kt`, `YatzyEngine.generate` (keep only levels that the hint line wins), Yatzy tests, `docs/reports/ai-tictactoe.md`, `docs/reports/bank-yatzy-targets.md`.
 **Owner decision (30 Nov 2026):** Expert against Hard in Tic-Tac-Toe: Expert never loses on 3x3 and wins more games than Hard. Lower pairs keep the 60 % rule. Yatzy: lower the Hard target a little, from a fresh simulation.
 **Done when:** the engine packages `tictactoe` and `yatzy` pass.
 
