@@ -36,6 +36,19 @@ object NutsBoltsStateCodec {
             }
             val moveCount = input.readInt()
             require(moveCount >= 0) { "Invalid move count" }
+            require(colourCounts(bolts).contentEquals(colourCounts(puzzle.initialBolts))) {
+                "Save colour counts do not match the deal"
+            }
             NutsBoltsState(puzzle, bolts, moveCount)
         }
+
+    private fun colourCounts(bolts: List<List<Int>>): IntArray {
+        val counts = IntArray(10)
+        for (bolt in bolts) {
+            for (colour in bolt) {
+                counts[colour]++
+            }
+        }
+        return counts
+    }
 }

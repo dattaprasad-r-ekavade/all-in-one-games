@@ -47,4 +47,18 @@ class NutsBoltsPackSpecTest {
             assertTrue(puzzle.initialBolts.all { it.size <= capacity })
         }
     }
+
+    @Test
+    fun shortestSolutionBandsDoNotOverlapAndAreToBeMeasured() {
+        val bands = listOf(Pack.EASY, Pack.MEDIUM, Pack.HARD, Pack.EXPERT)
+            .map { NutsBoltsGenerator.solutionLengthBand(it) }
+        for (band in bands) {
+            assertTrue(band.minLength >= 1)
+            assertTrue(band.minLength <= band.maxLength)
+            assertTrue(!band.measured)
+        }
+        for (index in 0 until bands.lastIndex) {
+            assertTrue(bands[index].maxLength < bands[index + 1].minLength)
+        }
+    }
 }

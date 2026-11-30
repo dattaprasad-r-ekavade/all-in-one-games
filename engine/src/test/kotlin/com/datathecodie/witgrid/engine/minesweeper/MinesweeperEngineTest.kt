@@ -255,6 +255,49 @@ class MinesweeperEngineTest {
     }
 
     @Test
+    fun decodeRequiresTheOpeningFloodToStayRevealed() {
+        val start = engine.initialState(easyFixture)
+        assertTrue(start.revealed.any { it })
+        val hidden = "0".repeat(start.puzzle.cellCount)
+        val bytes = VersionedStateCodec.encode(0x574D5357) { output ->
+            output.writeUTF(engine.encodePuzzle(easyFixture))
+            output.writeUTF(hidden)
+            output.writeUTF(hidden)
+            output.writeInt(-1)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            engine.decodeState(bytes)
+        }
+        assertEquals(start, engine.decodeState(engine.encodeState(start)))
+    }
+
+    @Test
+    fun continueTwiceAcrossSaveAndLoad() {
+        val start = unwonEasyDeal()
+        val firstMine = firstHiddenMine(start)
+        val firstLoss = engine.applyAction(start, MinesweeperAction.Reveal(firstMine))
+        val restoredFirstLoss = engine.decodeState(engine.encodeState(firstLoss))
+        assertTrue(engine.isLost(start.puzzle, restoredFirstLoss))
+        val continued = engine.applyContinue(restoredFirstLoss)
+        assertFalse(engine.isLost(start.puzzle, continued))
+        assertTrue(continued.flagged[firstMine.index])
+        assertFalse(continued.revealed[firstMine.index])
+
+        val secondMine = firstHiddenMine(continued)
+        assertTrue(secondMine.index != firstMine.index)
+        val secondLoss = engine.applyAction(continued, MinesweeperAction.Reveal(secondMine))
+        val restoredSecondLoss = engine.decodeState(engine.encodeState(secondLoss))
+        assertTrue(engine.isLost(start.puzzle, restoredSecondLoss))
+        val continuedAgain = engine.applyContinue(restoredSecondLoss)
+        assertFalse(engine.isLost(start.puzzle, continuedAgain))
+        assertTrue(continuedAgain.flagged[firstMine.index])
+        assertTrue(continuedAgain.flagged[secondMine.index])
+
+        val opening = MinesweeperRules.openingFlood(start.puzzle, start.mines)
+        assertTrue(opening.indices.all { index -> !opening[index] || continuedAgain.revealed[index] })
+    }
+
+    @Test
     fun stateCodecRoundTripsMidPlayAndLoss() {
         val start = unwonEasyDeal()
         val flagged = engine.applyAction(start, MinesweeperAction.Flag(firstHidden(start)))

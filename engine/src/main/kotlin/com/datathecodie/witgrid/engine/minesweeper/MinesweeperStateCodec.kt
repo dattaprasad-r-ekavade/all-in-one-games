@@ -37,6 +37,10 @@ object MinesweeperStateCodec {
                 }
                 require(revealed[hitMine.index]) { "Hit mine must be revealed" }
             }
+            val opening = MinesweeperRules.openingFlood(puzzle, mines)
+            require(opening.indices.all { index -> !opening[index] || revealed[index] }) {
+                "Save hides a cell from the opening flood"
+            }
             MinesweeperState(puzzle, mines, revealed, flagged, hitMine)
         }
 

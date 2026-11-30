@@ -3,6 +3,7 @@ package com.datathecodie.witgrid.engine.shikaku
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.core.VersionedStateCodec
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -52,6 +53,43 @@ class ShikakuEngineTest {
         assertEquals(1, ShikakuRules.countSolutions(puzzle, limit = 1))
         assertThrows(IllegalArgumentException::class.java) {
             ShikakuRules.countSolutions(puzzle, limit = 0)
+        }
+    }
+
+    @Test
+    fun stateCodecRejectsCorruptTruncatedWrongMagicAndOutOfRangeIds() {
+        val puzzle = singleRectanglePuzzle()
+        val encoded = ShikakuStateCodec.encode(ShikakuState.initial(puzzle))
+        assertThrows(IllegalArgumentException::class.java) {
+            ShikakuStateCodec.decode(byteArrayOf(1, 2, 3))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ShikakuStateCodec.decode(ByteArray(0))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ShikakuStateCodec.decode(encoded.copyOf(encoded.size / 2))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ShikakuStateCodec.decode(VersionedStateCodec.encode(0x00000000) { output ->
+                output.writeUTF(ShikakuCodec.encode(puzzle))
+                output.writeInt(puzzle.grid.cellCount)
+                repeat(puzzle.grid.cellCount) { output.writeByte(0) }
+            })
+        }
+        val outOfRange = VersionedStateCodec.encode(0x5753484B) { output ->
+            output.writeUTF(ShikakuCodec.encode(puzzle))
+            output.writeInt(puzzle.grid.cellCount)
+            repeat(puzzle.grid.cellCount) { index ->
+                val id = when (index) {
+                    0 -> 1
+                    1 -> puzzle.rectangleCount + 1
+                    else -> 0
+                }
+                output.writeByte(id)
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ShikakuStateCodec.decode(outOfRange)
         }
     }
 

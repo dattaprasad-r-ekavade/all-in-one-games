@@ -59,7 +59,7 @@ fun ShikakuBoard(
     Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         BoardCanvas(
             gridSize = puzzle.size,
-            cellDescription = { cell -> describeShikakuCell(state, cell, selectedRectangleId) },
+            cellDescription = { cell -> describeShikakuCell(state, cell) },
             solved = ShikakuRules.isSolved(puzzle, state),
             reduceMotion = options.reduceMotion,
             hapticsEnabled = options.hapticsEnabled,
@@ -162,9 +162,8 @@ fun ShikakuBoard(
                 }
             },
             onDragPaint = { path ->
-                val firstCell = path.firstOrNull()
-                val clueId = firstCell?.let { clueIdByCell[it.index] } ?: 0
-                val rectangleId = clueId.takeIf { it != 0 } ?: selectedRectangleId
+                val rectangleId = ShikakuBoardInput.dragRectangleId(state, path, selectedRectangleId)
+                if (rectangleId != selectedRectangleId) selectedRectangleId = rectangleId
                 val moves = ShikakuBoardInput.dragMoves(state, path, rectangleId)
                 if (moves.isNotEmpty()) {
                     selectedRectangleId = rectangleId
@@ -205,16 +204,26 @@ fun ShikakuBoard(
 }
 
 @Composable
-private fun describeShikakuCell(state: ShikakuState, cell: Cell, selectedRectangleId: Int): String {
-    val row = cell.index / state.puzzle.size + 1
-    val column = cell.index % state.puzzle.size + 1
-    val clue = state.puzzle.clues[cell.index]
-    val assigned = state.rectangleIds[cell.index]
-    val label = stringResource(R.string.board_cell_accessibility_label, row, column)
-    return when {
-        clue != null -> "$label, $clue"
-        assigned != null -> "$label, $assigned"
-        else -> "$label, $selectedRectangleId"
+private fun describeShikakuCell(state: ShikakuState, cell: Cell): String {
+    val spoken = ShikakuBoardInput.cellSpeech(state, cell)
+    return when (spoken.kind) {
+        ShikakuCellSpeech.CLUE -> stringResource(
+            R.string.shikaku_cell_clue_accessibility,
+            spoken.row,
+            spoken.column,
+            checkNotNull(spoken.value),
+        )
+        ShikakuCellSpeech.ASSIGNED -> stringResource(
+            R.string.shikaku_cell_assigned_accessibility,
+            spoken.row,
+            spoken.column,
+            checkNotNull(spoken.value),
+        )
+        ShikakuCellSpeech.EMPTY -> stringResource(
+            R.string.shikaku_cell_empty_accessibility,
+            spoken.row,
+            spoken.column,
+        )
     }
 }
 

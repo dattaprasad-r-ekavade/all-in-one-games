@@ -71,6 +71,7 @@ fun NutsBoltsBoard(
     var pendingMove by remember(state.puzzle.bankId) { mutableStateOf<PendingBoltMove?>(null) }
     val transferProgress = remember(state.puzzle.bankId) { Animatable(1f) }
     val latestOnAction = rememberUpdatedState(onAction)
+    val latestState = rememberUpdatedState(state)
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val colors = WitgridTheme.colors
     val highlightedBolts = LocalBoardHighlightCells.current.map { it.index }.toSet()
@@ -81,11 +82,20 @@ fun NutsBoltsBoard(
             selectedBolt = null
         }
     }
-    LaunchedEffect(pendingMove, options.reduceMotion) {
+    LaunchedEffect(pendingMove, state.bolts, options.reduceMotion) {
         val move = pendingMove ?: return@LaunchedEffect
+        // Undo (or any other board change) during the flight cancels the transfer.
+        if (!NutsBoltsBoardInput.transferStillLegal(latestState.value, move.action)) {
+            pendingMove = null
+            return@LaunchedEffect
+        }
         if (!options.reduceMotion) {
             transferProgress.snapTo(0f)
             transferProgress.animateTo(1f, tween(NutsBoltsMotion.transferDurationMillis(reduceMotion = false)))
+        }
+        if (!NutsBoltsBoardInput.transferStillLegal(latestState.value, move.action)) {
+            pendingMove = null
+            return@LaunchedEffect
         }
         latestOnAction.value(move.action)
         pendingMove = null
@@ -352,7 +362,8 @@ private fun DrawScope.drawMovingRun(
     val unitHeight = boltHeightDp / capacity
     val nutWidth = boltWidthDp * 0.76f
     val nutHeight = unitHeight * 0.76f
-    val colour = state.bolts[move.action.from].last()
+    val colour = NutsBoltsBoardInput.movingRunColour(state, move.action) ?: return
+    if (move.action.from !in state.bolts.indices || move.action.to !in state.bolts.indices) return
 
     fun boltPosition(index: Int, level: Float): Offset {
         val rowIndex = rows.indexOfFirst { index in it }

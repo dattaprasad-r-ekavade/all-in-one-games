@@ -28,7 +28,7 @@ object NutsBoltsEngine : PlayEngine<NutsBoltsPuzzle, NutsBoltsState, NutsBoltsAc
         NutsBoltsRules.isWon(state.bolts, NutsBoltsRules.capacityFor(puzzle.pack))
 
     override fun isLost(puzzle: NutsBoltsPuzzle, state: NutsBoltsState): Boolean =
-        NutsBoltsRules.isStuckAfterPlay(
+        NutsBoltsRules.isLostPosition(
             state.bolts,
             state.moveCount,
             NutsBoltsRules.capacityFor(puzzle.pack),

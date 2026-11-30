@@ -22,6 +22,24 @@ object NutsBoltsGenerator {
         val maxShuffleSteps: Int,
     )
 
+    /**
+     * Inclusive shortest-win band for a pack. Adjacent bands do not overlap.
+     * [SolutionLengthBand.measured] stays false until the edges are measured; until then a
+     * winnable deal is accepted and these numbers are not treated as measurements.
+     */
+    data class SolutionLengthBand(
+        val minLength: Int,
+        val maxLength: Int,
+        val measured: Boolean,
+    )
+
+    fun solutionLengthBand(pack: Pack): SolutionLengthBand = when (pack) {
+        Pack.EASY -> SolutionLengthBand(minLength = 1, maxLength = 8, measured = false)
+        Pack.MEDIUM -> SolutionLengthBand(minLength = 9, maxLength = 16, measured = false)
+        Pack.HARD -> SolutionLengthBand(minLength = 17, maxLength = 28, measured = false)
+        Pack.EXPERT -> SolutionLengthBand(minLength = 29, maxLength = 44, measured = false)
+    }
+
     fun configFor(pack: Pack): PackConfig = when (pack) {
         Pack.EASY -> PackConfig(
             boltCount = 4,
@@ -66,7 +84,7 @@ object NutsBoltsGenerator {
 
         repeat(MAX_ATTEMPTS) {
             val candidateBolts = tryGenerateBolts(rng, config)
-            if (candidateBolts != null && NutsBoltsSolver.isWinnable(candidateBolts, config.capacity)) {
+            if (candidateBolts != null && acceptsDeal(pack, candidateBolts, config.capacity)) {
                 val hex = rng.nextLong().toULong().toString(16).padStart(16, '0')
                 val id = "NB-${pack.name}-$hex"
                 return NutsBoltsPuzzle(
@@ -79,6 +97,23 @@ object NutsBoltsGenerator {
         }
 
         throw IllegalStateException("Failed to generate a valid Nuts & Bolts puzzle for pack $pack")
+    }
+
+    /**
+     * Keeps a winnable deal while the pack band is still to be measured.
+     * Once the band is measured, only a finished shortest win inside that band is kept.
+     */
+    internal fun acceptsDeal(pack: Pack, bolts: List<List<Int>>, capacity: Int): Boolean {
+        val band = solutionLengthBand(pack)
+        if (!band.measured) {
+            return NutsBoltsSolver.isWinnable(bolts, capacity)
+        }
+        return when (val result = NutsBoltsSolver.solveShortest(bolts, capacity)) {
+            is NutsBoltsSolver.SolveResult.Solved ->
+                result.actions.size in band.minLength..band.maxLength
+            is NutsBoltsSolver.SolveResult.Unsolvable -> false
+            is NutsBoltsSolver.SolveResult.LimitReached -> false
+        }
     }
 
     internal fun tryGenerateBolts(rng: SplitMix64, config: PackConfig): List<List<Int>>? {

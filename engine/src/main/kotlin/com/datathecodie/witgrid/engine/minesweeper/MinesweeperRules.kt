@@ -123,10 +123,19 @@ object MinesweeperRules {
         return next.toList()
     }
 
+    /** Cells the opening flood reveals on a fresh deal. A save must keep every one of them open. */
+    fun openingFlood(puzzle: MinesweeperPuzzle, mines: List<Boolean>): List<Boolean> =
+        floodReveal(
+            puzzle.board,
+            mines,
+            List(puzzle.cellCount) { false },
+            List(puzzle.cellCount) { false },
+            puzzle.opening,
+        )
+
     fun deal(puzzle: MinesweeperPuzzle): MinesweeperState {
         val mines = minesFor(puzzle)
-        val hidden = List(puzzle.cellCount) { false }
-        val revealed = floodReveal(puzzle.board, mines, hidden, List(puzzle.cellCount) { false }, puzzle.opening)
+        val revealed = openingFlood(puzzle, mines)
         return MinesweeperState(
             puzzle = puzzle,
             mines = mines,

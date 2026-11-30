@@ -65,6 +65,21 @@ class ShikakuTechniqueSolverTest {
     }
 
     @Test
+    fun partialAssignmentForcesTheRectangleThatCoversThoseCells() {
+        val puzzle = topRowPartialPuzzle()
+        assertTrue(ShikakuRules.isValidSolution(puzzle))
+        val state = ShikakuState.initial(puzzle).withMove(Move.SetDigit(Cell(3), 1))
+        assertTrue(ShikakuRules.mistakes(puzzle, state).isEmpty())
+
+        val step = requireNotNull(ShikakuTechniqueSolver.nextStep(puzzle, state))
+        assertEquals("single-fitting-rectangle", step.technique.id)
+        val moves = step.moves.filterIsInstance<Move.SetDigit>()
+        assertEquals(listOf(1, 2), moves.map { it.cell.index })
+        assertTrue(moves.all { it.digit == 1 })
+        assertTrue(moves.none { it.cell.index == 8 })
+    }
+
+    @Test
     fun gradeCodecRoundTripsSupportedTechniquesAndRejectsMalformedValues() {
         val grade = ShikakuTechniqueSolver.grade(rowPartitionPuzzle())
         val encoded = ShikakuGradeCodec.encode(grade)
@@ -78,6 +93,37 @@ class ShikakuTechniqueSolverTest {
                     ShikakuGradeCodec.validate(value)
                 }
             }
+    }
+
+    /**
+     * Clue 1 at (0,0) has area 4. Cell (0,3) is already assigned to it, so only the 1×4
+     * along row 0 covers that cell. The 2×2 and the 4×1 do not.
+     */
+    private fun topRowPartialPuzzle(): ShikakuPuzzle {
+        val size = 7
+        val cellCount = size * size
+        val clues = MutableList<Int?>(cellCount) { null }
+        val solution = MutableList(cellCount) { 0 }
+        clues[0] = 4
+        clues[4] = 3
+        for (row in 1..5) clues[row * size + 6] = 6
+        clues[6 * size] = 6
+        clues[6 * size + 1] = 6
+        for (column in 0..3) solution[column] = 1
+        for (column in 4..6) solution[column] = 2
+        for (row in 1..6) solution[row * size] = 8
+        for (row in 1..5) {
+            for (column in 1..6) solution[row * size + column] = row + 2
+        }
+        for (column in 1..6) solution[6 * size + column] = 9
+        return ShikakuPuzzle(
+            id = "partial-top-row",
+            size = size,
+            clues = clues,
+            solution = solution,
+            pack = Pack.EASY,
+            storedGrade = "single-fitting-rectangle:1",
+        )
     }
 
     private fun rowPartitionPuzzle(): ShikakuPuzzle {
