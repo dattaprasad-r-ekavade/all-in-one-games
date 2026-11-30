@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
-import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperAction
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperRules
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperState
@@ -45,6 +44,11 @@ fun MinesweeperBoard(
 
     Row(modifier = modifier.horizontalScroll(rememberScrollState())) {
         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Text(
+                text = stringResource(R.string.minesweeper_remaining_mines, MinesweeperRules.remainingMines(state)),
+                style = NumberStyles.clue,
+                color = colors.ink,
+            )
             for (row in 0 until board.rows) {
                 Row {
                     for (column in 0 until board.columns) {
@@ -58,10 +62,17 @@ fun MinesweeperBoard(
                         } else {
                             null
                         }
-                        val cellLabel = stringResource(
-                            R.string.board_cell_accessibility_label,
+                        val cellState = when {
+                            wasHit -> stringResource(R.string.minesweeper_cell_mine)
+                            flagged -> stringResource(R.string.minesweeper_cell_flagged)
+                            clue != null -> stringResource(R.string.minesweeper_cell_number, clue)
+                            else -> stringResource(R.string.minesweeper_cell_hidden)
+                        }
+                        val accessibleCellLabel = stringResource(
+                            R.string.minesweeper_cell_accessibility_label,
                             row + 1,
                             column + 1,
+                            cellState,
                         )
                         val cellBackground = when {
                             wasHit -> colors.accent
@@ -75,7 +86,7 @@ fun MinesweeperBoard(
                                 .padding(CELL_GAP)
                                 .background(cellBackground)
                                 .border(1.dp, colors.ink.copy(alpha = GRID_INK_ALPHA))
-                                .semantics { contentDescription = cellLabel }
+                                .semantics { contentDescription = accessibleCellLabel }
                                 .combinedClickable(
                                     enabled =
                                         MinesweeperBoardInput.actionForCell(state, index, flag = false) != null ||

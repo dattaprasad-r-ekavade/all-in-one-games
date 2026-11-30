@@ -30,21 +30,23 @@ class MinesweeperCodecSpecTest {
 
     @Test
     fun stateRoundTripsWithRevealFlagAndHitMine() {
-        // Play a few actions, then save and load. The decoded state must equal the original.
-        val puzzle = specPuzzle(Pack.EASY)
-        var state = specState(puzzle, easyFixtureMineIndices)
-        state = MinesweeperEngine.applyAction(state, MinesweeperAction.Reveal(Cell(0)))
-        state = MinesweeperEngine.applyAction(state, MinesweeperAction.Flag(Cell(63)))
+        val puzzle = specPuzzle(Pack.EASY, Cell(27), 1L)
+        var state = MinesweeperEngine.initialState(puzzle)
+        val hiddenMine = state.mines.indices.first { state.mines[it] && !state.revealed[it] }
+        val hiddenSafe = state.mines.indices.first { !state.mines[it] && !state.revealed[it] }
+        state = MinesweeperEngine.applyAction(state, MinesweeperAction.Flag(Cell(hiddenMine)))
+        state = MinesweeperEngine.applyAction(state, MinesweeperAction.Reveal(Cell(hiddenSafe)))
         assertEquals(state, MinesweeperEngine.decodeState(MinesweeperEngine.encodeState(state)))
     }
 
     @Test
     fun lostStateRoundTrips() {
         // A state with a hit mine must keep the hit mine after save and load.
-        val puzzle = specPuzzle(Pack.EASY)
-        val mine = specIndex(puzzle, 5, 5)
+        val puzzle = specPuzzle(Pack.EASY, Cell(27), 1L)
+        val state = MinesweeperEngine.initialState(puzzle)
+        val mine = state.mines.indexOf(true)
         val lost = MinesweeperEngine.applyAction(
-            specState(puzzle, easyFixtureMineIndices),
+            state,
             MinesweeperAction.Reveal(Cell(mine)),
         )
         val decoded = MinesweeperEngine.decodeState(MinesweeperEngine.encodeState(lost))
