@@ -46,9 +46,16 @@ internal object DominoesRules {
         require(state.winnerSeat == null || state.winnerSeat in 0 until PLAYER_COUNT)
         require(state.actionCount >= 0)
         val tiles = state.hands.flatten() + state.chain.map(DominoPlacement::tile) + state.boneyard
-        require(tiles.size == tiles.toSet().size && tiles.size <= fullSet.size)
+        require(tiles.size == fullSet.size && tiles.toSet() == fullSet.toSet()) {
+            "A domino deal must contain each of the 28 tiles once"
+        }
         require(state.chain.zipWithNext().all { (left, right) -> left.rightPip == right.leftPip })
-        state.winnerSeat?.let { require(state.hands[it].isEmpty()) }
+        val emptySeats = state.hands.indices.filter { state.hands[it].isEmpty() }
+        if (state.winnerSeat == null) {
+            require(emptySeats.isEmpty()) { "Empty hand without a winner" }
+        } else {
+            require(emptySeats == listOf(state.winnerSeat)) { "Winner does not match the empty hand" }
+        }
         require(state.winnerSeat == null || !isBlocked(state))
         require(
             state.winnerSeat != null || state.boneyard.isNotEmpty() ||

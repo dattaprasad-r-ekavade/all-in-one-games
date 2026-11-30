@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dominoes_tile_accessibility">%1$d and %2$d</string>
+    <string name="dominoes_end_left">left end</string>
+    <string name="dominoes_end_right">right end</string>
+    <string name="dominoes_place_tile">Play %1$d and %2$d on the %3$s</string>
+    <string name="dominoes_hint_draw">Draw a tile</string>
+    <string name="dominoes_opponent_tiles">Opponent, %1$d tiles</string>
+    <string name="dominoes_boneyard_tiles">Boneyard, %1$d tiles</string>
+</resources>

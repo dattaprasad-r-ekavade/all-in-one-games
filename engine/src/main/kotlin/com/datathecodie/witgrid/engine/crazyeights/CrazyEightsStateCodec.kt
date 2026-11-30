@@ -9,7 +9,11 @@ import java.io.DataOutputStream
 object CrazyEightsStateCodec {
     private const val MAGIC = 0x57434538 // "WCE8"
 
+    /** Payload version 2 stores the action count used by the 300-action ending. */
+    internal const val FORMAT_VERSION = 2
+
     fun encode(state: CrazyEightsState): ByteArray = VersionedStateCodec.encode(MAGIC) { output ->
+        output.writeInt(FORMAT_VERSION)
         output.writeLong(state.match.seed)
         output.writeUTF(state.match.strength.name)
         writeCardLists(output, state.hands)
@@ -25,6 +29,8 @@ object CrazyEightsStateCodec {
     }
 
     fun decode(bytes: ByteArray): CrazyEightsState = VersionedStateCodec.decode(bytes, MAGIC) { input ->
+        val formatVersion = input.readInt()
+        require(formatVersion == FORMAT_VERSION) { "Unsupported Crazy Eights save version: $formatVersion" }
         val match = CrazyEightsMatch(input.readLong(), Pack.valueOf(input.readUTF()))
         val hands = readCardLists(input)
         val stock = readCardList(input)
@@ -59,6 +65,7 @@ object CrazyEightsStateCodec {
             moveCount,
         )
         validateCards(state)
+        validateHands(state)
         state
     }
 
@@ -85,6 +92,15 @@ object CrazyEightsStateCodec {
         return List(count) {
             val id = input.readInt()
             cards[id] ?: throw IllegalArgumentException("Invalid card id: $id")
+        }
+    }
+
+    private fun validateHands(state: CrazyEightsState) {
+        val emptySeats = state.hands.indices.filter { state.hands[it].isEmpty() }
+        if (state.winner == null) {
+            require(emptySeats.isEmpty()) { "Empty hand without a winner" }
+        } else {
+            require(emptySeats == listOf(state.winner)) { "Winner does not match the empty hand" }
         }
     }
 

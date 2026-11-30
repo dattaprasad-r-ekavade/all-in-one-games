@@ -45,6 +45,7 @@ internal object DominoesAi {
         val sampled = state.copy(
             hands = hands,
             boneyard = unknownTiles.drop(opponentHandSize),
+            turn = player.id,
         )
         DominoesRules.validate(sampled)
         return sampled

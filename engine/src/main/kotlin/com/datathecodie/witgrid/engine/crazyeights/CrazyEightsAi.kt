@@ -15,6 +15,7 @@ internal object CrazyEightsAi {
         terminalOutcome = ::terminalOutcome,
         stepCap = { _, _ -> MAX_PLAYOUT_STEPS },
         estimate = ::estimate,
+        applyAction = ::applySimulated,
     )
 
     /**
@@ -64,12 +65,15 @@ internal object CrazyEightsAi {
         )
     }
 
-    private fun terminalOutcome(state: CrazyEightsState, player: MatchPlayer): MatchOutcome = when {
-        !CrazyEightsRules.isFinished(state) -> MatchOutcome.ONGOING
-        state.winner == null -> MatchOutcome.DRAW
-        state.winner == player.id -> MatchOutcome.WIN
-        else -> MatchOutcome.LOSS
-    }
+    /** Playout recycles draw from [rng] instead of the live match-seeded shuffle. */
+    internal fun applySimulated(
+        state: CrazyEightsState,
+        action: CrazyEightsAction,
+        rng: SplitMix64,
+    ): CrazyEightsState = CrazyEightsRules.applyAction(state, action, rng)
+
+    private fun terminalOutcome(state: CrazyEightsState, player: MatchPlayer): MatchOutcome =
+        CrazyEightsRules.outcomeFor(state, player.id)
 
     private fun estimate(state: CrazyEightsState, player: MatchPlayer): Int {
         val opponents = state.hands.indices

@@ -7,6 +7,7 @@ import com.datathecodie.witgrid.engine.dominoes.DominoPlacement
 import com.datathecodie.witgrid.engine.dominoes.DominoTile
 import com.datathecodie.witgrid.engine.dominoes.DominoesAction
 import com.datathecodie.witgrid.engine.dominoes.DominoesEngine
+import com.datathecodie.witgrid.engine.dominoes.DominoesRules
 import com.datathecodie.witgrid.engine.dominoes.DominoesState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -255,11 +256,16 @@ class DominoesRulesSpecTest {
 
     @Test
     fun savedFinishedPositionKeepsItsWinner() {
+        val human = listOf(DominoTile(2, 5))
+        val computer = listOf(DominoTile(0, 0))
+        val chain = singleTileChain(1, 2)
+        val used = human + computer + chain.map(DominoPlacement::tile)
         val finished = DominoesEngine.applyAction(
             fixtureState(
-                human = listOf(DominoTile(2, 5)),
-                computer = listOf(DominoTile(0, 0)),
-                chain = singleTileChain(1, 2),
+                human = human,
+                computer = computer,
+                chain = chain,
+                boneyard = DominoesRules.fullSet.filter { it !in used.toSet() },
             ),
             DominoesAction.Place(DominoTile(2, 5), DominoEnd.RIGHT),
         )

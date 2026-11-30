@@ -30,8 +30,26 @@ object CrazyEightsGameModule : MatchGameModule<CrazyEightsMatch, CrazyEightsStat
     }
 
     @Composable
-    override fun HintDescription(state: CrazyEightsState, action: CrazyEightsAction): String =
-        stringResource(R.string.hint_play_action_body)
+    override fun HintDescription(state: CrazyEightsState, action: CrazyEightsAction): String {
+        val hint = describeCrazyEightsHint(state, action)
+        return when (hint) {
+            CrazyEightsHint.Draw, CrazyEightsHint.Pass -> stringResource(hint.template)
+            is CrazyEightsHint.Card -> {
+                val card = state.hands[state.currentPlayer].first { it.id == hint.cardId }
+                stringResource(
+                    hint.template,
+                    stringResource(crazyEightsRankLabel(requireNotNull(card.rank))),
+                    stringResource(crazyEightsSuitLabel(hint.suit)),
+                )
+            }
+            is CrazyEightsHint.Wild -> {
+                val card = state.hands[state.currentPlayer].first { it.id == hint.cardId }
+                val name = card.action?.let { stringResource(crazyEightsActionLabel(it)) }
+                    ?: stringResource(crazyEightsRankLabel(requireNotNull(card.rank)))
+                stringResource(hint.template, name, stringResource(crazyEightsSuitLabel(hint.suit)))
+            }
+        }
+    }
 
     @Composable
     override fun Thumbnail(state: CrazyEightsState, modifier: Modifier) {
