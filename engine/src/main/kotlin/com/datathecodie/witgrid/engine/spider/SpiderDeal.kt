@@ -42,12 +42,6 @@ object SpiderDeal {
 
     /** Deals 54 cards to 10 tableau columns and 50 cards to stock using [puzzle]'s seed. */
     fun deal(puzzle: SpiderPuzzle): SpiderState {
-        if (puzzle.bankId.startsWith("SP-${puzzle.pack.name}-")) {
-            val constructed = SpiderReverseDealBuilder.construct(puzzle)
-            SpiderSolver.rememberKnownWinningLine(constructed.state, constructed.winningMoves)
-            return constructed.state
-        }
-
         val deck = buildDeck(puzzle.pack).toMutableList()
         val rng = SplitMix64(puzzle.seed)
         for (index in deck.lastIndex downTo 1) {

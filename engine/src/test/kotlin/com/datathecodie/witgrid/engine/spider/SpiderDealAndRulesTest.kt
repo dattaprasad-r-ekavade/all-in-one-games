@@ -215,4 +215,15 @@ class SpiderDealAndRulesTest {
         assertEquals("d3", SpiderGenerator.configFor(Pack.HARD).difficulty)
         assertEquals("d4", SpiderGenerator.configFor(Pack.EXPERT).difficulty)
     }
+
+    @Test
+    fun bankIdDoesNotChangeTheSeededLayout() {
+        for (pack in Pack.entries) {
+            val original = puzzle(pack, seed = 123L)
+            val generatedId = original.copy(bankId = "SP-${pack.name}-000000000000007b")
+            val decoded = SpiderEngine.decodePuzzle(SpiderEngine.encodePuzzle(generatedId))
+            val expected = SpiderEngine.initialState(original).copy(puzzle = decoded)
+            assertEquals(expected, SpiderEngine.initialState(decoded))
+        }
+    }
 }

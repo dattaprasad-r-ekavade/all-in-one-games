@@ -59,9 +59,12 @@ object SpiderRules {
         state.stock.size >= TABLEAU_COLUMNS && state.tableau.none { it.isEmpty() }
 
     /** Applies [action] to [state], throwing [IllegalArgumentException] on any illegal action. */
-    fun applyAction(state: SpiderState, action: SpiderAction): SpiderState {
+    fun applyAction(state: SpiderState, action: SpiderAction): SpiderState =
+        applyAction(state, action, recordHistory = true)
+
+    internal fun applyAction(state: SpiderState, action: SpiderAction, recordHistory: Boolean): SpiderState {
         val nextUndos = if (state.extraUndos > 0) state.extraUndos - 1 else 0
-        val snapshotPrevious = state.copy(previousState = null)
+        val snapshotPrevious = if (recordHistory) state.copy(previousState = null) else null
         return when (action) {
             is SpiderAction.CardMove -> applyCardMove(
                 state,
@@ -80,7 +83,7 @@ object SpiderRules {
         fromColumn: Int,
         cardIndex: Int,
         toColumn: Int,
-        snapshotPrevious: SpiderState,
+        snapshotPrevious: SpiderState?,
         nextUndos: Int,
     ): SpiderState {
         require(fromColumn in 0 until TABLEAU_COLUMNS) { "Invalid source column: $fromColumn" }
@@ -97,19 +100,20 @@ object SpiderRules {
             "Cannot place run starting with $baseCard onto tableau column $toColumn"
         }
 
-        val nextTableau = state.tableau.map { it.toMutableList() }
-        val remainingSource = nextTableau[fromColumn]
-        remainingSource.subList(resolvedIndex, remainingSource.size).clear()
+        val remainingSource = sourcePile.subList(0, resolvedIndex).toMutableList()
         flipTopIfFaceDown(remainingSource)
 
-        val targetColumn = nextTableau[toColumn]
+        val targetColumn = state.tableau[toColumn].toMutableList()
         targetColumn.addAll(run)
         val nextCompletedRuns = state.completedRuns.toMutableList()
         extractCompletedRuns(targetColumn, nextCompletedRuns)
 
+        val nextTableau = state.tableau.toMutableList()
+        nextTableau[fromColumn] = remainingSource
+        nextTableau[toColumn] = targetColumn
         return state.copy(
-            tableau = nextTableau.map { it.toList() },
-            completedRuns = nextCompletedRuns.toList(),
+            tableau = nextTableau,
+            completedRuns = nextCompletedRuns,
             moveCount = state.moveCount + 1,
             previousState = snapshotPrevious,
             extraUndos = nextUndos,
@@ -118,7 +122,7 @@ object SpiderRules {
 
     private fun applyDealRow(
         state: SpiderState,
-        snapshotPrevious: SpiderState,
+        snapshotPrevious: SpiderState?,
         nextUndos: Int,
     ): SpiderState {
         require(state.stock.size >= TABLEAU_COLUMNS) { "Not enough cards in stock to deal a row" }
@@ -135,9 +139,9 @@ object SpiderRules {
         }
 
         return state.copy(
-            tableau = nextTableau.map { it.toList() },
-            completedRuns = nextCompletedRuns.toList(),
-            stock = nextStock.toList(),
+            tableau = nextTableau,
+            completedRuns = nextCompletedRuns,
+            stock = nextStock,
             moveCount = state.moveCount + 1,
             previousState = snapshotPrevious,
             extraUndos = nextUndos,
