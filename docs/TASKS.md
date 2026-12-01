@@ -166,8 +166,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX1 | Ad wording: drop the "between levels" claims | L | Codex | Claude | — | done |
 | UX2 | Home: one game list in a fixed order, no type groups | M | Codex | Claude | — | done |
 | UX3 | Computer turn: thinking pause, move highlight, clear turn bar | H | Codex | Claude | — | done |
-| UX3B | Computer move highlight on each board; Dots and Boxes line owners | H | Codex | Claude | UX3 | todo |
-| UX4 | Type scale: one set of font sizes, checked at every font scale | M | Codex | Claude | UX0 | todo |
+| UX3B | Computer move highlight on each board; Dots and Boxes line owners | H | Codex | Claude | UX3 | active (PC 1) |
+| UX4 | Type scale: one set of font sizes, checked at every font scale | M | Codex | Claude | UX0 | active (PC 1) |
 | UX5 | Remove unnecessary details and data | M | Codex | Claude | UX0 (owner approves the list) | todo |
 | UX6A | Page fixes: Welcome and Home | H | Codex | Claude | H12 | todo |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | todo |
