@@ -15,6 +15,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -91,6 +94,12 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
     val latestOnLost by rememberUpdatedState(onLost)
     val latestOnBack by rememberUpdatedState(onBack)
     val snapshot by opened.snapshot.collectAsState()
+    LaunchedEffect(opened, snapshot.revision, snapshot.lastComputerAction) {
+        if (snapshot.lastComputerAction != null) {
+            delay(COMPUTER_MOVE_HIGHLIGHT_MILLIS)
+            opened.clearComputerMove(snapshot.revision)
+        }
+    }
     var saveFailed by remember(opened) { mutableStateOf(false) }
     var computerTurnFailed by remember(opened) { mutableStateOf(false) }
     var retry by remember(opened) { mutableStateOf(0) }
@@ -191,7 +200,7 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
         onToggleEnlargedBoard = { enlarged = !enlarged },
         board = {
             CompositionLocalProvider(LocalBoardViewportMode provides BoardViewportMode(enlarged, embedded = true)) {
-                module.Board(state, canPlay, hintedAction, playAction)
+                module.BoardWithHighlight(state, canPlay, hintedAction, snapshot.lastComputerAction, playAction)
             }
         },
         gameControls = {
@@ -199,8 +208,22 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
                 TextButton(onClick = { computerTurnFailed = false; retry++ }) {
                     Text(stringResource(R.string.match_retry))
                 }
-            } else if (!snapshot.humanTurn && snapshot.outcome == MatchOutcome.ONGOING) {
-                Text(stringResource(R.string.match_computer_turn))
+            }
+            if (snapshot.outcome == MatchOutcome.ONGOING) {
+                val turnLabel = stringResource(matchTurnStatusResource(snapshot.humanTurn))
+                val thinkingLabel = stringResource(R.string.match_computer_thinking)
+                Text(
+                    text = if (!snapshot.humanTurn && !computerTurnFailed) thinkingLabel else turnLabel,
+                    modifier = androidx.compose.ui.Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+                module.TurnDetails(state)
+                snapshot.lastComputerAction?.let { action ->
+                    val moveDescription = module.HintDescription(state, action)
+                    Text(
+                        text = stringResource(R.string.match_computer_moved, moveDescription),
+                        modifier = androidx.compose.ui.Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
             }
         },
         onUndo = {},
@@ -237,3 +260,8 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
         )
     }
 }
+
+internal fun matchTurnStatusResource(humanTurn: Boolean): Int =
+    if (humanTurn) R.string.match_your_turn else R.string.match_computers_turn
+
+private const val COMPUTER_MOVE_HIGHLIGHT_MILLIS = 1_000L

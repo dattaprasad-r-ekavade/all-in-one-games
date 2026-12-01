@@ -2,7 +2,11 @@ package com.datathecodie.witgrid.games
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.data.progress.LevelProgress
 import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.Pack
@@ -51,6 +55,26 @@ interface MatchGameModule<P : Any, S : Any, A : Any> {
 
     @Composable
     fun Board(state: S, enabled: Boolean, suggestedAction: A?, onAction: (A) -> Unit)
+
+    @Composable
+    fun BoardWithHighlight(
+        state: S,
+        enabled: Boolean,
+        suggestedAction: A?,
+        computerAction: A?,
+        onAction: (A) -> Unit,
+    ) {
+        if (computerAction == null) {
+            Board(state, enabled, suggestedAction, onAction)
+        } else {
+            Box(Modifier.border(2.dp, com.datathecodie.witgrid.ui.theme.WitgridTheme.colors.accent, RectangleShape)) {
+                Board(state, enabled, suggestedAction, onAction)
+            }
+        }
+    }
+
+    @Composable
+    fun TurnDetails(state: S) = Unit
 
     @Composable
     fun HintDescription(state: S, action: A): String

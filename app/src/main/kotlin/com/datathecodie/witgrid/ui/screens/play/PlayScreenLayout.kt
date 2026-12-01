@@ -102,6 +102,7 @@ internal fun PlayScreenLayout(
                         PlayToolbar(
                             canUndo = canUndo,
                             canRedo = canRedo,
+                            showHistory = matchModule == null,
                             onUndo = onUndo,
                             onRedo = onRedo,
                             onRestart = { restartVisible = true },
@@ -157,6 +158,7 @@ internal fun PlayScreenLayout(
                             PlayToolbar(
                                 canUndo = canUndo,
                                 canRedo = canRedo,
+                                showHistory = matchModule == null,
                                 onUndo = onUndo,
                                 onRedo = onRedo,
                                 onRestart = { restartVisible = true },
@@ -258,6 +260,7 @@ private fun RowScope.LargeTextAction(
 private fun PlayToolbar(
     canUndo: Boolean,
     canRedo: Boolean,
+    showHistory: Boolean,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onRestart: () -> Unit,
@@ -279,10 +282,12 @@ private fun PlayToolbar(
         if (LocalDensity.current.fontScale > 1.1f) {
             Column(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp).testTag("play-toolbar")) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    ToolBarItem(playIcon(PlayIcon.UNDO), stringResource(R.string.button_undo), onUndo,
-                        Modifier.weight(1f), enabled = canUndo)
-                    ToolBarItem(playIcon(PlayIcon.REDO), stringResource(R.string.button_redo), onRedo,
-                        Modifier.weight(1f), enabled = canRedo)
+                    if (showHistory) {
+                        ToolBarItem(playIcon(PlayIcon.UNDO), stringResource(R.string.button_undo), onUndo,
+                            Modifier.weight(1f), enabled = canUndo)
+                        ToolBarItem(playIcon(PlayIcon.REDO), stringResource(R.string.button_redo), onRedo,
+                            Modifier.weight(1f), enabled = canRedo)
+                    }
                     ToolBarItem(playIcon(PlayIcon.RESTART), stringResource(R.string.button_restart),
                         onRestart, Modifier.weight(1f))
                     if (modeTools != null) Row(Modifier.weight(2f)) { modeTools() }
@@ -297,10 +302,12 @@ private fun PlayToolbar(
                 modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp).testTag("play-toolbar"),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                ToolBarItem(playIcon(PlayIcon.UNDO), stringResource(R.string.button_undo), onUndo,
-                    Modifier.weight(1f), enabled = canUndo)
-                ToolBarItem(playIcon(PlayIcon.REDO), stringResource(R.string.button_redo), onRedo,
-                    Modifier.weight(1f), enabled = canRedo)
+                if (showHistory) {
+                    ToolBarItem(playIcon(PlayIcon.UNDO), stringResource(R.string.button_undo), onUndo,
+                        Modifier.weight(1f), enabled = canUndo)
+                    ToolBarItem(playIcon(PlayIcon.REDO), stringResource(R.string.button_redo), onRedo,
+                        Modifier.weight(1f), enabled = canRedo)
+                }
                 ToolBarItem(playIcon(PlayIcon.RESTART), stringResource(R.string.button_restart),
                     onRestart, Modifier.weight(1f))
                 if (modeTools != null) Row(Modifier.weight(2f)) { modeTools() }
