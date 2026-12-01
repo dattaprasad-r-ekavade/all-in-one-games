@@ -58,10 +58,12 @@ class SpadesEngineTest {
         assertEquals(1, state.completedTricks)
         assertEquals(1, state.tricksWon.sum())
         assertEquals(state.leader, state.turn)
-        assertTrue(state.currentTrick.isEmpty())
+        assertEquals(SpadesRules.SEAT_COUNT, state.currentTrick.size)
+        assertEquals(state, SpadesEngine.decodeState(SpadesEngine.encodeState(state)))
 
         val led = SpadesEngine.legalActions(state).first() as SpadesAction.Play
         state = SpadesEngine.applyAction(state, led)
+        assertEquals(1, state.currentTrick.size)
         val nextActions = SpadesEngine.legalActions(state).filterIsInstance<SpadesAction.Play>()
         val matchingSuit = state.hands[state.turn].filter { it.suit == led.card.suit }
         if (matchingSuit.isNotEmpty()) assertTrue(nextActions.all { it.card.suit == led.card.suit })
@@ -115,6 +117,7 @@ class SpadesEngineTest {
             state = SpadesEngine.applyAction(state, action)
         }
         assertEquals(13, state.completedTricks)
+        assertEquals(SpadesRules.SEAT_COUNT, state.currentTrick.size)
         assertEquals(13, state.tricksWon.sum())
         assertTrue(SpadesRules.isMatchOver(state.teamScores))
         assertTrue(SpadesEngine.legalActions(state).isEmpty())

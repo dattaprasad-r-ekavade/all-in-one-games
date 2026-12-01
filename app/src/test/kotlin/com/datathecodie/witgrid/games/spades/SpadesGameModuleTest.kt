@@ -16,6 +16,14 @@ import org.junit.jupiter.api.Test
 
 class SpadesGameModuleTest {
     @Test
+    fun seatIdsNameThePlayerPartnerAndOpponents() {
+        assertEquals(SpadesSeat.YOU, SpadesBoardInput.seat(0))
+        assertEquals(SpadesSeat.LEFT, SpadesBoardInput.seat(1))
+        assertEquals(SpadesSeat.PARTNER, SpadesBoardInput.seat(2))
+        assertEquals(SpadesSeat.RIGHT, SpadesBoardInput.seat(3))
+    }
+
+    @Test
     fun exposesCardMatchResourcesAndCoachesOnlyTheFirstEasyMatch() {
         val module = SpadesGameModule
 

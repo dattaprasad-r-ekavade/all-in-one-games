@@ -10,6 +10,8 @@ class SpadesBoardLayoutTest {
     @Test
     fun biddingAndPlayFitPhoneSquareCompactPortraitAndTabletViewports() {
         val viewports = listOf(
+            320f to 400f, // narrow phone
+            411f to 440f, // regular phone
             328f to 328f, // 360 dp portrait phone play route
             360f to 440f, // compact phone board viewport
             520f to 520f, // tablet board viewport
@@ -31,11 +33,21 @@ class SpadesBoardLayoutTest {
 
             assertBiddingLayoutFits(bidding, width, height)
             assertPlayLayoutFits(play, width, height, cardCount = 13)
-            assertTrue(
-                bidding.seatHeightDp < play.seatHeightDp,
-                "Expected compressed seats while bidding on ${width}x$height",
-            )
+            assertTrue(bidding.seatHeightDp >= 42f)
+            assertTrue(play.seatHeightDp >= 42f)
         }
+    }
+
+    @Test
+    fun narrowPhoneKeepsThirteenCardTargetsWideAndScrollable() {
+        val metrics = SpadesBoardLayout.calculate(320f, 400f, isBidding = false, handCardCount = 13)
+        val innerWidth = 320f - 2f * metrics.boardPaddingDp
+        val rowWidth = metrics.handColumns * metrics.handCardWidthDp +
+            (metrics.handColumns - 1) * metrics.handHorizontalGapDp
+
+        assertTrue(metrics.handCardWidthDp >= SpadesBoardLayout.MIN_TOUCH_TARGET_DP)
+        assertTrue(metrics.handCardHeightDp >= SpadesBoardLayout.MIN_TOUCH_TARGET_DP)
+        assertTrue(rowWidth > innerWidth)
     }
 
     @Test
@@ -127,10 +139,7 @@ class SpadesBoardLayoutTest {
         val innerWidth = width - 2f * metrics.boardPaddingDp
         val rowWidth = metrics.handColumns * metrics.handCardWidthDp +
             (metrics.handColumns - 1).coerceAtLeast(0) * metrics.handHorizontalGapDp
-        assertTrue(
-            rowWidth <= innerWidth + 0.05f,
-            "Hand row width $rowWidth exceeds $innerWidth on ${width}x$height",
-        )
+        assertTrue(metrics.handCardWidthDp >= SpadesBoardLayout.MIN_TOUCH_TARGET_DP)
         val seatRowWidth = 4 * metrics.seatWidthDp + 3 * metrics.seatGapDp
         assertTrue(
             seatRowWidth <= innerWidth + 0.05f,

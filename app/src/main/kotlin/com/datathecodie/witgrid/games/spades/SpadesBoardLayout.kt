@@ -82,9 +82,9 @@ internal object SpadesBoardLayout {
         val seatWidthDp = minOf(MAX_SEAT_WIDTH_DP, maxSeatWidth)
         // Compress seats while bidding so the 13-card hand fits above the bottom edge.
         val seatHeightDp = if (isBidding) {
-            if (availableHeightDp <= 360f) 24f else 28f
+            if (availableHeightDp <= 360f) 42f else 46f
         } else {
-            if (availableHeightDp <= 360f) 28f else 34f
+            if (availableHeightDp <= 360f) 42f else 46f
         }
 
         val totalGaps = if (handCardCount > 0) 3f * sectionGapDp else 2f * sectionGapDp
@@ -148,7 +148,7 @@ internal object SpadesBoardLayout {
             val preferredTrickWidth = minOf(MAX_TRICK_CARD_WIDTH_DP, maxTrickWidth)
             val preferredTrickHeight = preferredTrickWidth * CARD_ASPECT
             val maxTrickHeight = if (handCardCount > 0) {
-                (remainingForTrickAndHand * 0.36f).coerceAtLeast(1f)
+                (remainingForTrickAndHand * 0.36f - TRICK_SEAT_LABEL_HEIGHT_DP).coerceAtLeast(1f)
             } else {
                 remainingForTrickAndHand
             }
@@ -156,7 +156,7 @@ internal object SpadesBoardLayout {
             trickCardWidthDp = minOf(preferredTrickWidth, trickCardHeightDp / CARD_ASPECT)
         }
 
-        val middleHeightDp = if (isBidding) bidControlsHeightDp else trickCardHeightDp
+        val middleHeightDp = if (isBidding) bidControlsHeightDp else trickCardHeightDp + TRICK_SEAT_LABEL_HEIGHT_DP
         val availableHandHeight = (innerHeight - scoreRowHeightDp - seatHeightDp - middleHeightDp - totalGaps)
             .coerceAtLeast(0f)
 
@@ -184,12 +184,12 @@ internal object SpadesBoardLayout {
 
             val maxCardWidth = ((innerWidth - (handColumns - 1) * handHorizontalGapDp) / handColumns)
                 .coerceAtLeast(1f)
-            val preferredCardWidth = minOf(MAX_HAND_CARD_WIDTH_DP, maxCardWidth)
+            val preferredCardWidth = maxOf(MIN_TOUCH_TARGET_DP, minOf(MAX_HAND_CARD_WIDTH_DP, maxCardWidth))
             val preferredCardHeight = preferredCardWidth * CARD_ASPECT
             val maxHeightPerRow = ((availableHandHeight - (handRows - 1) * handVerticalGapDp) / handRows)
                 .coerceAtLeast(1f)
-            handCardHeightDp = minOf(preferredCardHeight, maxHeightPerRow)
-            handCardWidthDp = minOf(preferredCardWidth, handCardHeightDp / CARD_ASPECT)
+            handCardHeightDp = maxOf(MIN_TOUCH_TARGET_DP, minOf(preferredCardHeight, maxHeightPerRow))
+            handCardWidthDp = maxOf(MIN_TOUCH_TARGET_DP, minOf(preferredCardWidth, handCardHeightDp / CARD_ASPECT))
             handHeightDp = handRows * handCardHeightDp + (handRows - 1) * handVerticalGapDp
         }
 
@@ -230,4 +230,6 @@ internal object SpadesBoardLayout {
             contentHeightDp = contentHeightDp,
         )
     }
+
+    private const val TRICK_SEAT_LABEL_HEIGHT_DP = 18f
 }

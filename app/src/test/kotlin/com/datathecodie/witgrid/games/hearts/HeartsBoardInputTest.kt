@@ -93,4 +93,12 @@ class HeartsBoardInputTest {
         assertEquals(HeartsPassDirection.HOLD, HeartsBoardInput.passDirection(3))
         assertEquals(HeartsPassDirection.LEFT, HeartsBoardInput.passDirection(4))
     }
+
+    @Test
+    fun seatIdsMapToNamedTablePositions() {
+        assertEquals(HeartsSeat.YOU, HeartsBoardInput.seat(0))
+        assertEquals(HeartsSeat.LEFT, HeartsBoardInput.seat(1))
+        assertEquals(HeartsSeat.ACROSS, HeartsBoardInput.seat(2))
+        assertEquals(HeartsSeat.RIGHT, HeartsBoardInput.seat(3))
+    }
 }

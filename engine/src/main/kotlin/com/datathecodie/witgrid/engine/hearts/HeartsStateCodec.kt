@@ -56,7 +56,7 @@ object HeartsStateCodec {
         require(selectionCount == HeartsRules.PLAYER_COUNT) { "Expected four pass selections, got $selectionCount" }
         val selections = List(selectionCount) { if (input.readBoolean()) readCards(input) else null }
         val trickCount = input.readInt()
-        require(trickCount in 0 until HeartsRules.PLAYER_COUNT) { "Trick size out of range: $trickCount" }
+        require(trickCount in 0..HeartsRules.PLAYER_COUNT) { "Trick size out of range: $trickCount" }
         val trick = List(trickCount) {
             val playerId = input.readInt().also { require(it in 0 until HeartsRules.PLAYER_COUNT) }
             HeartsPlayedCard(playerId, readCard(input))
@@ -77,7 +77,8 @@ object HeartsStateCodec {
         trick: List<HeartsPlayedCard>,
         tricksPlayed: Int,
     ) {
-        val visibleCards = hands.flatten() + trick.map { it.card }
+        val hasPreviousRoundTrick = tricksPlayed == 0 && trick.size == HeartsRules.PLAYER_COUNT
+        val visibleCards = hands.flatten() + if (hasPreviousRoundTrick) emptyList() else trick.map { it.card }
         require(visibleCards.distinctBy { it.suit to it.rank }.size == visibleCards.size) {
             "A card appears more than once"
         }
@@ -87,7 +88,7 @@ object HeartsStateCodec {
         when (phase) {
             HeartsPhase.PASSING -> {
                 require(round % 4 != 3) { "A no-pass round cannot be in the passing phase" }
-                require(trick.isEmpty() && tricksPlayed == 0) {
+                require((trick.isEmpty() || trick.size == HeartsRules.PLAYER_COUNT) && tricksPlayed == 0) {
                     "Passing phase cannot have played tricks"
                 }
                 require(hands.all { it.size == HeartsRules.CARDS_PER_HAND }) {
@@ -115,13 +116,13 @@ object HeartsStateCodec {
                     "Pass selections remain outside the passing phase"
                 }
                 for (seat in 0 until HeartsRules.PLAYER_COUNT) {
-                    val playedInTrick = if (trick.any { it.playerId == seat }) 1 else 0
+                    val playedInTrick = if (trick.size < HeartsRules.PLAYER_COUNT && trick.any { it.playerId == seat }) 1 else 0
                     val expectedSize = HeartsRules.CARDS_PER_HAND - tricksPlayed - playedInTrick
                     require(hands[seat].size == expectedSize) {
                         "Seat $seat hand size ${hands[seat].size} does not match expected $expectedSize"
                     }
                 }
-                if (trick.isNotEmpty()) {
+                if (trick.size in 1 until HeartsRules.PLAYER_COUNT) {
                     val lead = trick.first().playerId
                     require(trick.indices.all { index ->
                         trick[index].playerId == (lead + index) % HeartsRules.PLAYER_COUNT
@@ -129,14 +130,19 @@ object HeartsStateCodec {
                     require(turn == (trick.last().playerId + 1) % HeartsRules.PLAYER_COUNT) {
                         "Turn does not follow the last play in the trick"
                     }
+                } else if (trick.size == HeartsRules.PLAYER_COUNT && tricksPlayed > 0) {
+                    require(turn == trick.filter { it.card.suit == trick.first().card.suit }
+                        .maxBy { HeartsRules.strength(it.card) }.playerId) {
+                        "Turn does not follow the completed trick winner"
+                    }
                 }
             }
             HeartsPhase.COMPLETE -> {
                 require(tricksPlayed == HeartsRules.CARDS_PER_HAND) {
                     "Completed match must have ${HeartsRules.CARDS_PER_HAND} tricks played"
                 }
-                require(trick.isEmpty() && hands.all { it.isEmpty() }) {
-                    "Completed match must have empty hands and trick"
+                require(trick.size == HeartsRules.PLAYER_COUNT && hands.all { it.isEmpty() }) {
+                    "Completed match must have empty hands and a completed trick"
                 }
                 require(selections.all { it == null }) {
                     "Pass selections remain outside the passing phase"

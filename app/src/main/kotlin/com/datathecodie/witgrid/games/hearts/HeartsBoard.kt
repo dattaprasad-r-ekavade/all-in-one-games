@@ -91,27 +91,37 @@ fun HeartsBoard(
             state.hands.indices.filter { it != 0 }.forEach { player ->
                 OpponentPile(
                     cardCount = state.hands[player].size,
-                    label = stringResource(R.string.hearts_opponent_label, player + 1),
+                    label = stringResource(HeartsBoardInput.seat(player).stringResourceId),
                 )
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             state.trick.forEach { played ->
-                PlayingCard(
-                    card = played.card.withFaceUp(true),
-                    selected = false,
-                    highlighted = suggestedAction == HeartsAction.Play(played.card),
-                    enabled = false,
-                    description = cardDescription(played.card),
-                    onClick = {},
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    PlayingCard(
+                        card = played.card.withFaceUp(true),
+                        selected = false,
+                        highlighted = suggestedAction == HeartsAction.Play(played.card),
+                        enabled = false,
+                        description = stringResource(
+                            R.string.cards_trick_card_accessibility,
+                            stringResource(HeartsBoardInput.seat(played.playerId).stringResourceId),
+                            cardDescription(played.card),
+                        ),
+                        onClick = {},
+                    )
+                    Text(
+                        text = stringResource(HeartsBoardInput.seat(played.playerId).stringResourceId),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.ink,
+                    )
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             state.scores.forEachIndexed { player, score ->
                 ScoreChip(
-                    label = if (player == 0) stringResource(R.string.hearts_score_you)
-                    else stringResource(R.string.hearts_score_player, player + 1),
+                    label = stringResource(HeartsBoardInput.seat(player).stringResourceId),
                     score = score,
                 )
             }
@@ -181,7 +191,7 @@ private fun PlayingCard(
     val textMeasurer = rememberTextMeasurer()
     Canvas(
         modifier = Modifier
-            .size(38.dp, 54.dp)
+            .size(48.dp, 54.dp)
             .semantics {
                 role = Role.Button
                 this.selected = selected
