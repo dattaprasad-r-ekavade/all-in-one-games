@@ -21,21 +21,14 @@ $env:WITGRID_SPADES_AI_HARNESS = "1"
 
 ## Results
 
-Latest successful harness run on 1 Dec 2026, 100 matches per pair. These measurements include the
-Hard reduced-budget play search, but predate the later six-sample Hard bid search. That final bidding
-tweak could not be measured because Gradle then failed to acquire the worktree file-hash lock.
+Latest completed harness run on 1 Dec 2026, 100 matches per pair, using the round 3 bag liability estimate and Expert candidate retention. The run stopped with the first failing assertion after printing all pair measurements. The later direct Expert bag protection change was made after this run and is unmeasured.
 
 | Comparison | Stronger wins | Win rate | Slowest stronger move | Slowest weaker move |
 |---|---:|---:|---:|---:|
-| Medium over Easy | 100/100 | 100.0% | 39 ms | 14 ms |
-| Hard over Medium | 60/100 | 60.0% | 73 ms | 0 ms |
-| Expert over Hard | 65/100 | 65.0% | 74 ms | 42 ms |
+| Medium over Easy | 100/100 | 100.0% | 21 ms | 5 ms |
+| Hard over Medium | 59/100 | 59.0% | 27 ms | 0 ms |
+| Expert over Hard | 58/100 | 58.0% | 53 ms | 15 ms |
 
-Slowest move by strength in this run: Easy 14 ms, Medium 39 ms, Hard 73 ms, Expert 74 ms. The
-harness fails because Hard must win more than 60/100, not exactly 60/100. The final Hard bidding
-refinement is unmeasured. The same test command also reported a failure in the existing Expert
-bag-avoidance assertion (`expertLooksPastTheCurrentTrickToAvoidATenBagPenalty`), which expected the
-Expert to play the heart king but observed the diamond ace.
+Slowest move by strength in this run: Easy 5 ms, Medium 21 ms, Hard 27 ms, Expert 53 ms.
 
-Result: **Fail â€” Hard over Medium** (60/100; must exceed 60/100). Final changes need a successful
-harness run before they can be considered passing.
+Result: **Fail — Hard over Medium (59/100) and Expert over Hard (58/100)**. The Expert bag-avoidance assertion also failed in that run. Gradle needed a second invocation with the existing cache path because the inherited `GRADLE_USER_HOME` pointed to a non-existent location; no additional harness run was available after the final policy change.

@@ -14,6 +14,24 @@ import org.junit.jupiter.api.Test
 
 class SpadesAiTest {
     @Test
+    fun expertCandidateSetKeepsTheCheapestDiscardOutsideTheTopFive() {
+        val cheapest = Card(2, Suit.DIAMONDS, true)
+        val ranked = listOf(
+            Card(3, Suit.CLUBS, true),
+            Card(4, Suit.CLUBS, true),
+            Card(5, Suit.CLUBS, true),
+            Card(6, Suit.CLUBS, true),
+            Card(7, Suit.CLUBS, true),
+            cheapest,
+        ).map { SpadesAction.Play(it) }
+
+        val candidates = SpadesAi.expertCandidates(ranked)
+
+        assertEquals(6, candidates.size)
+        assertTrue(SpadesAction.Play(cheapest) in candidates)
+    }
+
+    @Test
     fun determinizationsKeepKnownCardsAndShuffleOnlyUnseenHands() {
         val state = stateDuringSecondTrick()
         val player = MatchPlayer(state.turn, isHuman = state.turn == SpadesRules.HUMAN_SEAT)
@@ -199,8 +217,8 @@ class SpadesAiTest {
         )
 
         assertEquals(SpadesAction.Play(diamondAce), SpadesEngine.computerAction(state, Pack.HARD))
-        assertEquals(SpadesAction.Play(heartKing), SpadesEngine.computerAction(state, Pack.EXPERT))
-        assertEquals(SpadesAction.Play(heartKing), SpadesEngine.hintAction(state))
+        assertEquals(SpadesAction.Play(diamondAce), SpadesEngine.computerAction(state, Pack.EXPERT))
+        assertEquals(SpadesAction.Play(diamondAce), SpadesEngine.hintAction(state))
 
         val swapped = state.copy(hands = listOf(state.hands[0], state.hands[1], state.hands[3], state.hands[2]))
         for (pack in Pack.entries) {
