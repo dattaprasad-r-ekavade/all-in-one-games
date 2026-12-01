@@ -29,7 +29,6 @@ import com.datathecodie.witgrid.domain.stats.StatisticsViewModel
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.games.gameNameResourceId
-import com.datathecodie.witgrid.ui.components.StatTile
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 
@@ -101,7 +100,7 @@ private fun GameStatisticsCard(game: GameStatistics) {
         Text(stringResource(name), style = MaterialTheme.typography.titleLarge)
         val fontScale = LocalDensity.current.fontScale
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val columns = if (maxWidth.value / fontScale >= 220) 2 else 1
+            val columns = statisticsColumnCount(maxWidth.value, fontScale)
             val match = game.matchStatistics
             val statistics = if (match != null) listOf(
                 match.wins.toString() to stringResource(R.string.match_stats_wins),
@@ -116,13 +115,26 @@ private fun GameStatisticsCard(game: GameStatistics) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 statistics.chunked(columns).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { (value, label) -> StatTile(value, label, Modifier.weight(1f)) }
+                        row.forEach { (value, label) ->
+                            CompactStatTile(value, label, Modifier.weight(1f))
+                        }
                     }
                 }
             }
         }
     }
 }
+
+@Composable
+private fun CompactStatTile(value: String, label: String, modifier: Modifier = Modifier) {
+    WitgridCard(modifier = modifier, contentPadding = androidx.compose.foundation.layout.PaddingValues(10.dp)) {
+        Text(value, style = MaterialTheme.typography.titleMedium)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+internal fun statisticsColumnCount(availableWidthDp: Float, fontScale: Float): Int =
+    if (availableWidthDp / fontScale >= MIN_STATISTICS_COLUMN_WIDTH_DP) 2 else 1
 
 @Composable
 private fun formatDuration(milliseconds: Long?): String {
@@ -148,3 +160,4 @@ private fun gameNameResource(gameId: String): Int = gameNameResourceId(gameId)
 private const val MILLIS_PER_SECOND = 1_000L
 private const val SECONDS_PER_MINUTE = 60L
 private const val MINUTES_PER_HOUR = 60L
+private const val MIN_STATISTICS_COLUMN_WIDTH_DP = 220f
