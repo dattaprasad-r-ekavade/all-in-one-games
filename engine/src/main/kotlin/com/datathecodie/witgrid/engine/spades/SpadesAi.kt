@@ -31,7 +31,7 @@ internal object SpadesAi {
             val bid = when (pack) {
                 Pack.EASY -> estimatedBid(hand).coerceAtLeast(1)
                 Pack.MEDIUM -> contractBid(hand)
-                Pack.HARD -> policyBid(state, state.turn)
+                Pack.HARD -> searchBid(state, rng, BID_SAMPLES_HARD)
                 Pack.EXPERT -> searchBid(state, rng)
             }
             return SpadesAction.Bid(bid)
@@ -49,12 +49,31 @@ internal object SpadesAi {
                 val plausible = ranked.takeWhile { bestScore - policy.score(it.card) <= EASY_SCORE_WINDOW }
                 plausible[rng.nextInt(plausible.size)]
             }
-            Pack.MEDIUM, Pack.HARD -> plays.maxBy { policy.score(it.card) }
-            Pack.EXPERT -> searchPlay(state, plays.sortedByDescending { policy.score(it.card) }, remainingCards, rng)
+            Pack.MEDIUM -> plays.maxBy { policy.score(it.card) }
+            Pack.HARD -> searchPlay(
+                state,
+                plays.sortedByDescending { policy.score(it.card) },
+                remainingCards,
+                rng,
+                candidateLimit = HARD_PLAY_CANDIDATES,
+                stepBudget = HARD_PLAY_STEP_BUDGET,
+                minimumSamples = MIN_HARD_PLAY_SAMPLES,
+                maximumSamples = MAX_HARD_PLAY_SAMPLES,
+            )
+            Pack.EXPERT -> searchPlay(
+                state,
+                plays.sortedByDescending { policy.score(it.card) },
+                remainingCards,
+                rng,
+                candidateLimit = PLAY_CANDIDATES,
+                stepBudget = PLAY_STEP_BUDGET,
+                minimumSamples = MIN_PLAY_SAMPLES,
+                maximumSamples = MAX_PLAY_SAMPLES,
+            )
         }
     }
 
-    private fun searchBid(state: SpadesState, rng: SplitMix64): Int {
+    private fun searchBid(state: SpadesState, rng: SplitMix64, sampleCount: Int = BID_SAMPLES): Int {
         val seat = state.turn
         val hand = state.hands[seat]
         val baseline = contractBid(hand)
@@ -66,7 +85,7 @@ internal object SpadesAi {
         val remainingCards = remainingCardMask(state)
         val deals = HiddenDeal(state, remainingCards)
         val totals = IntArray(candidates.size)
-        repeat(BID_SAMPLES) {
+        repeat(sampleCount) {
             val sampled = deals.sample(rng)
             for ((index, bid) in candidates.withIndex()) {
                 // Contract size changes play decisions, so evaluate each bid on its own line.
@@ -92,11 +111,15 @@ internal object SpadesAi {
         ranked: List<SpadesAction.Play>,
         remainingCards: Long,
         rng: SplitMix64,
+        candidateLimit: Int,
+        stepBudget: Int,
+        minimumSamples: Int,
+        maximumSamples: Int,
     ): SpadesAction.Play {
-        val candidates = ranked.take(PLAY_CANDIDATES)
+        val candidates = ranked.take(candidateLimit)
         val deals = HiddenDeal(state, remainingCards)
         val stepsPerWorld = remainingCards.countOneBits() * candidates.size
-        val samples = (PLAY_STEP_BUDGET / stepsPerWorld).coerceIn(MIN_PLAY_SAMPLES, MAX_PLAY_SAMPLES)
+        val samples = (stepBudget / stepsPerWorld).coerceIn(minimumSamples, maximumSamples)
         val totals = IntArray(candidates.size)
         repeat(samples) {
             val sampled = deals.sample(rng)
@@ -482,7 +505,12 @@ internal object SpadesAi {
     private const val EASY_SCORE_WINDOW = 24
     private const val POLICY_NIL_RISK = 5
     private const val SEARCH_NIL_RISK = 18
+    private const val BID_SAMPLES_HARD = 6
     private const val BID_SAMPLES = 24
+    private const val HARD_PLAY_CANDIDATES = 3
+    private const val HARD_PLAY_STEP_BUDGET = 1_200
+    private const val MIN_HARD_PLAY_SAMPLES = 6
+    private const val MAX_HARD_PLAY_SAMPLES = 16
     private const val PLAY_CANDIDATES = 5
     private const val PLAY_STEP_BUDGET = 3_200
     private const val MIN_PLAY_SAMPLES = 10

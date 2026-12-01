@@ -21,17 +21,21 @@ $env:WITGRID_SPADES_AI_HARNESS = "1"
 
 ## Results
 
-Latest available harness output on 1 Dec 2026, 100 matches per pair. These measurements predate
-the AIS fixes below; the harness could not be rerun because the Gradle wrapper distribution was not
-available offline and network access was denied.
+Latest successful harness run on 1 Dec 2026, 100 matches per pair. These measurements include the
+Hard reduced-budget play search, but predate the later six-sample Hard bid search. That final bidding
+tweak could not be measured because Gradle then failed to acquire the worktree file-hash lock.
 
 | Comparison | Stronger wins | Win rate | Slowest stronger move | Slowest weaker move |
 |---|---:|---:|---:|---:|
-| Medium over Easy | 100/100 | 100.0% | 26 ms | 8 ms |
-| Hard over Medium | 46/100 | 46.0% | 5 ms | 5 ms |
-| Expert over Hard | 76/100 | 76.0% | 60 ms | 0 ms |
+| Medium over Easy | 100/100 | 100.0% | 39 ms | 14 ms |
+| Hard over Medium | 60/100 | 60.0% | 73 ms | 0 ms |
+| Expert over Hard | 65/100 | 65.0% | 74 ms | 42 ms |
 
-Slowest move by strength: Easy 8 ms, Medium 26 ms, Hard 5 ms, Expert 60 ms.
+Slowest move by strength in this run: Easy 14 ms, Medium 39 ms, Hard 73 ms, Expert 74 ms. The
+harness fails because Hard must win more than 60/100, not exactly 60/100. The final Hard bidding
+refinement is unmeasured. The same test command also reported a failure in the existing Expert
+bag-avoidance assertion (`expertLooksPastTheCurrentTrickToAvoidATenBagPenalty`), which expected the
+Expert to play the heart king but observed the diamond ace.
 
-Result: **Fail — Hard over Medium** (46/100; must exceed 60/100). Updated measurements are pending a
-successful harness run.
+Result: **Fail — Hard over Medium** (60/100; must exceed 60/100). Final changes need a successful
+harness run before they can be considered passing.
