@@ -2,14 +2,14 @@
 
 Updated 01 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**196 of 215 task cards are done, 4 are in progress or review, and 39 of 41 games are playable.**
+**196 of 217 task cards are done, 4 are in progress or review, and 39 of 41 games are playable.**
 
 ```mermaid
 pie showData
-    title Task cards (215)
+    title Task cards (217)
     "Done" : 196
     "In progress or review" : 4
-    "Not started" : 15
+    "Not started" : 17
 ```
 
 ## By area
@@ -17,14 +17,14 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████████████████▒░  91 %  (196 of 215 done, 4 in progress)
+All tasks                         ██████████████████░░  90 %  (196 of 217 done, 4 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ██████████████████▒░  89 %  (24 of 27 done, 2 in progress)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ████████████████▒▒▒░  80 %  (12 of 15 done, 2 in progress)
-UX pass — owner feedback          ██████████████████░░  89 %  (16 of 18 done)
+UX pass — owner feedback          ████████████████░░░░  80 %  (16 of 20 done)
 
 Games playable                    ███████████████████░  95 %  (39 of 41 ready)
 ```
@@ -89,6 +89,8 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 3 — Word games | HMC | Secret Word intro, continue, config | Cursor | HMA, HMB, F4 | review |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
 | UX pass — owner feedback | UX5 | Remove unnecessary details and data | Codex | UX0 (owner approves the list) | ready |
+| UX pass — owner feedback | UX7A | Dots and Boxes: stop blinking, clear computer move, fix overlap (phone test 2) | Codex | UX3B | ready |
+| UX pass — owner feedback | UX7B | First start: cut the Welcome pages and first-run popups to the minimum | Codex | — | ready |
 | UX pass — owner feedback | UX6G | Page fixes: Board games: marks and ownership | Codex | UX3B, H12 | ready |
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11.

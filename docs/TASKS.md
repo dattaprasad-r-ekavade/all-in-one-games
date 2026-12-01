@@ -170,6 +170,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX4 | Type scale: one set of font sizes, checked at every font scale | M | Codex | Claude | UX0 | done |
 | UX5 | Remove unnecessary details and data | M | Codex | Claude | UX0 (owner approves the list) | ready |
 | UX6A | Page fixes: Welcome and Home | H | Codex | Claude | H12 | done |
+| UX7A | Dots and Boxes: stop blinking, clear computer move, fix overlap (phone test 2) | H | Codex | Claude | UX3B | ready |
+| UX7B | First start: cut the Welcome pages and first-run popups to the minimum | M | Codex | Claude | — | ready |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
 | UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | done |
 | UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | done |

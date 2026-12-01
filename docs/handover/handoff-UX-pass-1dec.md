@@ -22,3 +22,4 @@ NOT run yet on main: the full `:app:testDebugUnitTest`, `:app:lintDebug`, and `.
 4. Other open cards: WSC, HMC, AID, VB1, DT1.
 
 Note: Codex writes non-ASCII symbols badly at times. Before merging a Codex branch, scan its diff for mojibake (`Ã`, `Â`, `â€`, `âš`, `âœ`).
+5. Phone test 2 feedback: `docs/reports/owner-feedback-1dec-phone2.md` (cards UX7A, UX7B). UX7A first.
