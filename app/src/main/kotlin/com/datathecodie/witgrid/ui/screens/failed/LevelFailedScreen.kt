@@ -1,6 +1,5 @@
 package com.datathecodie.witgrid.ui.screens.failed
 
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -57,10 +56,7 @@ fun LevelFailedScreen(
             stringResource(if (isMatch) R.string.match_lost else R.string.screen_level_failed),
             style = MaterialTheme.typography.headlineLarge,
         )
-        levelRef?.let { FinishLevelLabel(it) }
         val copy = continueCopy(levelRef?.gameId, isMatch)
-        Text(stringResource(copy.explanation), style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.weight(1f))
         RewardedActionButton(
             titleResource = copy.title(premiumEnabled, continueCreditAvailable),
             successResource = R.string.ads_continue_granted,
@@ -78,6 +74,8 @@ fun LevelFailedScreen(
             alwaysShowPremiumOffer = !premiumEnabled,
             primaryStyle = true,
         )
+        levelRef?.let { FinishLevelLabel(it) }
+        Text(stringResource(copy.explanation), style = MaterialTheme.typography.bodyLarge)
         SecondaryButton(stringResource(R.string.button_restart), onRestart, Modifier.fillMaxWidth())
     }
 }

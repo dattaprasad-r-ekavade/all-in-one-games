@@ -119,6 +119,11 @@ fun ResultScreen(
         }
         Text(stringResource(title), style = MaterialTheme.typography.displaySmall)
         levelRef?.let { FinishLevelLabel(it) }
+        PrimaryButton(
+            stringResource(if (levelRef?.daily == true) R.string.result_daily_done else R.string.result_next_level),
+            { if (!advancing) { advancing = true; onNext() } },
+            Modifier.fillMaxWidth(), enabled = elapsedTimeMillis != null && !advancing,
+        )
         Spacer(Modifier.height(12.dp))
         if (elapsedTimeMillis == null) CircularProgressIndicator() else {
             ResultStats(elapsedTimeMillis, bestTimeMillis, hintsUsed)
@@ -133,12 +138,6 @@ fun ResultScreen(
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
-        PrimaryButton(
-            stringResource(if (levelRef?.daily == true) R.string.result_daily_done else R.string.result_next_level),
-            { if (!advancing) { advancing = true; onNext() } },
-            Modifier.fillMaxWidth(), enabled = elapsedTimeMillis != null && !advancing,
-        )
         SecondaryButton(stringResource(R.string.result_back_to_packs), onBackToPacks,
             Modifier.fillMaxWidth(), enabled = !advancing)
     }
