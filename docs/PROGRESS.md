@@ -2,13 +2,13 @@
 
 Updated 01 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**170 of 197 task cards are done, 14 are in progress or review, and 35 of 41 games are playable.**
+**172 of 197 task cards are done, 12 are in progress or review, and 36 of 41 games are playable.**
 
 ```mermaid
 pie showData
     title Task cards (197)
-    "Done" : 170
-    "In progress or review" : 14
+    "Done" : 172
+    "In progress or review" : 12
     "Not started" : 13
 ```
 
@@ -17,15 +17,15 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         █████████████████▒▒░  86 %  (170 of 197 done, 14 in progress)
+All tasks                         █████████████████▒▒░  87 %  (172 of 197 done, 12 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ██████████████████▒░  89 %  (24 of 27 done, 2 in progress)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
-Wave 2 — Against the computer     ██████████████████▒▒  88 %  (66 of 75 done, 8 in progress)
+Wave 2 — Against the computer     ██████████████████▒▒  91 %  (68 of 75 done, 6 in progress)
 Wave 3 — Word games               █████████████▒▒▒▒▒▒░  67 %  (10 of 15 done, 4 in progress)
 
-Games playable                    █████████████████░░░  85 %  (35 of 41 ready)
+Games playable                    ██████████████████░░  88 %  (36 of 41 ready)
 ```
 
 A game is playable when its engine, board, bank (solo games) and registration cards are done.
@@ -54,7 +54,7 @@ Dots and Boxes    DB1 ●  DB2 ●  DB3 ●  DBA ●  DBC ●
 Sea Battle        SB1 ●  SB2 ●  SB3 ●  SBA ●  SBC ●
 Checkers          CK1 ●  CK2 ●  CK3 ●  CKA ●  CKC ●
 Chain Burst       CH1 ●  CH2 ●  CH3 ●  CHA ●  CHC ●
-Hearts            HE1 ●  HE2 ◐  HE3 ●  HEA ●  HEC ●
+Hearts            HE1 ●  HE2 ●  HE3 ●  HEA ●  HEC ●
 Spades            SD1 ●  SD2 ◐  SD3 ●  SDA ●  SDC ●
 Crazy Eights      CE1 ●  CE2 ◐  CE3 ●  CEA ●  CEC ●
 Dominoes          DO1 ●  DO2 ●  DO3 ●  DOA ●  DOC ●
@@ -83,11 +83,9 @@ Every index row in `docs/TASKS.md` that is not done.
 | Expansion foundations | DT1 | Device smoke tests for the expansion games | Cursor | — | review |
 | Expansion foundations | AID | Dominoes AI: faster Expert move | Cursor | R9 | ready |
 | Wave 1 — Solo games | H9 | Hand-test Wave 1 games | Human | Wave 1 xC cards | todo |
-| Wave 2 — Against the computer | HE1–HE3 | Hearts engine and AI | see lane table | F1, F2, F3, AIF (x2 only) | HE1 done, HE2 review, HE3 done |
 | Wave 2 — Against the computer | SD1–SD3 | Spades engine and AI | see lane table | F1, F2, F3, AIF (x2 only) | SD1 done, SD2 review, SD3 done |
 | Wave 2 — Against the computer | CE1–CE3 | Crazy Eights engine and AI | see lane table | F1, F2, F3, AIF (x2 only) | CE1 done, CE2 review, CE3 done |
 | Wave 2 — Against the computer | LU1–LU3 | Ludo engine and AI | see lane table | F2, F3, AIF (x2 only) | LU1 done, LU2 review, LU3 done |
-| Wave 2 — Against the computer | AIH | Hearts AI: strength and move time | Codex | R9 | review |
 | Wave 2 — Against the computer | AIS | Spades AI: strength ladder | Codex | R9 | review |
 | Wave 2 — Against the computer | AIL | Ludo AI: Expert strength | Cursor | R9 | review |
 | Wave 2 — Against the computer | AIC | Crazy Eights AI: strength ladder | Cursor | R9 | review |
@@ -107,7 +105,6 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
 | `task/AIC` | 1 | 01 Dec 09:55 AIC: Crazy Eights policy and strength table | GitHub |
-| `task/AIH` | 2 | 01 Dec 10:15 AIH: Hearts strength settings; 75, 67, 68 of 100, slowest move 67 ms | GitHub and this PC |
 | `task/AIL` | 1 | 01 Dec 09:55 AIL: Ludo policy for each strength | GitHub |
 | `task/AIS` | 1 | 01 Dec 09:42 AIS: Spades policies and bounded Expert search | GitHub |
 | `task/DT1` | 1 | 01 Dec 09:52 DT1: device smoke tests for the expansion games | GitHub |
@@ -129,7 +126,7 @@ From `docs/reports/ai-<game>.md`. Limit: each strength wins more than 60 of 100 
 | Sea Battle | Pass. |
 | Checkers | Pass. |
 | Chain Burst | Pass. |
-| Hearts | **Fail:** a move took more than one second. The harness stopped there, so the other pairs have no result. |
+| Hearts | Pass. |
 | Spades | **Fail:** Medium wins 57 of 100 against Easy; more than 60 is necessary. The harness stopped there. |
 | Crazy Eights | **Fail:** Medium wins 52 of 100 against Easy; more than 60 is necessary. The harness stopped there. |
 | Dominoes | Pass, with little margin: Expert against Hard is one win above the limit, and the slowest move is close to one second. Measure the move time on a phone. |

@@ -22,6 +22,8 @@ Measured on the harness PC on 1 Dec 2026 (task AIH): 100 matches for each pair.
 | Hard vs Medium | 67 | Hard 1 ms, Medium 0 ms |
 | Expert vs Hard | 68 | Expert 67 ms, Hard 0 ms |
 
+Repeated on PC 1 on 1 Dec 2026 (same seeds, JDK 17.0.21): the same wins (75, 67, 68). Slowest moves: Medium 13 ms and Easy 6 ms; Hard 23 ms and Medium 1 ms; Expert 288 ms and Hard 12 ms. All 40 Hearts engine tests pass.
+
 Result: Pass.
 
 ## Implementation notes
