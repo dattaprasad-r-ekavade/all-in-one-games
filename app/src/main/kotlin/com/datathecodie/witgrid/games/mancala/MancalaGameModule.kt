@@ -27,6 +27,21 @@ object MancalaGameModule : MatchGameModule<MancalaMatch, MancalaState, MancalaAc
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: MancalaState,
+        enabled: Boolean,
+        suggestedAction: MancalaAction?,
+        computerAction: MancalaAction?,
+        onAction: (MancalaAction) -> Unit,
+    ) = MancalaBoard(
+        state = state,
+        enabled = enabled,
+        suggestedAction = suggestedAction,
+        onAction = onAction,
+        computerAction = computerAction,
+    )
+
+    @Composable
     override fun HintDescription(state: MancalaState, action: MancalaAction): String =
         stringResource(R.string.mancala_hint_sow, action.pit + 1)
 
@@ -35,3 +50,6 @@ object MancalaGameModule : MatchGameModule<MancalaMatch, MancalaState, MancalaAc
         MancalaThumbnail(state, modifier)
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

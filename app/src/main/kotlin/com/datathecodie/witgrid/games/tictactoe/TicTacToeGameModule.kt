@@ -35,6 +35,15 @@ object TicTacToeGameModule : MatchGameModule<TicTacToeMatch, TicTacToeState, Tic
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: TicTacToeState,
+        enabled: Boolean,
+        suggestedAction: TicTacToePosition?,
+        computerAction: TicTacToePosition?,
+        onAction: (TicTacToePosition) -> Unit,
+    ) = TicTacToeBoard(state, enabled, resolveComputerHighlight(suggestedAction, computerAction), onAction)
+
+    @Composable
     override fun HintDescription(state: TicTacToeState, action: TicTacToePosition): String =
         stringResource(
             R.string.board_cell_accessibility_label,
@@ -68,3 +77,6 @@ object TicTacToeGameModule : MatchGameModule<TicTacToeMatch, TicTacToeState, Tic
         }
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

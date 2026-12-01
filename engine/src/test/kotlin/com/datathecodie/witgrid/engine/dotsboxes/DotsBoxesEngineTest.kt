@@ -122,13 +122,16 @@ class DotsBoxesEngineTest {
     @Test
     fun versionedCodecRoundTripsStateAndRejectsMalformedSaves() {
         val initial = DotsBoxesEngine.initialState(DotsBoxesEngine.newMatch(-81L, Pack.EXPERT))
-        val state = DotsBoxesEngine.applyAction(initial, line(HORIZONTAL, 0, 0))
+        val afterHuman = DotsBoxesEngine.applyAction(initial, line(HORIZONTAL, 0, 0))
+        val state = DotsBoxesEngine.applyAction(afterHuman, line(HORIZONTAL, 0, 1))
         val bytes = DotsBoxesEngine.encodeState(state)
         val restored = DotsBoxesEngine.decodeState(bytes)
 
-        assertEquals(2, bytes[4].toInt())
+        assertEquals(3, bytes[4].toInt() and 0xff)
         assertEquals(state, restored)
         assertArrayEquals(bytes, DotsBoxesEngine.encodeState(restored))
+        assertEquals(1, DotsBoxesEngine.lineOwner(restored, DotsBoxesEdge(HORIZONTAL, 0, 0)))
+        assertEquals(2, DotsBoxesEngine.lineOwner(restored, DotsBoxesEdge(HORIZONTAL, 0, 1)))
         val expertState = DotsBoxesEngine.applyAction(
             DotsBoxesEngine.initialState(DotsBoxesEngine.newMatch(-81L, Pack.EXPERT)),
             line(VERTICAL, 5, 6),
@@ -142,6 +145,23 @@ class DotsBoxesEngineTest {
         assertThrows(IllegalArgumentException::class.java) {
             DotsBoxesEngine.decodeState(bytes + byteArrayOf(0))
         }
+    }
+
+    @Test
+    fun codecReadsVersionTwoSavesWithoutLineOwners() {
+        // Version 2 is the save format of the 1 Dec 2026 builds: the same layout with no owner bytes.
+        val initial = DotsBoxesEngine.initialState(DotsBoxesEngine.newMatch(-81L, Pack.EASY))
+        val state = DotsBoxesEngine.applyAction(initial, line(HORIZONTAL, 0, 0))
+        val current = DotsBoxesEngine.encodeState(state)
+        val versionTwo = current.copyOf(current.size - dotsBoxesEdgeCount(state.match.boxRows))
+        versionTwo[4] = 2
+
+        val restored = DotsBoxesEngine.decodeState(versionTwo)
+
+        assertTrue(DotsBoxesEngine.isDrawn(restored, DotsBoxesEdge(HORIZONTAL, 0, 0)))
+        assertEquals(0, DotsBoxesEngine.lineOwner(restored, DotsBoxesEdge(HORIZONTAL, 0, 0)))
+        assertEquals(state.turnCount, restored.turnCount)
+        assertEquals(3, DotsBoxesEngine.encodeState(restored)[4].toInt() and 0xff)
     }
 
     @Test
@@ -164,6 +184,7 @@ class DotsBoxesEngineTest {
         val restored = DotsBoxesEngine.decodeState(legacyBytes)
 
         assertTrue(DotsBoxesEngine.isDrawn(restored, DotsBoxesEdge(HORIZONTAL, 0, 0)))
+        assertEquals(0, DotsBoxesEngine.lineOwner(restored, DotsBoxesEdge(HORIZONTAL, 0, 0)))
         assertEquals(1, restored.turnCount)
         assertEquals(1, restored.drawnEdges.count())
     }

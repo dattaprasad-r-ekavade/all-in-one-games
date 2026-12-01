@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
@@ -101,11 +102,35 @@ fun DotsBoxesBoard(
                     val owner = state.boxOwners[row * rows + column]
                     if (owner != 0) {
                         val ownerColor = if (owner == 1) colors.accentSoft else colors.cardEdge
-                        drawRect(
-                            color = ownerColor,
-                            topLeft = Offset((column + 1) * spacing + lineWidth, (row + 1) * spacing + lineWidth),
-                            size = Size(spacing - lineWidth * 2, spacing - lineWidth * 2),
-                        )
+                        val boxLeft = (column + 1) * spacing + lineWidth
+                        val boxTop = (row + 1) * spacing + lineWidth
+                        val boxSize = spacing - lineWidth * 2
+                        drawRect(ownerColor, Offset(boxLeft, boxTop), Size(boxSize, boxSize))
+                        // Shape patterns keep box ownership clear when the two fills look alike.
+                        if (owner == 1) {
+                            val markerRadius = spacing * BOX_MARKER_RADIUS_FRACTION
+                            for (markerRow in 0..1) {
+                                for (markerColumn in 0..1) {
+                                    drawCircle(
+                                        color = colors.ink,
+                                        radius = markerRadius,
+                                        center = Offset(
+                                            boxLeft + boxSize * (0.35f + markerColumn * 0.3f),
+                                            boxTop + boxSize * (0.35f + markerRow * 0.3f),
+                                        ),
+                                    )
+                                }
+                            }
+                        } else {
+                            val markerInset = boxSize * BOX_MARKER_INSET_FRACTION
+                            drawLine(
+                                color = colors.ink,
+                                start = Offset(boxLeft + markerInset, boxTop + boxSize - markerInset),
+                                end = Offset(boxLeft + boxSize - markerInset, boxTop + markerInset),
+                                strokeWidth = lineWidth * BOX_MARKER_LINE_MULTIPLIER,
+                                cap = StrokeCap.Round,
+                            )
+                        }
                     }
                 }
             }
@@ -118,6 +143,8 @@ fun DotsBoxesBoard(
                         hinted,
                         spacing,
                         lineWidth,
+                        colors.accent,
+                        colors.cardEdge,
                         colors.ink,
                         colors.accent,
                         computerAction?.edge,
@@ -132,6 +159,8 @@ fun DotsBoxesBoard(
                         hinted,
                         spacing,
                         lineWidth,
+                        colors.accent,
+                        colors.cardEdge,
                         colors.ink,
                         colors.accent,
                         computerAction?.edge,
@@ -157,7 +186,9 @@ private fun DrawScope.drawEdge(
     hinted: DotsBoxesEdge?,
     spacing: Float,
     lineWidth: Float,
-    ink: Color,
+    humanLineColor: Color,
+    computerLineColor: Color,
+    neutralLineColor: Color,
     accent: Color,
     highlighted: DotsBoxesEdge?,
 ) {
@@ -175,12 +206,27 @@ private fun DrawScope.drawEdge(
     }
     val drawn = DotsBoxesEngine.isDrawn(state, edge)
     if (edge == highlighted) {
-        drawLine(color = Color.White, start = start, end = end, strokeWidth = lineWidth * 2.7f, cap = StrokeCap.Round)
+        drawLine(color = neutralLineColor, start = start, end = end, strokeWidth = lineWidth * 2.7f, cap = StrokeCap.Round)
         drawLine(accent, start, end, lineWidth * 1.7f, cap = StrokeCap.Round)
+        drawCircle(accent, lineWidth * 1.15f, start)
+        drawCircle(accent, lineWidth * 1.15f, end)
     }
-    val color = if (edge == hinted) accent else if (drawn) ink else ink.copy(alpha = EMPTY_EDGE_ALPHA)
+    val owner = DotsBoxesEngine.lineOwner(state, edge)
+    val lineColor = when (owner) {
+        1 -> humanLineColor
+        2 -> computerLineColor
+        else -> neutralLineColor
+    }
+    val color = if (edge == hinted) accent else if (drawn) lineColor else lineColor.copy(alpha = EMPTY_EDGE_ALPHA)
     val width = if (edge == hinted) lineWidth * HINT_LINE_MULTIPLIER else lineWidth
-    drawLine(color, start, end, width, cap = StrokeCap.Round)
+    drawLine(
+        color = color,
+        start = start,
+        end = end,
+        strokeWidth = width,
+        cap = StrokeCap.Round,
+        pathEffect = if (drawn && owner == 2) PathEffect.dashPathEffect(floatArrayOf(width * 2.5f, width * 1.5f)) else null,
+    )
 }
 
 @Composable
@@ -235,3 +281,6 @@ private const val HINT_LINE_MULTIPLIER = 1.8f
 private const val EMPTY_EDGE_ALPHA = 0.28f
 private const val THUMBNAIL_DOT_FRACTION = 0.07f
 private const val THUMBNAIL_LINE_FRACTION = 0.05f
+private const val BOX_MARKER_RADIUS_FRACTION = 0.035f
+private const val BOX_MARKER_INSET_FRACTION = 0.25f
+private const val BOX_MARKER_LINE_MULTIPLIER = 1.4f

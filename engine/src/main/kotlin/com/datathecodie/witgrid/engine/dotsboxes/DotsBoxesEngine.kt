@@ -34,6 +34,7 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
         boxOwners = List(match.boxRows * match.boxRows) { 0 },
         playerToMoveId = human.id,
         turnCount = 0,
+        lineOwners = List(dotsBoxesEdgeCount(match.boxRows)) { 0 },
     )
 
     override fun matchOf(state: DotsBoxesState): DotsBoxesMatch = state.match
@@ -68,6 +69,9 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
         require(!state.drawnEdges.containsEdge(edgeIndex)) { "Edge has already been drawn" }
 
         val drawnEdges = state.drawnEdges.withEdge(edgeIndex)
+        val lineOwners = (state.lineOwners.ifEmpty { List(dotsBoxesEdgeCount(state.match.boxRows)) { 0 } })
+            .toMutableList()
+        lineOwners[edgeIndex] = state.playerToMoveId + 1
         val boxOwners = state.boxOwners.toMutableList()
         val actor = state.playerToMoveId + 1
         var completedBox = false
@@ -87,6 +91,7 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
             boxOwners = boxOwners.toList(),
             playerToMoveId = if (completedBox) state.playerToMoveId else 1 - state.playerToMoveId,
             turnCount = state.turnCount + 1,
+            lineOwners = lineOwners.toList(),
         )
     }
 
@@ -115,6 +120,12 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
         return state.boxOwners.count { it == playerId + 1 }
     }
 
+    /** Returns 0 for a neutral legacy line, 1 for the human, and 2 for the computer. */
+    fun lineOwner(state: DotsBoxesState, edge: DotsBoxesEdge): Int {
+        val index = edgeIndex(state.match.boxRows, edge)
+        return state.lineOwners.getOrElse(index) { 0 }
+    }
+
     override fun encodeState(state: DotsBoxesState): ByteArray {
         val bytes = ByteArrayOutputStream()
         DataOutputStream(bytes).use { output ->
@@ -129,6 +140,8 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
             output.writeInt(state.playerToMoveId)
             output.writeInt(state.turnCount)
             state.boxOwners.forEach(output::writeByte)
+            val lineOwners = state.lineOwners.ifEmpty { List(dotsBoxesEdgeCount(state.match.boxRows)) { 0 } }
+            lineOwners.forEach(output::writeByte)
         }
         return bytes.toByteArray()
     }
@@ -154,7 +167,7 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
                         match.boxRows,
                         input.readLong(),
                     )
-                    CODEC_VERSION -> {
+                    WORDS_CODEC_VERSION, CODEC_VERSION -> {
                         val wordCount = input.readInt()
                         val expectedWordCount = dotsBoxesWordCount(dotsBoxesEdgeCount(match.boxRows))
                         require(wordCount == expectedWordCount) { "Wrong drawn edge word count" }
@@ -166,7 +179,16 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
                 val playerToMoveId = input.readInt()
                 val turnCount = input.readInt()
                 val boxOwners = List(match.boxRows * match.boxRows) { input.readUnsignedByte() }
-                val state = DotsBoxesState(match, drawnEdges, boxOwners, playerToMoveId, turnCount)
+                // Version 2 saves (1 Dec 2026 builds) have no line owners; their lines stay neutral.
+                val lineOwners = if (version == CODEC_VERSION) {
+                    List(dotsBoxesEdgeCount(match.boxRows)) { input.readUnsignedByte() }
+                } else {
+                    List(dotsBoxesEdgeCount(match.boxRows)) { 0 }
+                }
+                require(lineOwners.indices.all { index ->
+                    lineOwners[index] == 0 || drawnEdges.containsEdge(index)
+                }) { "An undrawn line cannot have an owner" }
+                val state = DotsBoxesState(match, drawnEdges, boxOwners, playerToMoveId, turnCount, lineOwners)
                 require(input.available() == 0) { "State save contains trailing data" }
                 require(turnCount == drawnEdges.count()) { "Turn count does not match drawn lines" }
                 require(boxOwners.count { it != 0 } <= turnCount) { "More boxes than turns" }
@@ -225,6 +247,7 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
 
     private const val MAGIC = 0x44424F58
     private const val LEGACY_CODEC_VERSION = 1
-    private const val CODEC_VERSION = 2
+    private const val WORDS_CODEC_VERSION = 2
+    private const val CODEC_VERSION = 3
     private const val MAX_SAVE_BYTES = 1_048_576
 }

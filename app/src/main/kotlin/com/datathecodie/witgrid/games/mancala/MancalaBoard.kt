@@ -40,6 +40,7 @@ fun MancalaBoard(
     onAction: (MancalaAction) -> Unit,
     options: MancalaBoardOptions = LocalMancalaBoardOptions.current,
     modifier: Modifier = Modifier,
+    computerAction: MancalaAction? = null,
 ) {
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
@@ -48,6 +49,7 @@ fun MancalaBoard(
     val suggestedBoardIndex = suggestedAction?.let { action ->
         if (state.sideToMove == 0) action.pit else 7 + action.pit
     }
+    val computerBoardIndex = mancalaComputerPitBoardIndex(computerAction)
 
     Row(
         modifier = modifier
@@ -78,7 +80,7 @@ fun MancalaBoard(
                             13 - boardIndex,
                             state.seeds[boardIndex],
                         ),
-                        highlighted = suggestedBoardIndex == boardIndex,
+                        highlighted = suggestedBoardIndex == boardIndex || computerBoardIndex == boardIndex,
                         enabled = enabled && MancalaBoardInput.actionForPit(state, boardIndex, true) != null,
                         modifier = Modifier.weight(1f),
                         onClick = {
@@ -99,7 +101,7 @@ fun MancalaBoard(
                             boardIndex + 1,
                             state.seeds[boardIndex],
                         ),
-                        highlighted = suggestedBoardIndex == boardIndex,
+                        highlighted = suggestedBoardIndex == boardIndex || computerBoardIndex == boardIndex,
                         enabled = enabled && MancalaBoardInput.actionForPit(state, boardIndex, true) != null,
                         modifier = Modifier.weight(1f),
                         onClick = {
@@ -122,6 +124,8 @@ fun MancalaBoard(
         )
     }
 }
+
+internal fun mancalaComputerPitBoardIndex(action: MancalaAction?): Int? = action?.let { 7 + it.pit }
 
 @Composable
 private fun PitCell(

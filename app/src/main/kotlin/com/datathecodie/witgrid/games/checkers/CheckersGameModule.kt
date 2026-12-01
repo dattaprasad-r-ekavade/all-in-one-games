@@ -35,6 +35,15 @@ object CheckersGameModule : MatchGameModule<CheckersMatch, CheckersPosition, Che
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: CheckersPosition,
+        enabled: Boolean,
+        suggestedAction: CheckersMove?,
+        computerAction: CheckersMove?,
+        onAction: (CheckersMove) -> Unit,
+    ) = Board(state, enabled, resolveComputerHighlight(suggestedAction, computerAction), onAction)
+
+    @Composable
     override fun HintDescription(state: CheckersPosition, action: CheckersMove): String =
         stringResource(R.string.hint_play_action_body)
 
@@ -49,3 +58,6 @@ object CheckersGameModule : MatchGameModule<CheckersMatch, CheckersPosition, Che
         )
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

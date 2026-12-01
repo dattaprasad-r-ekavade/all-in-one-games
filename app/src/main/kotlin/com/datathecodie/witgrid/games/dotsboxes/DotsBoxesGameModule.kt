@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.games.dotsboxes
 
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -37,18 +38,27 @@ object DotsBoxesGameModule : MatchGameModule<DotsBoxesMatch, DotsBoxesState, Dra
         computerAction: DrawLine?,
         onAction: (DrawLine) -> Unit,
     ) {
-        DotsBoxesBoard(state, enabled, suggestedAction, onAction, computerAction = computerAction)
+        DotsBoxesBoard(
+            state,
+            enabled,
+            suggestedAction,
+            onAction,
+            computerAction = resolveComputerHighlight(null, computerAction),
+        )
     }
 
     @Composable
     override fun TurnDetails(state: DotsBoxesState) {
-        Text(
-            stringResource(
-                R.string.match_dots_scores,
-                state.boxOwners.count { it == 1 },
-                state.boxOwners.count { it == 2 },
-            ),
-        )
+        Column {
+            Text(
+                stringResource(
+                    R.string.match_dots_scores,
+                    state.boxOwners.count { it == 1 },
+                    state.boxOwners.count { it == 2 },
+                ),
+            )
+            Text(stringResource(R.string.match_dots_box_legend))
+        }
     }
 
     @Composable
@@ -60,6 +70,9 @@ object DotsBoxesGameModule : MatchGameModule<DotsBoxesMatch, DotsBoxesState, Dra
         DotsBoxesThumbnail(state, modifier)
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction
 
 @Composable
 internal fun edgeName(action: DrawLine): String {
