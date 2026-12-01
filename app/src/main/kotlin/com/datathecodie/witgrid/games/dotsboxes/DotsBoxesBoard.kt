@@ -36,6 +36,7 @@ fun DotsBoxesBoard(
     onAction: (DrawLine) -> Unit,
     options: DotsBoxesBoardOptions = LocalDotsBoxesBoardOptions.current,
     modifier: Modifier = Modifier,
+    computerAction: DrawLine? = null,
 ) {
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
@@ -119,6 +120,7 @@ fun DotsBoxesBoard(
                         lineWidth,
                         colors.ink,
                         colors.accent,
+                        computerAction?.edge,
                     )
                 }
             }
@@ -132,6 +134,7 @@ fun DotsBoxesBoard(
                         lineWidth,
                         colors.ink,
                         colors.accent,
+                        computerAction?.edge,
                     )
                 }
             }
@@ -156,6 +159,7 @@ private fun DrawScope.drawEdge(
     lineWidth: Float,
     ink: Color,
     accent: Color,
+    highlighted: DotsBoxesEdge?,
 ) {
     val start: Offset
     val end: Offset
@@ -170,6 +174,10 @@ private fun DrawScope.drawEdge(
         }
     }
     val drawn = DotsBoxesEngine.isDrawn(state, edge)
+    if (edge == highlighted) {
+        drawLine(color = Color.White, start = start, end = end, strokeWidth = lineWidth * 2.7f, cap = StrokeCap.Round)
+        drawLine(accent, start, end, lineWidth * 1.7f, cap = StrokeCap.Round)
+    }
     val color = if (edge == hinted) accent else if (drawn) ink else ink.copy(alpha = EMPTY_EDGE_ALPHA)
     val width = if (edge == hinted) lineWidth * HINT_LINE_MULTIPLIER else lineWidth
     drawLine(color, start, end, width, cap = StrokeCap.Round)

@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.games.dotsboxes
 
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.datathecodie.witgrid.R
@@ -26,6 +27,28 @@ object DotsBoxesGameModule : MatchGameModule<DotsBoxesMatch, DotsBoxesState, Dra
         onAction: (DrawLine) -> Unit,
     ) {
         DotsBoxesBoard(state, enabled, suggestedAction, onAction)
+    }
+
+    @Composable
+    override fun BoardWithHighlight(
+        state: DotsBoxesState,
+        enabled: Boolean,
+        suggestedAction: DrawLine?,
+        computerAction: DrawLine?,
+        onAction: (DrawLine) -> Unit,
+    ) {
+        DotsBoxesBoard(state, enabled, suggestedAction, onAction, computerAction = computerAction)
+    }
+
+    @Composable
+    override fun TurnDetails(state: DotsBoxesState) {
+        Text(
+            stringResource(
+                R.string.match_dots_scores,
+                state.boxOwners.count { it == 1 },
+                state.boxOwners.count { it == 2 },
+            ),
+        )
     }
 
     @Composable

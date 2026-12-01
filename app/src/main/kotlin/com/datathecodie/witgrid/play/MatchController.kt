@@ -7,19 +7,21 @@ import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.MatchGameModule
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-internal data class MatchSnapshot<S : Any>(
+internal data class MatchSnapshot<S : Any, A : Any>(
     val state: S,
     val revision: Long,
     val outcome: MatchOutcome,
     val humanTurn: Boolean,
     val elapsedTimeMillis: Long,
     val justCompleted: Boolean,
+    val lastComputerAction: A?,
 )
 
 internal sealed interface MatchHint<out A : Any> {
@@ -34,6 +36,7 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
     private val match: P,
     private val repository: ProgressRepository,
     private val clock: MonotonicClock,
+    private val computerThinkingPauseMillis: Long,
     private var position: MatchPosition<S>,
     private var elapsed: Long,
     private var hints: Int,
@@ -43,8 +46,9 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
     private val mutex = Mutex()
     private var runningSince: Long? = null
     private var justCompleted = false
+    private var lastComputerAction: A? = null
     private var revision = 0L
-    private val mutableSnapshot = MutableStateFlow(snapshotAt(clock.nowMillis()))
+    private val mutableSnapshot = MutableStateFlow<MatchSnapshot<S, A>>(snapshotAt(clock.nowMillis()))
     val snapshot = mutableSnapshot.asStateFlow()
 
     suspend fun playHumanAction(action: A, expectedRevision: Long): Boolean = mutex.withLock {
@@ -63,9 +67,13 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
         if (revision != expectedRevision || engine.outcome(state) != MatchOutcome.ONGOING ||
             engine.sideToMove(state)?.isHuman != false
         ) return@withLock false
+        if (computerThinkingPauseMillis > 0L) delay(computerThinkingPauseMillis)
+        if (revision != expectedRevision || position.state !== state ||
+            engine.outcome(state) != MatchOutcome.ONGOING || engine.sideToMove(state)?.isHuman != false
+        ) return@withLock false
         val action = withContext(Dispatchers.Default) { engine.computerAction(state, ref.pack) }
         check(action != null && action in engine.legalActions(state)) { "Computer must select a legal action" }
-        applyAction(action, turnStart = position.turnStart)
+        applyAction(action, turnStart = position.turnStart, computerMove = true)
         true
     }
 
@@ -125,6 +133,7 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
         elapsed = 0L
         hints = 0
         pendingContinue = null
+        lastComputerAction = null
         revision++
         val now = clock.nowMillis()
         runningSince = now.takeIf { runningSince != null }
@@ -149,7 +158,14 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
 
     suspend fun refreshTimer() = mutex.withLock { publish(clock.nowMillis()) }
 
-    private suspend fun applyAction(action: A, turnStart: S?) {
+    suspend fun clearComputerMove(expectedRevision: Long) = mutex.withLock {
+        if (revision == expectedRevision && lastComputerAction != null) {
+            lastComputerAction = null
+            publish(clock.nowMillis())
+        }
+    }
+
+    private suspend fun applyAction(action: A, turnStart: S?, computerMove: Boolean = false) {
         val state = engine.applyAction(position.state, action)
         val outcome = engine.outcome(state)
         val losses = if (outcome == MatchOutcome.LOSS) {
@@ -166,6 +182,7 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
         elapsed = nextElapsed
         runningSince = now.takeIf { runningSince != null && outcome == MatchOutcome.ONGOING }
         justCompleted = outcome.isCompletedMatch
+        lastComputerAction = action.takeIf { computerMove }
         revision++
         publish(now)
     }
@@ -190,13 +207,14 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
     private fun elapsedAt(now: Long): Long =
         elapsed + (runningSince?.let { (now - it).coerceAtLeast(0L) } ?: 0L)
 
-    private fun snapshotAt(now: Long): MatchSnapshot<S> = MatchSnapshot(
+    private fun snapshotAt(now: Long): MatchSnapshot<S, A> = MatchSnapshot(
         state = position.state,
         revision = revision,
         outcome = engine.outcome(position.state),
         humanTurn = engine.sideToMove(position.state)?.isHuman == true,
         elapsedTimeMillis = elapsedAt(now),
         justCompleted = justCompleted,
+        lastComputerAction = lastComputerAction,
     )
 
     private fun publish(now: Long) {
@@ -209,13 +227,14 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
             ref: LevelRef,
             repository: ProgressRepository,
             clock: MonotonicClock = SystemMonotonicClock,
+            computerThinkingPauseMillis: Long = COMPUTER_THINKING_PAUSE_MILLIS,
         ): MatchController<P, S, A> {
             val match = module.matchFor(ref)
             val saved = repository.getAttemptProgress(ref.gameId, ref.levelId, requireNotNull(ref.levelNumber))
             val restored = saved?.let { module.restoreMatch(ref, it, match) }
             val progress = saved.takeIf { restored != null }
             return MatchController(
-                module, ref, match, repository, clock,
+                module, ref, match, repository, clock, computerThinkingPauseMillis,
                 position = restored ?: MatchPosition(module.engine.initialState(match)),
                 elapsed = progress?.elapsedTimeMillis ?: 0L,
                 hints = progress?.hintsUsed ?: 0,
@@ -224,6 +243,8 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
         }
     }
 }
+
+internal const val COMPUTER_THINKING_PAUSE_MILLIS = 700L
 
 private val MatchOutcome.isCompletedMatch: Boolean
     get() = this == MatchOutcome.WIN || this == MatchOutcome.DRAW

@@ -11,11 +11,15 @@ import com.datathecodie.witgrid.play.HintAllowanceDecision
 import com.datathecodie.witgrid.play.MatchController
 import com.datathecodie.witgrid.play.MatchHint
 import com.datathecodie.witgrid.play.MonotonicClock
+import com.datathecodie.witgrid.ui.screens.play.matchTurnStatusResource
 import com.datathecodie.witgrid.ui.screens.result.loadMatchFinish
 import com.datathecodie.witgrid.ui.screens.result.matchOutcomeResource
 import com.datathecodie.witgrid.ui.screens.result.nextResultLevel
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -76,6 +80,41 @@ class MatchGameModuleTest {
         computerTurn(restored)
         assertTrue(restored.snapshot.value.humanTurn)
         assertEquals(3, restored.snapshot.value.state.step)
+    }
+
+    @Test
+    fun computerPauseCanBeCancelledAndResumedWithoutSkippingOrRepeatingAMove() = runBlocking {
+        val hardMatch = module.levelRef(Pack.HARD, 1)
+        val controller = MatchController.open(module, hardMatch, repository, clock, computerThinkingPauseMillis = 700L)
+        val initialRevision = controller.snapshot.value.revision
+        val pendingMove = launch { controller.playComputerAction(initialRevision) }
+        delay(30)
+        pendingMove.cancelAndJoin()
+        assertEquals(-1, controller.snapshot.value.state.step)
+        assertEquals(initialRevision, controller.snapshot.value.revision)
+
+        assertTrue(controller.playComputerAction(initialRevision))
+        assertEquals(0, controller.snapshot.value.state.step)
+        assertEquals(FakeAction.PASS, controller.snapshot.value.lastComputerAction)
+        assertFalse(controller.playComputerAction(initialRevision))
+        assertEquals(0, controller.snapshot.value.state.step)
+    }
+
+    @Test
+    fun computerChainPublishesEachMoveSeparately() = runBlocking {
+        val controller = open()
+        assertTrue(controller.playHumanAction(FakeAction.PASS, controller.snapshot.value.revision))
+        assertTrue(controller.playComputerAction(controller.snapshot.value.revision))
+        assertEquals(2, controller.snapshot.value.state.step)
+        assertTrue(controller.playComputerAction(controller.snapshot.value.revision))
+        assertEquals(3, controller.snapshot.value.state.step)
+        assertTrue(controller.snapshot.value.humanTurn)
+    }
+
+    @Test
+    fun turnBarUsesThePlayerAndComputerLabels() {
+        assertEquals(R.string.match_your_turn, matchTurnStatusResource(humanTurn = true))
+        assertEquals(R.string.match_computers_turn, matchTurnStatusResource(humanTurn = false))
     }
 
     @Test
@@ -208,7 +247,7 @@ class MatchGameModuleTest {
         assertEquals(MatchStatistics(1, 0L, 0), StatisticsCalculator().calculateMatch(module, repository.progress).matchStatistics)
     }
 
-    private suspend fun open() = MatchController.open(module, first, repository, clock)
+    private suspend fun open() = MatchController.open(module, first, repository, clock, computerThinkingPauseMillis = 0L)
 
     private suspend fun playOpening(controller: MatchController<FakeMatch, FakePosition, FakeAction>) {
         assertTrue(controller.playHumanAction(FakeAction.PASS, controller.snapshot.value.revision))
