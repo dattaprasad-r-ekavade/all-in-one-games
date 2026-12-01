@@ -2,13 +2,13 @@
 
 Updated 01 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**184 of 215 task cards are done, 15 are in progress or review, and 39 of 41 games are playable.**
+**195 of 215 task cards are done, 4 are in progress or review, and 39 of 41 games are playable.**
 
 ```mermaid
 pie showData
     title Task cards (215)
-    "Done" : 184
-    "In progress or review" : 15
+    "Done" : 195
+    "In progress or review" : 4
     "Not started" : 16
 ```
 
@@ -17,14 +17,14 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         █████████████████▒▒░  86 %  (184 of 215 done, 15 in progress)
+All tasks                         ██████████████████▒░  91 %  (195 of 215 done, 4 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ██████████████████▒░  89 %  (24 of 27 done, 2 in progress)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ████████████████▒▒▒░  80 %  (12 of 15 done, 2 in progress)
-UX pass — owner feedback          ████▒▒▒▒▒▒▒▒▒▒▒▒▒░░░  22 %  (4 of 18 done, 11 in progress)
+UX pass — owner feedback          █████████████████░░░  83 %  (15 of 18 done)
 
 Games playable                    ███████████████████░  95 %  (39 of 41 ready)
 ```
@@ -88,19 +88,8 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 3 — Word games | WSC | Word Search intro, config | Cursor | WSA, WSB, F4 | review |
 | Wave 3 — Word games | HMC | Secret Word intro, continue, config | Cursor | HMA, HMB, F4 | review |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
-| UX pass — owner feedback | UX3B | Computer move highlight on each board; Dots and Boxes line owners | Codex | UX3 | active (PC 1) |
-| UX pass — owner feedback | UX4 | Type scale: one set of font sizes, checked at every font scale | Codex | UX0 | active (PC 1) |
 | UX pass — owner feedback | UX5 | Remove unnecessary details and data | Codex | UX0 (owner approves the list) | todo |
-| UX pass — owner feedback | UX6A | Page fixes: Welcome and Home | Codex | H12 | active (PC 1) |
-| UX pass — owner feedback | UX6B | Page fixes: Calendar, Statistics, and Settings | Codex | H12 | active (PC 1) |
-| UX pass — owner feedback | UX6C | Page fixes: Game page, Result, and Level failed | Codex | H12 | active (PC 1) |
-| UX pass — owner feedback | UX6D | Page fixes: Board sizing and navigation | Codex | UX4, H12 | active (PC 1) |
-| UX pass — owner feedback | UX6E | Page fixes: Solo games: symbols, hints, and rules | Codex | H12 | active (PC 1) |
-| UX pass — owner feedback | UX6F | Page fixes: Solo games: board cues and play status | Codex | H12 | active (PC 1) |
-| UX pass — owner feedback | UX6G | Page fixes: Board games: marks and ownership | Codex | UX3B, H12 | todo |
-| UX pass — owner feedback | UX6H | Page fixes: Board games: turns and state | Codex | H12 | active (PC 1) |
-| UX pass — owner feedback | UX6I | Page fixes: Card games: trick and seat information | Codex | UX4, H12 | active (PC 1) |
-| UX pass — owner feedback | UX6J | Page fixes: Card games: play controls and piles | Codex | H12 | active (PC 1) |
+| UX pass — owner feedback | UX6G | Page fixes: Board games: marks and ownership | Codex | UX3B, H12 | ready |
 | UX pass — owner feedback | H12 | Approve the UX0 findings and the UX5 removal list | Human | UX0 | ready |
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11, H12.
@@ -112,13 +101,6 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
 | `task/DT1` | 1 | 01 Dec 09:52 DT1: device smoke tests for the expansion games | GitHub |
-| `task/UX3B` | 2 | 01 Dec 15:18 UX3B: Highlight match moves and track Dots and Boxes line owners | this PC |
-| `task/UX6A` | 1 | 01 Dec 15:29 UX6A: Compact Welcome and Home layouts | this PC |
-| `task/UX6C` | 1 | 01 Dec 15:32 UX6C: Move primary game actions earlier | this PC |
-| `task/UX6E` | 1 | 01 Dec 15:48 UX6E: Add solo-game accessibility cues and remaining-turn fixes | this PC |
-| `task/UX6F` | 1 | 01 Dec 15:47 UX6F: Improve solo board cues and touch targets | this PC |
-| `task/UX6H` | 1 | 01 Dec 15:47 UX6H: Clarify board game turns and state | this PC |
-| `task/UX6J` | 1 | 01 Dec 15:58 UX6J: Show card game actions and enlarge domino tiles | this PC |
 | `task/VB1` | 2 | 01 Dec 10:04 VB1: report every failure with its file name in a fixed sequence | GitHub |
 
 ## Computer opponents: strength runs
