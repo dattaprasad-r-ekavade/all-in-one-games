@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.games.ludo
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,7 +45,11 @@ fun LudoBoard(
     onAction: (LudoAction) -> Unit,
     options: LudoBoardOptions = LocalLudoBoardOptions.current,
     modifier: Modifier = Modifier,
+    computerAction: LudoAction? = null,
 ) {
+    val previousPlayer = remember(state.match) { mutableIntStateOf(state.currentPlayer) }
+    val computerPlayer = previousPlayer.intValue
+    SideEffect { previousPlayer.intValue = state.currentPlayer }
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val track = LudoBoardGeometry.track
@@ -145,6 +153,7 @@ fun LudoBoard(
                 val token = layout.token
                 val progress = state.tokenProgress[player][token]
                 val isLegal = player == state.currentPlayer && token in legalTokens
+                val isComputerMove = computerAction == LudoAction.MoveToken(token) && player == computerPlayer
                 val isSuggested = suggestedAction == LudoAction.MoveToken(token) && player == state.currentPlayer
                 val locationDescription = ludoTokenLocationDescription(
                     LudoBoardGeometry.tokenLocation(player, progress),
@@ -169,7 +178,7 @@ fun LudoBoard(
                         )
                         .size(tokenSize)
                         .zIndex(
-                            ludoTokenDrawPriority(
+                            if (isComputerMove) 3f else ludoTokenDrawPriority(
                                 layout,
                                 state.currentPlayer,
                                 legalTokens,
@@ -190,7 +199,7 @@ fun LudoBoard(
                 ) {
                     Canvas(Modifier.fillMaxSize().padding(2.dp)) {
                         drawCircle(colors.ink, style = Stroke(width = 1.5.dp.toPx()))
-                        if (isSuggested) {
+                        if (isSuggested || isComputerMove) {
                             drawCircle(colors.onAccent, style = Stroke(width = 2.dp.toPx()))
                         }
                     }
@@ -203,6 +212,13 @@ fun LudoBoard(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .size(cellWidth * 1.5f)
+                        .then(
+                            if (computerAction == LudoAction.Roll) {
+                                Modifier.border(2.dp, colors.ink, CircleShape)
+                            } else {
+                                Modifier
+                            },
+                        )
                         .semantics { contentDescription = dieDescription }
                         .testTag("ludo-die"),
                 )

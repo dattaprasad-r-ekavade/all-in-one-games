@@ -29,6 +29,15 @@ object ChainBurstGameModule : MatchGameModule<ChainBurstMatch, ChainBurstState, 
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: ChainBurstState,
+        enabled: Boolean,
+        suggestedAction: Place?,
+        computerAction: Place?,
+        onAction: (Place) -> Unit,
+    ) = ChainBurstBoard(state, enabled, resolveComputerHighlight(suggestedAction, computerAction), onAction)
+
+    @Composable
     override fun HintDescription(state: ChainBurstState, action: Place): String =
         stringResource(
             R.string.board_cell_accessibility_label,
@@ -53,3 +62,6 @@ object ChainBurstGameModule : MatchGameModule<ChainBurstMatch, ChainBurstState, 
         }
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

@@ -35,6 +35,21 @@ object DominoesGameModule : MatchGameModule<DominoesMatch, DominoesState, Domino
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: DominoesState,
+        enabled: Boolean,
+        suggestedAction: DominoesAction?,
+        computerAction: DominoesAction?,
+        onAction: (DominoesAction) -> Unit,
+    ) = DominoesBoard(
+        state = state,
+        enabled = enabled,
+        suggestedAction = suggestedAction,
+        onAction = onAction,
+        computerAction = computerAction,
+    )
+
+    @Composable
     override fun HintDescription(state: DominoesState, action: DominoesAction): String {
         val hint = describeDominoHint(action)
         return when (hint) {
@@ -68,3 +83,6 @@ object DominoesGameModule : MatchGameModule<DominoesMatch, DominoesState, Domino
         }
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

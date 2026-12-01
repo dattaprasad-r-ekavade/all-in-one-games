@@ -25,6 +25,15 @@ object ChessGameModule : MatchGameModule<ChessMatch, ChessState, Move> {
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: ChessState,
+        enabled: Boolean,
+        suggestedAction: Move?,
+        computerAction: Move?,
+        onAction: (Move) -> Unit,
+    ) = ChessBoard(state, enabled, resolveComputerHighlight(suggestedAction, computerAction), onAction)
+
+    @Composable
     override fun HintDescription(state: ChessState, action: Move): String =
         stringResource(R.string.hint_play_action_body)
 
@@ -33,3 +42,6 @@ object ChessGameModule : MatchGameModule<ChessMatch, ChessState, Move> {
         ChessBoard(state, enabled = false, suggestedAction = null, onAction = {}, modifier = modifier)
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

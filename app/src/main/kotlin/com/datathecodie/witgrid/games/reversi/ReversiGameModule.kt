@@ -46,6 +46,15 @@ object ReversiGameModule : MatchGameModule<ReversiMatch, ReversiState, ReversiAc
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: ReversiState,
+        enabled: Boolean,
+        suggestedAction: ReversiAction?,
+        computerAction: ReversiAction?,
+        onAction: (ReversiAction) -> Unit,
+    ) = Board(state, enabled, resolveComputerHighlight(suggestedAction, computerAction), onAction)
+
+    @Composable
     override fun HintDescription(state: ReversiState, action: ReversiAction): String = when (action) {
         is ReversiAction.Place -> stringResource(
             R.string.board_cell_accessibility_label,
@@ -79,6 +88,9 @@ object ReversiGameModule : MatchGameModule<ReversiMatch, ReversiState, ReversiAc
         }
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction
 
 private const val BOARD_SIZE = 8
 private const val BOARD_CELL_COUNT = BOARD_SIZE * BOARD_SIZE

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
@@ -142,6 +143,8 @@ fun DotsBoxesBoard(
                         hinted,
                         spacing,
                         lineWidth,
+                        colors.accent,
+                        colors.cardEdge,
                         colors.ink,
                         colors.accent,
                         computerAction?.edge,
@@ -156,6 +159,8 @@ fun DotsBoxesBoard(
                         hinted,
                         spacing,
                         lineWidth,
+                        colors.accent,
+                        colors.cardEdge,
                         colors.ink,
                         colors.accent,
                         computerAction?.edge,
@@ -181,7 +186,9 @@ private fun DrawScope.drawEdge(
     hinted: DotsBoxesEdge?,
     spacing: Float,
     lineWidth: Float,
-    ink: Color,
+    humanLineColor: Color,
+    computerLineColor: Color,
+    neutralLineColor: Color,
     accent: Color,
     highlighted: DotsBoxesEdge?,
 ) {
@@ -199,14 +206,27 @@ private fun DrawScope.drawEdge(
     }
     val drawn = DotsBoxesEngine.isDrawn(state, edge)
     if (edge == highlighted) {
-        drawLine(color = ink, start = start, end = end, strokeWidth = lineWidth * 2.7f, cap = StrokeCap.Round)
+        drawLine(color = neutralLineColor, start = start, end = end, strokeWidth = lineWidth * 2.7f, cap = StrokeCap.Round)
         drawLine(accent, start, end, lineWidth * 1.7f, cap = StrokeCap.Round)
         drawCircle(accent, lineWidth * 1.15f, start)
         drawCircle(accent, lineWidth * 1.15f, end)
     }
-    val color = if (edge == hinted) accent else if (drawn) ink else ink.copy(alpha = EMPTY_EDGE_ALPHA)
+    val owner = DotsBoxesEngine.lineOwner(state, edge)
+    val lineColor = when (owner) {
+        1 -> humanLineColor
+        2 -> computerLineColor
+        else -> neutralLineColor
+    }
+    val color = if (edge == hinted) accent else if (drawn) lineColor else lineColor.copy(alpha = EMPTY_EDGE_ALPHA)
     val width = if (edge == hinted) lineWidth * HINT_LINE_MULTIPLIER else lineWidth
-    drawLine(color, start, end, width, cap = StrokeCap.Round)
+    drawLine(
+        color = color,
+        start = start,
+        end = end,
+        strokeWidth = width,
+        cap = StrokeCap.Round,
+        pathEffect = if (drawn && owner == 2) PathEffect.dashPathEffect(floatArrayOf(width * 2.5f, width * 1.5f)) else null,
+    )
 }
 
 @Composable

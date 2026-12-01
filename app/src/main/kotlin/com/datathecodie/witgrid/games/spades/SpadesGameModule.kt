@@ -31,6 +31,15 @@ object SpadesGameModule : MatchGameModule<SpadesMatch, SpadesState, SpadesAction
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: SpadesState,
+        enabled: Boolean,
+        suggestedAction: SpadesAction?,
+        computerAction: SpadesAction?,
+        onAction: (SpadesAction) -> Unit,
+    ) = SpadesBoard(state, enabled, resolveComputerHighlight(suggestedAction, computerAction), onAction)
+
+    @Composable
     override fun HintDescription(state: SpadesState, action: SpadesAction): String =
         when (action) {
             is SpadesAction.Bid -> action.tricks.toString()
@@ -46,3 +55,6 @@ object SpadesGameModule : MatchGameModule<SpadesMatch, SpadesState, SpadesAction
         SpadesThumbnail(state, modifier)
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

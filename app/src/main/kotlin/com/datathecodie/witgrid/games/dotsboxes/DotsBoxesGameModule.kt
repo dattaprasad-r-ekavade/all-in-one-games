@@ -38,7 +38,13 @@ object DotsBoxesGameModule : MatchGameModule<DotsBoxesMatch, DotsBoxesState, Dra
         computerAction: DrawLine?,
         onAction: (DrawLine) -> Unit,
     ) {
-        DotsBoxesBoard(state, enabled, suggestedAction, onAction, computerAction = computerAction)
+        DotsBoxesBoard(
+            state,
+            enabled,
+            suggestedAction,
+            onAction,
+            computerAction = resolveComputerHighlight(null, computerAction),
+        )
     }
 
     @Composable
@@ -64,6 +70,9 @@ object DotsBoxesGameModule : MatchGameModule<DotsBoxesMatch, DotsBoxesState, Dra
         DotsBoxesThumbnail(state, modifier)
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction
 
 @Composable
 internal fun edgeName(action: DrawLine): String {
