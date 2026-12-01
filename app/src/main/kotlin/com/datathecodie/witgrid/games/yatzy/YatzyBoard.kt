@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.yatzy.YatzyAction
 import com.datathecodie.witgrid.engine.yatzy.YatzyCategory
@@ -241,7 +240,7 @@ private fun ScoreRow(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(categoryLabel, color = ink, modifier = Modifier.weight(1f), fontSize = 14.sp)
+        Text(categoryLabel, color = ink, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         Text(score?.toString() ?: preview.toString(), color = if (enabled) accent else ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
     }
 }

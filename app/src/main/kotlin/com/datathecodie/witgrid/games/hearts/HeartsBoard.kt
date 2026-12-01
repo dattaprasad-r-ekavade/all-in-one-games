@@ -48,6 +48,7 @@ import com.datathecodie.witgrid.games.cards.drawCardFace
 import com.datathecodie.witgrid.games.cards.drawEmptySlot
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.Spacing
+import com.datathecodie.witgrid.ui.theme.NumberStyles
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 @Composable
@@ -215,10 +216,17 @@ private fun ScoreChip(label: String, score: Int) {
         android.graphics.Paint().apply {
             color = colors.ink.toArgb()
             textAlign = android.graphics.Paint.Align.CENTER
-            textSize = with(density) { 12.dp.toPx() }
+            textSize = with(density) { NumberStyles.score.fontSize.toPx() }
         }
     }
     val description = stringResource(R.string.hearts_score_accessibility, label, score)
+    val fittedText = rememberTextMeasurer().measure(
+        label + " " + score,
+        style = NumberStyles.score.copy(color = colors.ink),
+        maxLines = 1,
+    )
+    val scaleToFit = minOf(1f, 38.dp.value * LocalDensity.current.density / fittedText.size.width.coerceAtLeast(1))
+    val textSizePx = with(density) { NumberStyles.score.fontSize.toPx() * scaleToFit }
     Canvas(
         modifier = Modifier
             .size(42.dp, 34.dp)
@@ -228,7 +236,7 @@ private fun ScoreChip(label: String, score: Int) {
             "$label $score",
             size.width / 2f,
             size.height / 2f,
-            textPaint,
+            textPaint.apply { textSize = textSizePx },
         )
     }
 }

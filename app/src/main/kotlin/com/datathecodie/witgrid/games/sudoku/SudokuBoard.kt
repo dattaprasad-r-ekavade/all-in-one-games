@@ -41,7 +41,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Move
@@ -72,7 +71,7 @@ fun SudokuBoard(
     val textMeasurer = rememberTextMeasurer()
     val digitStyle = NumberStyles.cell.copy(color = colors.accent)
     val givenStyle = NumberStyles.cell.copy(color = colors.ink)
-    val noteStyle = NumberStyles.clue.copy(color = colors.mutedInk, fontSize = 11.sp)
+    val noteStyle = NumberStyles.compactClue.copy(color = colors.mutedInk)
 
     val boardContent: @Composable () -> Unit = {
         BoardCanvas(
@@ -217,13 +216,13 @@ fun SudokuBoard(
                         ) {
                             Text(
                                 text = digit.toString(),
-                                style = NumberStyles.cell.copy(fontSize = 18.sp),
+                                style = NumberStyles.keypadDigit,
                                 maxLines = 1,
                                 softWrap = false,
                             )
                             Text(
                                 text = stringResource(R.string.play_digit_left, remaining),
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                style = MaterialTheme.typography.labelSmall,
                                 color = colors.mutedInk,
                                 textAlign = TextAlign.Center,
                             )

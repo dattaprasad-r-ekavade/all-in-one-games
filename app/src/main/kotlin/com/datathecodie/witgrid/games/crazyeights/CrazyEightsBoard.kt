@@ -40,7 +40,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.crazyeights.ActionCard
@@ -50,6 +49,7 @@ import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsState
 import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsRules
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.theme.NumberStyles
 
 @Composable
 fun CrazyEightsBoard(
@@ -327,7 +327,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCrazyCard(
         ActionCard.COMET, ActionCard.MIRROR, ActionCard.TOLL, ActionCard.PRISM -> actionSymbol(requireNotNull(card.action))
         null -> requireNotNull(card.rank).let { if (it == 1) "A" else if (it == 11) "J" else if (it == 12) "Q" else if (it == 13) "K" else it.toString() }
     }
-    val text = textMeasurer.measure(AnnotatedString(face), style = androidx.compose.ui.text.TextStyle(color = cardInk, fontSize = 22.sp))
+    val text = textMeasurer.measure(AnnotatedString(face), style = NumberStyles.cardFace.copy(color = cardInk), maxLines = 1)
     drawText(text, topLeft = Offset(5.dp.toPx(), 4.dp.toPx()))
     drawRoundRect(if (selected) accent else edge, style = Stroke(if (selected) 2.5.dp.toPx() else 1.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx()))
 }

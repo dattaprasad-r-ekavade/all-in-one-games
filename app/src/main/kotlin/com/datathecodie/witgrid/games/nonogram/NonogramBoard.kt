@@ -342,6 +342,7 @@ private fun ClueLabel(label: String, cellSize: Dp, color: Color) {
 @Composable
 private fun clueStyle(cellSize: Dp, color: Color): TextStyle {
     // Headers share the grid's fixed cells, including when system font scaling is large.
+    // Clue text follows its cell's physical size so large font scales cannot clip it.
     val maximumFontSize = with(LocalDensity.current) { (cellSize * CLUE_FONT_SIZE_FRACTION).toSp() }
     val fontSize = minOf(NumberStyles.clue.fontSize.value, maximumFontSize.value).sp
     return NumberStyles.clue.copy(

@@ -17,7 +17,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Mark
 import com.datathecodie.witgrid.engine.core.Move
@@ -27,6 +26,8 @@ import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.HatchPattern
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.theme.boardGlyphStyle
 
 @Composable
 fun CrownsBoard(
@@ -39,11 +40,11 @@ fun CrownsBoard(
     val puzzle = state.puzzle
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
+    val density = androidx.compose.ui.platform.LocalDensity.current
     val regionLabelStyle = TextStyle(
         color = colors.ink.copy(alpha = REGION_LABEL_ALPHA),
-        fontSize = REGION_LABEL_SIZE_SP.sp,
         fontWeight = FontWeight.SemiBold,
-    )
+    ).merge(NumberStyles.regionLabel)
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
 
     BoardCanvas(
@@ -76,7 +77,13 @@ fun CrownsBoard(
             if (options.showRegionAids) {
                 drawRegionHatch(region.hatch, bounds, colors.ink)
                 val letter = ('A'.code + regionId).toChar().toString()
-                val text = textMeasurer.measure(AnnotatedString(letter), style = regionLabelStyle)
+                val text = textMeasurer.measure(
+                    AnnotatedString(letter),
+                    style = with(density) {
+                        regionLabelStyle.merge(boardGlyphStyle(bounds.width.toDp(), NumberStyles.regionLabel, 0.7f))
+                    },
+                    maxLines = 1,
+                )
                 drawText(
                     text,
                     topLeft = Offset(
@@ -281,7 +288,6 @@ private fun DrawScope.drawZigzagHatch(
 
 private const val REGION_LABEL_ALPHA = 0.42f
 private const val REGION_BORDER_WIDTH_DP = 3f
-private const val REGION_LABEL_SIZE_SP = 13
 private const val HATCH_ALPHA = 0.20f
 private const val HATCH_SPACING_FRACTION = 0.34f
 private const val HATCH_STROKE_FRACTION = 0.035f

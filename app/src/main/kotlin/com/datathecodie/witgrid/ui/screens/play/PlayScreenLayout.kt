@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
@@ -271,14 +270,7 @@ private fun PlayToolbar(
     modifier: Modifier = Modifier,
 ) {
     val hintBadge = visibleHintBadge(hintCredits)
-    val toolbarTypography = MaterialTheme.typography.copy(
-        labelMedium = MaterialTheme.typography.labelMedium.copy(
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
-        ),
-        labelSmall = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
-    )
-    MaterialTheme(typography = toolbarTypography) {
+    MaterialTheme {
         if (LocalDensity.current.fontScale > 1.1f) {
             Column(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp).testTag("play-toolbar")) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

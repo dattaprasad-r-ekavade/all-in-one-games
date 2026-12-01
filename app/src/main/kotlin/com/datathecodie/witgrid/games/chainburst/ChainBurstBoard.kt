@@ -13,7 +13,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.chainburst.ChainBurstRules
 import com.datathecodie.witgrid.engine.chainburst.ChainBurstState
@@ -22,6 +21,8 @@ import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.theme.boardGlyphStyle
 
 @Composable
 fun ChainBurstBoard(
@@ -33,9 +34,7 @@ fun ChainBurstBoard(
 ) {
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
-    val countStyle = remember(colors.ink) {
-        TextStyle(color = colors.ink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-    }
+    val density = androidx.compose.ui.platform.LocalDensity.current
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val cellLabel: @Composable (Cell) -> String = { cell ->
         val accessibility = chainBurstCellAccessibility(state, cell.index)
@@ -69,7 +68,12 @@ fun ChainBurstBoard(
                 humanColor = colors.accent,
                 computerColor = colors.mutedInk,
                 highlightColor = colors.ink,
-                countStyle = countStyle,
+                countStyle = with(density) {
+                    androidx.compose.ui.text.TextStyle(
+                        color = colors.ink,
+                        fontWeight = FontWeight.Bold,
+                    ).merge(boardGlyphStyle(bounds.width.toDp(), NumberStyles.boardMark, 0.55f))
+                },
                 textMeasurer = textMeasurer,
                 highlighted = suggestedAction?.cell == cell.index,
             )
