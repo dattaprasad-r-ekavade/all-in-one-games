@@ -101,7 +101,7 @@
     <string name="screen_settings">Settings</string>
     <string name="screen_daily_puzzle">Daily puzzle</string>
     <string name="home_premium_row">Witgrid Premium</string>
-    <string name="home_premium_subtitle">No ads between levels. Unlimited hints.</string>
+    <string name="home_premium_subtitle">Unlimited hints, checks and continues.</string>
     <string name="home_today">Today\'s puzzles</string>
     <string name="home_streak_days">%1$d days</string>
     <string name="home_daily_done">✓ %1$s</string>
@@ -325,8 +325,6 @@
     <string name="welcome_point_endless">Puzzles that never run out</string>
     <string name="welcome_hints_title">Stuck? Ask for a hint.</string>
     <string name="welcome_hints_body">A hint shows the next step and tells you why it is correct. You get one free hint every day.</string>
-    <string name="welcome_ads_title">Ads only between levels.</string>
-    <string name="welcome_ads_body">An ad never interrupts a puzzle. Premium removes the ads.</string>
     <string name="action_calendar">Calendar</string>
     <string name="action_statistics">Statistics</string>
     <string name="action_settings">Settings</string>

@@ -64,11 +64,6 @@ private val welcomePages = listOf(
         body = R.string.welcome_hints_body,
         points = emptyList(),
     ),
-    WelcomePage(
-        title = R.string.welcome_ads_title,
-        body = R.string.welcome_ads_body,
-        points = emptyList(),
-    ),
 )
 
 /** First-run pages. They show once; Skip and the last button both call [onFinish]. */
