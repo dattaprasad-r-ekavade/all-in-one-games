@@ -73,8 +73,8 @@ fun CrownsBoard(
             val region = colors.regions[regionId % colors.regions.size]
             drawRect(region.color, topLeft = bounds.topLeft, size = bounds.size)
 
-            drawRegionHatch(region.hatch, bounds, colors.ink)
             if (options.showRegionAids) {
+                drawRegionHatch(region.hatch, bounds, colors.ink)
                 val letter = ('A'.code + regionId).toChar().toString()
                 val text = textMeasurer.measure(AnnotatedString(letter), style = regionLabelStyle)
                 drawText(

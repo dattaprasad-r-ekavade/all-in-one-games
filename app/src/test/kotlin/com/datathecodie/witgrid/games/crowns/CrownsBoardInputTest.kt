@@ -12,8 +12,9 @@ import org.junit.jupiter.api.Test
 
 class CrownsBoardInputTest {
     @Test
-    fun regionAidsAreEnabledByDefault() {
-        assertTrue(CrownsBoardOptions().showRegionAids)
+    fun regionAidsAreOffByDefault() {
+        // Owner decision (1 Dec 2026): region letters and patterns stay off until the player turns them on.
+        assertTrue(!CrownsBoardOptions().showRegionAids)
     }
 
     @Test
