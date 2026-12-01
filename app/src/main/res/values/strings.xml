@@ -103,7 +103,11 @@
     <string name="home_premium_row">Witgrid Premium</string>
     <string name="home_premium_subtitle">Unlimited hints, checks and continues.</string>
     <string name="home_today">Today\'s puzzles</string>
-    <string name="home_streak_days">%1$d days</string>
+    <plurals name="home_streak_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="home_game_new">New</string>
     <string name="home_daily_done">✓ %1$s</string>
     <string name="home_daily_ready">○ %1$s</string>
     <string name="home_play_daily">Play daily %1$s</string>

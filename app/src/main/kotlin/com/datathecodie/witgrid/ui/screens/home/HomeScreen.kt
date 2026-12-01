@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -54,6 +55,11 @@ import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import java.text.DateFormat
 import java.util.Date
+
+internal fun shouldShowHomeStreak(currentDays: Int): Boolean = currentDays > 0
+
+internal fun homeGameSubtitleResourceId(isIntro: Boolean): Int =
+    if (isIntro) R.string.home_game_new else R.string.home_next_level
 
 @Composable
 fun HomeScreenRoute(
@@ -108,7 +114,9 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.bodyMedium)
                             Text(stringResource(R.string.home_today), style = MaterialTheme.typography.titleLarge)
                         }
-                        Chip(stringResource(R.string.home_streak_days, streak.currentDays), highlighted = true)
+                        if (shouldShowHomeStreak(streak.currentDays)) {
+                            Chip(pluralStringResource(R.plurals.home_streak_days, streak.currentDays, streak.currentDays), highlighted = true)
+                        }
                     }
                     Spacer(Modifier.height(14.dp))
                     FlowRow(
@@ -147,8 +155,8 @@ fun HomeScreen(
                             Column(Modifier.weight(1f)) {
                                 Text(stringResource(gameNameResource(game.gameId)), style = MaterialTheme.typography.titleMedium)
                                 game.nextLevelRef?.let { level ->
-                                    Text(if (level.isIntro) stringResource(R.string.home_guided_intro, stringResource(packNameResource(level.pack)))
-                                        else stringResource(R.string.home_next_level, requireNotNull(level.levelNumber), stringResource(packNameResource(level.pack))),
+                                    Text(if (level.isIntro) stringResource(homeGameSubtitleResourceId(true))
+                                        else stringResource(homeGameSubtitleResourceId(false), requireNotNull(level.levelNumber), stringResource(packNameResource(level.pack))),
                                         style = MaterialTheme.typography.bodyMedium, color = WitgridTheme.colors.mutedInk)
                                 }
                             }
