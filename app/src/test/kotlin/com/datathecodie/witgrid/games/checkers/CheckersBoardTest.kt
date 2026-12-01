@@ -61,4 +61,15 @@ class CheckersBoardTest {
             checkersSquareDescription(state, 64)
         }
     }
+
+    @Test
+    fun pieceStylesSeparateSidesAndOnlyKingsReceiveTheKingMark() {
+        assertNotEquals(checkersPieceStyle(CheckersPiece.HUMAN_MAN), checkersPieceStyle(CheckersPiece.COMPUTER_MAN))
+        assertEquals(checkersPieceStyle(CheckersPiece.HUMAN_MAN), checkersPieceStyle(CheckersPiece.HUMAN_KING))
+        assertEquals(checkersPieceStyle(CheckersPiece.COMPUTER_MAN), checkersPieceStyle(CheckersPiece.COMPUTER_KING))
+        assertEquals(false, checkersPieceHasKingMark(CheckersPiece.HUMAN_MAN))
+        assertEquals(false, checkersPieceHasKingMark(CheckersPiece.COMPUTER_MAN))
+        assertEquals(true, checkersPieceHasKingMark(CheckersPiece.HUMAN_KING))
+        assertEquals(true, checkersPieceHasKingMark(CheckersPiece.COMPUTER_KING))
+    }
 }
