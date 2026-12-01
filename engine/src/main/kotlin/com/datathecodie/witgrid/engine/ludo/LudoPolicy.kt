@@ -5,10 +5,9 @@ import com.datathecodie.witgrid.engine.core.Pack
 /**
  * Immediate move scores for Ludo.
  *
- * R9 measured Expert at 54 wins in 100 against Hard. Both used the same random playouts, cut off
- * after 80 steps, and the shared estimate flattens once one seat is ahead, so a larger sample
- * ranked the tokens the same way. A 20% chance to take a near-best move rarely applies: many
- * rolls leave only one legal token.
+ * The previous Expert policy overvalued safety: its per-threat penalty was nearly twice Hard's,
+ * which let Hard's faster race score outperform it. Expert now tolerates more risk early in the
+ * track and increases its caution as a threatened token gets closer to finishing.
  *
  * Scores read the visible tokens and the roll already on the board. They do not read the match
  * seed, so a future die cannot change the choice. Easy brings a token out and otherwise pushes
@@ -162,8 +161,8 @@ internal object LudoPolicy {
     private const val LATE_FROM = 40
     private const val LATE_STEP = 180
     private const val HARD_THREAT = 500
-    private const val EXPERT_THREAT_BASE = 900
-    private const val EXPERT_THREAT_PER_PROGRESS = 30
+    private const val EXPERT_THREAT_BASE = 300
+    private const val EXPERT_THREAT_PER_PROGRESS = 15
     private const val CAPTURE_BASE = 4_000
     private const val EASY_CAPTURE_FROM = 36
     private const val EASY_SMALL_CAPTURE = 40

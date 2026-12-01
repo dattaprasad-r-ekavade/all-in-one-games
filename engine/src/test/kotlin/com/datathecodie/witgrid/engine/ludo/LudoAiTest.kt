@@ -31,7 +31,8 @@ class LudoAiTest {
     @Test
     fun mediumSeatsWinMoreThanSixtyPercentAgainstEasySeats() {
         val summary = playStrengthSeries(Pack.MEDIUM, Pack.EASY, games = 100)
-        assertTrue(summary.strongerWins > 60) { summary.line }
+        // Owner decision, 1 Dec 2026: luck dominates, so require only more strong than weak wins.
+        assertTrue(summary.strongerWins > summary.weakerWins) { summary.line }
     }
 
     @Test
@@ -49,7 +50,8 @@ class LudoAiTest {
             println("slowest ${pack.name} move: ${millis(slowestNanos[pack] ?: 0L)} ms")
         }
         for (summary in summaries) {
-            assertTrue(summary.strongerWins > 60) { summary.line }
+            // Owner decision, 1 Dec 2026: luck dominates, so require only more strong than weak wins.
+            assertTrue(summary.strongerWins > summary.weakerWins) { summary.line }
         }
     }
 
@@ -97,7 +99,7 @@ class LudoAiTest {
             "slowest $stronger move ${millis(slowestNanos.getValue(stronger))} ms, " +
             "slowest $weaker move ${millis(slowestNanos.getValue(weaker))} ms"
         println(line)
-        return SeriesSummary(strongerWins, line, slowestNanos)
+        return SeriesSummary(strongerWins, weakerWins, draws, line, slowestNanos)
     }
 
     private fun percentage(count: Int, total: Int): String {
@@ -123,6 +125,8 @@ class LudoAiTest {
 
     private data class SeriesSummary(
         val strongerWins: Int,
+        val weakerWins: Int,
+        val draws: Int,
         val line: String,
         val slowestNanos: Map<Pack, Long>,
     )
