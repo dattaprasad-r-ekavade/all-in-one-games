@@ -18,7 +18,7 @@ NOT run yet on main: the full `:app:testDebugUnitTest`, `:app:lintDebug`, and `.
 ## Next
 1. Full app tests + lint on main.
 2. UX6G (ready): Codex brief in `docs/reports/ux6g-codex-notes.md` (batch from `docs/reports/ux6-batches.md`).
-3. Owner decisions still open: H12 (`docs/reports/audit-ui.md`), UX5 list (`docs/reports/ux5-removal-list.md`), the "Decision? yes" rows in `docs/reports/ux6-batches.md` (skipped by every batch).
+3. Owner decisions are made: see `docs/reports/owner-decisions-1dec.md`. UX5 is ready; the "Decision? yes" rows need a follow-up batch.
 4. Other open cards: WSC, HMC, AID, VB1, DT1.
 
 Note: Codex writes non-ASCII symbols badly at times. Before merging a Codex branch, scan its diff for mojibake (`Ã`, `Â`, `â€`, `âš`, `âœ`).
