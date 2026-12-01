@@ -22,8 +22,11 @@ class HomeGameOrderTest {
         val registeredIds = GameRegistry.games.map { it.id } +
             PlayRegistry.games.map { it.id } + MatchRegistry.games.map { it.id }
 
-        assertEquals(expectedOrder, HOME_GAME_IDS)
-        assertEquals(registeredIds.toSet(), HOME_GAME_IDS.toSet())
+        // Word Search and Secret Word are listed before WSC and HMC register them; skip ids not registered yet.
+        val registeredOrder = HOME_GAME_IDS.filter { it in registeredIds }
+        assertEquals(expectedOrder, registeredOrder)
+        assertEquals(registeredIds.toSet(), registeredOrder.toSet())
+        assertEquals(listOf("wordsearch", "hangman"), HOME_GAME_IDS.filter { it !in registeredIds })
         assertEquals(HOME_GAME_IDS.size, HOME_GAME_IDS.toSet().size)
     }
 
