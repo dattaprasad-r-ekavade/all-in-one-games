@@ -215,7 +215,8 @@ Tier M. **Needs:** UX0. **Owns:** `app/…/ui/theme/Type.kt`, `Spacing.kt`, and 
 
 ### UX5 — Remove unnecessary details and data
 Tier M. **Needs:** UX0 and the owner's approved list (H12).
-**Do:** Remove or hide each item on the approved list (for example extra numbers, ids, technical labels, repeated text). Do not remove anything the owner did not approve. Update tests.
+**List:** `docs/reports/ux5-removal-list.md` (prepared 1 Dec 2026; the owner ticks Remove or Keep).
+**Do:** Remove or hide each item ticked Remove on that list. Do not remove anything the owner did not approve. Update tests.
 **Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass.
 
 ### UX6 — Page fixes from the audits
