@@ -2,14 +2,14 @@
 
 Updated 01 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**184 of 215 task cards are done, 12 are in progress or review, and 39 of 41 games are playable.**
+**184 of 215 task cards are done, 13 are in progress or review, and 39 of 41 games are playable.**
 
 ```mermaid
 pie showData
     title Task cards (215)
     "Done" : 184
-    "In progress or review" : 12
-    "Not started" : 19
+    "In progress or review" : 13
+    "Not started" : 18
 ```
 
 ## By area
@@ -17,14 +17,14 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         █████████████████▒░░  86 %  (184 of 215 done, 12 in progress)
+All tasks                         █████████████████▒░░  86 %  (184 of 215 done, 13 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ██████████████████▒░  89 %  (24 of 27 done, 2 in progress)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ████████████████▒▒▒░  80 %  (12 of 15 done, 2 in progress)
-UX pass — owner feedback          ████▒▒▒▒▒▒▒▒▒░░░░░░░  22 %  (4 of 18 done, 8 in progress)
+UX pass — owner feedback          ████▒▒▒▒▒▒▒▒▒▒░░░░░░  22 %  (4 of 18 done, 9 in progress)
 
 Games playable                    ███████████████████░  95 %  (39 of 41 ready)
 ```
@@ -100,7 +100,7 @@ Every index row in `docs/TASKS.md` that is not done.
 | UX pass — owner feedback | UX6G | Page fixes: Board games: marks and ownership | Codex | UX3B, H12 | todo |
 | UX pass — owner feedback | UX6H | Page fixes: Board games: turns and state | Codex | H12 | active (PC 1) |
 | UX pass — owner feedback | UX6I | Page fixes: Card games: trick and seat information | Codex | UX4, H12 | todo |
-| UX pass — owner feedback | UX6J | Page fixes: Card games: play controls and piles | Codex | H12 | todo |
+| UX pass — owner feedback | UX6J | Page fixes: Card games: play controls and piles | Codex | H12 | active (PC 1) |
 | UX pass — owner feedback | H12 | Approve the UX0 findings and the UX5 removal list | Human | UX0 | ready |
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11, H12.
@@ -116,6 +116,7 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 | `task/UX4` | 1 | 01 Dec 15:24 UX4: Centralize adaptive type sizes | this PC |
 | `task/UX6A` | 1 | 01 Dec 15:29 UX6A: Compact Welcome and Home layouts | this PC |
 | `task/UX6B` | 1 | 01 Dec 15:29 UX6B: Compact statistics metrics and clarify Pet Crowns subtitle | this PC |
+| `task/UX6C` | 1 | 01 Dec 15:32 UX6C: Move primary game actions earlier | this PC |
 | `task/VB1` | 2 | 01 Dec 10:04 VB1: report every failure with its file name in a fixed sequence | GitHub |
 
 ## Computer opponents: strength runs
