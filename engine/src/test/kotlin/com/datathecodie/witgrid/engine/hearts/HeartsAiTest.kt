@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.engine.hearts
 
 import com.datathecodie.witgrid.engine.cards.Card
+import com.datathecodie.witgrid.engine.cards.Deck
 import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
@@ -223,6 +224,123 @@ class HeartsAiTest {
 
         assertTrue(HeartsAi.estimate(state, MatchPlayer(1, false)) > HeartsAi.estimate(state, MatchPlayer(0, true)))
     }
+
+    @Test
+    fun tacticalPassDropsTheSpadeQueenAndOpensAClubVoid() {
+        val queen = Card(12, Suit.SPADES)
+        val singleton = Card(11, Suit.CLUBS)
+        val ace = Card(1, Suit.DIAMONDS)
+        val king = Card(13, Suit.DIAMONDS)
+        val hand = listOf(queen, singleton, ace, king) +
+            (2..5).map { Card(it, Suit.SPADES) } +
+            (2..3).map { Card(it, Suit.DIAMONDS) } +
+            (2..4).map { Card(it, Suit.HEARTS) }
+        val opening = HeartsEngine.initialState(HeartsMatch(31, Pack.EASY))
+        val state = opening.copy(
+            hands = listOf(hand) + Deck.standard().filterNot { it in hand }.chunked(HeartsRules.CARDS_PER_HAND),
+        )
+
+        assertEquals(
+            HeartsAction.Pass(listOf(singleton, ace, queen)),
+            HeartsAi.rankedPasses(state).first(),
+        )
+        assertEquals(
+            HeartsAction.Pass(listOf(ace, king, queen)),
+            HeartsEngine.computerAction(state, Pack.MEDIUM),
+        )
+    }
+
+    @Test
+    fun tacticalLeadPressuresTheOutstandingSpadeQueen() {
+        val lowClub = Card(3, Suit.CLUBS)
+        val lowSpade = Card(4, Suit.SPADES)
+        val state = lateHand(
+            hands = listOf(
+                listOf(lowClub, lowSpade),
+                listOf(Card(12, Suit.SPADES), Card(9, Suit.CLUBS)),
+                listOf(Card(13, Suit.SPADES), Card(7, Suit.DIAMONDS)),
+                listOf(Card(5, Suit.DIAMONDS), Card(6, Suit.DIAMONDS)),
+            ),
+            scores = listOf(5, 4, 3, 1),
+            trick = emptyList(),
+        )
+
+        assertEquals(HeartsAction.Play(lowClub), HeartsAi.preferredPlay(state, Pack.MEDIUM))
+        assertEquals(HeartsAction.Play(lowSpade), HeartsAi.preferredPlay(state, Pack.HARD))
+    }
+
+    @Test
+    fun tacticalPlayTakesOnePointToStopAnOpponentShootingTheMoon() {
+        val lowClub = Card(3, Suit.CLUBS)
+        val ace = Card(1, Suit.CLUBS)
+        val state = lateHand(
+            hands = listOf(
+                listOf(Card(10, Suit.CLUBS)),
+                listOf(Card(7, Suit.HEARTS)),
+                listOf(Card(5, Suit.DIAMONDS)),
+                listOf(lowClub, ace),
+            ),
+            scores = listOf(24, 0, 0, 0),
+            trick = listOf(
+                HeartsPlayedCard(0, Card(9, Suit.CLUBS)),
+                HeartsPlayedCard(1, Card(6, Suit.HEARTS)),
+                HeartsPlayedCard(2, Card(8, Suit.CLUBS)),
+            ),
+        )
+
+        assertEquals(HeartsAction.Play(lowClub), HeartsAi.preferredPlay(state, Pack.MEDIUM))
+        assertEquals(HeartsAction.Play(ace), HeartsAi.preferredPlay(state, Pack.HARD))
+    }
+
+    @Test
+    fun expertDucksTheSpadeQueenAndSamplingRespectsAVisibleVoid() {
+        val lowClub = Card(3, Suit.CLUBS)
+        val state = lateHand(
+            hands = listOf(
+                listOf(Card(10, Suit.CLUBS)),
+                listOf(Card(3, Suit.DIAMONDS)),
+                listOf(Card(5, Suit.DIAMONDS)),
+                listOf(lowClub, Card(1, Suit.CLUBS)),
+            ),
+            scores = listOf(0, 5, 6, 2),
+            trick = listOf(
+                HeartsPlayedCard(0, Card(9, Suit.CLUBS)),
+                HeartsPlayedCard(1, Card(12, Suit.SPADES)),
+                HeartsPlayedCard(2, Card(13, Suit.CLUBS)),
+            ),
+        )
+
+        repeat(8) { seed ->
+            val sampled = HeartsAi.determinise(state, MatchPlayer(3, false), SplitMix64(seed.toLong()))
+            assertTrue(sampled.hands[1].none { it.suit == Suit.CLUBS })
+        }
+        val restored = HeartsEngine.decodeState(HeartsEngine.encodeState(state))
+        val redistributed = state.copy(
+            hands = listOf(state.hands[2], state.hands[1], state.hands[0], state.hands[3]),
+        )
+        assertEquals(HeartsAction.Play(lowClub), HeartsAi.preferredPlay(state, Pack.EASY))
+        assertEquals(HeartsAction.Play(lowClub), HeartsEngine.computerAction(state, Pack.EXPERT))
+        assertEquals(HeartsAction.Play(lowClub), HeartsEngine.computerAction(restored, Pack.EXPERT))
+        assertEquals(HeartsAction.Play(lowClub), HeartsEngine.computerAction(redistributed, Pack.EXPERT))
+    }
+
+    private fun lateHand(
+        hands: List<List<Card>>,
+        scores: List<Int>,
+        trick: List<HeartsPlayedCard>,
+    ) = HeartsState(
+        match = HeartsMatch(227, Pack.EXPERT),
+        hands = hands,
+        scores = scores,
+        roundStartScores = List(HeartsRules.PLAYER_COUNT) { 0 },
+        phase = HeartsPhase.PLAYING,
+        round = 0,
+        turn = trick.size,
+        passSelections = List(HeartsRules.PLAYER_COUNT) { null },
+        trick = trick,
+        tricksPlayed = 11,
+        heartsBroken = true,
+    )
 
     private fun completed(match: HeartsMatch, scores: List<Int>) = HeartsState(
         match = match,
