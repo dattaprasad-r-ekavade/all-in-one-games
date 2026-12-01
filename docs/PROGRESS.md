@@ -106,8 +106,6 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
-| `lane/HM` | 1 | 30 Nov 18:28 HMF: Added Hangman engine and aligned its spec tests | this PC |
-| `lane/WS` | 1 | 30 Nov 18:29 WSF: Align Word Search specs with engine rules | this PC |
 | `task/AIC` | 1 | 01 Dec 09:55 AIC: Crazy Eights policy and strength table | GitHub |
 | `task/AIH` | 2 | 01 Dec 10:15 AIH: Hearts strength settings; 75, 67, 68 of 100, slowest move 67 ms | GitHub and this PC |
 | `task/AIL` | 1 | 01 Dec 09:55 AIL: Ludo policy for each strength | GitHub |
