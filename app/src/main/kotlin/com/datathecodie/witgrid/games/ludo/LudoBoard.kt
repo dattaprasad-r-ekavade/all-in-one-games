@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -29,6 +30,7 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.ludo.LudoAction
 import com.datathecodie.witgrid.engine.ludo.LudoEngine
 import com.datathecodie.witgrid.engine.ludo.LudoState
+import com.datathecodie.witgrid.engine.core.SplitMix64
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
@@ -72,6 +74,16 @@ fun LudoBoard(
                         topLeft = androidx.compose.ui.geometry.Offset(cell.x * cellSize, cell.y * cellSize),
                         size = androidx.compose.ui.geometry.Size(cellSize, cellSize),
                     )
+                    if (index in LudoBoardGeometry.safeTrackIndices) {
+                        drawCircle(
+                            colors.accent,
+                            radius = cellSize * SAFE_MARK_RADIUS,
+                            center = androidx.compose.ui.geometry.Offset(
+                                (cell.x + 0.5f) * cellSize,
+                                (cell.y + 0.5f) * cellSize,
+                            ),
+                        )
+                    }
                     drawRoundRect(
                         color = colors.mutedInk,
                         topLeft = androidx.compose.ui.geometry.Offset(cell.x * cellSize, cell.y * cellSize),
@@ -161,13 +173,14 @@ fun LudoBoard(
                 )
                 val tokenColor = playerColors[player]
                 val tokenSize = cellWidth * layout.sizeFraction
+                val touchSize = ludoTokenTouchSize(tokenSize)
                 Box(
                     modifier = Modifier
                         .offset(
-                            x = cellWidth * layout.point.x - tokenSize / 2,
-                            y = cellWidth * layout.point.y - tokenSize / 2,
+                            x = cellWidth * layout.point.x - touchSize / 2,
+                            y = cellWidth * layout.point.y - touchSize / 2,
                         )
-                        .size(tokenSize)
+                        .size(touchSize)
                         .zIndex(
                             ludoTokenDrawPriority(
                                 layout,
@@ -177,7 +190,6 @@ fun LudoBoard(
                             ).toFloat(),
                         )
                         .clip(CircleShape)
-                        .background(if (isSuggested) colors.accent else tokenColor)
                         .clickable(enabled = isLegal) {
                             haptics.placement()
                             onAction(LudoAction.MoveToken(token))
@@ -188,10 +200,22 @@ fun LudoBoard(
                         }
                         .testTag("ludo-token-$player-$token"),
                 ) {
-                    Canvas(Modifier.fillMaxSize().padding(2.dp)) {
-                        drawCircle(colors.ink, style = Stroke(width = 1.5.dp.toPx()))
-                        if (isSuggested) {
-                            drawCircle(colors.onAccent, style = Stroke(width = 2.dp.toPx()))
+                    Box(
+                        Modifier
+                            .align(Alignment.Center)
+                            .size(tokenSize)
+                            .clip(CircleShape)
+                            .background(if (isSuggested) colors.accent else tokenColor),
+                    ) {
+                        Canvas(Modifier.fillMaxSize().padding(2.dp)) {
+                            drawCircle(colors.ink, style = Stroke(width = 1.5.dp.toPx()))
+                            if (isSuggested) {
+                                drawCircle(colors.onAccent, style = Stroke(width = 2.dp.toPx()))
+                            }
+                            if (isLegal) {
+                                drawCircle(colors.accent, style = Stroke(width = 2.dp.toPx()))
+                            }
+                            drawLudoPlayerPattern(player, colors.ink)
                         }
                     }
                 }
@@ -203,9 +227,25 @@ fun LudoBoard(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .size(cellWidth * 1.5f)
+                        .zIndex(10f)
+                        .background(colors.card, CircleShape)
                         .semantics { contentDescription = dieDescription }
                         .testTag("ludo-die"),
-                )
+                ) {
+                    Canvas(Modifier.fillMaxSize().padding(2.dp)) {
+                        drawCircle(colors.ink, style = Stroke(width = 2.dp.toPx()))
+                        LudoBoardGeometry.diePips(roll).forEach { pip ->
+                            drawCircle(
+                                colors.ink,
+                                radius = size.minDimension * LudoBoardGeometry.DIE_PIP_RADIUS / DIE_FACE_WIDTH_IN_CELLS,
+                                center = androidx.compose.ui.geometry.Offset(
+                                    size.width * (0.5f + pip.x / DIE_FACE_WIDTH_IN_CELLS),
+                                    size.height * (0.5f + pip.y / DIE_FACE_WIDTH_IN_CELLS),
+                                ),
+                            )
+                        }
+                    }
+                }
             }
 
             if (shouldShowLudoRoll(state, enabled)) {
@@ -229,14 +269,6 @@ fun LudoBoard(
                 ) {
                     Canvas(Modifier.fillMaxSize().padding(4.dp)) {
                         drawRoundRect(colors.onAccent, style = Stroke(width = 2.dp.toPx()))
-                        val radius = size.minDimension * 0.07f
-                        listOf(
-                            androidx.compose.ui.geometry.Offset(size.width * 0.32f, size.height * 0.32f),
-                            androidx.compose.ui.geometry.Offset(size.width * 0.68f, size.height * 0.32f),
-                            androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.5f),
-                            androidx.compose.ui.geometry.Offset(size.width * 0.32f, size.height * 0.68f),
-                            androidx.compose.ui.geometry.Offset(size.width * 0.68f, size.height * 0.68f),
-                        ).forEach { drawCircle(colors.onAccent, radius = radius, center = it) }
                     }
                 }
             }
@@ -255,7 +287,16 @@ private fun ludoTokenLocationDescription(location: LudoTokenLocation): String = 
 internal fun shouldShowLudoRoll(state: LudoState, enabled: Boolean): Boolean =
     enabled && state.winner == null && state.pendingRoll == null
 
-internal fun ludoDisplayedDieValue(state: LudoState): Int? = state.pendingRoll
+internal fun ludoTokenTouchSize(tokenSize: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
+    tokenSize.coerceAtLeast(48.dp)
+
+internal fun ludoDisplayedDieValue(state: LudoState): Int? = state.pendingRoll ?: if (state.diceRollCount == 0) {
+    null
+} else {
+    SplitMix64(
+        state.match.seed xor ((state.diceRollCount - 1).toLong() * DICE_ROLL_MULTIPLIER),
+    ).nextInt(DIE_SIDES) + 1
+}
 
 internal fun orderLudoTokenLayoutsForDrawing(
     layouts: List<LudoTokenLayout>,
@@ -276,3 +317,31 @@ private fun ludoTokenDrawPriority(
     layout.player == currentPlayer && layout.token in legalTokens -> 1
     else -> 0
 }
+
+private fun DrawScope.drawLudoPlayerPattern(player: Int, color: androidx.compose.ui.graphics.Color) {
+    val inset = size.minDimension * 0.2f
+    val step = size.minDimension * 0.2f
+    when (player) {
+        0 -> for (index in 0..2) {
+            val x = inset + index * step
+            drawLine(color, androidx.compose.ui.geometry.Offset(x, inset), androidx.compose.ui.geometry.Offset(x, size.height - inset), 1.5.dp.toPx())
+        }
+        1 -> for (index in 0..2) {
+            val y = inset + index * step
+            drawLine(color, androidx.compose.ui.geometry.Offset(inset, y), androidx.compose.ui.geometry.Offset(size.width - inset, y), 1.5.dp.toPx())
+        }
+        2 -> for (index in -1..1) {
+            val startX = inset + index * step
+            drawLine(color, androidx.compose.ui.geometry.Offset(startX, size.height - inset), androidx.compose.ui.geometry.Offset(startX + size.height - inset * 2, inset), 1.5.dp.toPx())
+        }
+        else -> for (index in -1..1) {
+            val startX = inset + index * step
+            drawLine(color, androidx.compose.ui.geometry.Offset(startX, inset), androidx.compose.ui.geometry.Offset(startX + size.height - inset * 2, size.height - inset), 1.5.dp.toPx())
+        }
+    }
+}
+
+private const val DIE_SIDES = 6
+private const val DIE_FACE_WIDTH_IN_CELLS = 1.5f
+private const val SAFE_MARK_RADIUS = 0.12f
+private const val DICE_ROLL_MULTIPLIER = -7046029254386353131L

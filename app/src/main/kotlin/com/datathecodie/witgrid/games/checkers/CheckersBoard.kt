@@ -152,7 +152,10 @@ private fun DrawScope.drawCheckersSquare(
     }
 
     val piece = CheckersBoardInput.pieceAt(state, square) ?: return
-    val fill = if (piece.playerId == HUMAN_PLAYER_ID) colors.card else colors.paper
+    val fill = when (checkersPieceStyle(piece)) {
+        CheckersPieceStyle.HUMAN -> colors.accentSoft
+        CheckersPieceStyle.COMPUTER -> colors.mutedInk
+    }
     val outline = colors.ink
     val radius = bounds.width * PIECE_RADIUS
     if (selectedPath.isEmpty() && square in selectableSquares) {
@@ -165,11 +168,18 @@ private fun DrawScope.drawCheckersSquare(
     }
     drawCircle(fill, radius, bounds.center)
     drawCircle(outline, radius, bounds.center, style = androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * OUTLINE_WIDTH))
-    if (piece.isKing) {
-        drawCircle(outline, radius * KING_INNER_RADIUS, bounds.center, style = androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * KING_RING_WIDTH))
+    if (checkersPieceHasKingMark(piece)) {
+        drawCircle(colors.accent, radius * KING_INNER_RADIUS, bounds.center, style = androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * KING_RING_WIDTH))
         drawCircle(colors.accent, radius * KING_DOT_RADIUS, bounds.center)
     }
 }
+
+internal enum class CheckersPieceStyle { HUMAN, COMPUTER }
+
+internal fun checkersPieceStyle(piece: CheckersPiece): CheckersPieceStyle =
+    if (piece.playerId == HUMAN_PLAYER_ID) CheckersPieceStyle.HUMAN else CheckersPieceStyle.COMPUTER
+
+internal fun checkersPieceHasKingMark(piece: CheckersPiece): Boolean = piece.isKing
 
 private const val BOARD_WIDTH = 8
 private const val BOARD_SIZE = BOARD_WIDTH * BOARD_WIDTH

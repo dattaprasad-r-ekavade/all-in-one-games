@@ -13,6 +13,8 @@ internal object LudoBoardGeometry {
         for (y in 12 downTo 1) add(GridCell(0, y))
     }
 
+    val safeTrackIndices: Set<Int> = setOf(0, 8, 13, 21, 26, 34, 39, 47)
+
     fun startOwner(trackIndex: Int): Int? = when (trackIndex) {
         1 -> 0
         14 -> 1
@@ -71,6 +73,7 @@ internal object LudoBoardGeometry {
             val laneCell = homeLane(player)[progress - HOME_LANE_START]
             return GridPoint(laneCell.x + 0.5f, laneCell.y + 0.5f)
         }
+        if (progress == LAST_TRACK_PROGRESS) return HOME_ENTRANCE_APPROACH[player]
         val cell = track[(startTrackIndex(player) + progress) % track.size]
         return GridPoint(cell.x + 0.5f, cell.y + 0.5f)
     }
@@ -153,6 +156,7 @@ internal object LudoBoardGeometry {
     private const val PLAYER_COUNT = 4
     private const val TOKENS_PER_PLAYER = 4
     private const val HOME_LANE_START = 52
+    private const val LAST_TRACK_PROGRESS = HOME_LANE_START - 1
     private const val FINISHED = 57
     private const val SINGLE_TOKEN_SIZE = 0.82f
     private const val FINISHED_TOKEN_SIZE = 0.50f
@@ -166,6 +170,12 @@ internal object LudoBoardGeometry {
         GridPoint(8.50f, 9.85f),
         GridPoint(9.25f, 8.50f),
         GridPoint(9.85f, 8.50f),
+    )
+    private val HOME_ENTRANCE_APPROACH = listOf(
+        GridPoint(7.5f, 0.5f),
+        GridPoint(13.5f, 7.5f),
+        GridPoint(7.5f, 13.5f),
+        GridPoint(0.5f, 7.5f),
     )
 }
 
