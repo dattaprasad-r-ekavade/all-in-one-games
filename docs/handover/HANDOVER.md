@@ -6,7 +6,7 @@ Read AGENTS.md, CLAUDE.md, docs/AGENT_WORKFLOW.md and this file. All work is on 
 
 | Branch | Content | State |
 |---|---|---|
-| task/AIH | Hearts AI | Compiles. Measured: 50, 54, 63 (Medium, Hard, Expert); slowest move 10 ms. **WIP:** `tuneCareless`, `tuneBudget`, `tuneSamples` in `HeartsAi.kt` and `HeartsTuneTest.kt` are temporary. The settings sweep was stopped and gave no result. Run it, choose values, make them private constants, delete the test, run the harness. The Cursor review found no blocker (`AIH.review.md`). |
+| task/AIH | Hearts AI | **Passes:** 75, 67, 68 (Medium, Hard, Expert); slowest move 67 ms; all Hearts engine tests pass. The Cursor review of the code before the last tuning found no blocker (`AIH.review.md`). Ready for the gate. |
 | task/AIS | Spades AI | Not compiled, not measured. One review blocker is open: `AIS.review.md` (partner nil). |
 | task/AIL | Ludo AI (policy, no search) | Not compiled, not measured, not reviewed. |
 | task/AIC | Crazy Eights AI (policy, no search) | Not compiled, not measured, not reviewed. |
