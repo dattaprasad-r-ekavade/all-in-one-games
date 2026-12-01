@@ -23,3 +23,4 @@ NOT run yet on main: the full `:app:testDebugUnitTest`, `:app:lintDebug`, and `.
 
 Note: Codex writes non-ASCII symbols badly at times. Before merging a Codex branch, scan its diff for mojibake (`Ã`, `Â`, `â€`, `âš`, `âœ`).
 5. Phone test 2 feedback: `docs/reports/owner-feedback-1dec-phone2.md` (cards UX7A, UX7B). UX7A first.
+6. UX5: items 2, 3 (UX5A) and 9-12 (UX5B) are merged; items 1 and 4-8 are left.
