@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -74,7 +77,12 @@ fun SlidingBoard(
         val metrics = remember(state.puzzle.size, maxWidth.value, height) {
             SlidingBoardLayout.calculate(state.puzzle.size, maxWidth.value, height)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(metrics.gapDp.dp)) {
+        Column(
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(metrics.gapDp.dp),
+        ) {
             for (rowIndex in 0 until state.puzzle.size) {
                 Row(horizontalArrangement = Arrangement.spacedBy(metrics.gapDp.dp)) {
                     for (columnIndex in 0 until state.puzzle.size) {

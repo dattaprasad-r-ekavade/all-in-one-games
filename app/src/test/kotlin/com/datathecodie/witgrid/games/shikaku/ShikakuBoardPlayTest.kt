@@ -67,6 +67,16 @@ class ShikakuBoardPlayTest {
     }
 
     @Test
+    fun visibleNumbersArePuzzleCluesAndNeverAssignedRectangleIds() {
+        val puzzle = horizontalStripFixture()
+        val state = ShikakuState.initial(puzzle)
+            .withMove(Move.SetDigit(Cell(1), 3))
+
+        assertEquals(puzzle.size, shikakuVisibleClue(state, Cell(0)))
+        assertEquals(null, shikakuVisibleClue(state, Cell(1)))
+    }
+
+    @Test
     fun refusesWrongAreaAndOccupiedRectangleAndCanClearAnAssignment() {
         val puzzle = horizontalStripFixture()
         var state = ShikakuState.initial(puzzle)

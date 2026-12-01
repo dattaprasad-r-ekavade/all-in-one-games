@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.games.reversi
 
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.Color
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
@@ -9,6 +10,7 @@ import com.datathecodie.witgrid.engine.reversi.ReversiDisc
 import com.datathecodie.witgrid.engine.reversi.ReversiEngine
 import com.datathecodie.witgrid.engine.reversi.ReversiState
 import com.datathecodie.witgrid.games.GameCategory
+import com.datathecodie.witgrid.ui.screens.play.playBoardAnchorsToHeader
 import com.datathecodie.witgrid.ui.theme.ColorMath
 import com.datathecodie.witgrid.ui.theme.Colourway
 import com.datathecodie.witgrid.ui.theme.witgridColors
@@ -76,6 +78,24 @@ class ReversiGameModuleTest {
         assertEquals(ReversiSquareContent.BLACK, reversiSquareContent(ReversiDisc.BLACK, legal = false))
         assertEquals(ReversiSquareContent.LEGAL_MOVE, reversiSquareContent(ReversiDisc.EMPTY, legal = true))
         assertEquals(ReversiSquareContent.EMPTY, reversiSquareContent(ReversiDisc.EMPTY, legal = false))
+    }
+
+    @Test
+    fun openingShowsDiscCountsAndDiscFillsKeepTheirRulesAcrossThemes() {
+        val state = ReversiEngine.initialState(
+            ReversiEngine.newMatch(seed = 12L, strength = Pack.EASY),
+        )
+
+        assertEquals(ReversiDiscCounts(you = 2, computer = 2), reversiDiscCounts(state))
+        assertEquals(Color(0xFF161616), reversiDiscColor(ReversiDisc.BLACK))
+        assertEquals(Color(0xFFFFFEF8), reversiDiscColor(ReversiDisc.WHITE))
+        assertEquals(Color.Transparent, reversiDiscColor(ReversiDisc.EMPTY))
+    }
+
+    @Test
+    fun portraitLayoutAnchorsOnlyTheCrownsBoardToItsHeader() {
+        assertTrue(playBoardAnchorsToHeader("crowns"))
+        assertFalse(playBoardAnchorsToHeader("reversi"))
     }
 
     @Test
