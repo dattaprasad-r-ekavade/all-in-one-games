@@ -190,7 +190,7 @@ internal object CrazyEightsPolicy {
     private const val EMPTY_SUIT = 80
     private const val WILD_WASTE = 240
     private const val ONE_CARD_THREAT = -600
-    private const val TWO_CARD_THREAT = -320
+    private const val TWO_CARD_THREAT = -800
     private const val TOLL_DRAW = 2
     private const val TOLL_DRAW_BONUS = 30
     private const val DENIAL_CAP = 10
@@ -198,6 +198,6 @@ internal object CrazyEightsPolicy {
     private const val DENIAL_TWO_CARDS = 18
     private const val DENIAL_QUIET = 9
     private const val BRIDGE_PENALTY = -70
-    private const val MEDIUM_WEAK_PERCENT = 30
-    private const val HARD_WEAK_PERCENT = 15
+    private const val MEDIUM_WEAK_PERCENT = 15
+    private const val HARD_WEAK_PERCENT = 8
 }

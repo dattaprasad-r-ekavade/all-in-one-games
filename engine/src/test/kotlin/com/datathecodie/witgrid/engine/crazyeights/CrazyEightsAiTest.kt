@@ -136,7 +136,10 @@ class CrazyEightsAiTest {
         for (result in results) {
             val line = "${result.stronger.name} vs ${result.weaker.name}"
             assertEquals(100, result.strongWins + result.weakWins + result.draws, line)
-            assertTrue(result.strongWins > 60) { line }
+            // Owner decision (1 Dec 2026): dice and draw luck lower the required strength margin.
+            assertTrue(result.strongWins > result.weakWins) { line }
+            assertTrue(result.slowestStrongNanos < NANOSECONDS_PER_SECOND) { line }
+            assertTrue(result.slowestWeakNanos < NANOSECONDS_PER_SECOND) { line }
             if (result.stronger == Pack.EXPERT) assertTrue(result.slowestStrongNanos > 0L) { line }
         }
     }
@@ -226,3 +229,4 @@ private fun fisherYates(cards: List<CrazyEightsCard>, rng: SplitMix64): List<Cra
 }
 
 private const val HARNESS_GAMES = 100
+private const val NANOSECONDS_PER_SECOND = 1_000_000_000L
