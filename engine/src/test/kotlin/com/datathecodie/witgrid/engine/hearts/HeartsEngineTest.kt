@@ -51,6 +51,47 @@ class HeartsEngineTest {
     }
 
     @Test
+    fun completedTrickRemainsUntilTheNextLeadAndRoundTrips() {
+        var state = HeartsEngine.initialState(HeartsEngine.newMatch(247L, Pack.EASY))
+        while (state.phase == HeartsPhase.PASSING) {
+            state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
+        }
+        repeat(4) {
+            state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
+        }
+
+        assertEquals(HeartsRules.PLAYER_COUNT, state.trick.size)
+        assertEquals(1, state.tricksPlayed)
+        assertEquals(state, HeartsEngine.decodeState(HeartsEngine.encodeState(state)))
+
+        val nextLead = HeartsEngine.legalActions(state).first()
+        val afterLead = HeartsEngine.applyAction(state, nextLead)
+        assertEquals(1, afterLead.trick.size)
+    }
+
+    @Test
+    fun lastTrickStaysVisibleThroughTheNextRoundPass() {
+        var state = HeartsEngine.initialState(HeartsEngine.newMatch(312L, Pack.EASY))
+        while (state.phase == HeartsPhase.PASSING) {
+            state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
+        }
+        while (state.round == 0) {
+            state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
+        }
+
+        assertEquals(1, state.round)
+        assertEquals(HeartsRules.PLAYER_COUNT, state.trick.size)
+        assertEquals(state, HeartsEngine.decodeState(HeartsEngine.encodeState(state)))
+        while (state.phase == HeartsPhase.PASSING) {
+            state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
+        }
+        assertEquals(HeartsRules.PLAYER_COUNT, state.trick.size)
+
+        state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
+        assertEquals(1, state.trick.size)
+    }
+
+    @Test
     fun reversedPassCardsAreNormalisedToHandOrder() {
         val state = HeartsEngine.initialState(HeartsEngine.newMatch(72, Pack.EASY))
         val selected = state.hands[state.turn].take(HeartsRules.PASS_COUNT)
@@ -198,7 +239,12 @@ class HeartsEngineTest {
         round = 4,
         turn = 0,
         passSelections = List(HeartsRules.PLAYER_COUNT) { null },
-        trick = emptyList(),
+        trick = listOf(
+            HeartsPlayedCard(0, Card(2, Suit.CLUBS)),
+            HeartsPlayedCard(1, Card(3, Suit.CLUBS)),
+            HeartsPlayedCard(2, Card(4, Suit.CLUBS)),
+            HeartsPlayedCard(3, Card(5, Suit.CLUBS)),
+        ),
         tricksPlayed = HeartsRules.CARDS_PER_HAND,
         heartsBroken = true,
     )

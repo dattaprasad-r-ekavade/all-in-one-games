@@ -72,7 +72,7 @@ object SpadesStateCodec {
                 }
                 val tricksWon = List(SpadesRules.SEAT_COUNT) { input.readUnsignedByte() }
                 val trickSize = input.readUnsignedByte()
-                require(trickSize < SpadesRules.SEAT_COUNT)
+                require(trickSize <= SpadesRules.SEAT_COUNT)
                 val trick = List(trickSize) {
                     val seat = input.readUnsignedByte()
                     require(seat in 0 until SpadesRules.SEAT_COUNT)
@@ -133,7 +133,7 @@ object SpadesStateCodec {
         require(tricksWon.sum() == completed)
         require(trick.map { it.seat }.distinct().size == trick.size) { "Duplicate seat in current trick" }
         for (seat in 0 until SpadesRules.SEAT_COUNT) {
-            val playedInTrick = if (trick.any { it.seat == seat }) 1 else 0
+            val playedInTrick = if (trick.size < SpadesRules.SEAT_COUNT && trick.any { it.seat == seat }) 1 else 0
             val expectedSize = SpadesRules.TRICKS_PER_HAND - completed - playedInTrick
             require(hands[seat].size == expectedSize) {
                 "Seat $seat hand size ${hands[seat].size} does not match expected $expectedSize"
@@ -202,8 +202,12 @@ object SpadesStateCodec {
         leader: Int,
         completed: Int,
     ): Boolean {
-        if (completed == SpadesRules.TRICKS_PER_HAND) return trick.isEmpty() && bids.none { it == null }
+        if (completed == SpadesRules.TRICKS_PER_HAND) return trick.size == SpadesRules.SEAT_COUNT && bids.none { it == null }
         if (bids.any { it == null }) return trick.isEmpty() && completed == 0 && turn == bids.indexOfFirst { it == null }
+        if (trick.size == SpadesRules.SEAT_COUNT) {
+            return turn == SpadesRules.trickWinner(trick) && trick.map { it.seat } ==
+                trick.indices.map { (leader + it) % SpadesRules.SEAT_COUNT }
+        }
         if (trick.isEmpty()) return turn == leader
         return turn == (trick.last().seat + 1) % SpadesRules.SEAT_COUNT &&
             trick.map { it.seat } == trick.indices.map { (leader + it) % SpadesRules.SEAT_COUNT }

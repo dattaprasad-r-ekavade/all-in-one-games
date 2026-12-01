@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.cards.Card
@@ -138,8 +139,10 @@ fun SpadesBoard(
                 )
                 Text(
                     text = scoreLine,
+                    modifier = Modifier.weight(1f),
                     style = scoreStyle,
                     color = colors.ink,
+                    textAlign = TextAlign.End,
                 )
             }
 
@@ -149,7 +152,8 @@ fun SpadesBoard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 state.bids.forEachIndexed { seat, bid ->
-                    val seatDescription = stringResource(R.string.spades_seat_accessibility, seat + 1)
+                        val seatLabel = stringResource(SpadesBoardInput.seat(seat).stringResourceId)
+                        val seatDescription = stringResource(R.string.spades_seat_accessibility, seat + 1)
                     val bidDescription = stringResource(R.string.spades_bid_accessibility, bid?.toString() ?: "-")
                     val tricksDescription = stringResource(R.string.spades_tricks_accessibility, state.tricksWon[seat])
                     Box(
@@ -164,16 +168,23 @@ fun SpadesBoard(
                         Canvas(modifier = Modifier.matchParentSize()) {
                             drawEmptySlot(colors, suit = null, legalDest = seat == state.turn)
                         }
-                        Text(
-                            text = "${bid?.toString() ?: "-"} / ${state.tricksWon[seat]}",
+                        Column(
                             modifier = Modifier.align(Alignment.Center),
-                            style = if (metrics.seatHeightDp <= 26f) {
-                                MaterialTheme.typography.labelSmall
-                            } else {
-                                MaterialTheme.typography.labelMedium
-                            },
-                            color = colors.ink,
-                        )
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                text = seatLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.ink,
+                                maxLines = 1,
+                            )
+                            Text(
+                                text = "${bid?.toString() ?: "-"} / ${state.tricksWon[seat]}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.ink,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }
@@ -186,26 +197,35 @@ fun SpadesBoard(
                 ) {
                     (0 until SpadesRules.SEAT_COUNT).forEach { seat ->
                         val card = state.currentTrick.firstOrNull { it.seat == seat }?.card
-                        if (card == null) {
-                            Canvas(
-                                modifier = Modifier.size(
-                                    width = metrics.trickCardWidthDp.dp,
-                                    height = metrics.trickCardHeightDp.dp,
-                                ),
-                            ) {
-                                drawEmptySlot(colors, suit = null, legalDest = false)
-                            }
-                        } else {
-                            SpadesCardFace(
-                                card = card,
-                                widthDp = metrics.trickCardWidthDp,
-                                heightDp = metrics.trickCardHeightDp,
-                                selected = false,
-                                hinted = false,
-                                enabled = false,
-                                options = options,
-                                onClick = {},
+                        val seatLabel = stringResource(SpadesBoardInput.seat(seat).stringResourceId)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = seatLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.ink,
+                            maxLines = 1,
                             )
+                            if (card == null) {
+                                Canvas(
+                                    modifier = Modifier.size(
+                                        width = metrics.trickCardWidthDp.dp,
+                                        height = metrics.trickCardHeightDp.dp,
+                                    ),
+                                ) {
+                                    drawEmptySlot(colors, suit = null, legalDest = false)
+                                }
+                            } else {
+                                SpadesCardFace(
+                                    card = card,
+                                    widthDp = metrics.trickCardWidthDp,
+                                    heightDp = metrics.trickCardHeightDp,
+                                    selected = false,
+                                    hinted = false,
+                                    enabled = false,
+                                    options = options,
+                                    onClick = {},
+                                )
+                            }
                         }
                     }
                 }
@@ -276,7 +296,10 @@ fun SpadesBoard(
                     hand.chunked(metrics.handColumns)
                 }
                 Column(
-                    modifier = Modifier.fillMaxWidth().testTag("spades-hand"),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .testTag("spades-hand"),
                     verticalArrangement = Arrangement.spacedBy(metrics.handVerticalGapDp.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
