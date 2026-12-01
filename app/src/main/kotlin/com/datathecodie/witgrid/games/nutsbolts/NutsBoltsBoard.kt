@@ -41,7 +41,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -242,7 +245,7 @@ private fun describeBolt(index: Int, bolt: List<Int>, isSelected: Boolean): Stri
     } else {
         val colourDescriptions = mutableListOf<String>()
         for (colour in bolt) {
-            colourDescriptions += stringResource(R.string.nutsbolts_colour_accessibility, colour)
+            colourDescriptions += stringResource(R.string.nutsbolts_region_accessibility, nutsBoltsRegionMark(colour))
         }
         stringResource(
             R.string.nutsbolts_bolt_colours_accessibility,
@@ -307,7 +310,7 @@ private fun DrawScope.drawBolt(
             bottom = nutBottom - unitHeight * 0.08f,
         )
         val nutColor = colors.regions.getOrNull(colour - 1)?.color ?: colors.accent
-        drawHexNut(rect, nutColor, colors.ink)
+        drawHexNut(rect, nutColor, colors.ink, nutsBoltsRegionMark(colour))
         drawLine(
             color = colors.ink.copy(alpha = 0.35f),
             start = Offset(rect.left + 2.dp.toPx(), rect.bottom - 1.dp.toPx()),
@@ -327,7 +330,7 @@ private fun DrawScope.drawBolt(
     }
 }
 
-private fun DrawScope.drawHexNut(rect: androidx.compose.ui.geometry.Rect, fill: Color, ink: Color) {
+private fun DrawScope.drawHexNut(rect: androidx.compose.ui.geometry.Rect, fill: Color, ink: Color, mark: Char) {
     val bevel = rect.height * 0.22f
     val path = Path().apply {
         moveTo(rect.left + bevel, rect.top)
@@ -341,6 +344,20 @@ private fun DrawScope.drawHexNut(rect: androidx.compose.ui.geometry.Rect, fill: 
     drawPath(path, fill)
     drawPath(path, ink.copy(alpha = 0.8f), style = Stroke(width = 1.4.dp.toPx()))
     drawCircle(ink.copy(alpha = 0.55f), radius = rect.height * 0.12f, center = rect.center)
+    drawIntoCanvas { canvas ->
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = ink.toArgb()
+            textAlign = android.graphics.Paint.Align.CENTER
+            textSize = rect.height * 0.58f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+        }
+        canvas.nativeCanvas.drawText(mark.toString(), rect.center.x, rect.center.y - paint.ascent() / 2f, paint)
+    }
+}
+
+internal fun nutsBoltsRegionMark(colour: Int): Char {
+    require(colour in 1..8)
+    return 'A' + colour - 1
 }
 
 private data class PendingBoltMove(val action: NutsBoltsAction, val startBolts: List<List<Int>>, val unitCount: Int)
@@ -397,7 +414,7 @@ private fun DrawScope.drawMovingRun(
             bottom = unitCenter.y + nutHeight * density / 2f,
         )
         rotate(360f * progress, pivot = unitCenter) {
-            drawHexNut(rect, fill, colors.ink)
+            drawHexNut(rect, fill, colors.ink, nutsBoltsRegionMark(colour))
         }
     }
 }

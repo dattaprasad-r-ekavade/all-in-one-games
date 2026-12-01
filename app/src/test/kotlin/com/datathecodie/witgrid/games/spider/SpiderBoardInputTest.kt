@@ -70,6 +70,17 @@ class SpiderBoardInputTest {
         assertNull(SpiderBoardInput.dragMove(state, king.selection, SpiderHit.Tableau(1, 0)))
     }
 
+    @Test
+    fun accessibilityCanSelectEachMovableSuffixInAColumn() {
+        val pile = listOf(
+            Card(9, Suit.SPADES, true),
+            Card(8, Suit.SPADES, true),
+            Card(7, Suit.SPADES, true),
+        )
+
+        assertEquals(listOf(0, 1, 2), SpiderBoardInput.selectableRunBases(pile))
+    }
+
     private fun columns(vararg piles: List<Card>): List<List<Card>> =
         List(10) { index -> piles.getOrNull(index) ?: emptyList() }
 

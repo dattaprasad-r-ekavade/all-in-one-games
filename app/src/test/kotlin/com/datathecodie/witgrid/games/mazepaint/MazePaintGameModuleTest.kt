@@ -17,6 +17,24 @@ import java.io.InputStream
 
 class MazePaintGameModuleTest {
     @Test
+    fun onlyPaintedFloorHasTheNonColorMark() {
+        val puzzle = MazePaintPuzzle(
+            bankId = "mark-test",
+            pack = Pack.EASY,
+            difficulty = "d1",
+            width = 2,
+            height = 2,
+            startCell = 0,
+            wallCells = emptySet(),
+        )
+        val state = MazePaintGameModule.engine.initialState(puzzle)
+        val painted = state.copy(paintedCells = setOf(1))
+
+        assertTrue(mazePaintHasVisibleMark(painted, 1))
+        assertFalse(mazePaintHasVisibleMark(state, 1))
+    }
+
+    @Test
     fun swipeRollsFixtureToCompletionThroughGameModule() {
         val puzzle = MazePaintPuzzle(
             bankId = "mp-easy-fixture",
