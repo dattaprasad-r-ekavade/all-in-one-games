@@ -3,12 +3,31 @@ package com.datathecodie.witgrid.ui.screens.home
 import com.datathecodie.witgrid.data.progress.GameProgressSummaryRepository
 import com.datathecodie.witgrid.data.progress.LevelProgress
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.LevelRef
+import com.datathecodie.witgrid.games.MatchRegistry
+import com.datathecodie.witgrid.games.PlayRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class HomeViewModelTest {
+    @Test
+    fun refreshListsEveryRegisteredGameOnceInFixedHomeOrder() = runBlocking {
+        val registeredIds = GameRegistry.games.map { it.id } +
+            PlayRegistry.games.map { it.id } + MatchRegistry.games.map { it.id }
+        val viewModel = HomeViewModel(
+            gameIds = registeredIds,
+            levelRefsByGame = emptyMap(),
+            progressRepository = FakeProgressSummaryRepository(emptyMap()),
+        )
+
+        viewModel.refresh()
+
+        assertEquals(HOME_GAME_IDS, viewModel.state.value.games.map { it.gameId })
+        assertEquals(registeredIds.size, viewModel.state.value.games.map { it.gameId }.toSet().size)
+    }
+
     @Test
     fun repeatedPuzzleShowsItsAttemptNumberAndPackOnHome() = runBlocking {
         val easy = LevelRef("crowns", "easy-001", Pack.EASY)

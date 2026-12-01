@@ -46,12 +46,10 @@ import com.datathecodie.witgrid.billing.BillingUiState
 import com.datathecodie.witgrid.data.progress.GameProgressSummaryRepository
 import com.datathecodie.witgrid.data.settings.StreakData
 import com.datathecodie.witgrid.engine.core.Pack
-import com.datathecodie.witgrid.games.GameCategory
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.gameNameResourceId
 import com.datathecodie.witgrid.ui.components.Chip
 import com.datathecodie.witgrid.ui.components.PrimaryButton
-import com.datathecodie.witgrid.ui.components.SectionHeader
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -134,8 +132,22 @@ fun HomeScreen(
                         Text(stringResource(R.string.home_daily_all_done), color = colors.accent)
                     }
                 }
-                state.sections.forEach { section ->
-                    HomeCategorySection(section, onSelectGame)
+                state.games.chunked(2).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        row.forEach { game ->
+                            WitgridCard(Modifier.weight(1f), onClick = { onSelectGame(game.gameId) }) {
+                                GameBoardPreview(game.gameId)
+                                Spacer(Modifier.height(12.dp))
+                                Text(stringResource(gameNameResource(game.gameId)), style = MaterialTheme.typography.titleMedium)
+                                game.nextLevelRef?.let { level ->
+                                    Text(if (level.isIntro) stringResource(R.string.home_guided_intro, stringResource(packNameResource(level.pack)))
+                                        else stringResource(R.string.home_next_level, requireNotNull(level.levelNumber), stringResource(packNameResource(level.pack))),
+                                        style = MaterialTheme.typography.bodyMedium, color = WitgridTheme.colors.mutedInk)
+                                }
+                            }
+                        }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -167,37 +179,6 @@ fun HomeScreen(
                         tint = WitgridTheme.colors.mutedInk,
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeCategorySection(section: HomeGameSection, onSelectGame: (String) -> Unit) {
-    val title = when (section.category) {
-        GameCategory.LOGIC -> R.string.home_category_logic
-        GameCategory.SORT_AND_MOVE -> R.string.home_category_sort_and_move
-        GameCategory.CARDS -> R.string.home_category_cards
-        GameCategory.BOARD -> R.string.home_category_board
-        GameCategory.WORD -> R.string.home_category_word
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(title))
-        section.games.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { game ->
-                    WitgridCard(Modifier.weight(1f), onClick = { onSelectGame(game.gameId) }) {
-                        GameBoardPreview(game.gameId)
-                        Spacer(Modifier.height(12.dp))
-                        Text(stringResource(gameNameResource(game.gameId)), style = MaterialTheme.typography.titleMedium)
-                        game.nextLevelRef?.let { level ->
-                            Text(if (level.isIntro) stringResource(R.string.home_guided_intro, stringResource(packNameResource(level.pack)))
-                                else stringResource(R.string.home_next_level, requireNotNull(level.levelNumber), stringResource(packNameResource(level.pack))),
-                                style = MaterialTheme.typography.bodyMedium, color = WitgridTheme.colors.mutedInk)
-                        }
-                    }
-                }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
