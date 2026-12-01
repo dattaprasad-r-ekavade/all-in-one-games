@@ -12,6 +12,11 @@ import org.junit.jupiter.api.Test
 
 class CrownsBoardInputTest {
     @Test
+    fun regionAidsAreEnabledByDefault() {
+        assertTrue(CrownsBoardOptions().showRegionAids)
+    }
+
+    @Test
     fun tapCyclesFromXToCrownToClear() {
         val state = testState()
         val cell = Cell(5)

@@ -14,6 +14,11 @@ import org.junit.jupiter.api.Test
 
 class YatzyBoardTest {
     @Test
+    fun dieHitTargetMeetsFortyEightDpMinimum() {
+        assertTrue(YATZY_DIE_MIN_TARGET_SIZE_DP >= 48)
+    }
+
+    @Test
     fun keptDiceToggleIndependentlyAndRejectInvalidIndex() {
         assertEquals(0b00101, YatzyBoardInput.toggleKeptDie(0b00100, 0))
         assertEquals(0b00100, YatzyBoardInput.toggleKeptDie(0b00101, 0))

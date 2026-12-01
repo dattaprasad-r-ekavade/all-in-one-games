@@ -6,6 +6,8 @@ import com.datathecodie.witgrid.engine.minesweeper.MinesweeperAction
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperEngine
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperGenerator
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperRules
+import com.datathecodie.witgrid.ui.theme.Colourway
+import com.datathecodie.witgrid.ui.theme.witgridColors
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -14,6 +16,23 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class MinesweeperBoardPlayTest {
+    @Test
+    fun cellsHaveFortyEightDpTargetsAndCoveredCellsContrastWithRevealedCells() {
+        assertTrue(MINESWEEPER_CELL_TARGET_SIZE_DP >= 48)
+        listOf(false, true).forEach { darkTheme ->
+            val colors = witgridColors(Colourway.INDIGO, darkTheme)
+            assertEquals(
+                colors.cardEdge,
+                minesweeperCellBackground(colors, wasHit = false, revealed = false, flagged = false),
+            )
+            assertEquals(
+                colors.paper,
+                minesweeperCellBackground(colors, wasHit = false, revealed = true, flagged = false),
+            )
+            assertTrue(colors.cardEdge != colors.paper)
+        }
+    }
+
     @Test
     fun boardInputActionsPlayGeneratedFixtureToWin() {
         val puzzle = MinesweeperGenerator.generate(SplitMix64(1L), Pack.EASY)
