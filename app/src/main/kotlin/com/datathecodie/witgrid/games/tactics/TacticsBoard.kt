@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Move
@@ -39,7 +38,7 @@ fun TacticsBoard(
     val board = state.currentBoard
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
-    val coordinateStyle = NumberStyles.cell.copy(color = colors.ink, fontSize = 10.sp)
+    val coordinateStyle = NumberStyles.coordinate.copy(color = colors.ink)
     val isBlackToMove = puzzle.sideToMove == PieceColor.BLACK
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val mistakeCells = remember(state) {

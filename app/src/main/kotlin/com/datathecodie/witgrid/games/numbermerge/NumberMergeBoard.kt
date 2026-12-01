@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -18,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -25,7 +27,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.theme.boardGlyphStyle
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeAction
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeEngine
@@ -147,14 +150,19 @@ fun NumberMergeBoard(
                         contentAlignment = Alignment.Center,
                     ) {
                         if (tile != 0) {
-                            Text(
-                                text = tile.toString(),
-                                color = colors.ink,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = if (dimension == 5) 20.sp else 24.sp,
-                                textAlign = TextAlign.Center,
-                            )
+                            BoxWithConstraints {
+                                Text(
+                                    text = tile.toString(),
+                                    color = colors.ink,
+                                    style = with(LocalDensity.current) {
+                                        boardGlyphStyle(maxWidth, NumberStyles.cell, characterCount = tile.toString().length)
+                                    },
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
                         }
                     }
                 }

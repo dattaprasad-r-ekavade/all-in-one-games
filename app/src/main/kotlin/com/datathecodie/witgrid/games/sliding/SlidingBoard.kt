@@ -155,7 +155,8 @@ private fun SlidingTileFace(
             style = Stroke(width = if (hinted) 3.dp.toPx() else 1.5.dp.toPx()),
         )
         if (value != 0) {
-            val fontSize = (size.minDimension / 3.4f).coerceIn(14.sp.toPx(), 38.sp.toPx())
+    // Tile glyph size follows the available cell pixels at every system font scale.
+    val fontSize = (size.minDimension / 3.4f).coerceIn(14.sp.toPx(), 38.sp.toPx())
             val layout = textMeasurer.measure(
                 AnnotatedString(value.toString()),
                 style = androidx.compose.ui.text.TextStyle(

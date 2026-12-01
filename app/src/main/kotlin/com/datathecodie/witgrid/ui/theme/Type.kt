@@ -5,6 +5,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 
@@ -30,7 +34,34 @@ object NumberStyles {
     val cell = style(FontWeight.SemiBold, 20, 24, tabular = true)
     val timer = style(FontWeight.Medium, 16, 20, tabular = true)
     val display = style(FontWeight.SemiBold, 40, 48, tabular = true)
+    val displayLong = style(FontWeight.SemiBold, 22, 28, tabular = true)
+    val score = style(FontWeight.Medium, 14, 18, tabular = true)
+    val compactClue = style(FontWeight.Medium, 11, 14, tabular = true)
+    val coordinate = style(FontWeight.Medium, 10, 12, tabular = true)
+    val boardMark = style(FontWeight.SemiBold, 14, 16, tabular = true)
+    val cardFace = style(FontWeight.SemiBold, 22, 26, tabular = true)
+    val regionLabel = style(FontWeight.SemiBold, 12, 14, tabular = true)
+    val keypadDigit = style(FontWeight.SemiBold, 18, 22, tabular = true)
 }
+
+/** Fits a scalable board glyph inside its fixed physical cell while retaining a readable floor. */
+fun Density.boardGlyphStyle(
+    cellSize: Dp,
+    baseStyle: TextStyle = NumberStyles.cell,
+    maximumCellFraction: Float = 0.72f,
+    minimumSize: TextUnit = 12.sp,
+    characterCount: Int = 1,
+): TextStyle {
+    require(maximumCellFraction > 0f && maximumCellFraction <= 1f)
+    require(characterCount > 0)
+    val textWidthFraction = 0.85f / (characterCount * AVERAGE_GLYPH_WIDTH_FRACTION)
+    val maximumPx = cellSize.toPx() * minOf(maximumCellFraction, textWidthFraction)
+    val minimumPx = minOf(minimumSize.toPx(), maximumPx)
+    val fittedPx = baseStyle.fontSize.toPx().coerceIn(minimumPx, maximumPx)
+    return baseStyle.copy(fontSize = fittedPx.toSp(), lineHeight = fittedPx.toSp())
+}
+
+private const val AVERAGE_GLYPH_WIDTH_FRACTION = 0.58f
 
 val WitgridTypography = Typography(
     displayLarge = style(FontWeight.SemiBold, 40, 48),
