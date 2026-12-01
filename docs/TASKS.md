@@ -173,10 +173,10 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | active (PC 1) |
 | UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | active (PC 1) |
 | UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | todo |
-| UX6E | Page fixes: Solo games: symbols, hints, and rules | H | Codex | Claude | H12 | todo |
-| UX6F | Page fixes: Solo games: board cues and play status | H | Codex | Claude | H12 | todo |
+| UX6E | Page fixes: Solo games: symbols, hints, and rules | H | Codex | Claude | H12 | active (PC 1) |
+| UX6F | Page fixes: Solo games: board cues and play status | H | Codex | Claude | H12 | active (PC 1) |
 | UX6G | Page fixes: Board games: marks and ownership | H | Codex | Claude | UX3B, H12 | todo |
-| UX6H | Page fixes: Board games: turns and state | H | Codex | Claude | H12 | todo |
+| UX6H | Page fixes: Board games: turns and state | H | Codex | Claude | H12 | active (PC 1) |
 | UX6I | Page fixes: Card games: trick and seat information | H | Codex | Claude | UX4, H12 | todo |
 | UX6J | Page fixes: Card games: play controls and piles | H | Codex | Claude | H12 | todo |
 | H12 | Approve the UX0 findings and the UX5 removal list | Human | — | — | UX0 | ready |
