@@ -70,7 +70,8 @@ internal class BankgenService(
         onProgress = onProgress,
     )
 
-    fun validateAll(): ValidationReport {
+    fun validateAll(threadCount: Int = defaultValidationThreads()): ValidationReport {
+        require(threadCount > 0) { "Validation needs at least one thread" }
         require(Files.isDirectory(bankDirectory)) { "Bank directory does not exist: $bankDirectory" }
         val files = Files.list(bankDirectory).use { paths ->
             paths.filter {
@@ -82,49 +83,7 @@ internal class BankgenService(
                 .toList()
         }
         require(files.isNotEmpty()) { "No bank files found in $bankDirectory" }
-
-        val seenIds = HashSet<String>()
-        val seenPuzzles = HashSet<String>()
-        val validatedFiles = files.map { path ->
-            val info = bankFileInfo(path.fileName.toString())
-            val game = requireNotNull(gamesById[info.gameId]) {
-                "No registered game engine for '${info.gameId}'"
-            }
-            val lines = if (info.isIntro) readTextLines(path) else readGzipLines(path)
-            require(lines.isNotEmpty()) { "Bank file ${path.fileName} is empty" }
-            if (info.isIntro && lines.size != 1) {
-                throw BankValidationException("Intro file ${path.fileName} must contain exactly one puzzle")
-            }
-            if (info.pack == null) {
-                require(lines.size == DAILY_PUZZLE_COUNT) {
-                    "Daily file ${path.fileName} must contain $DAILY_PUZZLE_COUNT puzzles"
-                }
-            }
-            val entries = lines.mapIndexed { index, line ->
-                try {
-                    val entry = game.validateLine(line, info.pack)
-                    require(seenIds.add("${game.id}|${entry.id}")) {
-                        "Duplicate puzzle ID '${entry.id}' in the bank"
-                    }
-                    require(seenPuzzles.add("${game.id}|${entry.fingerprint}")) {
-                        "Duplicate ${game.id} puzzle in ${path.fileName}"
-                    }
-                    entry
-                } catch (failure: IllegalArgumentException) {
-                    throw BankValidationException(
-                        "${path.fileName} line ${index + 1}: ${failure.message}",
-                        failure,
-                    )
-                }
-            }
-            if (info.pack == null) {
-                if (entries.map { it.pack }.toSet() != Pack.values().toSet()) {
-                    throw BankValidationException("${path.fileName}: daily file must include every pack")
-                }
-            }
-            ValidatedBankFile(path.fileName.toString(), game.id, info.pack, entries)
-        }
-        return ValidationReport(validatedFiles)
+        return mergeValidation(validateFiles(files, threadCount))
     }
 
     fun printStats(appendable: Appendable) {
@@ -234,6 +193,134 @@ internal class BankgenService(
         return ExistingUniqueness(ids, fingerprints)
     }
 
+    /**
+     * Each file is checked on its own. Uniqueness and daily pack coverage stay on the caller,
+     * in sorted file order, so the report does not follow worker completion order.
+     */
+    private fun validateFiles(files: List<Path>, threadCount: Int): List<FileWork> {
+        if (threadCount == 1) {
+            return files.map(::validateFile)
+        }
+        val executor = Executors.newFixedThreadPool(minOf(threadCount, files.size))
+        return try {
+            val futures = executor.invokeAll(files.map { path -> Callable { validateFile(path) } })
+            futures.mapIndexed { index, future ->
+                try {
+                    future.get()
+                } catch (failure: ExecutionException) {
+                    val cause = failure.cause ?: failure
+                    FileWork.structural(
+                        files[index].fileName.toString(),
+                        "${files[index].fileName}: ${cause.message ?: cause.javaClass.simpleName}",
+                    )
+                }
+            }
+        } catch (failure: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw IllegalStateException("Validation was interrupted", failure)
+        } finally {
+            executor.shutdownNow()
+        }
+    }
+
+    private fun validateFile(path: Path): FileWork {
+        val name = path.fileName.toString()
+        val prepared = try {
+            prepareFile(path)
+        } catch (failure: Exception) {
+            return FileWork.structural(name, failure.message ?: failure.javaClass.simpleName)
+        }
+        val outcomes = prepared.lines.mapIndexed { index, line ->
+            try {
+                LineOutcome(prepared.game.validateLine(line, prepared.pack), null)
+            } catch (failure: Exception) {
+                LineOutcome(
+                    null,
+                    "$name line ${index + 1}: ${failure.message ?: failure.javaClass.simpleName}",
+                )
+            }
+        }
+        return FileWork(name, prepared.game.id, prepared.pack, outcomes, structuralFailure = null)
+    }
+
+    private fun prepareFile(path: Path): PreparedFile {
+        val name = path.fileName.toString()
+        val info = bankFileInfo(name)
+        val game = requireNotNull(gamesById[info.gameId]) {
+            "No registered game engine for '${info.gameId}'"
+        }
+        val lines = if (info.isIntro) readTextLines(path) else readGzipLines(path)
+        require(lines.isNotEmpty()) { "Bank file $name is empty" }
+        if (info.isIntro && lines.size != 1) {
+            throw BankValidationException("Intro file $name must contain exactly one puzzle")
+        }
+        if (info.pack == null) {
+            require(lines.size == DAILY_PUZZLE_COUNT) {
+                "Daily file $name must contain $DAILY_PUZZLE_COUNT puzzles"
+            }
+        }
+        return PreparedFile(game, info.pack, lines)
+    }
+
+    private fun mergeValidation(works: List<FileWork>): ValidationReport {
+        val seenIds = HashSet<String>()
+        val seenPuzzles = HashSet<String>()
+        val failures = mutableListOf<String>()
+        val validatedFiles = mutableListOf<ValidatedBankFile>()
+        for (work in works) {
+            val structuralFailure = work.structuralFailure
+            if (structuralFailure != null) {
+                failures += structuralFailure
+                continue
+            }
+            val entries = ArrayList<BankEntry>(work.outcomes.size)
+            var linesOk = true
+            work.outcomes.forEachIndexed { index, outcome ->
+                val lineFailure = outcome.failure
+                if (lineFailure != null) {
+                    failures += lineFailure
+                    linesOk = false
+                    return@forEachIndexed
+                }
+                val entry = requireNotNull(outcome.entry)
+                val duplicate = duplicateFailure(work, index, entry, seenIds, seenPuzzles)
+                if (duplicate != null) {
+                    failures += duplicate
+                    linesOk = false
+                } else {
+                    entries += entry
+                }
+            }
+            if (linesOk && work.pack == null && entries.map { it.pack }.toSet() != Pack.values().toSet()) {
+                failures += "${work.name}: daily file must include every pack"
+                linesOk = false
+            }
+            if (linesOk) {
+                validatedFiles += ValidatedBankFile(work.name, work.gameId, work.pack, entries)
+            }
+        }
+        if (failures.isNotEmpty()) {
+            throw BankValidationException(failures.joinToString(separator = "\n"))
+        }
+        return ValidationReport(validatedFiles)
+    }
+
+    private fun duplicateFailure(
+        work: FileWork,
+        index: Int,
+        entry: BankEntry,
+        seenIds: MutableSet<String>,
+        seenPuzzles: MutableSet<String>,
+    ): String? {
+        if (!seenIds.add("${work.gameId}|${entry.id}")) {
+            return "${work.name} line ${index + 1}: Duplicate puzzle ID '${entry.id}' in the bank"
+        }
+        if (!seenPuzzles.add("${work.gameId}|${entry.fingerprint}")) {
+            return "${work.name} line ${index + 1}: Duplicate ${work.gameId} puzzle in ${work.name}"
+        }
+        return null
+    }
+
     private fun bankFileInfo(fileName: String): BankFileInfo {
         if (fileName.endsWith(INTRO_FILE_SUFFIX)) {
             val gameId = fileName.removeSuffix(INTRO_FILE_SUFFIX)
@@ -293,11 +380,31 @@ internal class BankgenService(
 
     private data class ExistingUniqueness(val ids: Set<String>, val fingerprints: Set<String>)
 
+    private data class PreparedFile(val game: BankGame, val pack: Pack?, val lines: List<String>)
+
+    private data class LineOutcome(val entry: BankEntry?, val failure: String?)
+
+    private data class FileWork(
+        val name: String,
+        val gameId: String,
+        val pack: Pack?,
+        val outcomes: List<LineOutcome>,
+        val structuralFailure: String?,
+    ) {
+        companion object {
+            fun structural(name: String, message: String): FileWork =
+                FileWork(name, "", null, emptyList(), message)
+        }
+    }
+
     companion object {
         const val DAILY_PUZZLE_COUNT: Int = 365
         private const val BANK_FILE_SUFFIX = ".txt.gz"
         private const val INTRO_FILE_SUFFIX = "-intro.txt"
         private const val UNIQUE_RETRY_LIMIT = 200
+
+        fun defaultValidationThreads(): Int =
+            (Runtime.getRuntime().availableProcessors() - 1).coerceAtLeast(1)
     }
 }
 
