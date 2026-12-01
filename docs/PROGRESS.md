@@ -2,13 +2,13 @@
 
 Updated 01 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**174 of 197 task cards are done, 10 are in progress or review, and 37 of 41 games are playable.**
+**175 of 197 task cards are done, 9 are in progress or review, and 37 of 41 games are playable.**
 
 ```mermaid
 pie showData
     title Task cards (197)
-    "Done" : 174
-    "In progress or review" : 10
+    "Done" : 175
+    "In progress or review" : 9
     "Not started" : 13
 ```
 
@@ -17,13 +17,13 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████████████████▒░  88 %  (174 of 197 done, 10 in progress)
+All tasks                         ██████████████████▒░  89 %  (175 of 197 done, 9 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ██████████████████▒░  89 %  (24 of 27 done, 2 in progress)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ███████████████████▒  93 %  (70 of 75 done, 4 in progress)
-Wave 3 — Word games               █████████████▒▒▒▒▒▒░  67 %  (10 of 15 done, 4 in progress)
+Wave 3 — Word games               ███████████████▒▒▒▒░  73 %  (11 of 15 done, 3 in progress)
 
 Games playable                    ██████████████████░░  90 %  (37 of 41 ready)
 ```
@@ -61,7 +61,7 @@ Dominoes          DO1 ●  DO2 ●  DO3 ●  DOA ●  DOC ●
 Ludo              LU1 ●  LU2 ●  LU3 ●  LUA ●  LUC ●
 Chess             CC1 ●  CC2 ●  CC3 ●  CCA ●  CCC ●
 Word Search       WS1 ●  WS2 ●  WS3 ●  WSA ◐  WSB ●  WSC ◐  WSF ●
-Secret Word       HM1 ●  HM2 ●  HM3 ●  HMF ●  HMA ◐  HMB ●  HMC ◐
+Secret Word       HM1 ●  HM2 ●  HM3 ●  HMF ●  HMA ●  HMB ●  HMC ◐
 ```
 
 ## Open cards
@@ -90,7 +90,6 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 2 — Against the computer | H10 | Hand-test Wave 2 games | Human | Wave 2 xC cards | todo |
 | Wave 3 — Word games | WSA | Word Search board | Cursor | WS1 | review |
 | Wave 3 — Word games | WSC | Word Search intro, config | Cursor | WSA, WSB, F4 | review |
-| Wave 3 — Word games | HMA | Secret Word board | Cursor | HM1 | review |
 | Wave 3 — Word games | HMC | Secret Word intro, continue, config | Cursor | HMA, HMB, F4 | review |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
 
@@ -105,7 +104,6 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 | `task/AIC` | 1 | 01 Dec 09:55 AIC: Crazy Eights policy and strength table | GitHub and this PC |
 | `task/AIS` | 1 | 01 Dec 09:42 AIS: Spades policies and bounded Expert search | GitHub and this PC |
 | `task/DT1` | 1 | 01 Dec 09:52 DT1: device smoke tests for the expansion games | GitHub |
-| `task/HMA` | 2 | 01 Dec 10:07 HMA: key columns from the width, text sized from its box, short-screen layout | GitHub and this PC |
 | `task/VB1` | 2 | 01 Dec 10:04 VB1: report every failure with its file name in a fixed sequence | GitHub |
 | `task/WSA` | 1 | 01 Dec 09:42 WSA: Word Search board, intro, strings, motif and tests | GitHub and this PC |
 

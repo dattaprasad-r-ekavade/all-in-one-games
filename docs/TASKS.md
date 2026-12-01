@@ -157,7 +157,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | done |
 | WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | done |
 | HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | done |
-| HMA | Secret Word board | M | Cursor | Codex | HM1 | review |
+| HMA | Secret Word board | M | Cursor | Codex | HM1 | done |
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | done |
 | HMC | Secret Word intro, continue, config | L | Cursor | Codex | HMA, HMB, F4 | review |
 | H11 | Hand-test Wave 3 games | Human | — | — | Wave 3 xC cards | todo |
