@@ -167,7 +167,7 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
                         match.boxRows,
                         input.readLong(),
                     )
-                    CODEC_VERSION -> {
+                    WORDS_CODEC_VERSION, CODEC_VERSION -> {
                         val wordCount = input.readInt()
                         val expectedWordCount = dotsBoxesWordCount(dotsBoxesEdgeCount(match.boxRows))
                         require(wordCount == expectedWordCount) { "Wrong drawn edge word count" }
@@ -179,6 +179,7 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
                 val playerToMoveId = input.readInt()
                 val turnCount = input.readInt()
                 val boxOwners = List(match.boxRows * match.boxRows) { input.readUnsignedByte() }
+                // Version 2 saves (1 Dec 2026 builds) have no line owners; their lines stay neutral.
                 val lineOwners = if (version == CODEC_VERSION) {
                     List(dotsBoxesEdgeCount(match.boxRows)) { input.readUnsignedByte() }
                 } else {
@@ -246,6 +247,7 @@ object DotsBoxesEngine : MatchEngine<DotsBoxesMatch, DotsBoxesState, DrawLine> {
 
     private const val MAGIC = 0x44424F58
     private const val LEGACY_CODEC_VERSION = 1
-    private const val CODEC_VERSION = 2
+    private const val WORDS_CODEC_VERSION = 2
+    private const val CODEC_VERSION = 3
     private const val MAX_SAVE_BYTES = 1_048_576
 }
