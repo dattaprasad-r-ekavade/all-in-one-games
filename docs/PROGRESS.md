@@ -2,14 +2,14 @@
 
 Updated 01 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**180 of 197 task cards are done, 4 are in progress or review, and 39 of 41 games are playable.**
+**180 of 205 task cards are done, 4 are in progress or review, and 39 of 41 games are playable.**
 
 ```mermaid
 pie showData
-    title Task cards (197)
+    title Task cards (205)
     "Done" : 180
     "In progress or review" : 4
-    "Not started" : 13
+    "Not started" : 21
 ```
 
 ## By area
@@ -17,13 +17,14 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████████████████▒░  91 %  (180 of 197 done, 4 in progress)
+All tasks                         ██████████████████░░  88 %  (180 of 205 done, 4 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ██████████████████▒░  89 %  (24 of 27 done, 2 in progress)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ████████████████▒▒▒░  80 %  (12 of 15 done, 2 in progress)
+UX pass — owner feedback          ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 8 done)
 
 Games playable                    ███████████████████░  95 %  (39 of 41 ready)
 ```
@@ -87,8 +88,16 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 3 — Word games | WSC | Word Search intro, config | Cursor | WSA, WSB, F4 | review |
 | Wave 3 — Word games | HMC | Secret Word intro, continue, config | Cursor | HMA, HMB, F4 | review |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
+| UX pass — owner feedback | UX0 | UI and UX audit of every page | Claude (lead) | — | ready |
+| UX pass — owner feedback | UX1 | Ad wording: drop the "between levels" claims | Codex | — | ready |
+| UX pass — owner feedback | UX2 | Home: one game list in a fixed order, no type groups | Codex | — | ready |
+| UX pass — owner feedback | UX3 | Computer turn: thinking pause, move highlight, clear turn bar | Codex | — | ready |
+| UX pass — owner feedback | UX4 | Type scale: one set of font sizes, checked at every font scale | Codex | UX0 | todo |
+| UX pass — owner feedback | UX5 | Remove unnecessary details and data | Codex | UX0 (owner approves the list) | todo |
+| UX pass — owner feedback | UX6 | Page fixes from the audits | Codex | UX0, UX4 | todo |
+| UX pass — owner feedback | H12 | Approve the UX0 findings and the UX5 removal list | Human | UX0 | todo |
 
-Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11.
+Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11, H12.
 
 ## Branches not merged into main
 

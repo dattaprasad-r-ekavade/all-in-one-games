@@ -161,6 +161,69 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | done |
 | HMC | Secret Word intro, continue, config | L | Cursor | Codex | HMA, HMB, F4 | review |
 | H11 | Hand-test Wave 3 games | Human | — | — | Wave 3 xC cards | todo |
+| **UX pass — owner feedback (1 Dec 2026)** |||||||
+| UX0 | UI and UX audit of every page | M | Claude (lead) | Owner | — | ready |
+| UX1 | Ad wording: drop the "between levels" claims | L | Codex | Claude | — | ready |
+| UX2 | Home: one game list in a fixed order, no type groups | M | Codex | Claude | — | ready |
+| UX3 | Computer turn: thinking pause, move highlight, clear turn bar | H | Codex | Claude | — | ready |
+| UX4 | Type scale: one set of font sizes, checked at every font scale | M | Codex | Claude | UX0 | todo |
+| UX5 | Remove unnecessary details and data | M | Codex | Claude | UX0 (owner approves the list) | todo |
+| UX6 | Page fixes from the audits | H | Codex | Claude | UX0, UX4 | todo |
+| H12 | Approve the UX0 findings and the UX5 removal list | Human | — | — | UX0 | todo |
+
+---
+
+## UX pass — owner feedback (1 Dec 2026)
+
+The owner tested the build of 1 Dec 2026 on a phone (CPH2767, Android 17). Feedback, in the owner's words: the UI is not optimal; font sizes need to be checked everywhere; do not group games by type; in Dots and Boxes the computer turn finished in 0.1 s and looked like a flicker or glitch, and it was not clear which entries were the computer's and which the player's; every page needs a UI and UX review; pages show unnecessary details and data; do not mention that ads come only after a level.
+
+**Owner decisions (1 Dec 2026):** games on Home in one fixed order (no type groups); a computer turn shows a short thinking pause, then the move with a highlight, and a clear bar says whose turn it is; only the "between levels" ad claims go (the "Watch an ad to…" buttons and "Remove ads" on the premium offer stay).
+
+Rules for every UX card: change only what the card names; user-visible text in `strings.xml`; no ad during a puzzle (AGENTS.md rule 1 still holds, only the wording about it goes); test at font scale 1.0 and 2.0 and at 320 dp and 411 dp widths; light and dark theme. `docs/reports/audit-expansion.md` (37 major, 25 minor defects in the 25 expansion games) feeds UX6.
+
+### UX0 — UI and UX audit of every page
+Tier M · Lead with the owner. Uses the phone over adb (screenshots with `adb exec-out screencap -p`); no install unless the owner asks.
+**Do:** For every page — Welcome, Home, Game (pack list), Play for each game family (grid, play, match), Result, Level failed, Calendar, Statistics, Settings, Match packs — take screenshots at font scale 1.0 and 2.0, light and dark. For each page list: layout problems (crowding, clipping, alignment, spacing, tap targets under 48 dp), text problems (sizes, hierarchy, wording), flow problems (unclear next step, dead ends, extra taps), and every detail or number that does not help the player (UX5). Mark each finding blocker / major / minor. Merge in the relevant findings of `docs/reports/audit-expansion.md`.
+**Output:** `docs/reports/audit-ui.md` with one section per page and screenshots under `docs/reports/audit-ui/`. The owner approves it (H12) before UX4 to UX6 start.
+
+### UX1 — Ad wording: drop the "between levels" claims
+Tier L. **Owns:** `app/src/main/res/values/strings.xml`, the Welcome and Home premium UI that shows these strings, their tests.
+**Do:** Remove `welcome_ads_title` / `welcome_ads_body` ("Ads only between levels. An ad never interrupts a puzzle. Premium removes the ads.") and the Welcome page or point that shows them; change `home_premium_subtitle` ("No ads between levels. Unlimited hints.") to a line without the ad claim (for example "Unlimited hints, checks and continues."). Search all strings, the store text drafts and screenshots captions for "between levels", "never interrupts" and similar claims, and list any you find in the handoff. Keep "Watch an ad to…" buttons and the premium "Remove ads" offer. Update tests that read these strings.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass.
+
+### UX2 — Home: one game list in a fixed order, no type groups
+Tier M. **Owns:** `app/…/ui/screens/home/**`, `app/…/games/GameCategory.kt` users on Home, Home strings, their tests.
+**Do:** Show all games in one grid with no section headers (`HomeCategorySection`, `home_category_*`). Order: one fixed list kept in one place (a constant list of game ids), starting with the launch catalog in today's order, then Wave 1, Wave 2 and Wave 3 in registry order. The owner can reorder it later by editing that list. Keep Continue and daily entries as they are. Remove the category strings if nothing else uses them; keep `GameCategory` if other code needs it. Test: the Home state lists every registered game exactly once, in the fixed order, with no sections.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass.
+
+### UX3 — Computer turn: thinking pause, move highlight, clear turn bar
+Tier H. **Owns:** `app/…/ui/screens/play/MatchPlayScreen.kt`, `app/…/play/MatchController.kt` (pacing only), the shared match UI, `strings_match.xml`, each Family C board's highlight hook, their tests. Do not change engines or AI.
+**Now:** `MatchPlayScreen` calls `playComputerAction` as soon as the state revision changes, so a computer move lands in about 0.1 s and the only label is "Computer turn".
+**Do:**
+1. Pacing: before each computer action show "Computer is thinking…" for a fixed pause (about 700 ms; one constant; 0 in tests), then apply the move. Several computer moves in a row (card games, Ludo, a Dots and Boxes chain) each get the pause, so the player can follow them. Input stays locked during a computer turn. Pause and resume must not skip or repeat a move.
+2. Highlight: after a computer move, mark what changed (the line, cell, card or piece) for about 1 s, with a shape or outline, not colour only. Use the move the controller just applied; each Family C board draws it.
+3. Turn bar: always show whose turn it is ("Your turn" / "Computer's turn"), with each side's colour or symbol next to its name and the score per side where the game has one. In Dots and Boxes, lines and boxes of each side must be told apart by colour and pattern or letter, with a legend.
+4. TalkBack announces the computer move.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass; tests cover the pause, a chain of computer moves, pause and resume during the pause, and the turn bar text.
+
+### UX4 — Type scale: one set of font sizes, checked at every font scale
+Tier M. **Needs:** UX0. **Owns:** `app/…/ui/theme/Type.kt`, `Spacing.kt`, and the font sizes in screens and boards.
+**Now:** `Type.kt` has a type scale, but 28 hand-set `.sp` sizes sit in 14 files (most game boards, `PlayScreenLayout.kt`, `Spacing.kt`).
+**Do:** Define the roles the app needs (screen title, section title, body, label, caption, number on a board cell) in `Type.kt`. Replace hand-set sizes in screens with these roles. Board glyphs size from the cell (in px, with a readable minimum and `maxLines = 1`) so they never clip at font scale 2.0. Fix the sizes UX0 lists. Add a test or a preview set at font scale 1.0, 1.3 and 2.0 for each page.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass; no `.sp` literal is left outside `Type.kt` except cell-sized board glyphs, each with a comment.
+
+### UX5 — Remove unnecessary details and data
+Tier M. **Needs:** UX0 and the owner's approved list (H12).
+**Do:** Remove or hide each item on the approved list (for example extra numbers, ids, technical labels, repeated text). Do not remove anything the owner did not approve. Update tests.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass.
+
+### UX6 — Page fixes from the audits
+Tier H. **Needs:** UX0, UX4. Split into one batch per page or per game family when UX0 is approved; each batch is one card (UX6A, UX6B, …).
+**Do:** Fix the approved blocker and major findings of `docs/reports/audit-ui.md` and `docs/reports/audit-expansion.md` for the batch's pages. Check each finding in the code first.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass for each batch; screenshots before and after in the handoff.
+
+### H12 — Approve the UX0 findings and the UX5 removal list (Human)
+Read `docs/reports/audit-ui.md`. Mark each finding fix / skip, and tick the details to remove for UX5.
 
 ---
 
