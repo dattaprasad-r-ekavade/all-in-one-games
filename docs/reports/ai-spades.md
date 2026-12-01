@@ -21,14 +21,17 @@ $env:WITGRID_SPADES_AI_HARNESS = "1"
 
 ## Results
 
-Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
+Latest available harness output on 1 Dec 2026, 100 matches per pair. These measurements predate
+the AIS fixes below; the harness could not be rerun because the Gradle wrapper distribution was not
+available offline and network access was denied.
 
-| Comparison | Stronger wins | Weaker wins | Draws |
-|---|---:|---:|---:|
-| Medium vs Easy | 57 | Not recorded | Not recorded |
-| Hard vs Medium | Not run | Not run | Not run |
-| Expert vs Hard | Not run | Not run | Not run |
+| Comparison | Stronger wins | Win rate | Slowest stronger move | Slowest weaker move |
+|---|---:|---:|---:|---:|
+| Medium over Easy | 100/100 | 100.0% | 26 ms | 8 ms |
+| Hard over Medium | 46/100 | 46.0% | 5 ms | 5 ms |
+| Expert over Hard | 76/100 | 76.0% | 60 ms | 0 ms |
 
-Slowest move: 69 ms (Medium against Easy).
+Slowest move by strength: Easy 8 ms, Medium 26 ms, Hard 5 ms, Expert 60 ms.
 
-Result: **Fail:** Medium wins 57 of 100 against Easy; more than 60 is necessary. The harness stopped there.
+Result: **Fail — Hard over Medium** (46/100; must exceed 60/100). Updated measurements are pending a
+successful harness run.

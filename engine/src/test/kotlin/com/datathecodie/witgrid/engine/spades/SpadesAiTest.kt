@@ -78,6 +78,9 @@ class SpadesAiTest {
         val hand = Deck.standard().filter { it.suit != Suit.SPADES && it.rank in 2..6 }.take(13)
         assertEquals(SpadesAction.Bid(0), SpadesEngine.computerAction(biddingState(hand, 3), Pack.HARD))
         assertEquals(SpadesAction.Bid(1), SpadesEngine.computerAction(biddingState(hand, 0), Pack.HARD))
+
+        val partnerNotBid = biddingState(hand, 3).copy(bids = listOf(null, 2, null, null))
+        assertEquals(SpadesAction.Bid(1), SpadesEngine.computerAction(partnerNotBid, Pack.HARD))
     }
 
     @Test
@@ -142,6 +145,34 @@ class SpadesAiTest {
         for (pack in Pack.entries) {
             assertEquals(SpadesAction.Play(trump), SpadesEngine.computerAction(state, pack), pack.name)
         }
+    }
+
+    @Test
+    fun hardCoversLiveNilPartnerBeforeDumpingWhenOnlyHighCardCanWin() {
+        val highClub = Card(1, Suit.CLUBS, true)
+        val state = SpadesState(
+            match = SpadesMatch(481L, Pack.HARD),
+            hands = listOf(
+                listOf(highClub, Card(4, Suit.DIAMONDS, true)),
+                listOf(Card(6, Suit.HEARTS, true)),
+                listOf(Card(7, Suit.HEARTS, true)),
+                listOf(Card(8, Suit.DIAMONDS, true)),
+            ),
+            bids = listOf(1, 2, 0, 1),
+            tricksWon = listOf(1, 2, 0, 1),
+            currentTrick = listOf(SpadesPlay(3, Card(2, Suit.CLUBS, true))),
+            leader = 3,
+            turn = 0,
+            completedTricks = 11,
+            voidSuits = listOf(
+                emptySet(),
+                setOf(Suit.CLUBS, Suit.SPADES),
+                setOf(Suit.CLUBS, Suit.SPADES),
+                emptySet(),
+            ),
+        )
+
+        assertEquals(SpadesAction.Play(highClub), SpadesEngine.computerAction(state, Pack.HARD))
     }
 
     @Test

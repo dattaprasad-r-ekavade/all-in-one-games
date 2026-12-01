@@ -60,22 +60,20 @@ internal object SpadesAi {
         val baseline = contractBid(hand)
         val positiveBids = (listOf(baseline) + ((baseline - 2).coerceAtLeast(1)..
             (baseline + 2).coerceAtMost(SpadesRules.TRICKS_PER_HAND))).distinct()
-        val canBidNil = state.bids[partnerOf(seat)] != 0 && nilRisk(hand) <= SEARCH_NIL_RISK
+        val hasPositivePartnerBid = state.bids[partnerOf(seat)]?.let { it > 0 } == true
+        val canBidNil = hasPositivePartnerBid && nilRisk(hand) <= SEARCH_NIL_RISK
         val candidates = if (canBidNil) positiveBids + 0 else positiveBids
         val remainingCards = remainingCardMask(state)
         val deals = HiddenDeal(state, remainingCards)
         val totals = IntArray(candidates.size)
         repeat(BID_SAMPLES) {
             val sampled = deals.sample(rng)
-            // Reprice one normal line for nearby contracts. Nil changes the play, so it gets its own line.
-            val regular = finishBidding(sampled, baseline)
-            val regularResult = playOut(regular, remainingCards)
-            val nilResult = if (canBidNil) playOut(finishBidding(sampled, 0), remainingCards) else null
             for ((index, bid) in candidates.withIndex()) {
-                val result = if (bid == 0) checkNotNull(nilResult) else regularResult
+                // Contract size changes play decisions, so evaluate each bid on its own line.
+                val result = playOut(finishBidding(sampled, bid), remainingCards)
                 val bids = result.bids.toMutableList().also { it[seat] = bid }
                 val score = SpadesRules.applyHandScores(state.teamScores, state.teamBags, bids, result.tricksWon)
-                totals[index] += handValue(score.teamScores, score.teamBags, seat % 2)
+                totals[index] += handValue(score.teamScores, seat % 2)
             }
         }
         return candidates[totals.indices.maxBy { totals[it] }]
@@ -105,7 +103,7 @@ internal object SpadesAi {
             // Shared deals keep luck in the sampled card distribution from favoring one candidate.
             for ((index, action) in candidates.withIndex()) {
                 val result = playOut(applyPlayoutAction(sampled, action), remainingCards and cardBit(action.card).inv())
-                totals[index] += handValue(result.teamScores, result.teamBags, state.turn % 2)
+                totals[index] += handValue(result.teamScores, state.turn % 2)
             }
         }
         return candidates[totals.indices.maxBy { totals[it] }]
@@ -155,17 +153,15 @@ internal object SpadesAi {
         )
     }
 
-    private fun handValue(scores: List<Int>, bags: List<Int>, team: Int): Int {
+    private fun handValue(scores: List<Int>, team: Int): Int {
         val opponent = 1 - team
         if (SpadesRules.isMatchOver(scores)) {
             return if (scores[team] > scores[opponent]) MATCH_RESULT_VALUE else -MATCH_RESULT_VALUE
         }
         val scoreDifference = scores[team] - scores[opponent]
-        val bagDifference = bagCost(bags[team]) - bagCost(bags[opponent])
-        return (scoreDifference - bagDifference).coerceIn(-MATCH_RESULT_VALUE + 1, MATCH_RESULT_VALUE - 1)
+        // Scores already include bag points and each ten-bag penalty; do not charge bags again.
+        return scoreDifference.coerceIn(-MATCH_RESULT_VALUE + 1, MATCH_RESULT_VALUE - 1)
     }
-
-    private fun bagCost(bags: Int): Int = bags * 6 + maxOf(0, bags - 6) * 3
 
     private class TrickPolicy(
         private val state: SpadesState,
@@ -196,6 +192,7 @@ internal object SpadesAi {
             val winningPlay = winner ?: return leadScore(card, rank, cost)
             val takesLead = trickValue(card, ledSuit) > trickValue(winningPlay.card, ledSuit)
             if (ownNil) return if (takesLead) -80 - cost else 80 + cost
+            if (countsCards && partnerNil && laterSeats >= 2 && takesLead) return 120 - cost
             if (winningPlay.seat == partner && partnerNil) return if (takesLead) 120 - cost else -cost
             if (countsCards && winningPlay.seat % 2 != seat % 2 && isLiveNil(winningPlay.seat)) {
                 return if (takesLead) -80 - cost else 80 - cost
@@ -207,8 +204,7 @@ internal object SpadesAi {
             if (!takesLead) return -cost
 
             // A cheap ruff is worth taking, but a card that is likely to be overruffed is not.
-            val nilCover = if (countsCards && partnerNil && laterSeats >= 2) rank * 2 else 0
-            return 45 - cost - threat(card) + nilCover
+            return 45 - cost - threat(card)
         }
 
         private fun leadScore(card: Card, rank: Int, cost: Int): Int {
@@ -265,7 +261,8 @@ internal object SpadesAi {
 
     private fun policyBid(state: SpadesState, seat: Int): Int {
         val hand = state.hands[seat]
-        if (state.bids[partnerOf(seat)] != 0 && nilRisk(hand) <= POLICY_NIL_RISK) return 0
+        val hasPositivePartnerBid = state.bids[partnerOf(seat)]?.let { it > 0 } == true
+        if (hasPositivePartnerBid && nilRisk(hand) <= POLICY_NIL_RISK) return 0
         return contractBid(hand)
     }
 
