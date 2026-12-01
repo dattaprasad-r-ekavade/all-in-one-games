@@ -135,7 +135,6 @@ fun GameScreen(
             if (state.isLoading) {
                 CircularProgressIndicator()
             } else {
-                Text(stringResource(gameNameResource(state.gameId)), style = MaterialTheme.typography.headlineSmall)
                 gameDescriptorResource(state.gameId)?.let { descriptor ->
                     Text(stringResource(descriptor), color = colors.mutedInk, style = MaterialTheme.typography.bodyMedium)
                 }
