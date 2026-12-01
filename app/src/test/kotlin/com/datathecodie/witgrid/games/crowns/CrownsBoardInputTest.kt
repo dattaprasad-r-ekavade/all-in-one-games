@@ -12,6 +12,12 @@ import org.junit.jupiter.api.Test
 
 class CrownsBoardInputTest {
     @Test
+    fun regionAidsAreOffByDefault() {
+        // Owner decision (1 Dec 2026): region letters and patterns stay off until the player turns them on.
+        assertTrue(!CrownsBoardOptions().showRegionAids)
+    }
+
+    @Test
     fun tapCyclesFromXToCrownToClear() {
         val state = testState()
         val cell = Cell(5)

@@ -30,6 +30,7 @@ import com.datathecodie.witgrid.engine.minesweeper.MinesweeperState
 import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -46,100 +47,104 @@ fun MinesweeperBoard(
     val hintedCells = LocalBoardHighlightCells.current
     val board = state.puzzle.board
 
-    Row(modifier = modifier.horizontalScroll(rememberScrollState())) {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-            Text(
-                text = stringResource(R.string.minesweeper_remaining_mines, MinesweeperRules.remainingMines(state)),
-                style = NumberStyles.clue,
-                color = colors.ink,
-            )
-            for (row in 0 until board.rows) {
-                Row {
-                    for (column in 0 until board.columns) {
-                        val cell = board.cell(row, column)
-                        val index = cell.index
-                        val revealed = state.revealed[index]
-                        val flagged = state.flagged[index]
-                        val wasHit = state.hitMine == cell
-                        val clue = if (revealed && !state.mines[index]) {
-                            MinesweeperRules.adjacentMineCount(board, state.mines, cell)
-                        } else {
-                            null
-                        }
-                        val cellState = when {
-                            wasHit -> stringResource(R.string.minesweeper_cell_mine)
-                            flagged -> stringResource(R.string.minesweeper_cell_flagged)
-                            clue != null -> stringResource(R.string.minesweeper_cell_number, clue)
-                            else -> stringResource(R.string.minesweeper_cell_hidden)
-                        }
-                        val accessibleCellLabel = stringResource(
-                            R.string.minesweeper_cell_accessibility_label,
-                            row + 1,
-                            column + 1,
-                            cellState,
-                        )
-                        val cellBackground = when {
-                            wasHit -> colors.accent
-                            revealed -> colors.paper
-                            flagged -> colors.accentSoft
-                            else -> colors.card
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(CELL_SIZE)
-                                .padding(CELL_GAP)
-                                .background(cellBackground)
-                                .border(
-                                    if (cell in hintedCells) 3.dp else 1.dp,
-                                    if (cell in hintedCells) colors.accent else colors.ink.copy(alpha = GRID_INK_ALPHA),
-                                )
-                                .semantics { contentDescription = accessibleCellLabel }
-                                .combinedClickable(
-                                    enabled =
-                                        MinesweeperBoardInput.actionForCell(state, index, flag = false) != null ||
-                                        MinesweeperBoardInput.actionForCell(state, index, flag = true) != null,
-                                    onClick = {
-                                        MinesweeperBoardInput.actionForCell(state, index, flag = false)?.let { action ->
-                                            haptics.mark()
-                                            onAction(action)
-                                        }
-                                    },
-                                    onLongClick = {
-                                        MinesweeperBoardInput.actionForCell(state, index, flag = true)?.let { action ->
-                                            haptics.placement()
-                                            onAction(action)
-                                        }
-                                    },
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            when {
-                                flagged -> Text(
-                                    "⚑",
-                                    style = with(LocalDensity.current) {
-                                        boardGlyphStyle(CELL_SIZE, NumberStyles.boardMark, 0.62f)
-                                    },
-                                    color = colors.ink,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                )
-                                clue != null && clue > 0 -> Text(
-                                    text = clue.toString(),
-                                    style = with(LocalDensity.current) { boardGlyphStyle(CELL_SIZE, NumberStyles.clue, 0.62f) },
-                                    color = colors.ink,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                )
-                                wasHit -> Text(
-                                    "✹",
-                                    style = with(LocalDensity.current) {
-                                        boardGlyphStyle(CELL_SIZE, NumberStyles.boardMark, 0.62f)
-                                    },
-                                    color = colors.paper,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                )
+    Column(modifier = modifier) {
+        Text(
+            text = stringResource(R.string.minesweeper_remaining_mines, MinesweeperRules.remainingMines(state)),
+            style = NumberStyles.clue,
+            color = colors.ink,
+        )
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                for (row in 0 until board.rows) {
+                    Row {
+                        for (column in 0 until board.columns) {
+                            val cell = board.cell(row, column)
+                            val index = cell.index
+                            val revealed = state.revealed[index]
+                            val flagged = state.flagged[index]
+                            val wasHit = state.hitMine == cell
+                            val clue = if (revealed && !state.mines[index]) {
+                                MinesweeperRules.adjacentMineCount(board, state.mines, cell)
+                            } else {
+                                null
+                            }
+                            val cellState = when {
+                                wasHit -> stringResource(R.string.minesweeper_cell_mine)
+                                flagged -> stringResource(R.string.minesweeper_cell_flagged)
+                                clue != null -> stringResource(R.string.minesweeper_cell_number, clue)
+                                else -> stringResource(R.string.minesweeper_cell_hidden)
+                            }
+                            val accessibleCellLabel = stringResource(
+                                R.string.minesweeper_cell_accessibility_label,
+                                row + 1,
+                                column + 1,
+                                cellState,
+                            )
+                            val cellBackground = minesweeperCellBackground(
+                                colors = colors,
+                                wasHit = wasHit,
+                                revealed = revealed,
+                                flagged = flagged,
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(MINESWEEPER_CELL_TARGET_SIZE_DP.dp)
+                                    .combinedClickable(
+                                        enabled =
+                                            MinesweeperBoardInput.actionForCell(state, index, flag = false) != null ||
+                                            MinesweeperBoardInput.actionForCell(state, index, flag = true) != null,
+                                        onClick = {
+                                            MinesweeperBoardInput.actionForCell(state, index, flag = false)
+                                                ?.let { action ->
+                                                    haptics.mark()
+                                                    onAction(action)
+                                                }
+                                        },
+                                        onLongClick = {
+                                            MinesweeperBoardInput.actionForCell(state, index, flag = true)
+                                                ?.let { action ->
+                                                    haptics.placement()
+                                                    onAction(action)
+                                                }
+                                        },
+                                    )
+                                    .padding(CELL_GAP)
+                                    .background(cellBackground)
+                                    .border(
+                                        if (cell in hintedCells) 3.dp else 1.dp,
+                                        if (cell in hintedCells) colors.accent else colors.ink.copy(alpha = GRID_INK_ALPHA),
+                                    )
+                                    .semantics { contentDescription = accessibleCellLabel },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                when {
+                                    flagged -> Text(
+                                        "⚑",
+                                        style = with(LocalDensity.current) {
+                                            boardGlyphStyle(MINESWEEPER_CELL_TARGET_SIZE_DP.dp, NumberStyles.boardMark, 0.62f)
+                                        },
+                                        color = colors.ink,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
+                                    clue != null && clue > 0 -> Text(
+                                        text = clue.toString(),
+                                        style = with(LocalDensity.current) { boardGlyphStyle(MINESWEEPER_CELL_TARGET_SIZE_DP.dp, NumberStyles.clue, 0.62f) },
+                                        color = colors.ink,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
+                                    wasHit -> Text(
+                                        "✹",
+                                        style = with(LocalDensity.current) {
+                                            boardGlyphStyle(MINESWEEPER_CELL_TARGET_SIZE_DP.dp, NumberStyles.boardMark, 0.62f)
+                                        },
+                                        color = colors.paper,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
+                                }
                             }
                         }
                     }
@@ -149,6 +154,19 @@ fun MinesweeperBoard(
     }
 }
 
-private val CELL_SIZE = 36.dp
 private val CELL_GAP = 1.dp
 private const val GRID_INK_ALPHA = 0.42f
+
+internal const val MINESWEEPER_CELL_TARGET_SIZE_DP = 48
+
+internal fun minesweeperCellBackground(
+    colors: WitgridColors,
+    wasHit: Boolean,
+    revealed: Boolean,
+    flagged: Boolean,
+) = when {
+    wasHit -> colors.accent
+    revealed -> colors.paper
+    flagged -> colors.accentSoft
+    else -> colors.cardEdge
+}

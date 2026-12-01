@@ -100,7 +100,7 @@ fun YatzyBoard(
                         keepMask = YatzyBoardInput.toggleKeptDie(keepMask, index)
                         haptics.mark()
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.size(YATZY_DIE_MIN_TARGET_SIZE_DP.dp),
                 )
             }
         }
@@ -151,6 +151,8 @@ fun YatzyBoard(
     }
 }
 
+internal const val YATZY_DIE_MIN_TARGET_SIZE_DP = 48
+
 @Composable
 private fun DieButton(
     value: Int,
@@ -165,7 +167,6 @@ private fun DieButton(
     val accessibilityLabel = stringResource(R.string.yatzy_die_accessibility, index + 1, value, keptLabel)
     Box(
         modifier = modifier
-            .size(52.dp)
             .semantics {
                 this.selected = selected
                 contentDescription = accessibilityLabel
