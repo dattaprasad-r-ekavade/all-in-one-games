@@ -497,7 +497,9 @@ private fun Modifier.wordSearchGestureInput(
                     event.changes.forEach(PointerInputChange::consume)
                 }
             } finally {
-                latestPreview.value(WordSearchDrag(start, current, null))
+                // Clear the preview after a release or a cancelled gesture. A one-cell drag clears
+                // the band and keeps a tap anchor; sending the last line here would redraw it.
+                latestPreview.value(WordSearchDrag(start, start, null))
             }
         }
     }
