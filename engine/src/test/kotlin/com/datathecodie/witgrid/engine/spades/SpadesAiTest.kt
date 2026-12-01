@@ -216,9 +216,12 @@ class SpadesAiTest {
             voidSuits = listOf(emptySet(), setOf(Suit.DIAMONDS), setOf(Suit.HEARTS), setOf(Suit.HEARTS)),
         )
 
-        assertEquals(SpadesAction.Play(diamondAce), SpadesEngine.computerAction(state, Pack.HARD))
-        assertEquals(SpadesAction.Play(diamondAce), SpadesEngine.computerAction(state, Pack.EXPERT))
-        assertEquals(SpadesAction.Play(diamondAce), SpadesEngine.hintAction(state))
+        // Seat 1's club ace wins this trick, so seat 1 leads the last trick with its only card. It is void
+        // in diamonds, so that card is the heart queen. Keeping the heart king would win the last trick and
+        // take the tenth bag; shed the king now and throw the diamond ace on the heart lead.
+        assertEquals(SpadesAction.Play(heartKing), SpadesEngine.computerAction(state, Pack.HARD))
+        assertEquals(SpadesAction.Play(heartKing), SpadesEngine.computerAction(state, Pack.EXPERT))
+        assertEquals(SpadesAction.Play(heartKing), SpadesEngine.hintAction(state))
 
         val swapped = state.copy(hands = listOf(state.hands[0], state.hands[1], state.hands[3], state.hands[2]))
         for (pack in Pack.entries) {

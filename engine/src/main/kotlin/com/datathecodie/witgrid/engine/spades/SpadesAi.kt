@@ -61,7 +61,7 @@ internal object SpadesAi {
                 minimumSamples = MIN_HARD_PLAY_SAMPLES,
                 maximumSamples = MAX_HARD_PLAY_SAMPLES,
             )
-            Pack.EXPERT -> expertBagProtection(state, plays) ?: searchPlay(
+            Pack.EXPERT -> searchPlay(
                 state,
                 expertCandidates(plays.sortedByDescending { policy.score(it.card) }),
                 remainingCards,
@@ -202,27 +202,6 @@ internal object SpadesAi {
         val opponentValue = scores[opponent] - bags[opponent] * BAG_LIABILITY_PER_BAG
         val scoreDifference = teamValue - opponentValue
         return scoreDifference.coerceIn(-MATCH_RESULT_VALUE + 1, MATCH_RESULT_VALUE - 1)
-    }
-
-    internal fun expertBagProtection(
-        state: SpadesState,
-        plays: List<SpadesAction.Play>,
-    ): SpadesAction.Play? {
-        val team = state.turn % 2
-        if (state.teamBags[team] < SpadesRules.BAG_PENALTY_THRESHOLD - 1) return null
-        val ledSuit = state.currentTrick.firstOrNull()?.card?.suit ?: return null
-        val teamSeats = state.bids.indices.filter { it % 2 == team }
-        if (teamSeats.any { state.bids[it] == 0 }) return null
-        val contracts = teamSeats.sumOf { checkNotNull(state.bids[it]) }
-        val tricksTaken = state.tricksWon.indices.filter { it % 2 == team }
-            .sumOf { state.tricksWon[it] }
-        if (tricksTaken < contracts) return null
-
-        val currentWinner = state.currentTrick.maxBy { trickValue(it.card, ledSuit) }
-        val safeDiscards = plays.filter { action ->
-            trickValue(action.card, ledSuit) <= trickValue(currentWinner.card, ledSuit)
-        }
-        return safeDiscards.maxByOrNull { SpadesRules.strength(it.card) }
     }
 
     internal fun expertCandidates(ranked: List<SpadesAction.Play>): List<SpadesAction.Play> {

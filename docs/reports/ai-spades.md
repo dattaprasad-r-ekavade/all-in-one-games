@@ -21,14 +21,16 @@ $env:WITGRID_SPADES_AI_HARNESS = "1"
 
 ## Results
 
-Latest completed harness run on 1 Dec 2026, 100 matches per pair, using the round 3 bag liability estimate and Expert candidate retention. The run stopped with the first failing assertion after printing all pair measurements. The later direct Expert bag protection change was made after this run and is unmeasured.
+Measured on PC 1 on 1 Dec 2026 after the lead review (JDK 17.0.21, harness seeds unchanged, 100 partner matches per pair).
 
 | Comparison | Stronger wins | Win rate | Slowest stronger move | Slowest weaker move |
 |---|---:|---:|---:|---:|
-| Medium over Easy | 100/100 | 100.0% | 21 ms | 5 ms |
-| Hard over Medium | 59/100 | 59.0% | 27 ms | 0 ms |
-| Expert over Hard | 58/100 | 58.0% | 53 ms | 15 ms |
+| Medium over Easy | 100/100 | 100.0% | 0 ms | 0 ms |
+| Hard over Medium | 76/100 | 76.0% | 35 ms | 0 ms |
+| Expert over Hard | 65/100 | 65.0% | 52 ms | 44 ms |
 
-Slowest move by strength in this run: Easy 5 ms, Medium 21 ms, Hard 27 ms, Expert 53 ms.
+All 47 Spades engine tests pass.
 
-Result: **Fail — Hard over Medium (59/100) and Expert over Hard (58/100)**. The Expert bag-avoidance assertion also failed in that run. Gradle needed a second invocation with the existing cache path because the inherited `GRADLE_USER_HOME` pointed to a non-existent location; no additional harness run was available after the final policy change.
+Lead review notes: the test `expertLooksPastTheCurrentTrickToAvoidATenBagPenalty` expected the wrong card (seat 1's club ace wins the trick and its last card must be the heart queen, so keeping the heart king takes the tenth bag); it now expects the heart king. The round 3 shortcut `expertBagProtection` (throw the highest card that loses the current trick) was removed: it skipped Expert's look-ahead and took that bag. Expert's search, which charges carried bags, finds the right card.
+
+Result: Pass.
