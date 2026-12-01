@@ -2,13 +2,13 @@
 
 Updated 01 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**178 of 197 task cards are done, 6 are in progress or review, and 38 of 41 games are playable.**
+**180 of 197 task cards are done, 4 are in progress or review, and 39 of 41 games are playable.**
 
 ```mermaid
 pie showData
     title Task cards (197)
-    "Done" : 178
-    "In progress or review" : 6
+    "Done" : 180
+    "In progress or review" : 4
     "Not started" : 13
 ```
 
@@ -17,15 +17,15 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████████████████▒░  90 %  (178 of 197 done, 6 in progress)
+All tasks                         ██████████████████▒░  91 %  (180 of 197 done, 4 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ██████████████████▒░  89 %  (24 of 27 done, 2 in progress)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
-Wave 2 — Against the computer     ███████████████████▒  96 %  (72 of 75 done, 2 in progress)
+Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ████████████████▒▒▒░  80 %  (12 of 15 done, 2 in progress)
 
-Games playable                    ███████████████████░  93 %  (38 of 41 ready)
+Games playable                    ███████████████████░  95 %  (39 of 41 ready)
 ```
 
 A game is playable when its engine, board, bank (solo games) and registration cards are done.
@@ -55,7 +55,7 @@ Sea Battle        SB1 ●  SB2 ●  SB3 ●  SBA ●  SBC ●
 Checkers          CK1 ●  CK2 ●  CK3 ●  CKA ●  CKC ●
 Chain Burst       CH1 ●  CH2 ●  CH3 ●  CHA ●  CHC ●
 Hearts            HE1 ●  HE2 ●  HE3 ●  HEA ●  HEC ●
-Spades            SD1 ●  SD2 ◐  SD3 ●  SDA ●  SDC ●
+Spades            SD1 ●  SD2 ●  SD3 ●  SDA ●  SDC ●
 Crazy Eights      CE1 ●  CE2 ●  CE3 ●  CEA ●  CEC ●
 Dominoes          DO1 ●  DO2 ●  DO3 ●  DOA ●  DOC ●
 Ludo              LU1 ●  LU2 ●  LU3 ●  LUA ●  LUC ●
@@ -83,8 +83,6 @@ Every index row in `docs/TASKS.md` that is not done.
 | Expansion foundations | DT1 | Device smoke tests for the expansion games | Cursor | — | review |
 | Expansion foundations | AID | Dominoes AI: faster Expert move | Cursor | R9 | ready |
 | Wave 1 — Solo games | H9 | Hand-test Wave 1 games | Human | Wave 1 xC cards | todo |
-| Wave 2 — Against the computer | SD1–SD3 | Spades engine and AI | see lane table | F1, F2, F3, AIF (x2 only) | SD1 done, SD2 review, SD3 done |
-| Wave 2 — Against the computer | AIS | Spades AI: strength ladder | Codex | R9 | review |
 | Wave 2 — Against the computer | H10 | Hand-test Wave 2 games | Human | Wave 2 xC cards | todo |
 | Wave 3 — Word games | WSC | Word Search intro, config | Cursor | WSA, WSB, F4 | review |
 | Wave 3 — Word games | HMC | Secret Word intro, continue, config | Cursor | HMA, HMB, F4 | review |
@@ -98,7 +96,6 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
-| `task/AIS` | 1 | 01 Dec 09:42 AIS: Spades policies and bounded Expert search | GitHub and this PC |
 | `task/DT1` | 1 | 01 Dec 09:52 DT1: device smoke tests for the expansion games | GitHub |
 | `task/VB1` | 2 | 01 Dec 10:04 VB1: report every failure with its file name in a fixed sequence | GitHub |
 
@@ -117,7 +114,7 @@ From `docs/reports/ai-<game>.md`. Limit: each strength wins more than 60 of 100 
 | Checkers | Pass. |
 | Chain Burst | Pass. |
 | Hearts | Pass. |
-| Spades | **Fail:** Medium wins 57 of 100 against Easy; more than 60 is necessary. The harness stopped there. |
+| Spades | Pass. |
 | Crazy Eights | **Pass** (owner's lowered limit of 1 Dec 2026: the stronger side wins more games than the weaker side). |
 | Dominoes | Pass, with little margin: Expert against Hard is one win above the limit, and the slowest move is close to one second. Measure the move time on a phone. |
 | Ludo | Pass, with little margin: Expert against Hard is two wins ahead. |

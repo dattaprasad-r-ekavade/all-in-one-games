@@ -129,7 +129,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | HE1 done, HE2 done, HE3 done |
 | HEA | Hearts board | M | Codex | Claude | HE1 | done |
 | HEC | Hearts intro, config | L | Codex (XCF) | Claude | HEA, HE2 | done |
-| SD1–SD3 | Spades engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | SD1 done, SD2 review, SD3 done |
+| SD1–SD3 | Spades engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | SD1 done, SD2 done, SD3 done |
 | SDA | Spades board | M | Codex | Claude | SD1 | done |
 | SDC | Spades intro, config | L | Codex (XCF) | Claude | SDA, SD2 | done |
 | CE1–CE3 | Crazy Eights engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | CE1 done, CE2 done, CE3 done |
@@ -145,7 +145,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | CCA | Chess board | M | Codex | Claude | CC1 | done |
 | CCC | Chess intro, config | L | Cursor (XCE) | Claude | CCA, CC2 | done |
 | AIH | Hearts AI: strength and move time | H | Codex | Cursor | R9 | done |
-| AIS | Spades AI: strength ladder | H | Codex | Cursor | R9 | review |
+| AIS | Spades AI: strength ladder | H | Codex | Cursor | R9 | done |
 | AIL | Ludo AI: Expert strength | H | Cursor | Codex | R9 | done |
 | AIC | Crazy Eights AI: strength ladder | H | Cursor | Codex | R9 | done |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |
