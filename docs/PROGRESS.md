@@ -2,14 +2,14 @@
 
 Updated 01 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**181 of 206 task cards are done, 7 are in progress or review, and 39 of 41 games are playable.**
+**181 of 215 task cards are done, 7 are in progress or review, and 39 of 41 games are playable.**
 
 ```mermaid
 pie showData
-    title Task cards (206)
+    title Task cards (215)
     "Done" : 181
     "In progress or review" : 7
-    "Not started" : 18
+    "Not started" : 27
 ```
 
 ## By area
@@ -17,14 +17,14 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████████████████░░  88 %  (181 of 206 done, 7 in progress)
+All tasks                         █████████████████░░░  84 %  (181 of 215 done, 7 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ██████████████████▒░  89 %  (24 of 27 done, 2 in progress)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ████████████████▒▒▒░  80 %  (12 of 15 done, 2 in progress)
-UX pass — owner feedback          ██▒▒▒▒▒▒▒░░░░░░░░░░░  11 %  (1 of 9 done, 3 in progress)
+UX pass — owner feedback          █▒▒▒░░░░░░░░░░░░░░░░   6 %  (1 of 18 done, 3 in progress)
 
 Games playable                    ███████████████████░  95 %  (39 of 41 ready)
 ```
@@ -94,7 +94,16 @@ Every index row in `docs/TASKS.md` that is not done.
 | UX pass — owner feedback | UX3B | Computer move highlight on each board; Dots and Boxes line owners | Codex | UX3 | todo |
 | UX pass — owner feedback | UX4 | Type scale: one set of font sizes, checked at every font scale | Codex | UX0 | todo |
 | UX pass — owner feedback | UX5 | Remove unnecessary details and data | Codex | UX0 (owner approves the list) | todo |
-| UX pass — owner feedback | UX6 | Page fixes from the audits | Codex | UX0, UX4 | todo |
+| UX pass — owner feedback | UX6A | Page fixes: Welcome and Home | Codex | H12 | todo |
+| UX pass — owner feedback | UX6B | Page fixes: Calendar, Statistics, and Settings | Codex | H12 | todo |
+| UX pass — owner feedback | UX6C | Page fixes: Game page, Result, and Level failed | Codex | H12 | todo |
+| UX pass — owner feedback | UX6D | Page fixes: Board sizing and navigation | Codex | UX4, H12 | todo |
+| UX pass — owner feedback | UX6E | Page fixes: Solo games: symbols, hints, and rules | Codex | H12 | todo |
+| UX pass — owner feedback | UX6F | Page fixes: Solo games: board cues and play status | Codex | H12 | todo |
+| UX pass — owner feedback | UX6G | Page fixes: Board games: marks and ownership | Codex | UX3B, H12 | todo |
+| UX pass — owner feedback | UX6H | Page fixes: Board games: turns and state | Codex | H12 | todo |
+| UX pass — owner feedback | UX6I | Page fixes: Card games: trick and seat information | Codex | UX4, H12 | todo |
+| UX pass — owner feedback | UX6J | Page fixes: Card games: play controls and piles | Codex | H12 | todo |
 | UX pass — owner feedback | H12 | Approve the UX0 findings and the UX5 removal list | Human | UX0 | ready |
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11, H12.
@@ -106,9 +115,7 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
 | `task/DT1` | 1 | 01 Dec 09:52 DT1: device smoke tests for the expansion games | GitHub |
-| `task/UX1` | 1 | 01 Dec 12:49 UX1: Remove onboarding ad claims and update premium copy | this PC |
-| `task/UX2` | 2 | 01 Dec 13:27 UX2: List Word Search and Secret Word in the Home order; test every registered game has a place | this PC |
-| `task/UX3` | 2 | 01 Dec 13:27 UX3: Pause outside the match lock; drop the fixed You/Computer legend | this PC |
+| `task/UX3B` | 1 | 01 Dec 14:09 UX3B: Add patterned Dots and Boxes ownership markers | this PC |
 | `task/VB1` | 2 | 01 Dec 10:04 VB1: report every failure with its file name in a fixed sequence | GitHub |
 
 ## Computer opponents: strength runs

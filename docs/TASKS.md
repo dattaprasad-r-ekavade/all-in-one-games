@@ -169,7 +169,16 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX3B | Computer move highlight on each board; Dots and Boxes line owners | H | Codex | Claude | UX3 | todo |
 | UX4 | Type scale: one set of font sizes, checked at every font scale | M | Codex | Claude | UX0 | todo |
 | UX5 | Remove unnecessary details and data | M | Codex | Claude | UX0 (owner approves the list) | todo |
-| UX6 | Page fixes from the audits | H | Codex | Claude | UX0, UX4 | todo |
+| UX6A | Page fixes: Welcome and Home | H | Codex | Claude | H12 | todo |
+| UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | todo |
+| UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | todo |
+| UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | todo |
+| UX6E | Page fixes: Solo games: symbols, hints, and rules | H | Codex | Claude | H12 | todo |
+| UX6F | Page fixes: Solo games: board cues and play status | H | Codex | Claude | H12 | todo |
+| UX6G | Page fixes: Board games: marks and ownership | H | Codex | Claude | UX3B, H12 | todo |
+| UX6H | Page fixes: Board games: turns and state | H | Codex | Claude | H12 | todo |
+| UX6I | Page fixes: Card games: trick and seat information | H | Codex | Claude | UX4, H12 | todo |
+| UX6J | Page fixes: Card games: play controls and piles | H | Codex | Claude | H12 | todo |
 | H12 | Approve the UX0 findings and the UX5 removal list | Human | — | — | UX0 | ready |
 
 ---
@@ -220,7 +229,7 @@ Tier M. **Needs:** UX0 and the owner's approved list (H12).
 **Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass.
 
 ### UX6 — Page fixes from the audits
-Tier H. **Needs:** UX0, UX4. Split into one batch per page or per game family when UX0 is approved; each batch is one card (UX6A, UX6B, …).
+Tier H. Split into ten batches UX6A to UX6J (1 Dec 2026): the findings, owned files and order are in `docs/reports/ux6-batches.md`. Each batch is one card; findings marked "Decision? yes" wait for the owner (H12).
 **Do:** Fix the approved blocker and major findings of `docs/reports/audit-ui.md` and `docs/reports/audit-expansion.md` for the batch's pages. Check each finding in the code first.
 **Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass for each batch; screenshots before and after in the handoff.
 
