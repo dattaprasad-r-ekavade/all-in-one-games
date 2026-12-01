@@ -62,20 +62,26 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
         true
     }
 
-    suspend fun playComputerAction(expectedRevision: Long): Boolean = mutex.withLock {
-        val state = position.state
-        if (revision != expectedRevision || engine.outcome(state) != MatchOutcome.ONGOING ||
-            engine.sideToMove(state)?.isHuman != false
-        ) return@withLock false
+    suspend fun playComputerAction(expectedRevision: Long): Boolean {
+        val state = mutex.withLock {
+            val current = position.state
+            if (!isComputerTurn(current, expectedRevision)) return false
+            current
+        }
+        // Pause outside the lock, so the timer, pause and save are not held up while the computer "thinks".
         if (computerThinkingPauseMillis > 0L) delay(computerThinkingPauseMillis)
-        if (revision != expectedRevision || position.state !== state ||
-            engine.outcome(state) != MatchOutcome.ONGOING || engine.sideToMove(state)?.isHuman != false
-        ) return@withLock false
-        val action = withContext(Dispatchers.Default) { engine.computerAction(state, ref.pack) }
-        check(action != null && action in engine.legalActions(state)) { "Computer must select a legal action" }
-        applyAction(action, turnStart = position.turnStart, computerMove = true)
-        true
+        return mutex.withLock {
+            if (position.state !== state || !isComputerTurn(state, expectedRevision)) return@withLock false
+            val action = withContext(Dispatchers.Default) { engine.computerAction(state, ref.pack) }
+            check(action != null && action in engine.legalActions(state)) { "Computer must select a legal action" }
+            applyAction(action, turnStart = position.turnStart, computerMove = true)
+            true
+        }
     }
+
+    private fun isComputerTurn(state: S, expectedRevision: Long): Boolean =
+        revision == expectedRevision && engine.outcome(state) == MatchOutcome.ONGOING &&
+            engine.sideToMove(state)?.isHuman == false
 
     suspend fun requestHint(expectedRevision: Long, allowance: Allowance): MatchHint<A> = mutex.withLock {
         val state = position.state

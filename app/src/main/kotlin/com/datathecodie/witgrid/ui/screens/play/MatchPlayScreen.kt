@@ -216,10 +216,6 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
                     text = if (!snapshot.humanTurn && !computerTurnFailed) thinkingLabel else turnLabel,
                     modifier = androidx.compose.ui.Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
-                Text(
-                    text = stringResource(R.string.match_turn_sides),
-                    modifier = androidx.compose.ui.Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
                 module.TurnDetails(state)
                 snapshot.lastComputerAction?.let { action ->
                     val moveDescription = module.HintDescription(state, action)
