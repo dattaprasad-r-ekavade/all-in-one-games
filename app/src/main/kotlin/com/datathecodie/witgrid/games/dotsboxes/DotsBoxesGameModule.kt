@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.games.dotsboxes
 
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -42,13 +43,16 @@ object DotsBoxesGameModule : MatchGameModule<DotsBoxesMatch, DotsBoxesState, Dra
 
     @Composable
     override fun TurnDetails(state: DotsBoxesState) {
-        Text(
-            stringResource(
-                R.string.match_dots_scores,
-                state.boxOwners.count { it == 1 },
-                state.boxOwners.count { it == 2 },
-            ),
-        )
+        Column {
+            Text(
+                stringResource(
+                    R.string.match_dots_scores,
+                    state.boxOwners.count { it == 1 },
+                    state.boxOwners.count { it == 2 },
+                ),
+            )
+            Text(stringResource(R.string.match_dots_box_legend))
+        }
     }
 
     @Composable
