@@ -11,7 +11,7 @@ Read AGENTS.md, CLAUDE.md, docs/AGENT_WORKFLOW.md and this file. All work is on 
 | task/AIL | Ludo AI (policy, no search) | Not compiled, not measured, not reviewed. |
 | task/AIC | Crazy Eights AI (policy, no search) | Not compiled, not measured, not reviewed. |
 | task/WSA | Word Search board and game files | Not compiled. Two review blockers and two lead points are open: `WSA-fix.md` lists the fixes. No fix code exists. |
-| task/HMA | Secret Word board and game files | Not compiled. `HMA-fix.md` lists the fixes. See the last commit of the branch for how far they got. |
+| task/HMA | Secret Word board and game files | Not compiled. A fix round for `HMA-fix.md` is in the last commit of the branch, not reviewed again. |
 | task/VB1 | Parallel bank validation | Not compiled, not timed. The review points 1 to 3 are fixed (`VB1.review.md`), not reviewed again. The reviewer found no race. |
 | task/DT1 | Device smoke tests | Not compiled. Compile with `:app:compileDebugAndroidTestKotlin`, then run on an emulator. |
 
