@@ -151,7 +151,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |
 | **Wave 3 — Word games** |||||||
 | WS1–WS3 | Word Search engine | see wave lane table | | | F5 | done |
-| WSA | Word Search board | M | Cursor | Codex | WS1 | review |
+| WSA | Word Search board | M | Cursor | Codex | WS1 | done |
 | WSB | Word Search bank | L | Codex | Claude | WS2 | done |
 | WSC | Word Search intro, config | L | Cursor | Codex | WSA, WSB, F4 | review |
 | HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | done |
