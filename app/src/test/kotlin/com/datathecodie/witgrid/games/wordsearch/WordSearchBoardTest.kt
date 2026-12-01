@@ -43,6 +43,25 @@ class WordSearchBoardTest {
     }
 
     @Test
+    fun dragCommitUsesReleaseCellAfterFingerReturnsAlongThePath() {
+        val state = WordSearchState(playPuzzle(), emptySet())
+        val drag = WordSearchDrag(start = 0, current = 2, release = 2)
+        assertEquals(Select(0, 2), WordSearchBoardInput.selection(state, drag))
+        assertEquals(listOf(0, 1, 2), WordSearchBoardInput.snappedCells(state.puzzle, drag.start, drag.current))
+    }
+
+    @Test
+    fun foundWordDisplaysThePlacementSelectedByThePlayer() {
+        val puzzle = playPuzzle().copy(rows = listOf("CATX", "XXXX", "CATX", "XXXX"), words = listOf("CAT"))
+        val state = WordSearchState(puzzle, emptySet())
+        val selected = requireNotNull(WordSearchBoardInput.selection(state, 8, 10))
+        val found = WordSearchGameModule.applyAction(state, selected)
+        assertEquals(listOf(8, 9, 10), WordSearchBoardInput.foundLines(found).single())
+        assertTrue(WordSearchBoardInput.cellSpeech(found, 9).found)
+        assertFalse(WordSearchBoardInput.cellSpeech(found, 1).found)
+    }
+
+    @Test
     fun wrongAndRepeatSelectionsClearWithoutAnAction() {
         val state = WordSearchState(playPuzzle(), emptySet())
         assertNull(WordSearchBoardInput.selection(state, 0, 3))

@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -50,6 +55,7 @@ import com.datathecodie.witgrid.engine.wordsearch.Select
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchRules
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchState
 import com.datathecodie.witgrid.ui.board.AccessibilityCells
+import com.datathecodie.witgrid.ui.board.BoardHaptics
 import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
 import com.datathecodie.witgrid.ui.board.MIN_BOARD_CELL_SIZE
@@ -60,6 +66,7 @@ import com.datathecodie.witgrid.ui.theme.NumberStyles
 import com.datathecodie.witgrid.ui.theme.Spacing
 import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
 fun WordSearchBoard(
@@ -154,7 +161,7 @@ private fun WordSearchGrid(
     }
 
     val cellDescription: @Composable (Cell) -> String = { cell ->
-        val label = wordSearchCellLabel(WordSearchBoardInput.cellSpeech(state, cell.index))
+        val label = wordSearchCellLabel(WordSearchBoardInput.cellSpeech(state, cell.index, foundCells))
         val description = stringResource(label.stringResId, label.letter, label.row, label.column)
         if (cell in highlightedCells) {
             stringResource(R.string.board_highlighted_cell_accessibility, description)
@@ -182,6 +189,54 @@ private fun WordSearchGrid(
         val contentWidth = if (viewportMode.enlarged) maxOf(maxWidth, MIN_BOARD_CELL_SIZE * gridSize) else maxWidth
         val contentHeight = if (viewportMode.enlarged) maxOf(maxHeight, MIN_BOARD_CELL_SIZE * gridSize) else maxHeight
         val panEnabled = viewportMode.enlarged && (contentWidth > maxWidth || contentHeight > maxHeight)
+        val gestureModifier = if (panEnabled) {
+            Modifier.fillMaxSize().boardGestureInput(
+                gridSize = gridSize,
+                haptics = haptics,
+                dragPaintEnabled = false,
+                panEnabled = true,
+                onCellTap = { cell ->
+                    if (!solved) {
+                        val start = anchor
+                        if (start == null) anchor = cell.index else commit(start, cell.index)
+                    }
+                },
+                onDragPaint = {},
+                onDragPreview = { previewCells = emptyList() },
+                onLongPress = { anchor = null },
+                onUndo = { latestOnUndo.value() },
+            )
+        } else {
+            Modifier.fillMaxSize().wordSearchGestureInput(
+                gridSize = gridSize,
+                haptics = haptics,
+                onTap = { cell ->
+                    if (!solved) {
+                        val start = anchor
+                        if (start == null) anchor = cell else commit(start, cell)
+                    }
+                },
+                onPreview = { drag ->
+                    if (drag.current != drag.start) anchor = null
+                    previewCells = if (drag.current == drag.start) emptyList() else {
+                        WordSearchBoardInput.snappedCells(puzzle, drag.start, drag.current)
+                    }
+                },
+                onRelease = { drag ->
+                    previewCells = emptyList()
+                    WordSearchBoardInput.selection(state, drag)?.let { action ->
+                        anchor = null
+                        haptics.placement()
+                        latestOnAction.value(action)
+                    } ?: run {
+                        anchor = null
+                        haptics.clear()
+                    }
+                },
+                onLongPress = { anchor = null },
+                onUndo = { latestOnUndo.value() },
+            )
+        }
         PannableBoardViewport(
             modifier = Modifier.fillMaxSize(),
             contentWidth = contentWidth,
@@ -189,46 +244,16 @@ private fun WordSearchGrid(
             enabled = panEnabled,
         ) {
             Box(Modifier.fillMaxSize()) {
-                Canvas(
-                    modifier = Modifier.fillMaxSize().boardGestureInput(
-                        gridSize = gridSize,
-                        haptics = haptics,
-                        dragPaintEnabled = !panEnabled,
-                        panEnabled = panEnabled,
-                        onCellTap = { cell ->
-                            if (!solved) {
-                                val start = anchor
-                                if (start == null) anchor = cell.index else commit(start, cell.index)
-                            }
-                        },
-                        onDragPaint = { path ->
-                            previewCells = emptyList()
-                            if (path.isNotEmpty()) commit(path.first().index, path.last().index)
-                        },
-                        onDragPreview = { path ->
-                            // An empty path is the gesture reset after a tap. Keep the first-cell anchor.
-                            if (path.isNotEmpty()) {
-                                anchor = null
-                                previewCells = if (path.size < 2) {
-                                    emptyList()
-                                } else {
-                                    WordSearchBoardInput.snappedCells(
-                                        puzzle,
-                                        path.first().index,
-                                        path.last().index,
-                                    )
-                                }
-                            } else {
-                                previewCells = emptyList()
-                            }
-                        },
-                        onLongPress = { anchor = null },
-                        onUndo = { latestOnUndo.value() },
-                    ),
-                ) {
+                Canvas(modifier = gestureModifier) {
                     drawRect(colors.paper)
                     val cellWidth = size.width / gridSize
                     val cellHeight = size.height / gridSize
+                    foundLines.forEach { line ->
+                        drawWordBand(line, gridSize, cellWidth, cellHeight, colors, found = true)
+                    }
+                    if (previewCells.size >= 2) {
+                        drawWordBand(previewCells, gridSize, cellWidth, cellHeight, colors, found = false)
+                    }
                     for (index in 0 until gridSize * gridSize) {
                         val column = index % gridSize
                         val row = index / gridSize
@@ -292,12 +317,7 @@ private fun WordSearchGrid(
                         }
                     }
 
-                    foundLines.forEach { line ->
-                        drawWordLine(line, gridSize, cellWidth, cellHeight, colors, found = true)
-                    }
-                    if (previewCells.size >= 2) {
-                        drawWordLine(previewCells, gridSize, cellWidth, cellHeight, colors, found = false)
-                    }
+                    foundLines.forEach { line -> drawWordEnds(line, gridSize, cellWidth, cellHeight, colors) }
 
                     val lineWidth = GRID_LINE_WIDTH_DP.dp.toPx()
                     val lineColor = colors.ink.copy(alpha = GRID_LINE_ALPHA)
@@ -347,7 +367,7 @@ private fun WordSearchGrid(
     }
 }
 
-private fun DrawScope.drawWordLine(
+private fun DrawScope.drawWordBand(
     cells: List<Int>,
     gridSize: Int,
     cellWidth: Float,
@@ -363,19 +383,130 @@ private fun DrawScope.drawWordLine(
     }
     val start = center(cells.first())
     val end = center(cells.last())
-    val stroke = minOf(cellWidth, cellHeight) * if (found) 0.14f else 0.08f
+    val stroke = minOf(cellWidth, cellHeight) * if (found) 0.70f else 0.10f
     drawLine(
-        color = if (found) colors.accent else colors.ink,
+        color = (if (found) colors.accent else colors.ink).copy(alpha = if (found) FOUND_BAND_ALPHA else PREVIEW_BAND_ALPHA),
         start = start,
         end = end,
         strokeWidth = stroke,
         cap = StrokeCap.Round,
     )
-    // End dots mark a kept word. The in-progress line has none, so colour is not the only signal.
-    if (found) {
-        drawCircle(colors.ink, stroke * 0.85f, start)
-        drawCircle(colors.ink, stroke * 0.85f, end)
+}
+
+private fun DrawScope.drawWordEnds(
+    cells: List<Int>,
+    gridSize: Int,
+    cellWidth: Float,
+    cellHeight: Float,
+    colors: WitgridColors,
+) {
+    if (cells.size < 2) return
+    fun center(index: Int): Offset = Offset(
+        ((index % gridSize) + 0.5f) * cellWidth,
+        ((index / gridSize) + 0.5f) * cellHeight,
+    )
+    val radius = minOf(cellWidth, cellHeight) * 0.11f
+    drawCircle(colors.ink, radius, center(cells.first()))
+    drawCircle(colors.ink, radius, center(cells.last()))
+}
+
+@Composable
+private fun Modifier.wordSearchGestureInput(
+    gridSize: Int,
+    haptics: BoardHaptics,
+    onTap: (Int) -> Unit,
+    onPreview: (WordSearchDrag) -> Unit,
+    onRelease: (WordSearchDrag) -> Unit,
+    onLongPress: () -> Unit,
+    onUndo: () -> Unit,
+): Modifier {
+    val viewConfiguration = LocalViewConfiguration.current
+    val latestTap = rememberUpdatedState(onTap)
+    val latestPreview = rememberUpdatedState(onPreview)
+    val latestRelease = rememberUpdatedState(onRelease)
+    val latestLongPress = rememberUpdatedState(onLongPress)
+    val latestUndo = rememberUpdatedState(onUndo)
+    return pointerInput(gridSize, haptics, viewConfiguration) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            down.consume()
+            val boardWidth = size.width.toFloat()
+            val boardHeight = size.height.toFloat()
+            val start = cellAtClamped(down.position.x, down.position.y, boardWidth, boardHeight, gridSize)
+            val downTime = down.uptimeMillis
+            var latestTime = downTime
+            var current = start
+            var moved = false
+            var longPressHandled = false
+            var multiTouch = false
+            var previousCell = start
+            val initialPositions = mutableMapOf(down.id to down.position)
+            try {
+                while (true) {
+                    val remaining = viewConfiguration.longPressTimeoutMillis - (latestTime - downTime)
+                    val event = if (!moved && !multiTouch && !longPressHandled && remaining > 0) {
+                        withTimeoutOrNull(remaining) { awaitPointerEvent() }
+                    } else {
+                        awaitPointerEvent()
+                    }
+                    if (event == null) {
+                        longPressHandled = true
+                        haptics.clear()
+                        latestLongPress.value()
+                        continue
+                    }
+                    latestTime = event.changes.maxOfOrNull { it.uptimeMillis } ?: latestTime
+                    event.changes.forEach { change ->
+                        val initial = initialPositions.getOrPut(change.id) { change.position }
+                        if ((change.position - initial).getDistance() > viewConfiguration.touchSlop) moved = true
+                    }
+                    val active = event.changes.filter { it.pressed }
+                    if (active.size >= 2 && !moved) multiTouch = true
+                    val primary = event.changes.firstOrNull { it.id == down.id }
+                    if (moved && !multiTouch && !longPressHandled && primary != null) {
+                        current = cellAtClamped(primary.position.x, primary.position.y, boardWidth, boardHeight, gridSize)
+                        if (current != previousCell) haptics.mark()
+                        previousCell = current
+                        latestPreview.value(WordSearchDrag(start, current, null))
+                    }
+                    if (active.isEmpty()) {
+                        val cancelled = primary?.isConsumed == true
+                        when {
+                            cancelled -> Unit
+                            multiTouch -> {
+                                if (!moved && latestTime - downTime <= viewConfiguration.longPressTimeoutMillis) {
+                                    haptics.undo()
+                                    latestUndo.value()
+                                }
+                            }
+                            longPressHandled -> Unit
+                            moved && current != start -> {
+                                current = primary?.let {
+                                    cellAtClamped(it.position.x, it.position.y, boardWidth, boardHeight, gridSize)
+                                } ?: current
+                                latestRelease.value(WordSearchDrag(start, current, current))
+                            }
+                            else -> {
+                                haptics.mark()
+                                latestTap.value(start)
+                            }
+                        }
+                        event.changes.forEach(PointerInputChange::consume)
+                        break
+                    }
+                    event.changes.forEach(PointerInputChange::consume)
+                }
+            } finally {
+                latestPreview.value(WordSearchDrag(start, current, null))
+            }
+        }
     }
+}
+
+private fun cellAtClamped(x: Float, y: Float, width: Float, height: Float, gridSize: Int): Int {
+    val column = (x / width * gridSize).toInt().coerceIn(0, gridSize - 1)
+    val row = (y / height * gridSize).toInt().coerceIn(0, gridSize - 1)
+    return row * gridSize + column
 }
 
 @Composable
@@ -467,3 +598,5 @@ private const val WAVE_EDGE_WIDTH_DP = 4f
 private const val WAVE_WIDTH_DP = 28f
 private const val HINT_HIGHLIGHT_ALPHA = 0.28f
 private const val HINT_HIGHLIGHT_STROKE_DP = 3f
+private const val FOUND_BAND_ALPHA = 0.30f
+private const val PREVIEW_BAND_ALPHA = 0.22f

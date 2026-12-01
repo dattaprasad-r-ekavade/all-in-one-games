@@ -4,7 +4,6 @@ import com.datathecodie.witgrid.engine.wordsearch.Select
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchDirection
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchPuzzle
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchRules
-import com.datathecodie.witgrid.engine.wordsearch.WordSearchSolver
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchState
 
 /** TalkBack facts for one letter. Row and column are 1-based. */
@@ -20,6 +19,8 @@ internal data class WordSearchWordSpeech(
     val word: String,
     val found: Boolean,
 )
+
+internal data class WordSearchDrag(val start: Int, val current: Int, val release: Int?)
 
 /**
  * Drag and two-tap selection for Word Search.
@@ -39,6 +40,9 @@ internal object WordSearchBoardInput {
         if (!matched) return null
         return Select(cells.first(), cells.last())
     }
+
+    fun selection(state: WordSearchState, drag: WordSearchDrag): Select? =
+        drag.release?.let { release -> selection(state, drag.start, release) }
 
     /** Cells of the snapped line, or empty when the gesture does not make one. */
     fun snappedCells(puzzle: WordSearchPuzzle, start: Int, end: Int): List<Int> {
@@ -61,13 +65,13 @@ internal object WordSearchBoardInput {
     fun foundLines(state: WordSearchState): List<List<Int>> =
         state.puzzle.words.mapNotNull { word ->
             if (word !in state.foundWords) return@mapNotNull null
-            val placed = WordSearchSolver.findSelection(state.puzzle, word) ?: return@mapNotNull null
+            val placed = state.foundLines[word] ?: return@mapNotNull null
             snappedCells(state.puzzle, placed.start, placed.end).takeIf { it.size >= 2 }
         }
 
     fun foundCellIndices(state: WordSearchState): Set<Int> = foundLines(state).flatten().toSet()
 
-    fun cellSpeech(state: WordSearchState, index: Int): WordSearchCellSpeech {
+    fun cellSpeech(state: WordSearchState, index: Int, foundCellIndices: Set<Int> = foundCellIndices(state)): WordSearchCellSpeech {
         require(index in 0 until state.puzzle.cellCount) { "Cell is outside the grid" }
         val width = state.puzzle.width
         val row = index / width
@@ -76,7 +80,7 @@ internal object WordSearchBoardInput {
             letter = state.puzzle.rows[row][column],
             row = row + 1,
             column = column + 1,
-            found = index in foundCellIndices(state),
+            found = index in foundCellIndices,
         )
     }
 
