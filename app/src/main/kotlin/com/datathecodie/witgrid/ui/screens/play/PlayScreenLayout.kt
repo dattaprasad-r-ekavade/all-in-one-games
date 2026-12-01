@@ -182,7 +182,11 @@ internal fun PlayScreenLayout(
                         Column(
                             Modifier.weight(1f).fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
+                            verticalArrangement = if (playBoardAnchorsToHeader(levelRef.gameId)) {
+                                Arrangement.Top
+                            } else {
+                                Arrangement.Center
+                            },
                         ) {
                             PlayBoard(board, Modifier.weight(1f, fill = false).fillMaxWidth(), verticalPadding = 16.dp,
                                 forceSquare = playBoardForcesSquare(levelRef.gameId), spotlight = levelRef.isIntro)
@@ -397,6 +401,9 @@ private fun TimerChip(elapsed: Long, visible: Boolean, onTimer: () -> Unit) {
 internal fun isLandscapeLayout(maxWidth: Dp, maxHeight: Dp): Boolean = maxWidth - maxHeight >= LANDSCAPE_SIDE_COLUMN_MIN
 
 private val LANDSCAPE_SIDE_COLUMN_MIN = 240.dp
+private const val CROWNS_GAME_ID = "crowns"
+
+internal fun playBoardAnchorsToHeader(gameId: String): Boolean = gameId == CROWNS_GAME_ID
 
 internal fun isPlayHeaderCompact(maxWidth: Dp, fontScale: Float): Boolean =
     (maxWidth < 440.dp || fontScale > 1.1f) && maxWidth < 600.dp

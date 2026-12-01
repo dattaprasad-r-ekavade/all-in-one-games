@@ -73,14 +73,11 @@ fun ShikakuBoard(
                     topLeft = bounds.topLeft,
                     size = bounds.size,
                 )
-                val clue = puzzle.clues[cell.index]
-                val assignedId = state.rectangleIds[cell.index]
-                val label = clue ?: assignedId
-                if (label != null) {
-                    val labelColor = if (clue != null) colors.ink else colors.accent
+                val clue = shikakuVisibleClue(state, cell)
+                if (clue != null) {
                     val text = textMeasurer.measure(
-                        AnnotatedString(label.toString()),
-                        style = NumberStyles.cell.copy(color = labelColor),
+                        AnnotatedString(clue.toString()),
+                        style = NumberStyles.cell.copy(color = colors.ink),
                     )
                     val labelScale = minOf(
                         1f,
@@ -233,3 +230,5 @@ private const val REGION_BORDER_DP = 2f
 private const val SELECTED_FILL_ALPHA = 0.08f
 private const val SELECTED_BORDER_DP = 2f
 private const val LABEL_SIZE_FRACTION = 0.76f
+
+internal fun shikakuVisibleClue(state: ShikakuState, cell: Cell): Int? = state.puzzle.clues[cell.index]

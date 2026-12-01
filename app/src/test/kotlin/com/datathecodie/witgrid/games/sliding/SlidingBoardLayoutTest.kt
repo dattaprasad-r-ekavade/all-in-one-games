@@ -13,11 +13,18 @@ class SlidingBoardLayoutTest {
             for ((width, height) in viewports) {
                 val metrics = SlidingBoardLayout.calculate(size, width, height)
                 val boardSide = size * metrics.cellSizeDp + (size - 1) * metrics.gapDp
-                assertTrue(metrics.cellSizeDp > 0f)
-                assertTrue(boardSide <= minOf(width, height) + 0.5f)
-                if (size <= 5) assertTrue(metrics.cellSizeDp >= SlidingBoardLayout.MIN_TOUCH_TARGET_DP)
+                assertTrue(metrics.cellSizeDp >= SlidingBoardLayout.MIN_TOUCH_TARGET_DP)
+                assertEquals(boardSide > minOf(width, height), metrics.scrollRequired)
             }
         }
+    }
+
+    @Test
+    fun expertTilesKeepFortyEightDpTargetsAndRequestScrollingOnNarrowPhones() {
+        val metrics = SlidingBoardLayout.calculate(size = 6, availableWidthDp = 288f, availableHeightDp = 288f)
+
+        assertTrue(metrics.cellSizeDp >= SlidingBoardLayout.MIN_TOUCH_TARGET_DP)
+        assertTrue(metrics.scrollRequired)
     }
 
     @Test

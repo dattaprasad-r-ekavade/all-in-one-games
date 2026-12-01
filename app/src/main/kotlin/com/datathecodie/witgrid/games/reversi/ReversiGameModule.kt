@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -20,7 +19,6 @@ import com.datathecodie.witgrid.engine.reversi.ReversiEngine
 import com.datathecodie.witgrid.engine.reversi.ReversiMatch
 import com.datathecodie.witgrid.engine.reversi.ReversiState
 import com.datathecodie.witgrid.games.MatchGameModule
-import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 /** Reversi match module and its paper-and-ink 8 by 8 board. */
@@ -70,7 +68,7 @@ object ReversiGameModule : MatchGameModule<ReversiMatch, ReversiState, ReversiAc
                 val disc = state.board[cell]
                 if (disc != ReversiDisc.EMPTY) {
                     drawCircle(
-                        color = discColor(disc, colors),
+                        color = reversiDiscColor(disc),
                         radius = cellSize * 0.34f,
                         center = Offset(left + cellSize / 2f, top + cellSize / 2f),
                     )
@@ -83,5 +81,3 @@ object ReversiGameModule : MatchGameModule<ReversiMatch, ReversiState, ReversiAc
 private const val BOARD_SIZE = 8
 private const val BOARD_CELL_COUNT = BOARD_SIZE * BOARD_SIZE
 
-private fun discColor(disc: ReversiDisc, colors: WitgridColors): Color =
-    if (disc == ReversiDisc.BLACK) colors.ink else colors.paper
