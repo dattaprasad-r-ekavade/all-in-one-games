@@ -1,7 +1,6 @@
 package com.datathecodie.witgrid.ui.screens.home
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -112,9 +111,10 @@ fun HomeScreen(
                         Chip(stringResource(R.string.home_streak_days, streak.currentDays), highlighted = true)
                     }
                     Spacer(Modifier.height(14.dp))
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         state.dailyGames.forEach { game ->
                             val completed = game.gameId in completedDailyGameIds
@@ -132,12 +132,19 @@ fun HomeScreen(
                         Text(stringResource(R.string.home_daily_all_done), color = colors.accent)
                     }
                 }
-                state.games.chunked(2).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEach { game ->
-                            WitgridCard(Modifier.weight(1f), onClick = { onSelectGame(game.gameId) }) {
-                                GameBoardPreview(game.gameId)
-                                Spacer(Modifier.height(12.dp))
+                state.games.forEach { game ->
+                    WitgridCard(
+                        Modifier.fillMaxWidth(),
+                        onClick = { onSelectGame(game.gameId) },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            GameBoardPreview(game.gameId)
+                            Column(Modifier.weight(1f)) {
                                 Text(stringResource(gameNameResource(game.gameId)), style = MaterialTheme.typography.titleMedium)
                                 game.nextLevelRef?.let { level ->
                                     Text(if (level.isIntro) stringResource(R.string.home_guided_intro, stringResource(packNameResource(level.pack)))
@@ -146,7 +153,6 @@ fun HomeScreen(
                                 }
                             }
                         }
-                        if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }

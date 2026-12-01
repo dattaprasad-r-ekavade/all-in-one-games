@@ -75,16 +75,6 @@ fun WelcomeScreen(onFinish: () -> Unit) {
     val lastPage = pagerState.currentPage == welcomePages.lastIndex
     AdaptiveScreen(maxContentWidth = 560.dp) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Spacing.sm),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = onFinish, modifier = Modifier.heightIn(min = Spacing.minTouchTarget)) {
-                    Text(stringResource(R.string.welcome_skip), color = colors.mutedInk)
-                }
-            }
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier
@@ -101,27 +91,36 @@ fun WelcomeScreen(onFinish: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
                 PageDots(count = welcomePages.size, current = pagerState.currentPage)
-                Button(
-                    onClick = {
-                        if (lastPage) {
-                            onFinish()
-                        } else {
-                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 54.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.accent,
-                        contentColor = colors.onAccent,
-                    ),
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        stringResource(if (lastPage) R.string.welcome_start else R.string.welcome_next),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+                    Button(
+                        onClick = {
+                            if (lastPage) {
+                                onFinish()
+                            } else {
+                                scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 54.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.accent,
+                            contentColor = colors.onAccent,
+                        ),
+                    ) {
+                        Text(
+                            stringResource(if (lastPage) R.string.welcome_start else R.string.welcome_next),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                    TextButton(onClick = onFinish, modifier = Modifier.heightIn(min = Spacing.minTouchTarget)) {
+                        Text(stringResource(R.string.welcome_skip), color = colors.mutedInk)
+                    }
                 }
             }
         }
@@ -135,9 +134,9 @@ private fun WelcomePageContent(page: WelcomePage, showLogo: Boolean) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.xl),
+            .padding(horizontal = Spacing.xl, vertical = Spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.xxl, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xl, Alignment.Top),
     ) {
         if (showLogo) WitgridLogo(modifier = Modifier.size(132.dp), pattern = LARGE_PATTERN)
         Column(
