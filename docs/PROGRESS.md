@@ -2,14 +2,14 @@
 
 Updated 01 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**181 of 205 task cards are done, 4 are in progress or review, and 39 of 41 games are playable.**
+**181 of 206 task cards are done, 7 are in progress or review, and 39 of 41 games are playable.**
 
 ```mermaid
 pie showData
-    title Task cards (205)
+    title Task cards (206)
     "Done" : 181
-    "In progress or review" : 4
-    "Not started" : 20
+    "In progress or review" : 7
+    "Not started" : 18
 ```
 
 ## By area
@@ -17,14 +17,14 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████████████████░░  88 %  (181 of 205 done, 4 in progress)
+All tasks                         ██████████████████░░  88 %  (181 of 206 done, 7 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ██████████████████▒░  89 %  (24 of 27 done, 2 in progress)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ████████████████▒▒▒░  80 %  (12 of 15 done, 2 in progress)
-UX pass — owner feedback          ██░░░░░░░░░░░░░░░░░░  12 %  (1 of 8 done)
+UX pass — owner feedback          ██▒▒▒▒▒▒▒░░░░░░░░░░░  11 %  (1 of 9 done, 3 in progress)
 
 Games playable                    ███████████████████░  95 %  (39 of 41 ready)
 ```
@@ -88,9 +88,10 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 3 — Word games | WSC | Word Search intro, config | Cursor | WSA, WSB, F4 | review |
 | Wave 3 — Word games | HMC | Secret Word intro, continue, config | Cursor | HMA, HMB, F4 | review |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
-| UX pass — owner feedback | UX1 | Ad wording: drop the "between levels" claims | Codex | — | ready |
-| UX pass — owner feedback | UX2 | Home: one game list in a fixed order, no type groups | Codex | — | ready |
-| UX pass — owner feedback | UX3 | Computer turn: thinking pause, move highlight, clear turn bar | Codex | — | ready |
+| UX pass — owner feedback | UX1 | Ad wording: drop the "between levels" claims | Codex | — | review |
+| UX pass — owner feedback | UX2 | Home: one game list in a fixed order, no type groups | Codex | — | review |
+| UX pass — owner feedback | UX3 | Computer turn: thinking pause, move highlight, clear turn bar | Codex | — | review |
+| UX pass — owner feedback | UX3B | Computer move highlight on each board; Dots and Boxes line owners | Codex | UX3 | todo |
 | UX pass — owner feedback | UX4 | Type scale: one set of font sizes, checked at every font scale | Codex | UX0 | todo |
 | UX pass — owner feedback | UX5 | Remove unnecessary details and data | Codex | UX0 (owner approves the list) | todo |
 | UX pass — owner feedback | UX6 | Page fixes from the audits | Codex | UX0, UX4 | todo |
@@ -105,6 +106,9 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
 | `task/DT1` | 1 | 01 Dec 09:52 DT1: device smoke tests for the expansion games | GitHub |
+| `task/UX1` | 1 | 01 Dec 12:49 UX1: Remove onboarding ad claims and update premium copy | this PC |
+| `task/UX2` | 2 | 01 Dec 13:27 UX2: List Word Search and Secret Word in the Home order; test every registered game has a place | this PC |
+| `task/UX3` | 2 | 01 Dec 13:27 UX3: Pause outside the match lock; drop the fixed You/Computer legend | this PC |
 | `task/VB1` | 2 | 01 Dec 10:04 VB1: report every failure with its file name in a fixed sequence | GitHub |
 
 ## Computer opponents: strength runs

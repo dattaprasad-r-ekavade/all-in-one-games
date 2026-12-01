@@ -163,9 +163,10 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | H11 | Hand-test Wave 3 games | Human | — | — | Wave 3 xC cards | todo |
 | **UX pass — owner feedback (1 Dec 2026)** |||||||
 | UX0 | UI and UX audit of every page | M | Codex | Owner | — | done |
-| UX1 | Ad wording: drop the "between levels" claims | L | Codex | Claude | — | ready |
-| UX2 | Home: one game list in a fixed order, no type groups | M | Codex | Claude | — | ready |
-| UX3 | Computer turn: thinking pause, move highlight, clear turn bar | H | Codex | Claude | — | ready |
+| UX1 | Ad wording: drop the "between levels" claims | L | Codex | Claude | — | review |
+| UX2 | Home: one game list in a fixed order, no type groups | M | Codex | Claude | — | review |
+| UX3 | Computer turn: thinking pause, move highlight, clear turn bar | H | Codex | Claude | — | review |
+| UX3B | Computer move highlight on each board; Dots and Boxes line owners | H | Codex | Claude | UX3 | todo |
 | UX4 | Type scale: one set of font sizes, checked at every font scale | M | Codex | Claude | UX0 | todo |
 | UX5 | Remove unnecessary details and data | M | Codex | Claude | UX0 (owner approves the list) | todo |
 | UX6 | Page fixes from the audits | H | Codex | Claude | UX0, UX4 | todo |
@@ -221,6 +222,14 @@ Tier M. **Needs:** UX0 and the owner's approved list (H12).
 Tier H. **Needs:** UX0, UX4. Split into one batch per page or per game family when UX0 is approved; each batch is one card (UX6A, UX6B, …).
 **Do:** Fix the approved blocker and major findings of `docs/reports/audit-ui.md` and `docs/reports/audit-expansion.md` for the batch's pages. Check each finding in the code first.
 **Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass for each batch; screenshots before and after in the handoff.
+
+### UX3B — Computer move highlight on each board; Dots and Boxes line owners
+Tier H. **Needs:** UX3 merged. **Owns:** each Family C board in `app/…/games/<game>/`, `engine/…/dotsboxes/**` (state, rules, codec), their tests.
+**Why:** UX3 added the pause, the turn bar and a move announcement, but only Dots and Boxes marks the changed line; the other 13 boards flash a border around the whole board, which does not show what changed. Dots and Boxes cannot colour lines by player: the engine does not record who drew each line.
+**Do:**
+1. Each Family C board overrides `BoardWithHighlight` (or an equivalent hook) to mark exactly what the computer changed for about 1 s: the cell, piece path, pit, card played, domino, token, or shot. Use an outline or shape, not colour only. Remove the whole-board border fallback once every board has its own.
+2. Dots and Boxes: store the owner of each drawn line in the engine state (new state codec version; the old version still decodes, with owner unknown drawn as neutral). Draw each side's lines and boxes in that side's colour plus a pattern or letter, and show a small legend ("You" / "Computer") next to the score.
+**Done when:** `./gradlew :engine:test :app:testDebugUnitTest :app:lintDebug` pass; a test per board shows the highlight for a computer move; Dots and Boxes codec tests cover the old and new versions.
 
 ### H12 — Approve the UX0 findings and the UX5 removal list (Human)
 Read `docs/reports/audit-ui.md`. Mark each finding fix / skip, and tick the details to remove for UX5.
