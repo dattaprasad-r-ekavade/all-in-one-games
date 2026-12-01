@@ -4,9 +4,19 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ResultNavigationTest {
+    @Test
+    fun personalBestBannerConditionControlsWhetherBestStatIsHidden() {
+        assertTrue(shouldShowPersonalBest(elapsedTimeMillis = 60_000, bestTimeMillis = 60_000))
+        assertTrue(shouldShowPersonalBest(elapsedTimeMillis = 55_000, bestTimeMillis = 60_000))
+        assertFalse(shouldShowPersonalBest(elapsedTimeMillis = 61_000, bestTimeMillis = 60_000))
+        assertFalse(shouldShowPersonalBest(elapsedTimeMillis = 60_000, bestTimeMillis = null))
+    }
+
     @Test
     fun nextAdvancesAndLoopsWithinCurrentPackOnly() {
         val first = LevelRef("binary", "easy-one", Pack.EASY)
