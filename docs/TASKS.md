@@ -51,6 +51,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | done |
 | R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Gemini | Codex | — | done |
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | done |
+| VB1 | Faster bank validation | M | Cursor | Codex | — | active |
+| DT1 | Device smoke tests for the expansion games | M | Cursor | Codex | — | active |
+| AID | Dominoes AI: faster Expert move | H | Cursor | Codex | R9 | active |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 done |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | done |
@@ -632,6 +635,21 @@ Tier M. The 25 xC cards are done in six batches. The agents write only the files
 **Done when:** the lead's batch passes `:app:testDebugUnitTest` and `check`.
 
 **Lead notes (1 Dec 2026):** Exceptions to Owns: XCE moved four Sea Battle and Ludo keys out of `strings.xml`; the lead added bankgen proof files, `YatzyEngine.isWinnable`, pack checks on generators and a new Block Escape generator in the bank branch. Name check: `docs/reports/name-check-expansion.md`. Interstitial interval for games against the computer: 1 match, 2 for Tic-Tac-Toe and Four in a Row (lead value, owner may change it).
+
+### VB1 — Faster bank validation (1 Dec 2026)
+Tier M. **Owns:** `bankgen/src/main/**`, `bankgen/src/test/**`, `bankgen/build.gradle.kts`.
+`./gradlew check` takes more than one hour because `validateBank` checks every bank file in one thread. Validate in parallel on a fixed thread pool (available processors minus one, at least 1; an optional `--threads N` argument). Only the validate command changes. Rules: the same checks for each puzzle, none skipped; the output sequence and the exit code do not depend on the thread timing; every failure is reported and one failure still fails the run; an exception in a worker fails the run and names the file; checks that compare puzzles (duplicates, spread, counts) stay correct. First find every shared mutable object that validators or engines use (caches, singletons, lazy values) and list them in the handoff; when an engine is not safe to run in parallel with itself, keep that game in one thread and say so. No new library. Add tests: a parallel run and a one-thread run give the same report for a good bank and for a bank with two failures.
+**Done when:** `:bankgen:test` passes and the lead's `validate --all` gives the same result as before in less time.
+
+### DT1 — Device smoke tests for the expansion games (1 Dec 2026)
+Tier M. **Owns:** `app/src/androidTest/**`.
+Read the existing tests in `app/src/androidTest` (`GameSmokeTest` first) and reuse their helpers. Make every file there match the current main code (names, signatures, the number of games). Add smoke tests for the registered expansion games (solo games from `GameRegistry`, games against the computer from `MatchRegistry`): the board opens for Easy and for Expert on a 320 dp and a 411 dp wide screen, in light and dark theme, with font scale 1.0 and 2.0; the board has a non-zero size and nothing throws; for the solo games, the hint line from `hintAction` is applied until the level ends or 20 moves pass, and the board still shows. Data-driven over the registries, not one copy for each game. No fixed sleeps. No bank file access through the shared module caches: make levels with the engine's `generate` or `newMatch`.
+**Done when:** the lead's `:app:compileDebugAndroidTestKotlin` passes. The lead runs the tests on an emulator.
+
+### AID — Dominoes AI: faster Expert move (1 Dec 2026)
+Tier H. **Owns:** `engine/…/dominoes/DominoesAi.kt`, new files in `engine/…/dominoes/`, tests in `engine/…/dominoes/`.
+R9 measured 74, 63 and 61 wins of 100, and a slowest Expert move of 810 ms on the harness PC. A phone is slower. Rules 1 to 8 of "AIH, AIS, AIL, AIC" below apply. Goal: slowest move under 200 ms on the harness PC, and each pair still more than 60 of 100 (aim for 65 for Expert against Hard). Find where the steps are spent first (allocation in legal actions, sampling, random playouts), then use a cheaper state, a rule-based playout policy and shared samples.
+**Done when:** the lead's harness run meets the goal.
 
 ### AIH, AIS, AIL, AIC — AI strength fixes (1 Dec 2026)
 Tier H. Each card fixes one game. R9 measured these results (100 matches, two seats or one team for each strength, the same harness that is in the tests):
