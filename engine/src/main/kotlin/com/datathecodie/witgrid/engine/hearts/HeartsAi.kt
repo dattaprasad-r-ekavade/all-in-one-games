@@ -35,11 +35,11 @@ internal object HeartsAi {
     }
 
     /** A careless player sometimes plays any legal card, as a beginner does. */
-    private fun carelessPercent(strength: Pack): Int = tuneCareless[strength.ordinal]
-
-    var tuneCareless = intArrayOf(60, 30, 8, 0)
-    var tuneBudget = 2_000
-    var tuneSamples = 24
+    private fun carelessPercent(strength: Pack): Int = when (strength) {
+        Pack.EASY -> EASY_CARELESS_PERCENT
+        Pack.MEDIUM -> MEDIUM_CARELESS_PERCENT
+        Pack.HARD, Pack.EXPERT -> 0
+    }
 
     private fun simplePass(hand: List<Card>, strength: Pack): HeartsAction.Pass {
         val cards = hand.sortedWith(compareByDescending<Card> {
@@ -198,7 +198,7 @@ internal object HeartsAi {
         val passing = state.phase == HeartsPhase.PASSING
         val cardPlays = (HeartsRules.CARDS_PER_HAND - state.tricksPlayed) * HeartsRules.PLAYER_COUNT - state.trick.size
         val stepsPerCandidate = if (passing) cardPlays + 1 else cardPlays
-        val samples = (tuneBudget / (stepsPerCandidate * candidates.size)).coerceIn(1, tuneSamples)
+        val samples = (SEARCH_STEP_BUDGET / (stepsPerCandidate * candidates.size)).coerceIn(1, MAX_SAMPLES)
         val totals = IntArray(candidates.size)
         repeat(samples) {
             val sampled = determinise(state, player, rng)
@@ -338,8 +338,10 @@ internal object HeartsAi {
     private fun mix(hash: Long, value: Long): Long = (hash xor value) * HASH_MULTIPLIER
 
     private const val SEARCH_CANDIDATES = 4
-    private const val SEARCH_STEP_BUDGET = 2_000
-    private const val MAX_SAMPLES = 24
+    private const val SEARCH_STEP_BUDGET = 8_000
+    private const val MAX_SAMPLES = 96
+    private const val EASY_CARELESS_PERCENT = 40
+    private const val MEDIUM_CARELESS_PERCENT = 10
     private const val POLICY_PRIOR = 14
     private const val QUEEN_BIT = 0x1000
     private const val DECK_SIZE = HeartsRules.PLAYER_COUNT * HeartsRules.CARDS_PER_HAND
