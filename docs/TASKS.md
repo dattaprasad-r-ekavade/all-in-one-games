@@ -663,6 +663,8 @@ Tier H. Each card fixes one game. R9 measured these results (100 matches, two se
 
 **Goal:** each strength wins more than 60 of 100 against the strength below it, and the slowest move is under 1 second on the harness PC (aim for under 300 ms: phones are slower).
 
+**Owner decision (1 Dec 2026):** Ludo (AIL) and Crazy Eights (AIC) get a lower limit, because dice and draw luck dominate: in each adjacent pair the stronger side wins more of the same 100 harness games than the weaker side (draws count for neither), and the slowest move stays under 1 s. This replaces the 60 % limit for those two games only; rule 7 still applies otherwise. Spades (AIS) keeps the 60 % limit. PC 1 measured on 1 Dec 2026, before the fix round: AIS 100, 46, 76 (Hard below Medium); AIC 44–56, 59–41, 51–49; AIL 61–15 (24 draws), 70–30, 50–50.
+
 **Do:**
 1. Find the cause first. Read `AiStrength`, `DeterminisedMonteCarlo`, the game's AI, rules and harness. Write the cause in the handoff.
 2. Keep the search in the game's own AI file. You may add new files in the game's engine package. Do not edit `engine/ai/**` (other games depend on it): when the shared search does not fit, write a game-specific policy or search, or pass a game-specific `AiStrength` table to it.
