@@ -102,7 +102,7 @@ private fun DrawScope.drawPips(
 }
 
 private const val TILE_WIDTH = 56
-private const val TILE_HEIGHT = 38
+internal const val TILE_HEIGHT = 48
 private const val TILE_CORNER_DP = 5f
 private const val EDGE_DP = 1.25f
 private const val SELECTED_EDGE_DP = 2.5f
@@ -110,4 +110,4 @@ private const val DIVIDER_ALPHA = 0.45f
 private const val PIP_OFFSET_X = 0.27f
 private const val PIP_OFFSET_Y = 0.26f
 private const val PIP_RADIUS_X = 0.055f
-private const val PIP_RADIUS_Y = 0.075f
+internal const val PIP_RADIUS_Y = 0.09f

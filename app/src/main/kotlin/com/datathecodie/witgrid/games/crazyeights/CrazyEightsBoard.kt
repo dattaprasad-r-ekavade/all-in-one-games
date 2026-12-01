@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -40,6 +39,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Text
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.crazyeights.ActionCard
@@ -72,6 +72,13 @@ fun CrazyEightsBoard(
     val calledSuit = stringResource(activeSuitMarker.discardSuitResourceId)
     val suggestedPlay = suggestedAction as? CrazyEightsAction.Play
     val pendingCard = state.hands[0].firstOrNull { it.id == (pendingWildCard ?: presentation.suggestedWildCardId) }
+    val turnLabel = stringResource(
+        if (presentation.currentPlayer == 0) R.string.crazyeights_turn_you else R.string.crazyeights_turn_player,
+        presentation.currentPlayer + 1,
+    )
+    val directionLabel = stringResource(
+        if (presentation.direction > 0) R.string.crazyeights_direction_clockwise else R.string.crazyeights_direction_counterclockwise,
+    )
 
     Column(
         modifier = modifier
@@ -95,26 +102,41 @@ fun CrazyEightsBoard(
             }
         }
 
+        Text(
+            stringResource(R.string.crazyeights_turn_direction, turnLabel, directionLabel),
+            modifier = Modifier.testTag("crazyeights-turn-direction"),
+        )
+
         Row(
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PileCard(
-                card = null,
-                label = if (CrazyEightsRules.stockWillPass(state)) {
-                    stringResource(R.string.crazyeights_stock_pass)
-                } else {
-                    stringResource(R.string.crazyeights_stock_draw, state.stock.size)
-                },
-                enabled = humanTurn && presentation.canDraw,
-                selected = suggestedAction == CrazyEightsAction.Draw,
-                testTag = "crazyeights-stock",
-                onTap = {
-                    haptics.placement()
-                    onAction(CrazyEightsAction.Draw)
-                },
-                textMeasurer = textMeasurer,
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                PileCard(
+                    card = null,
+                    label = if (CrazyEightsRules.stockWillPass(state)) {
+                        stringResource(R.string.crazyeights_stock_pass)
+                    } else {
+                        stringResource(R.string.crazyeights_stock_draw, presentation.stockActionCount)
+                    },
+                    enabled = humanTurn && presentation.canDraw,
+                    selected = suggestedAction == CrazyEightsAction.Draw,
+                    testTag = "crazyeights-stock",
+                    onTap = {
+                        haptics.placement()
+                        onAction(CrazyEightsAction.Draw)
+                    },
+                    textMeasurer = textMeasurer,
+                )
+                Text(
+                    if (CrazyEightsRules.stockWillPass(state)) {
+                        stringResource(R.string.crazyeights_stock_pass)
+                    } else {
+                        stringResource(R.string.crazyeights_stock_action_draw, presentation.stockActionCount)
+                    },
+                    modifier = Modifier.testTag("crazyeights-stock-action"),
+                )
+            }
             PileCard(
                 card = state.discard.lastOrNull(),
                 label = stringResource(
@@ -211,7 +233,9 @@ private fun ActiveSuitMarker(marker: CrazyEightsActiveSuitMarker) {
 @Composable
 private fun OpponentHand(cardCount: Int, player: Int, modifier: Modifier = Modifier) {
     val colors = WitgridTheme.colors
-    val description = stringResource(R.string.crazyeights_opponent_hand_accessibility, player, cardCount)
+    val seatNumber = player + 1
+    val description = stringResource(R.string.crazyeights_opponent_hand_accessibility, seatNumber, cardCount)
+    val visibleLabel = stringResource(R.string.crazyeights_opponent_hand_count, seatNumber, cardCount)
     Column(
         modifier = modifier.semantics {
             contentDescription = description
@@ -225,7 +249,7 @@ private fun OpponentHand(cardCount: Int, player: Int, modifier: Modifier = Modif
                 }
             }
         }
-        Spacer(Modifier.height(2.dp))
+        Text(visibleLabel, modifier = Modifier.testTag("crazyeights-opponent-count-$player"))
     }
 }
 
@@ -273,7 +297,7 @@ private fun SuitChoice(suit: Suit, selected: Boolean, enabled: Boolean, onTap: (
     val colors = WitgridTheme.colors
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .size(SUIT_CHOICE_SIZE_DP.dp)
             .semantics {
                 role = Role.Button
                 contentDescription = label
@@ -293,6 +317,8 @@ private fun SuitChoice(suit: Suit, selected: Boolean, enabled: Boolean, onTap: (
         }
     }
 }
+
+internal const val SUIT_CHOICE_SIZE_DP = 48
 
 @Composable
 internal fun CrazyEightsStringSpec.resolve(): String {
