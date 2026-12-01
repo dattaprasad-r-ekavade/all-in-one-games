@@ -138,7 +138,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | DO1 done, DO2 done, DO3 done |
 | DOA | Dominoes board | M | Gemini | Codex | DO1 | done |
 | DOC | Dominoes intro, config | L | Codex (XCF) | Claude | DOA, DO2 | done |
-| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | LU1 done, LU2 review, LU3 done |
+| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | LU1 done, LU2 done, LU3 done |
 | LUA | Ludo board | M | Gemini | Codex | LU1 | done |
 | LUC | Ludo intro, config | L | Cursor (XCE) | Claude | LUA, LU2 | done |
 | CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 done, CC2 done, CC3 done |
@@ -146,7 +146,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | CCC | Chess intro, config | L | Cursor (XCE) | Claude | CCA, CC2 | done |
 | AIH | Hearts AI: strength and move time | H | Codex | Cursor | R9 | done |
 | AIS | Spades AI: strength ladder | H | Codex | Cursor | R9 | review |
-| AIL | Ludo AI: Expert strength | H | Cursor | Codex | R9 | review |
+| AIL | Ludo AI: Expert strength | H | Cursor | Codex | R9 | done |
 | AIC | Crazy Eights AI: strength ladder | H | Cursor | Codex | R9 | review |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |
 | **Wave 3 — Word games** |||||||
