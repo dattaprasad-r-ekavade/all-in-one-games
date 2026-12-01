@@ -1,8 +1,9 @@
 # Crazy Eights AI report
 
-The AI uses a deterministic, public-information shedding policy. Easy favors keeping
-the active suit. Medium favors switching into a suit it can continue playing. Hard
-also avoids feeding a seat with one card, and Expert also considers two-card threats,
+The AI uses a deterministic, public-information shedding policy. Easy favors the
+active suit but is more willing to spend wild cards, even when a natural play exists.
+Medium conserves wild cards and favors switching into a suit it can continue playing.
+Hard also avoids feeding a seat with one card, and Expert considers two-card threats,
 depleted suits in the public discard, and rank bridges. The middle packs sometimes
 choose the pack below; that probability is lower for Hard than Medium. Immediate
 wins are always played. The chosen action is seeded by the match seed and move count.
@@ -21,17 +22,15 @@ neither. Every move must stay under one second.
 ## Results
 
 Last successful harness measurement on the PC (1 Dec 2026), 100 matches per pair.
-The post-tuning harness could not be rerun here: Gradle's wrapper distribution was
-not cached, and the sandbox denied the wrapper's download before tests started. These
-are the last measured results, not measurements of the current fallback probabilities.
+The harness passed all three adjacent comparisons with the current policy.
 
 | Comparison | Stronger wins | Weaker wins | Draws | Slowest stronger move | Slowest weaker move |
 |---|---:|---:|---:|---:|---:|
-| Medium vs Easy | 44 | 56 | 0 | 0.7862 ms | 0.9037 ms |
-| Hard vs Medium | 59 | 41 | 0 | 1.3121 ms | 0.9334 ms |
-| Expert vs Hard | 51 | 49 | 0 | 1.4904 ms | 1.3121 ms |
+| Medium vs Easy | 62 | 38 | 0 | 1.6734 ms | 0.3639 ms |
+| Hard vs Medium | 64 | 36 | 0 | 2.3810 ms | 0.1639 ms |
+| Expert vs Hard | 53 | 47 | 0 | 1.7226 ms | 1.0781 ms |
 
-Slowest move per strength: Easy 0.9037 ms, Medium 0.9334 ms, Hard 1.3121 ms,
-Expert 1.4904 ms.
+Slowest move per strength: Easy 0.3639 ms, Medium 1.6734 ms, Hard 2.3810 ms,
+Expert 1.7226 ms.
 
-Result: **Fail: Medium vs Easy** under the lowered rule (44 strong wins, 56 weak wins).
+Result: **Pass**.
