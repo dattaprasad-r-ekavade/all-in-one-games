@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.games.numbermerge
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
@@ -163,12 +163,35 @@ fun NumberMergeBoard(
                                     softWrap = false,
                                 )
                             }
+                            val repeatMarkCount = numberMergePaletteCycle(tile, colors.regions.size)
+                            if (repeatMarkCount > 0) {
+                                Canvas(Modifier.matchParentSize()) {
+                                    val markWidth = 8.dp.toPx()
+                                    val markHeight = 3.dp.toPx()
+                                    val gap = 2.dp.toPx()
+                                    val totalWidth = repeatMarkCount * markWidth + (repeatMarkCount - 1) * gap
+                                    repeat(repeatMarkCount) { mark ->
+                                        val left = (size.width - totalWidth) / 2f + mark * (markWidth + gap)
+                                        drawRect(
+                                            color = colors.ink,
+                                            topLeft = androidx.compose.ui.geometry.Offset(left, size.height - 7.dp.toPx()),
+                                            size = androidx.compose.ui.geometry.Size(markWidth, markHeight),
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+internal fun numberMergePaletteCycle(tile: Int, paletteSize: Int): Int {
+    require(tile > 0 && tile.countOneBits() == 1)
+    require(paletteSize > 0)
+    return (Integer.numberOfTrailingZeros(tile) - 1) / paletteSize
 }
 
 private fun performAccessibleSwipe(

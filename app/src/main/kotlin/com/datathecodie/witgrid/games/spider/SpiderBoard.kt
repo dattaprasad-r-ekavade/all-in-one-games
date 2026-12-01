@@ -36,6 +36,8 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -251,6 +253,14 @@ private fun SpiderTableauColumn(
     val description = stringResource(R.string.klondike_column_accessibility, column + 1, top, label.faceDownCount)
     val legalDestination = SpiderBoardInput.isLegalDestination(state, selection, SpiderHit.Tableau(column, null))
     val run = SpiderBoardInput.activeSelection(state, selection)
+    val suffixActions = SpiderBoardInput.selectableRunBases(pile).map { index ->
+        val cardName = stringResource(
+            R.string.klondike_card_accessibility,
+            stringResource(rankLabelRes(pile[index].rank)),
+            stringResource(suitLabelRes(pile[index].suit)),
+        )
+        index to stringResource(R.string.freecell_select_suffix, cardName)
+    }
     val hinted = Cell(column) in LocalBoardHighlightCells.current
     Box(
         modifier = Modifier
@@ -262,6 +272,12 @@ private fun SpiderTableauColumn(
                 role = Role.Button
                 selected = label.selected
                 contentDescription = description
+                customActions = suffixActions.map { (index, actionLabel) ->
+                    CustomAccessibilityAction(actionLabel) {
+                        onHit(SpiderHit.Tableau(column, index))
+                        true
+                    }
+                }
                 onClick {
                     onHit(SpiderBoardInput.accessibilityHit(state, column, selection))
                     true

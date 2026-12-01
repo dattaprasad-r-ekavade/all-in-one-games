@@ -187,6 +187,19 @@ class MemoryEngineTest {
     }
 
     @Test
+    fun hintChoosesFaceDownCardWhenTwoUnmatchedCardsAreVisible() {
+        val mismatch = engine.applyAction(
+            engine.applyAction(engine.initialState(puzzle), Flip(0)),
+            Flip(1),
+        )
+
+        val hint = requireNotNull(engine.hintAction(puzzle, mismatch))
+
+        assertFalse(mismatch.faceUp[hint.cell])
+        assertFalse(mismatch.matched[hint.cell])
+    }
+
+    @Test
     fun continueAddsFiveFlipsAfterFailure() {
         val limited = puzzle.copy(flipLimit = 15)
         val pairs = MemoryRules.symbolsFor(limited)

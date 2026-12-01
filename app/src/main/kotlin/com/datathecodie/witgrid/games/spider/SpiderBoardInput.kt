@@ -90,6 +90,11 @@ internal object SpiderBoardInput {
         return base
     }
 
+    fun selectableRunBases(pile: List<Card>): List<Int> =
+        pile.indices.filter { index ->
+            pile[index].faceUp && SpiderRules.isValidMovableRun(pile.subList(index, pile.size))
+        }
+
     fun cardsForSelection(state: SpiderState, selection: SpiderSelection?): List<Card> {
         val active = activeSelection(state, selection) ?: return emptyList()
         val pile = state.tableau[active.column]

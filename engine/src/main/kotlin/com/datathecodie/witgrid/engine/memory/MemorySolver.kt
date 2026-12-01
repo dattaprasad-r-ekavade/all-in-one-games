@@ -15,6 +15,11 @@ object MemorySolver {
             return Flip(mate)
         }
 
+        if (visibleUnmatched.size == 2) {
+            val firstFaceDown = state.matched.indices.firstOrNull { !state.matched[it] && !state.faceUp[it] }
+            return firstFaceDown?.let(::Flip)
+        }
+
         val firstUnmatched = state.matched.indices.firstOrNull { !state.matched[it] } ?: return null
         return Flip(firstUnmatched)
     }
