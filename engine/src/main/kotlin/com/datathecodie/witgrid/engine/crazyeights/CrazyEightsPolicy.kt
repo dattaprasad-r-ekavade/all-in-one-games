@@ -153,6 +153,8 @@ internal object CrazyEightsPolicy {
         (player + direction + CrazyEightsRules.PLAYER_COUNT) % CrazyEightsRules.PLAYER_COUNT
 
     private fun threatPenalty(size: Int, strength: Pack): Int = when {
+        // A one-card seat can win on its next turn, so Expert must never fear it less than a two-card seat.
+        size <= 1 && strength == Pack.EXPERT -> TWO_CARD_THREAT + ONE_CARD_THREAT
         size <= 1 -> ONE_CARD_THREAT
         size == 2 && strength == Pack.EXPERT -> TWO_CARD_THREAT
         else -> 0

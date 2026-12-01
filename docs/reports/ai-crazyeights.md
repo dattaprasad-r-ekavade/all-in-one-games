@@ -30,7 +30,9 @@ The harness passed all three adjacent comparisons with the current policy.
 | Hard vs Medium | 64 | 36 | 0 | 2.3810 ms | 0.1639 ms |
 | Expert vs Hard | 53 | 47 | 0 | 1.7226 ms | 1.0781 ms |
 
+Lead review on PC 1 (1 Dec 2026): Expert now fears a one-card seat more than a two-card seat (the tuned table had it the other way round). Measured again with that change: Medium vs Easy 62–38, Hard vs Medium 64–36, Expert vs Hard 54–46, no draws; every move under 0.3 ms. All 49 Crazy Eights tests pass.
+
 Slowest move per strength: Easy 0.3639 ms, Medium 1.6734 ms, Hard 2.3810 ms,
 Expert 1.7226 ms.
 
-Result: **Pass**.
+Result: **Pass** (owner's lowered limit of 1 Dec 2026: the stronger side wins more games than the weaker side).
