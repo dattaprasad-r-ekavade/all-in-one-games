@@ -4,6 +4,7 @@ import com.datathecodie.witgrid.engine.wordsearch.Select
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchDirection
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchPuzzle
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchRules
+import com.datathecodie.witgrid.engine.wordsearch.WordSearchSolver
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchState
 
 /** TalkBack facts for one letter. Row and column are 1-based. */
@@ -65,7 +66,11 @@ internal object WordSearchBoardInput {
     fun foundLines(state: WordSearchState): List<List<Int>> =
         state.puzzle.words.mapNotNull { word ->
             if (word !in state.foundWords) return@mapNotNull null
-            val placed = state.foundLines[word] ?: return@mapNotNull null
+            // A state copied with new found words keeps its old line map; fall back to the solver's
+            // placement, as a version 1 save does, so a found word is never drawn or spoken as hidden.
+            val placed = state.foundLines[word]
+                ?: WordSearchSolver.findSelection(state.puzzle, word)
+                ?: return@mapNotNull null
             snappedCells(state.puzzle, placed.start, placed.end).takeIf { it.size >= 2 }
         }
 
