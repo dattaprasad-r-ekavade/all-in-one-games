@@ -30,6 +30,9 @@ internal fun crazyEightsActiveSuitMarker(state: CrazyEightsState): CrazyEightsAc
 internal data class CrazyEightsBoardPresentation(
     val humanTurn: Boolean,
     val canDraw: Boolean,
+    val stockActionCount: Int,
+    val currentPlayer: Int,
+    val direction: Int,
     val activeSuitMarker: CrazyEightsActiveSuitMarker,
     val discardCardLabel: CrazyEightsStringSpec,
     val playableCardIds: Set<Int>,
@@ -60,6 +63,9 @@ internal object CrazyEightsBoardInput {
         return CrazyEightsBoardPresentation(
             humanTurn = enabled && state.currentPlayer == 0 && !CrazyEightsRules.isFinished(state),
             canDraw = CrazyEightsAction.Draw in legalActions,
+            stockActionCount = stockActionCount(state),
+            currentPlayer = state.currentPlayer,
+            direction = state.direction,
             activeSuitMarker = crazyEightsActiveSuitMarker(state),
             discardCardLabel = crazyEightsCardDescription(state.discard.lastOrNull()),
             playableCardIds = legalActions.filterIsInstance<CrazyEightsAction.Play>().mapTo(mutableSetOf()) { it.cardId },
@@ -67,5 +73,11 @@ internal object CrazyEightsBoardInput {
                 state.hands[0].any { it.id == cardId && it.isWild }
             },
         )
+    }
+
+    fun stockActionCount(state: CrazyEightsState): Int = when {
+        CrazyEightsRules.stockWillPass(state) -> 0
+        state.stock.isNotEmpty() -> state.stock.size
+        else -> state.discard.size - 1
     }
 }

@@ -19,6 +19,43 @@ import org.junit.jupiter.api.Test
 
 class CrazyEightsBoardTest {
     @Test
+    fun stockPresentationCountsCardsAfterRecycleAndShowsPassWhenNothingCanBeDrawn() {
+        val state = CrazyEightsState(
+            match = CrazyEightsMatch(seed = 15L, strength = Pack.EASY),
+            hands = listOf(listOf(CrazyEightsCard(1, Suit.CLUBS, rank = 2)), emptyList(), emptyList(), emptyList()),
+            stock = emptyList(),
+            discard = listOf(
+                CrazyEightsCard(2, Suit.HEARTS, rank = 3),
+                CrazyEightsCard(3, Suit.SPADES, rank = 4),
+                CrazyEightsCard(4, Suit.DIAMONDS, rank = 5),
+            ),
+            activeSuit = Suit.CLUBS,
+            currentPlayer = 0,
+        )
+
+        assertEquals(2, CrazyEightsBoardInput.stockActionCount(state))
+        assertEquals(0, CrazyEightsBoardInput.stockActionCount(state.copy(discard = state.discard.takeLast(1))))
+    }
+
+    @Test
+    fun presentationExposesActiveSeatDirectionAndSuitTargetMeetsMinimum() {
+        val state = CrazyEightsState(
+            match = CrazyEightsMatch(seed = 17L, strength = Pack.EASY),
+            hands = listOf(emptyList(), emptyList(), emptyList(), emptyList()),
+            stock = emptyList(),
+            discard = listOf(CrazyEightsCard(1, Suit.CLUBS, rank = 2)),
+            activeSuit = Suit.CLUBS,
+            currentPlayer = 2,
+            direction = -1,
+        )
+        val presentation = CrazyEightsBoardInput.presentation(state, enabled = true, suggestedAction = null)
+
+        assertEquals(2, presentation.currentPlayer)
+        assertEquals(-1, presentation.direction)
+        assertTrue(SUIT_CHOICE_SIZE_DP >= 48)
+    }
+
+    @Test
     fun legalCardActionsPlayHandBuiltFixtureToTheEnd() {
         val match = CrazyEightsMatch(seed = 42L, strength = Pack.EASY)
         val deck = CrazyEightsRules.createDeck()

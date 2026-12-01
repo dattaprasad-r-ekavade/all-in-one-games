@@ -18,6 +18,13 @@
     <string name="crazyeights_hint_wild_unsuited">Play the %1$s and call %2$s</string>
     <string name="crazyeights_stock_draw">Draw pile, %1$d cards</string>
     <string name="crazyeights_stock_pass">Pass</string>
+    <string name="crazyeights_stock_action_draw">Draw · %1$d</string>
+    <string name="crazyeights_turn_you">Your turn</string>
+    <string name="crazyeights_turn_player">Player %1$d’s turn</string>
+    <string name="crazyeights_direction_clockwise">Clockwise</string>
+    <string name="crazyeights_direction_counterclockwise">Counterclockwise</string>
+    <string name="crazyeights_turn_direction">%1$s · %2$s</string>
+    <string name="crazyeights_opponent_hand_count">Player %1$d · %2$d cards</string>
     <string name="crazyeights_active_suit">Called suit, %1$s</string>
     <string name="crazyeights_discard_accessibility">%1$s, called suit %2$s</string>
     <string name="crazyeights_wild_suit">wild</string>
