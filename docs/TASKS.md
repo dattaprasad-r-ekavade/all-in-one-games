@@ -141,18 +141,22 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 done, CC2 done, CC3 done |
 | CCA | Chess board | M | Codex | Claude | CC1 | done |
 | CCC | Chess intro, config | L | Cursor (XCE) | Claude | CCA, CC2 | done |
+| AIH | Hearts AI: strength and move time | H | Codex | Cursor | R9 | active |
+| AIS | Spades AI: strength ladder | H | Codex | Cursor | R9 | active |
+| AIL | Ludo AI: Expert strength | H | Cursor | Codex | R9 | active |
+| AIC | Crazy Eights AI: strength ladder | H | Cursor | Codex | R9 | active |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |
 | **Wave 3 — Word games** |||||||
 | WS1–WS3 | Word Search engine | see wave lane table | | | F5 | done |
-| WSA | Word Search board | M | Gemini | Codex | WS1 | todo |
+| WSA | Word Search board | M | Cursor | Codex | WS1 | active |
 | WSB | Word Search bank | L | Codex | Claude | WS2 | done |
-| WSC | Word Search intro, config | L | Claude | Codex | WSA, WSB, F4 | todo |
+| WSC | Word Search intro, config | L | Cursor | Codex | WSA, WSB, F4 | active |
 | HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | done |
 | WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | done |
 | HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | done |
-| HMA | Secret Word board | M | Gemini | Codex | HM1 | todo |
+| HMA | Secret Word board | M | Cursor | Codex | HM1 | active |
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | done |
-| HMC | Secret Word intro, continue, config | L | Claude | Codex | HMA, HMB, F4 | todo |
+| HMC | Secret Word intro, continue, config | L | Cursor | Codex | HMA, HMB, F4 | active |
 | H11 | Hand-test Wave 3 games | Human | — | — | Wave 3 xC cards | todo |
 
 ---
@@ -628,6 +632,43 @@ Tier M. The 25 xC cards are done in six batches. The agents write only the files
 **Done when:** the lead's batch passes `:app:testDebugUnitTest` and `check`.
 
 **Lead notes (1 Dec 2026):** Exceptions to Owns: XCE moved four Sea Battle and Ludo keys out of `strings.xml`; the lead added bankgen proof files, `YatzyEngine.isWinnable`, pack checks on generators and a new Block Escape generator in the bank branch. Name check: `docs/reports/name-check-expansion.md`. Interstitial interval for games against the computer: 1 match, 2 for Tic-Tac-Toe and Four in a Row (lead value, owner may change it).
+
+### AIH, AIS, AIL, AIC — AI strength fixes (1 Dec 2026)
+Tier H. Each card fixes one game. R9 measured these results (100 matches, two seats or one team for each strength, the same harness that is in the tests):
+
+| Card | Game | Measured | Files that you may edit |
+|---|---|---|---|
+| AIH | Hearts | Medium vs Easy 90; one Medium move took 5,661 ms; the other pairs did not run | `engine/…/hearts/HeartsAi.kt`, tests in `engine/…/hearts/` |
+| AIS | Spades | Medium vs Easy 57; the other pairs did not run; slowest move 69 ms | `engine/…/spades/SpadesAi.kt`, tests in `engine/…/spades/` |
+| AIL | Ludo | 74, 74, Expert vs Hard 54 | `engine/…/ludo/LudoAi.kt`, tests in `engine/…/ludo/` |
+| AIC | Crazy Eights | Medium vs Easy 52; the other pairs did not run | `engine/…/crazyeights/CrazyEightsAi.kt`, tests in `engine/…/crazyeights/` |
+
+**Goal:** each strength wins more than 60 of 100 against the strength below it, and the slowest move is under 1 second on the harness PC (aim for under 300 ms: phones are slower).
+
+**Do:**
+1. Find the cause first. Read `AiStrength`, `DeterminisedMonteCarlo`, the game's AI, rules and harness. Write the cause in the handoff.
+2. Keep the search in the game's own AI file. You may add new files in the game's engine package. Do not edit `engine/ai/**` (other games depend on it): when the shared search does not fit, write a game-specific policy or search, or pass a game-specific `AiStrength` table to it.
+3. Good levers: a rule-based move policy in place of random playouts (random playouts give little signal in card and dice games), a better integer estimate, candidates that cost less to build, and a strength table for this game with a clearly weaker Easy and Medium (more weak moves, less foresight).
+4. Easy must still look like sensible play. It makes legal, plausible weak moves. It never throws the match away on purpose, and its team-mate is never sabotaged by rule.
+5. Fair play: the AI never uses a hidden hand, the stock sequence or a future die. Swapping hidden cards between other seats must not change the action. Keep the existing tests for this.
+6. Deterministic: integer maths, `SplitMix64` only, node or step budgets only (never a clock). The same saved position gives the same move. The hint is the Expert move.
+7. Do not change rules, state, codec or the harness pass limits. Never weaken a test. When the harness asserts stop at the first failing pair, change only the order: measure and print all three pairs, with the slowest move time of each strength, and then assert.
+8. Add a unit test for each new policy function with a hand-made position where the good move is clear.
+
+**Done when:** the lead's harness run meets the goal.
+
+### WSA + WSC, HMA + HMC — Word Search and Secret Word boards and game files (1 Dec 2026)
+Tier M. One agent does the board and the game files for one game together (task name WSA or HMA). The lead does the shared registration.
+
+**Owns:** `app/src/main/kotlin/com/datathecodie/witgrid/games/<pkg>/**`, `app/src/test/kotlin/com/datathecodie/witgrid/games/<pkg>/**`, `app/src/main/res/values/strings_<id>.xml`. `<pkg>` and `<id>` are `wordsearch` (class prefix `WordSearch`, lane prefix WS) or `hangman` (class prefix `Hangman`, lane prefix HM). Do not edit any other file.
+
+**Do, both games:** the xA rules above; a solo game's part of the section "XCA to XCF" above (strings, `Intro.kt`, module, motif, thumbnail, JVM test). Follow the `games/memory` and `games/yatzy` files for the board, input class, options and module patterns. Put the input logic in a plain Kotlin class with JVM tests. The board must fit a small phone (320 dp) with large text. Touch targets 44 dp or more where the layout permits. Dark theme through `WitgridColors` only. Colour is never the only signal. `interstitialRule` from plan 17.5.
+
+**Word Search board:** drag from the first letter to the last letter; the line snaps to the nearest direction that the puzzle permits and stays on the grid; a tap on the first cell and then on the last cell does the same for TalkBack and for people who cannot drag. A wrong selection clears with no penalty. A found word keeps its line and is crossed out in the word list. The list never hides a word (wrap or scroll). Grids are 8x8 to 14x14; the module must not need letters smaller than the cell permits. TalkBack: each cell reads its letter, row, column and found state; each listed word reads found or not found. `category = LOGIC`.
+
+**Secret Word board:** one blank for each letter, a candle row that burns down one step for each wrong letter (no gallows, no figure), an A to Z key grid with clear used-right and used-wrong states (shape and colour), and a status line with the wrong guesses that are left. After Continue, show the extra wrong letter. When the level is lost, the board does not show the answer until the fail screen is final, because Continue can follow. TalkBack: the word reads as letters and "blank"; each key reads its state. `category = LOGIC`.
+
+**Done when:** a JVM test plays a fixture to the end with the input class, and the lead's `:app:testDebugUnitTest` and `check` pass.
 
 ### H9, H10, H11 — Hand-test each wave (Human)
 Play 10 levels (or matches) of each pack of each new game on a phone. Note any unfair level, wrong hint, too-strong or too-weak computer, or unclear rule in `FEEDBACK.md`. The lead turns notes into cards.

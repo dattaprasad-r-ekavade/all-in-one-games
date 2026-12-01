@@ -16,13 +16,13 @@ Updated 01 Dec 2026 from the status column in `docs/TASKS.md`. Rebuild with `pyt
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████████████████░░  89 %  (170 of 190 done, 4 in progress)
+All tasks                         ██████████████████▒░  88 %  (170 of 194 done, 12 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ████████████████████ 100 %  (24 of 24 done)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
-Wave 2 — Against the computer     ███████████████████▒  93 %  (66 of 71 done, 4 in progress)
-Wave 3 — Word games               █████████████░░░░░░░  67 %  (10 of 15 done)
+Wave 2 — Against the computer     ██████████████████▒▒  88 %  (66 of 75 done, 8 in progress)
+Wave 3 — Word games               █████████████▒▒▒▒▒▒░  67 %  (10 of 15 done, 4 in progress)
 
 Expansion games, by lane
   Nuts & Bolts                    ████████████████████ 100 %  (6 of 6 done)
@@ -50,8 +50,8 @@ Expansion games, by lane
   Dominoes                        ████████████████████ 100 %  (5 of 5 done)
   Ludo                            ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
   Chess                           ████████████████████ 100 %  (5 of 5 done)
-  Word Search                     ██████████████░░░░░░  71 %  (5 of 7 done)
-  Secret Word                     ██████████████░░░░░░  71 %  (5 of 7 done)
+  Word Search                     ██████████████▒▒▒▒▒▒  71 %  (5 of 7 done, 2 in progress)
+  Secret Word                     ██████████████▒▒▒▒▒▒  71 %  (5 of 7 done, 2 in progress)
 
 Games playable                    █████████████████░░░  85 %  (35 of 41 ready)
 ```
