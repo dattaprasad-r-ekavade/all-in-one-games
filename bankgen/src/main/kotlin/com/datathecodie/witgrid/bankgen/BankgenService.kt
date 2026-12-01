@@ -194,8 +194,10 @@ internal class BankgenService(
     }
 
     /**
-     * Each file is checked on its own. Uniqueness and daily pack coverage stay on the caller,
-     * in sorted file order, so the report does not follow worker completion order.
+     * Each file is checked on its own. A readable file keeps its lines even when the
+     * count is wrong, so the caller can still report row failures. Uniqueness and daily
+     * pack coverage stay on the caller, in sorted file order, so the report does not
+     * follow worker completion order.
      */
     private fun validateFiles(files: List<Path>, threadCount: Int): List<FileWork> {
         if (threadCount == 1) {
@@ -209,9 +211,10 @@ internal class BankgenService(
                     future.get()
                 } catch (failure: ExecutionException) {
                     val cause = failure.cause ?: failure
+                    val name = files[index].fileName.toString()
                     FileWork.structural(
-                        files[index].fileName.toString(),
-                        "${files[index].fileName}: ${cause.message ?: cause.javaClass.simpleName}",
+                        name,
+                        withFileName(name, cause.message ?: cause.javaClass.simpleName),
                     )
                 }
             }
@@ -228,7 +231,10 @@ internal class BankgenService(
         val prepared = try {
             prepareFile(path)
         } catch (failure: Exception) {
-            return FileWork.structural(name, failure.message ?: failure.javaClass.simpleName)
+            return FileWork.structural(
+                name,
+                withFileName(name, failure.message ?: failure.javaClass.simpleName),
+            )
         }
         val outcomes = prepared.lines.mapIndexed { index, line ->
             try {
@@ -240,7 +246,14 @@ internal class BankgenService(
                 )
             }
         }
-        return FileWork(name, prepared.game.id, prepared.pack, outcomes, structuralFailure = null)
+        return FileWork(
+            name = name,
+            gameId = prepared.game.id,
+            pack = prepared.pack,
+            outcomes = outcomes,
+            countFailure = prepared.countFailure?.let { withFileName(name, it) },
+            structuralFailure = null,
+        )
     }
 
     private fun prepareFile(path: Path): PreparedFile {
@@ -251,17 +264,21 @@ internal class BankgenService(
         }
         val lines = if (info.isIntro) readTextLines(path) else readGzipLines(path)
         require(lines.isNotEmpty()) { "Bank file $name is empty" }
-        if (info.isIntro && lines.size != 1) {
-            throw BankValidationException("Intro file $name must contain exactly one puzzle")
-        }
-        if (info.pack == null) {
-            require(lines.size == DAILY_PUZZLE_COUNT) {
+        val countFailure = when {
+            info.isIntro && lines.size != 1 ->
+                "Intro file $name must contain exactly one puzzle"
+            info.pack == null && lines.size != DAILY_PUZZLE_COUNT ->
                 "Daily file $name must contain $DAILY_PUZZLE_COUNT puzzles"
-            }
+            else -> null
         }
-        return PreparedFile(game, info.pack, lines)
+        return PreparedFile(game, info.pack, lines, countFailure)
     }
 
+    /**
+     * Failures stay in file order. Inside a file the count failure comes first, then each
+     * row (line failure, duplicate id, duplicate layout), then a missing daily pack.
+     * That order does not depend on which worker finished first.
+     */
     private fun mergeValidation(works: List<FileWork>): ValidationReport {
         val seenIds = HashSet<String>()
         val seenPuzzles = HashSet<String>()
@@ -273,8 +290,13 @@ internal class BankgenService(
                 failures += structuralFailure
                 continue
             }
+            val countFailure = work.countFailure
+            if (countFailure != null) {
+                failures += countFailure
+            }
             val entries = ArrayList<BankEntry>(work.outcomes.size)
-            var linesOk = true
+            val decodedPacks = HashSet<Pack>()
+            var linesOk = countFailure == null
             work.outcomes.forEachIndexed { index, outcome ->
                 val lineFailure = outcome.failure
                 if (lineFailure != null) {
@@ -283,15 +305,16 @@ internal class BankgenService(
                     return@forEachIndexed
                 }
                 val entry = requireNotNull(outcome.entry)
-                val duplicate = duplicateFailure(work, index, entry, seenIds, seenPuzzles)
-                if (duplicate != null) {
-                    failures += duplicate
+                decodedPacks += entry.pack
+                val rowFailures = duplicateFailures(work, index, entry, seenIds, seenPuzzles)
+                if (rowFailures.isNotEmpty()) {
+                    failures += rowFailures
                     linesOk = false
                 } else {
                     entries += entry
                 }
             }
-            if (linesOk && work.pack == null && entries.map { it.pack }.toSet() != Pack.values().toSet()) {
+            if (work.pack == null && decodedPacks != Pack.values().toSet()) {
                 failures += "${work.name}: daily file must include every pack"
                 linesOk = false
             }
@@ -305,21 +328,29 @@ internal class BankgenService(
         return ValidationReport(validatedFiles)
     }
 
-    private fun duplicateFailure(
+    /**
+     * The id check and the layout check both run. A duplicate id still records its layout,
+     * so one row can report both and a later row can still report that layout.
+     */
+    private fun duplicateFailures(
         work: FileWork,
         index: Int,
         entry: BankEntry,
         seenIds: MutableSet<String>,
         seenPuzzles: MutableSet<String>,
-    ): String? {
+    ): List<String> {
+        val rowFailures = mutableListOf<String>()
         if (!seenIds.add("${work.gameId}|${entry.id}")) {
-            return "${work.name} line ${index + 1}: Duplicate puzzle ID '${entry.id}' in the bank"
+            rowFailures += "${work.name} line ${index + 1}: Duplicate puzzle ID '${entry.id}' in the bank"
         }
         if (!seenPuzzles.add("${work.gameId}|${entry.fingerprint}")) {
-            return "${work.name} line ${index + 1}: Duplicate ${work.gameId} puzzle in ${work.name}"
+            rowFailures += "${work.name} line ${index + 1}: Duplicate ${work.gameId} puzzle in ${work.name}"
         }
-        return null
+        return rowFailures
     }
+
+    private fun withFileName(fileName: String, message: String): String =
+        if (message.startsWith(fileName)) message else "$fileName: $message"
 
     private fun bankFileInfo(fileName: String): BankFileInfo {
         if (fileName.endsWith(INTRO_FILE_SUFFIX)) {
@@ -380,7 +411,12 @@ internal class BankgenService(
 
     private data class ExistingUniqueness(val ids: Set<String>, val fingerprints: Set<String>)
 
-    private data class PreparedFile(val game: BankGame, val pack: Pack?, val lines: List<String>)
+    private data class PreparedFile(
+        val game: BankGame,
+        val pack: Pack?,
+        val lines: List<String>,
+        val countFailure: String?,
+    )
 
     private data class LineOutcome(val entry: BankEntry?, val failure: String?)
 
@@ -389,11 +425,12 @@ internal class BankgenService(
         val gameId: String,
         val pack: Pack?,
         val outcomes: List<LineOutcome>,
+        val countFailure: String?,
         val structuralFailure: String?,
     ) {
         companion object {
             fun structural(name: String, message: String): FileWork =
-                FileWork(name, "", null, emptyList(), message)
+                FileWork(name, "", null, emptyList(), countFailure = null, structuralFailure = message)
         }
     }
 

@@ -249,6 +249,65 @@ class BankgenServiceTest {
         assertEquals(oneCommand, manyCommand)
         assertTrue(oneCommand.startsWith("1\n"))
         assertFalse(oneCommand.contains("Validated"))
+
+        val mixedDirectory = temporaryDirectory.resolve("parallel-mixed")
+        Files.createDirectories(mixedDirectory)
+        val engine = FakeEngine()
+        fun puzzle(id: String, pack: Pack, payload: String): String = engine.encodePuzzle(
+            FakePuzzle(id, pack, payload, "solution", "fake-step:1"),
+        )
+        writeGzip(
+            mixedDirectory.resolve("fake-daily.txt.gz"),
+            listOf(
+                puzzle("A", Pack.EASY, "layout-x"),
+                "broken-daily",
+                puzzle("A", Pack.EASY, "layout-y"),
+                puzzle("B", Pack.EASY, "layout-y"),
+            ),
+        )
+        writeGzip(
+            mixedDirectory.resolve("fake-easy.txt.gz"),
+            listOf(
+                puzzle("F", Pack.EASY, "layout-x"),
+                puzzle("A", Pack.EASY, "layout-z"),
+                puzzle("A", Pack.EASY, "layout-x"),
+            ),
+        )
+        Files.writeString(
+            mixedDirectory.resolve("fake-intro.txt"),
+            listOf(
+                puzzle("D", Pack.EASY, "layout-q"),
+                puzzle("D", Pack.EASY, "layout-q"),
+            ).joinToString(separator = "\n", postfix = "\n"),
+            Charsets.UTF_8,
+        )
+        writeGzip(mixedDirectory.resolve("unknown-easy.txt.gz"), listOf("ignored"))
+        writeGzip(mixedDirectory.resolve("unknown-medium.txt.gz"), listOf("ignored"))
+        val expectedFailures = listOf(
+            "fake-daily.txt.gz: Daily file fake-daily.txt.gz must contain ${BankgenService.DAILY_PUZZLE_COUNT} puzzles",
+            "fake-daily.txt.gz line 2: A bank line must have exactly six fields",
+            "fake-daily.txt.gz line 3: Duplicate puzzle ID 'A' in the bank",
+            "fake-daily.txt.gz line 4: Duplicate fake puzzle in fake-daily.txt.gz",
+            "fake-daily.txt.gz: daily file must include every pack",
+            "fake-easy.txt.gz line 1: Duplicate fake puzzle in fake-easy.txt.gz",
+            "fake-easy.txt.gz line 2: Duplicate puzzle ID 'A' in the bank",
+            "fake-easy.txt.gz line 3: Duplicate puzzle ID 'A' in the bank",
+            "fake-easy.txt.gz line 3: Duplicate fake puzzle in fake-easy.txt.gz",
+            "fake-intro.txt: Intro file fake-intro.txt must contain exactly one puzzle",
+            "fake-intro.txt line 2: Duplicate puzzle ID 'D' in the bank",
+            "fake-intro.txt line 2: Duplicate fake puzzle in fake-intro.txt",
+            "unknown-easy.txt.gz: No registered game engine for 'unknown'",
+            "unknown-medium.txt.gz: No registered game engine for 'unknown'",
+        )
+        val oneThreadMixed = validationFailureMessage(mixedDirectory, threadCount = 1)
+        val manyThreadsMixed = validationFailureMessage(mixedDirectory, threadCount = 4)
+
+        assertEquals(expectedFailures.joinToString(separator = "\n"), oneThreadMixed)
+        assertEquals(oneThreadMixed, manyThreadsMixed)
+        assertEquals(
+            validationReportText(mixedDirectory, "--all", "--threads", "1"),
+            validationReportText(mixedDirectory, "--all", "--threads", "4"),
+        )
     }
 
     @Test
