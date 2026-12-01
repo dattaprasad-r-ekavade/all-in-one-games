@@ -169,9 +169,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX3B | Computer move highlight on each board; Dots and Boxes line owners | H | Codex | Claude | UX3 | active (PC 1) |
 | UX4 | Type scale: one set of font sizes, checked at every font scale | M | Codex | Claude | UX0 | active (PC 1) |
 | UX5 | Remove unnecessary details and data | M | Codex | Claude | UX0 (owner approves the list) | todo |
-| UX6A | Page fixes: Welcome and Home | H | Codex | Claude | H12 | todo |
-| UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | todo |
-| UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | todo |
+| UX6A | Page fixes: Welcome and Home | H | Codex | Claude | H12 | active (PC 1) |
+| UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | active (PC 1) |
+| UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | active (PC 1) |
 | UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | todo |
 | UX6E | Page fixes: Solo games: symbols, hints, and rules | H | Codex | Claude | H12 | todo |
 | UX6F | Page fixes: Solo games: board cues and play status | H | Codex | Claude | H12 | todo |
