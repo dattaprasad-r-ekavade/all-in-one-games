@@ -23,13 +23,16 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.hangman.HangmanAction
@@ -55,32 +58,45 @@ fun HangmanBoard(
     val candleStates = HangmanBoardInput.candles(state)
     val guessesLeft = HangmanBoardInput.wrongGuessesLeft(state)
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.md),
-    ) {
-        Text(
-            text = stringResource(R.string.hangman_wrong_left, guessesLeft),
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val widthDp = maxWidth.value
+        val heightDp = maxHeight.value
+        val slots = HangmanBoardLayout.slots(widthDp, letters.size)
+        val candleMetrics = HangmanBoardLayout.candles(widthDp, candleStates.size, heightDp)
+        val keys = HangmanBoardLayout.keys(widthDp)
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag("hangman-status"),
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.titleMedium,
-        )
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val widthDp = maxWidth.value
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            MetricRows(
+                count = letters.size,
+                metrics = slots,
+            ) { index ->
+                val letter = letters[index]
+                val spoken = HangmanBoardInput.slotLabel(letter)
+                val label = if (spoken.args.isEmpty()) {
+                    stringResource(spoken.stringResId)
+                } else {
+                    stringResource(spoken.stringResId, *spoken.args.toTypedArray())
+                }
+                LetterSlot(
+                    letter = letter,
+                    label = label,
+                    sizeDp = slots.itemSizeDp,
+                    modifier = Modifier.testTag("hangman-slot-$index"),
+                )
+            }
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
                 MetricRows(
                     count = candleStates.size,
-                    metrics = HangmanBoardLayout.candles(widthDp, candleStates.size),
+                    metrics = candleMetrics,
                 ) { index ->
                     val burned = candleStates[index]
                     val label = stringResource(
@@ -88,60 +104,48 @@ fun HangmanBoard(
                         index + 1,
                         candleStates.size,
                     )
-                    val candle = HangmanBoardLayout.candles(widthDp, candleStates.size)
                     CandleFace(
                         burned = burned,
                         label = label,
-                        widthDp = candle.itemSizeDp,
+                        widthDp = candleMetrics.itemSizeDp,
                         modifier = Modifier.testTag("hangman-candle-$index"),
                     )
                 }
-                MetricRows(
-                    count = letters.size,
-                    metrics = HangmanBoardLayout.slots(widthDp, letters.size),
-                ) { index ->
-                    val letter = letters[index]
-                    val spoken = HangmanBoardInput.slotLabel(letter)
-                    val label = if (spoken.args.isEmpty()) {
-                        stringResource(spoken.stringResId)
-                    } else {
-                        stringResource(spoken.stringResId, *spoken.args.toTypedArray())
-                    }
-                    val slots = HangmanBoardLayout.slots(widthDp, letters.size)
-                    LetterSlot(
-                        letter = letter,
-                        label = label,
-                        sizeDp = slots.itemSizeDp,
-                        modifier = Modifier.testTag("hangman-slot-$index"),
-                    )
-                }
-                MetricRows(
-                    count = HangmanBoardInput.ALPHABET.length,
-                    metrics = HangmanBoardLayout.keys(widthDp),
-                ) { index ->
-                    val letter = HangmanBoardInput.ALPHABET[index]
-                    val mark = HangmanBoardInput.keyMark(state, letter)
-                    val action = HangmanBoardInput.guess(state, letter)
-                    val label = stringResource(HangmanBoardInput.keyLabelRes(mark), letter.toString())
-                    val keys = HangmanBoardLayout.keys(widthDp)
-                    LetterKey(
-                        letter = letter,
-                        mark = mark,
-                        hinted = HangmanBoardInput.isHinted(letter, highlighted),
-                        label = label,
-                        enabled = action != null,
-                        sizeDp = keys.itemSizeDp,
-                        onClick = {
-                            val chosen = action ?: return@LetterKey
-                            if (HangmanBoardInput.wouldBeCorrect(state, letter)) {
-                                haptics.placement()
-                            } else {
-                                haptics.mark()
-                            }
-                            onAction(chosen)
-                        },
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.hangman_wrong_left, guessesLeft),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("hangman-status"),
+                    color = colors.ink,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            MetricRows(
+                count = HangmanBoardInput.ALPHABET.length,
+                metrics = keys,
+            ) { index ->
+                val letter = HangmanBoardInput.ALPHABET[index]
+                val mark = HangmanBoardInput.keyMark(state, letter)
+                val action = HangmanBoardInput.guess(state, letter)
+                val label = stringResource(HangmanBoardInput.keyLabelRes(mark), letter.toString())
+                LetterKey(
+                    letter = letter,
+                    mark = mark,
+                    hinted = HangmanBoardInput.isHinted(letter, highlighted),
+                    label = label,
+                    enabled = action != null,
+                    sizeDp = keys.itemSizeDp,
+                    onClick = {
+                        val chosen = action ?: return@LetterKey
+                        if (HangmanBoardInput.wouldBeCorrect(state, letter)) {
+                            haptics.placement()
+                        } else {
+                            haptics.mark()
+                        }
+                        onAction(chosen)
+                    },
+                )
             }
         }
     }
@@ -211,13 +215,7 @@ private fun LetterSlot(
             drawSlotFace(letter != null, colors)
         }
         if (letter != null) {
-            Text(
-                text = letter.toString(),
-                modifier = Modifier.clearAndSetSemantics { },
-                color = colors.ink,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.titleLarge,
-            )
+            FittedLetter(letter, sizeDp)
         }
     }
 }
@@ -244,14 +242,28 @@ private fun LetterKey(
         Canvas(Modifier.fillMaxSize()) {
             drawKeyFace(mark, hinted, colors)
         }
-        Text(
-            text = letter.toString(),
-            modifier = Modifier.clearAndSetSemantics { },
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.titleMedium,
-        )
+        FittedLetter(letter, sizeDp)
     }
+}
+
+@Composable
+private fun FittedLetter(letter: Char, boxDp: Float) {
+    // toSp() divides by font scale, so a scale of 2.0 keeps the glyph at this dp size inside the box.
+    val fontSize = with(LocalDensity.current) { HangmanBoardLayout.letterSizeDp(boxDp).dp.toSp() }
+    Text(
+        text = letter.toString(),
+        modifier = Modifier.clearAndSetSemantics { },
+        color = WitgridTheme.colors.ink,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+        style = MaterialTheme.typography.titleMedium.copy(
+            fontSize = fontSize,
+            lineHeight = fontSize,
+            platformStyle = PlatformTextStyle(includeFontPadding = false),
+        ),
+    )
 }
 
 private fun DrawScope.drawCandle(burned: Boolean, colors: WitgridColors) {

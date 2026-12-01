@@ -43,6 +43,26 @@ class HangmanBoardTest {
     }
 
     @Test
+    fun repeatedLetterFillsBothSlotsAndDisablesTheKey() {
+        val puzzle = HangmanPuzzle("HM-REPEAT", Pack.EASY, "d1", "BOOK")
+        val level = GameLevel(
+            ref = LevelRef("hangman", puzzle.bankId, Pack.EASY, levelNumber = 1L),
+            size = puzzle.word.length,
+            puzzle = puzzle,
+        )
+        var state = HangmanGameModule.newState(level)
+        val action = HangmanBoardInput.guess(state, 'o')
+        state = HangmanGameModule.applyAction(state, requireNotNull(action))
+
+        assertEquals(listOf(null, 'O', 'O', null), HangmanBoardInput.visibleLetters(state))
+        assertEquals(HangmanKeyMark.CORRECT, HangmanBoardInput.keyMark(state, 'o'))
+        assertNull(HangmanBoardInput.guess(state, 'O'))
+        assertEquals(HangmanAction('B'), HangmanBoardInput.guess(state, 'b'))
+        assertFalse(HangmanGameModule.isWon(level, state))
+        assertFalse(HangmanGameModule.isLost(level, state))
+    }
+
+    @Test
     fun lostLevelHidesTheAnswerUntilContinueAddsOneCandle() {
         val puzzle = HangmanPuzzle("HM-LOSS", Pack.MEDIUM, "d2", "CANDLE")
         var state = HangmanEngine.initialState(puzzle)
@@ -89,21 +109,43 @@ class HangmanBoardTest {
 
     @Test
     fun boardFitsASmallPhoneWithLargeTouchTargets() {
-        listOf(320f, 288f).forEach { width ->
+        mapOf(
+            240f to 5,
+            288f to 6,
+            320f to 6,
+            411f to 8,
+            600f to 9,
+        ).forEach { (width, columns) ->
             val keys = HangmanBoardLayout.keys(width)
-            assertEquals(HangmanBoardLayout.KEY_COLUMNS, keys.columns)
+            assertEquals(columns, keys.columns)
+            assertTrue(keys.columns in HangmanBoardLayout.MIN_KEY_COLUMNS..HangmanBoardLayout.MAX_KEY_COLUMNS)
             assertTrue(keys.itemSizeDp >= HangmanBoardLayout.MIN_TOUCH_TARGET_DP)
             assertTrue(rowWidth(keys, HangmanBoardInput.ALPHABET.length) <= width + 0.05f)
+        }
+        assertEquals(HangmanBoardLayout.MIN_KEY_COLUMNS, HangmanBoardLayout.keys(100f).columns)
 
+        listOf(320f, 288f).forEach { width ->
             val slots = HangmanBoardLayout.slots(width, 12)
             assertTrue(slots.itemSizeDp >= HangmanBoardLayout.MIN_TOUCH_TARGET_DP)
             assertTrue(rowWidth(slots, 12) <= width + 0.05f)
+            val letterDp = HangmanBoardLayout.letterSizeDp(slots.itemSizeDp)
+            assertTrue(letterDp <= slots.itemSizeDp)
+            assertTrue(abs(letterDp - slots.itemSizeDp * HangmanBoardLayout.LETTER_SIZE_FRACTION) < 0.05f)
         }
 
         val candles = HangmanBoardLayout.candles(288f, 26)
         assertTrue(candles.itemSizeDp >= 16f)
         assertTrue(rowWidth(candles, 26) <= 288f + 0.05f)
         assertTrue(abs(HangmanBoardLayout.candles(320f, 6).itemSizeDp - 32f) < 0.05f)
+
+        val short = HangmanBoardLayout.candles(320f, 6, availableHeightDp = 400f)
+        assertEquals(6, short.columns)
+        assertTrue(short.itemSizeDp < HangmanBoardLayout.candles(320f, 6, availableHeightDp = 568f).itemSizeDp)
+        assertTrue(short.itemSizeDp <= 16f)
+        val crowded = HangmanBoardLayout.candles(288f, 26, availableHeightDp = HangmanBoardLayout.SHORT_BOARD_DP - 1f)
+        assertEquals(26, crowded.columns)
+        assertTrue(crowded.itemSizeDp < candles.itemSizeDp)
+        assertTrue(rowWidth(crowded, 26) <= 288f + 0.05f)
     }
 
     private fun rowWidth(metrics: HangmanFlowMetrics, count: Int): Float {
