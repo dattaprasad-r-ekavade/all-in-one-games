@@ -329,11 +329,9 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
         }
         val puzzleStatus = playPuzzleStatus(snapshot.state)
         val visibleStatusMessage = statusMessage ?: if (snapshot.mistakeLimitEnabled) {
-            stringResource(
-                R.string.play_status_with_mistakes,
-                puzzleStatus.orEmpty(),
-                stringResource(R.string.play_mistake_count, snapshot.mistakesMade, snapshot.mistakesAllowed),
-            )
+            val mistakes = stringResource(R.string.play_mistake_count, snapshot.mistakesMade, snapshot.mistakesAllowed)
+            // Most games no longer have a puzzle status (UX5), so the mistakes count stands alone.
+            if (puzzleStatus == null) mistakes else stringResource(R.string.play_status_with_mistakes, puzzleStatus, mistakes)
         } else {
             puzzleStatus
         }

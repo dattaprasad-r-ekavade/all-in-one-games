@@ -126,8 +126,9 @@ fun ResultScreen(
         )
         Spacer(Modifier.height(12.dp))
         if (elapsedTimeMillis == null) CircularProgressIndicator() else {
-            ResultStats(elapsedTimeMillis, bestTimeMillis, hintsUsed)
-            if (bestTimeMillis != null && elapsedTimeMillis <= bestTimeMillis) {
+            val showPersonalBest = shouldShowPersonalBest(elapsedTimeMillis, bestTimeMillis)
+            ResultStats(elapsedTimeMillis, bestTimeMillis, hintsUsed, showBest = !showPersonalBest)
+            if (showPersonalBest) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
@@ -144,7 +145,7 @@ fun ResultScreen(
 }
 
 @Composable
-private fun ResultStats(elapsed: Long, best: Long?, hints: Int) {
+private fun ResultStats(elapsed: Long, best: Long?, hints: Int, showBest: Boolean) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = when {
@@ -152,11 +153,14 @@ private fun ResultStats(elapsed: Long, best: Long?, hints: Int) {
             maxWidth.value / fontScale >= 220 -> 2
             else -> 1
         }
-        val stats = listOf(
-            formatFinishDuration(elapsed) to stringResource(R.string.result_time_label),
-            (best?.let(::formatFinishDuration) ?: stringResource(R.string.result_unavailable)) to stringResource(R.string.result_best_label),
-            hints.toString() to pluralStringResource(R.plurals.result_hints_label, hints),
-        )
+        val stats = buildList {
+            add(formatFinishDuration(elapsed) to stringResource(R.string.result_time_label))
+            if (showBest) {
+                add((best?.let(::formatFinishDuration) ?: stringResource(R.string.result_unavailable)) to
+                    stringResource(R.string.result_best_label))
+            }
+            add(hints.toString() to pluralStringResource(R.plurals.result_hints_label, hints))
+        }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             stats.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -216,3 +220,6 @@ internal fun formatFinishDuration(milliseconds: Long): String {
     val seconds = milliseconds.coerceAtLeast(0) / 1_000
     return "%d:%02d".format(seconds / 60, seconds % 60)
 }
+
+internal fun shouldShowPersonalBest(elapsedTimeMillis: Long, bestTimeMillis: Long?): Boolean =
+    bestTimeMillis != null && elapsedTimeMillis <= bestTimeMillis
