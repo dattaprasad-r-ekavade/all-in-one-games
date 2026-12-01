@@ -73,9 +73,11 @@ class PlayLayoutMatrixTest {
         }
         val clippedLabels = mutableListOf<String>()
         val toolLabels = listOf(R.string.button_undo, R.string.button_redo, R.string.button_restart,
-            R.string.button_hint, R.string.button_check, R.string.minisudoku_mode_notes, R.string.play_erase)
+            R.string.button_hint, R.string.minisudoku_mode_notes, R.string.play_erase)
             .map(context::getString)
-        listOf(360 to 780, 432 to 936).forEach { (width, height) ->
+        directory.listFiles()?.forEach { file -> if (file.extension == "png") file.delete() }
+        val widths = listOf(360 to 780, 432 to 936)
+        widths.forEach { (width, height) ->
             listOf(false, true).forEach { dark ->
                 listOf(1f, 1.3f).forEach { scale ->
                     GameRegistry.games.forEach { module ->
@@ -93,7 +95,6 @@ class PlayLayoutMatrixTest {
                         assertTrue("Board must fit width", board.left >= root.left && board.right <= root.right)
                         assertTrue("Board must fit above tools", board.bottom <= tools.top)
                         assertEquals("Board slot is square", board.width, board.height, 1f)
-                        composeRule.onNodeWithText(context.getString(R.string.button_check)).assertIsDisplayed()
                         composeRule.onNodeWithText(context.getString(R.string.button_hint)).assertIsDisplayed()
                         if (module.id == "minisudoku") {
                             val digits = composeRule.onNodeWithTag("play-digit-pad").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
@@ -119,7 +120,8 @@ class PlayLayoutMatrixTest {
                 }
             }
         }
-        assertEquals(32, directory.listFiles()?.count { it.extension == "png" })
+        val expectedShots = widths.size * 2 * 2 * GameRegistry.games.size
+        assertEquals(expectedShots, directory.listFiles()?.count { it.extension == "png" })
         assertTrue("Clipped labels: $clippedLabels", clippedLabels.isEmpty())
     }
 
@@ -131,7 +133,7 @@ class PlayLayoutMatrixTest {
             WitgridTheme {
                 PlayScreenLayout(LevelRef("crowns", "test", Pack.EASY, levelNumber = 613), 123_000,
                     true, true, false, null, null, false, board = {}, gameControls = {},
-                    onUndo = {}, onRedo = {}, onRequestHint = {}, onCheck = {}, onBack = {},
+                    onUndo = {}, onRedo = {}, onRequestHint = {}, onBack = {},
                     onRestart = { restarts++ }, hintCredits = "3")
             }
         }
@@ -169,10 +171,10 @@ class PlayLayoutMatrixTest {
         val clippedLabels = mutableListOf<String>()
         val toolLabels = listOf(
             R.string.button_undo, R.string.button_redo, R.string.button_restart,
-            R.string.button_hint, R.string.button_check, R.string.minisudoku_mode_notes, R.string.play_erase,
+            R.string.button_hint, R.string.minisudoku_mode_notes, R.string.play_erase,
         ).map(context::getString)
 
-        val gamesToTest = GameRegistry.games.map { it.id } + listOf("skyscrapers")
+        val gamesToTest = GameRegistry.games.map { it.id }
         gamesToTest.forEach { gameId ->
             listOf(false, true).forEach { dark ->
                 composeRule.runOnIdle { sample = Sample(gameId, width = 840, height = 360, dark = dark, fontScale = 1.3f) }
@@ -195,7 +197,6 @@ class PlayLayoutMatrixTest {
                 assertEquals("Board slot is square", board.width, board.height, 1f)
                 assertTrue("Board has usable height (at least 200 dp)", board.height >= 200f)
 
-                composeRule.onNodeWithText(context.getString(R.string.button_check)).assertIsDisplayed()
                 composeRule.onNodeWithText(context.getString(R.string.button_hint)).assertIsDisplayed()
 
                 if (gameId == "minisudoku") {
@@ -269,7 +270,7 @@ private fun SamplePlay(sample: Sample, bank: AssetBankSource) {
     val layout: @Composable (@Composable () -> Unit, @Composable () -> Unit, (@Composable () -> Unit)?) -> Unit = { board, controls, tools ->
         PlayScreenLayout(ref, 123_000, true, false, false, null, playPuzzleStatus(state), false,
             board = board, gameControls = controls, onUndo = {}, onRedo = {}, onRequestHint = {},
-            onCheck = {}, onBack = {}, hintCredits = "3", modeTools = tools)
+            onBack = {}, hintCredits = "3", modeTools = tools)
     }
     CompositionLocalProvider(LocalBoardViewportMode provides BoardViewportMode(embedded = true)) {
         boardContent(layout)
