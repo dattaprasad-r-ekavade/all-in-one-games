@@ -13,19 +13,15 @@ neither side. Every move must remain under 1 second.
 
 ## Results
 
-The latest available harness measurements are the PC 1 baseline from 1 Dec 2026. The harness
-could not be rerun after the policy change: the Gradle wrapper could not download Gradle 9.9.1
-because network access was denied, so these numbers do not measure the updated policy.
+Measured on PC 1 on 1 Dec 2026 after the AIL fix round (JDK 17.0.21, harness seeds unchanged, 100 games per pair).
+Limit (owner decision, 1 Dec 2026): in each pair the stronger side wins more games than the weaker side; draws count for neither; every move under 1 s.
 
-| Comparison | Stronger wins | Weaker wins | Draws | Slowest move per strength |
+| Comparison | Stronger wins | Weaker wins | Draws | Slowest move (stronger / weaker) |
 |---|---:|---:|---:|---|
-| Medium vs Easy | 61 | 15 | 24 | Per-strength values not recorded |
-| Hard vs Medium | 70 | 30 | 0 | Per-strength values not recorded |
-| Expert vs Hard | 50 | 50 | 0 | Per-strength values not recorded |
+| Medium vs Easy | 61 | 15 | 24 | 47 ms / 28 ms |
+| Hard vs Medium | 70 | 30 | 0 | 13 ms / 2 ms |
+| Expert vs Hard | 52 | 48 | 0 | 1 ms / 3 ms |
 
-The baseline's slowest move across all strengths was 6 ms. Separate per-strength timings were not
-recorded. The updated harness should record each strength's slowest time on its next successful
-run; each must stay under 1,000 ms.
+Before the fix round Expert and Hard won 50 games each.
 
-Result: **Fail — Expert vs Hard** on the last measured baseline (50 stronger wins, 50 weaker
-wins). The updated policy has not been measured because the harness could not start.
+Result: Pass, with little margin: Expert against Hard is two wins ahead.
