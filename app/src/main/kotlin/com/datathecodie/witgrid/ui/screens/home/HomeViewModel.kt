@@ -90,4 +90,7 @@ internal val HOME_GAME_IDS = listOf(
     "dominoes",
     "ludo",
     "chess",
+    // Wave 3: listed now so the order is fixed when WSC and HMC register them.
+    "wordsearch",
+    "hangman",
 )
