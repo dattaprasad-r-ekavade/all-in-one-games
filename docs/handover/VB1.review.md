@@ -1,0 +1,17 @@
+## Review: VB1
+
+Verdict: fix first
+
+Blockers:
+
+1. A duplicate ID prevents that row’s layout from being checked or recorded. Given three valid rows with `(ID, layout)` pairs `(A, X)`, `(A, Y)`, and `(B, Y)`, validation reports the duplicate ID on row 2 and misses the duplicate layout on row 3. VB1 requires both checks to run independently. [BankgenService.kt:315](D:/cash-grabs/witgrid-wt/VB1/bankgen/src/main/kotlin/com/datathecodie/witgrid/bankgen/BankgenService.kt:315)
+2. File-level failures suppress other checks. A readable daily file with the wrong row count never has its rows validated. A 365-row daily file with duplicate IDs and no Expert puzzles reports the duplicate IDs and skips the missing-pack failure. [BankgenService.kt:254](D:/cash-grabs/witgrid-wt/VB1/bankgen/src/main/kotlin/com/datathecodie/witgrid/bankgen/BankgenService.kt:254) · [BankgenService.kt:294](D:/cash-grabs/witgrid-wt/VB1/bankgen/src/main/kotlin/com/datathecodie/witgrid/bankgen/BankgenService.kt:294)
+3. Some worker failures omit the filename. For example, `unknown-easy.txt.gz` and `unknown-medium.txt.gz` both produce `No registered game engine for 'unknown'`, with no way to tell which file each diagnostic refers to. [BankgenService.kt:230](D:/cash-grabs/witgrid-wt/VB1/bankgen/src/main/kotlin/com/datathecodie/witgrid/bankgen/BankgenService.kt:230)
+4. `stats` now uses the default validation pool and prints aggregated errors on an invalid bank. On `main`, it validates serially and stops at the first error. The card limits the behavior change to `validate`. [BankgenService.kt:89](D:/cash-grabs/witgrid-wt/VB1/bankgen/src/main/kotlin/com/datathecodie/witgrid/bankgen/BankgenService.kt:89)
+5. The handoff omits shared arrays used by the Skyscrapers technique solver, Killer Sudoku, Chess Puzzles, and Block Escape. I traced all 27 registered validators and found no concurrent writes to those arrays. VB1 still requires them in the handoff inventory. [VB1.md](D:/cash-grabs/witgrid-wt/_logs/VB1.md) · [SkyscrapersTechniqueSolver.kt:606](D:/cash-grabs/witgrid-wt/VB1/engine/src/main/kotlin/com/datathecodie/witgrid/engine/skyscrapers/SkyscrapersTechniqueSolver.kt:606) · [KillerSudokuRules.kt:8](D:/cash-grabs/witgrid-wt/VB1/engine/src/main/kotlin/com/datathecodie/witgrid/engine/killersudoku/KillerSudokuRules.kt:8) · [KillerSudokuCageMath.kt:53](D:/cash-grabs/witgrid-wt/VB1/engine/src/main/kotlin/com/datathecodie/witgrid/engine/killersudoku/KillerSudokuCageMath.kt:53) · [TacticsBoard.kt:510](D:/cash-grabs/witgrid-wt/VB1/engine/src/main/kotlin/com/datathecodie/witgrid/engine/tactics/TacticsBoard.kt:510) · [BlockEscapeSearch.kt:149](D:/cash-grabs/witgrid-wt/VB1/engine/src/main/kotlin/com/datathecodie/witgrid/engine/blockescape/BlockEscapeSearch.kt:149)
+
+Suggestions:
+
+- Extend the one-thread versus parallel test with a bank that combines row, file, and cross-file failures. Assert the full diagnostic list in order. The current test covers two malformed rows in separate files. [BankgenServiceTest.kt:236](D:/cash-grabs/witgrid-wt/VB1/bankgen/src/test/kotlin/com/datathecodie/witgrid/bankgen/BankgenServiceTest.kt:236)
+
+No scope or AGENTS.md section 5 violations found. `git diff --check main...HEAD` passed. No files changed and no Gradle commands run.

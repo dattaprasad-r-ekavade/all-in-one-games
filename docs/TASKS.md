@@ -51,9 +51,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | done |
 | R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Gemini | Codex | — | done |
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | done |
-| VB1 | Faster bank validation | M | Cursor | Codex | — | active |
-| DT1 | Device smoke tests for the expansion games | M | Cursor | Codex | — | active |
-| AID | Dominoes AI: faster Expert move | H | Cursor | Codex | R9 | active |
+| VB1 | Faster bank validation | M | Cursor | Codex | — | review |
+| DT1 | Device smoke tests for the expansion games | M | Cursor | Codex | — | review |
+| AID | Dominoes AI: faster Expert move | H | Cursor | Codex | R9 | ready |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 done |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | done |
@@ -144,22 +144,22 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 done, CC2 done, CC3 done |
 | CCA | Chess board | M | Codex | Claude | CC1 | done |
 | CCC | Chess intro, config | L | Cursor (XCE) | Claude | CCA, CC2 | done |
-| AIH | Hearts AI: strength and move time | H | Codex | Cursor | R9 | active |
-| AIS | Spades AI: strength ladder | H | Codex | Cursor | R9 | active |
-| AIL | Ludo AI: Expert strength | H | Cursor | Codex | R9 | active |
-| AIC | Crazy Eights AI: strength ladder | H | Cursor | Codex | R9 | active |
+| AIH | Hearts AI: strength and move time | H | Codex | Cursor | R9 | review |
+| AIS | Spades AI: strength ladder | H | Codex | Cursor | R9 | review |
+| AIL | Ludo AI: Expert strength | H | Cursor | Codex | R9 | review |
+| AIC | Crazy Eights AI: strength ladder | H | Cursor | Codex | R9 | review |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |
 | **Wave 3 — Word games** |||||||
 | WS1–WS3 | Word Search engine | see wave lane table | | | F5 | done |
-| WSA | Word Search board | M | Cursor | Codex | WS1 | active |
+| WSA | Word Search board | M | Cursor | Codex | WS1 | review |
 | WSB | Word Search bank | L | Codex | Claude | WS2 | done |
-| WSC | Word Search intro, config | L | Cursor | Codex | WSA, WSB, F4 | active |
+| WSC | Word Search intro, config | L | Cursor | Codex | WSA, WSB, F4 | review |
 | HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | done |
 | WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | done |
 | HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | done |
-| HMA | Secret Word board | M | Cursor | Codex | HM1 | active |
+| HMA | Secret Word board | M | Cursor | Codex | HM1 | review |
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | done |
-| HMC | Secret Word intro, continue, config | L | Cursor | Codex | HMA, HMB, F4 | active |
+| HMC | Secret Word intro, continue, config | L | Cursor | Codex | HMA, HMB, F4 | review |
 | H11 | Hand-test Wave 3 games | Human | — | — | Wave 3 xC cards | todo |
 
 ---
