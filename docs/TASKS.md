@@ -180,11 +180,16 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX8E | Games vs the computer: score pill "You · Computer" in side colours replaces status, score and legend lines; Dots and Boxes empty lines as pale tracks | H | Codex | Claude | UX8C | done |
 | UX8F | Minesweeper: Dig/Flag toggle beside the board and a mines-left pill (plan section 8) | M | Codex | Claude | UX8C | done |
 | UX9A | Instrumented UI tests (androidTest) compile again on main (`onCheck`, `layout` refs in PlayLayoutMatrixTest, BoardVisualsTest) and match the UX8 screens | M | Claude | Claude | UX8C | done |
-| FIX1 | No "Guided intro" name anywhere; intro guidance shown as hints (owner, 2 Dec phone pass) | M | Codex | Claude | — | active |
-| FIX2 | App opens straight onto the finished Home, no load flicker | M | Codex | Claude | — | active |
-| FIX3 | Spider (and Klondike/FreeCell): dragged cards leave their pile | M | Codex | Claude | — | active |
-| FIX4 | Block Escape swipe slides all the way; Arrows slide animation without flicker | M | Codex | Claude | — | active |
-| FIX5 | Solitaire crash | M | Claude | Claude | — | active |
+| FIX1 | No "Guided intro" name anywhere; intro guidance shown as hints (owner, 2 Dec phone pass) | M | Codex | Claude | — | done |
+| FIX2 | App opens straight onto the finished Home, no load flicker | M | Codex | Claude | — | done |
+| FIX3 | Spider (and Klondike/FreeCell): dragged cards leave their pile | M | Codex | Claude | — | done |
+| FIX4 | Block Escape swipe slides all the way; Arrows slide animation without flicker | M | Codex | Claude | — | done |
+| FIX5 | Solitaire crash | M | Claude | Claude | — | done |
+| FIX6 | Home tiles: even rows, art fills the tile, "New" badge on the art | M | Codex | Claude | UX8A | ready |
+| FIX7 | Press feedback (scale + haptic) on every shared button, chip, card and icon | M | Codex | Claude | — | ready |
+| FIX8 | Slim play bottom bar (≤64 dp); messages overlay the board edge | M | Codex | Claude | UX8C | ready |
+| FIX9 | Sound and music settings + audio service (no files yet; silent until the owner supplies audio) | M | Codex | Claude | — | ready |
+| FIX10 | Text overflow review on every screen (owner: "overflows are still present everywhere") | M | Codex | Claude | FIX6, FIX8 | ready |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
 | UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | done |
 | UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | done |
