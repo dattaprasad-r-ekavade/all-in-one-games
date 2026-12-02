@@ -45,7 +45,7 @@ $Extra
         $promptFile = Join-Path (Join-Path $wtRoot '_logs') "$Task.review-prompt.md"
         Set-Content -Path $promptFile -Value $instructions -Encoding UTF8
         # Tee-Object in PowerShell 5.1 writes UTF-16, so write the review as UTF-8 separately.
-        agy --model gemini-3.8-flash-high "-p=Read the file $promptFile and do exactly what it says. Do not edit any file." |
+        agy --model gemini-4-hydrogen-high "-p=Read the file $promptFile and do exactly what it says. Do not edit any file." |
             Tee-Object -Variable agentOutput
         $agentOutput | Out-File -FilePath $review -Encoding utf8
     } else {
