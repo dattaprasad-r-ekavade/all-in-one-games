@@ -234,7 +234,15 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
                     }
                     module.TurnDetails(state)
                     movedLabel?.let {
-                        Text(text = it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        if (module.keepsComputerMoveMark) {
+                            // The board mark shows the move; the words stay for screen readers only.
+                            Box(Modifier.semantics {
+                                liveRegion = LiveRegionMode.Polite
+                                contentDescription = it
+                            })
+                        } else {
+                            Text(text = it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        }
                     }
                 }
             }
@@ -326,6 +334,7 @@ private fun MatchScorePill(
             matchScorePillSideLabel(yourLabel, scores?.first),
             humanColor,
             humanTurn,
+            Alignment.Start,
         )
         Text(vsLabel, Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelMedium)
         MatchScoreSide(
@@ -333,13 +342,21 @@ private fun MatchScorePill(
             matchScorePillSideLabel(computerLabel, scores?.second),
             computerColor,
             !humanTurn,
+            Alignment.End,
         )
     }
 }
 
 @Composable
-private fun MatchScoreSide(modifier: Modifier, label: String, color: Color, active: Boolean) {
-    Column(modifier, horizontalAlignment = if (active) Alignment.Start else Alignment.End) {
+private fun MatchScoreSide(
+    modifier: Modifier,
+    label: String,
+    color: Color,
+    active: Boolean,
+    alignment: Alignment.Horizontal,
+) {
+    // Each side keeps its place; only the underline moves with the turn.
+    Column(modifier, horizontalAlignment = alignment) {
         Text(
             label,
             color = color,

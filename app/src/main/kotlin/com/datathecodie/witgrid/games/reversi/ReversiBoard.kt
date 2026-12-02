@@ -62,15 +62,8 @@ fun ReversiBoard(
     val suggestedCell = (suggestedAction as? ReversiAction.Place)?.cell
     val passHinted = isReversiPassHinted(forcedPass, suggestedAction)
 
-    val discCounts = reversiDiscCounts(state)
+    // Disc counts live in the score pill above the board (UX8E).
     Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            stringResource(R.string.match_dots_scores, discCounts.you, discCounts.computer),
-            modifier = Modifier.fillMaxWidth(),
-            style = NumberStyles.score,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(4.dp))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
