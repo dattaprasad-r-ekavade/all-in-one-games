@@ -21,3 +21,5 @@ Each line: decision, why, where. The owner can reverse any of them.
 | 15 | Codex runner now quotes `"-Pkotlin.compiler.execution.strategy=in-process"`; PowerShell split the bare flag and every run before 13:15 could not compile. | Runs can now check their own work. | runner |
 | 16 | Started UX8F (Minesweeper Dig/Flag toggle + mines-left pill) and UX8E (score pill for games vs the computer, pale Dots and Boxes tracks) after UX8C merged. | Next items in the UX8 plan (sections 7–8). | UX8E, UX8F |
 | 17 | Back from a game vs the computer also goes Home (UX8C wired only grid and play games). System Back follows, because each play screen routes it through the same `onBack`. | Owner decision 9 covers every level. | lead fix |
+| 18 | Fixed a lint error that UX8B had put on `main` (game page read pack names through `LocalContext`). | Lint is part of the gate. | lead fix |
+| 19 | Started a Claude builder on UX9A (make the instrumented UI tests compile and match UX8) instead of deleting them. | They are the only on-device layout checks (32 screenshot sizes); needed before the next phone pass. | UX9A |
