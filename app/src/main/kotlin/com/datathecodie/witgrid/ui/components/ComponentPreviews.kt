@@ -46,7 +46,7 @@ fun ComponentSampleContent(sample: ComponentSample, modifier: Modifier = Modifie
             ComponentSample.CARD -> {
                 WitgridCard(Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.game_crowns), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.welcome_point_endless), color = WitgridTheme.colors.mutedInk)
+                    Text(stringResource(R.string.home_game_new), color = WitgridTheme.colors.mutedInk)
                 }
                 WitgridCard(Modifier.fillMaxWidth(), onClick = {}) {
                     Text(stringResource(R.string.game_daily_entry))
@@ -67,7 +67,7 @@ fun ComponentSampleContent(sample: ComponentSample, modifier: Modifier = Modifie
                     HorizontalDivider(color = WitgridTheme.colors.cardEdge)
                     ListRow(
                         stringResource(R.string.settings_haptics),
-                        subtitle = stringResource(R.string.welcome_point_offline),
+                        subtitle = stringResource(R.string.home_game_new),
                         checked = checked,
                         onCheckedChange = { checked = it },
                     )
