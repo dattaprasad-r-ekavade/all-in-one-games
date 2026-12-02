@@ -1,6 +1,6 @@
 # Session handoff: start here
 
-Last update: 2 Dec 2026, PC 1. `main` at `9aec6ee` plus this file.
+Last update: 2 Dec 2026, PC 1. `main` at `9aec6ee` plus this file. Repo paths updated after the move to `C:\Backup-Admin`.
 
 A new Claude Code session starts by reading, in this order: `AGENTS.md`, `CLAUDE.md`, this file, then `docs/TASKS.md` (the "UX pass" section).
 This file replaces the chat history of the 1 Dec 2026 session. The older `docs/handover/HANDOVER.md` describes the state before 1 Dec and is out of date for the branch table.
@@ -26,7 +26,9 @@ These are standing instructions from the owner. Follow them without asking.
 
 ## 2. Environment on PC 1
 
-- Repo: `c:\Users\Admin\Downloads\Downloads\non-work\all-in-one`. Worktrees: `..\witgrid-wt\<ID>` on branch `task/<ID>`. Logs: `..\witgrid-wt\_logs\`.
+- Repo: `C:\Backup-Admin\Downloads\Downloads\non-work\all-in-one` (moved from `C:\Users\Admin\...` on 2 Dec 2026). Worktrees: `..\witgrid-wt\<ID>` on branch `task/<ID>`. Logs: `..\witgrid-wt\_logs\`.
+  The old worktree folders were lost in the move; their records were pruned on 2 Dec. The `task/*` and `lane/*` branches remain. Create the `witgrid-wt` and `_logs` folders again before the first card run.
+- JDK, Android SDK, Codex and `.gradle` still live under `C:\Users\Admin\...` (paths below are correct).
 - The Claude shell may start with an empty environment. Prefix every Gradle command:
   ```
   export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-17.0.21.10002-hotspot" ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"; export PATH="$JAVA_HOME/bin:$PATH"

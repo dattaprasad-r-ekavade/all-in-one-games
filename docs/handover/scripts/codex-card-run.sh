@@ -2,8 +2,8 @@
 # One Codex build of a task card on its own branch, with a JDK. usage: card-run.sh ID "test filter"
 set -u
 ID=$1; FILTER=$2
-WTROOT=/c/Users/Admin/Downloads/Downloads/non-work/witgrid-wt; WT=$WTROOT/$ID; LOG=$WTROOT/_logs
-REPO=/c/Users/Admin/Downloads/Downloads/non-work/all-in-one
+WTROOT=/c/Backup-Admin/Downloads/Downloads/non-work/witgrid-wt; WT=$WTROOT/$ID; LOG=$WTROOT/_logs
+REPO=/c/Backup-Admin/Downloads/Downloads/non-work/all-in-one
 CODEX=/c/Users/Admin/.cursor/extensions/openai.chatgpt-26.1120.50957-win32-x64/bin/windows-x86_64/codex.exe
 export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-17.0.21.10002-hotspot"
 export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
