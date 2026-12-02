@@ -51,6 +51,7 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.MatchGameModule
 import com.datathecodie.witgrid.ui.components.IconActionButton
+import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -77,7 +78,6 @@ internal fun PlayScreenLayout(
     onRestart: () -> Unit = {},
     hintCredits: String? = null,
     modeTools: (@Composable () -> Unit)? = null,
-    onSkipIntro: (() -> Unit)? = {},
     matchModule: MatchGameModule<*, *, *>? = null,
     matchHeaderContent: (@Composable () -> Unit)? = null,
 ) {
@@ -131,7 +131,6 @@ internal fun PlayScreenLayout(
                                 .fillMaxHeight()
                                 .aspectRatio(1f),
                             verticalPadding = 4.dp,
-                            spotlight = levelRef.isIntro,
                         )
                         Column(
                             modifier = Modifier
@@ -142,16 +141,7 @@ internal fun PlayScreenLayout(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            if (levelRef.isIntro && onSkipIntro != null) {
-                                TextButton(onClick = onSkipIntro) { Text(stringResource(R.string.welcome_skip)) }
-                            }
-                            introCoachLine?.let {
-                                Text(
-                                    it,
-                                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
+                            introCoachLine?.let { HintMessage(it, Modifier.fillMaxWidth()) }
                             PlayMessages(null, statusMessage, saveFailed, enlargedBoardMode)
                             Box(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                 gameControls()
@@ -175,12 +165,7 @@ internal fun PlayScreenLayout(
                         Modifier.fillMaxSize().widthIn(max = 840.dp).padding(horizontal = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        if (levelRef.isIntro && onSkipIntro != null) {
-                            TextButton(onClick = onSkipIntro) { Text(stringResource(R.string.welcome_skip)) }
-                        }
-                        introCoachLine?.let {
-                            Text(it, Modifier.fillMaxWidth().padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
-                        }
+                        introCoachLine?.let { HintMessage(it, Modifier.fillMaxWidth()) }
                         Column(
                             Modifier.weight(1f).fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -191,7 +176,7 @@ internal fun PlayScreenLayout(
                             },
                         ) {
                             PlayBoard(board, Modifier.weight(1f, fill = false).fillMaxWidth(), verticalPadding = 16.dp,
-                                forceSquare = playBoardForcesSquare(levelRef.gameId), spotlight = levelRef.isIntro)
+                                forceSquare = playBoardForcesSquare(levelRef.gameId))
                             PlayMessages(null, statusMessage, saveFailed, enlargedBoardMode)
                             Box(Modifier.fillMaxWidth().padding(bottom = 12.dp)) { gameControls() }
                         }
@@ -307,22 +292,25 @@ private fun PlayBoard(
     modifier: Modifier,
     verticalPadding: Dp = 16.dp,
     forceSquare: Boolean = true,
-    spotlight: Boolean = false,
 ) {
     BoxWithConstraints(modifier.padding(vertical = verticalPadding), contentAlignment = Alignment.Center) {
         val boardModifier = if (forceSquare) Modifier.size(minOf(maxWidth, maxHeight).coerceAtLeast(1.dp)) else Modifier.fillMaxSize()
-        Box(boardModifier.testTag("play-board"), contentAlignment = Alignment.Center) {
-            if (spotlight) {
-                IntroSpotlight(Modifier.fillMaxSize().alpha(0.72f)) { board() }
-            } else board()
-        }
+        Box(boardModifier.testTag("play-board"), contentAlignment = Alignment.Center) { board() }
+    }
+}
+
+@Composable
+internal fun HintMessage(message: String, modifier: Modifier = Modifier) {
+    WitgridCard(modifier, contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
+        Text(stringResource(R.string.hint_action_title), style = MaterialTheme.typography.labelLarge)
+        Text(message, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
 @Composable
 private fun PlayMessages(coach: String?, status: String?, saveFailed: Boolean, enlarged: Boolean) {
     val colors = WitgridTheme.colors
-    coach?.let { Text(it, Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium) }
+    coach?.let { HintMessage(it, Modifier.fillMaxWidth()) }
     Column(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalArrangement = Arrangement.Center) {
         status?.let {
             Text(it, Modifier.fillMaxWidth().testTag("play-status"),
@@ -350,7 +338,7 @@ private fun PlayHeader(
     val levelTitle = when (val label = playHeaderLevelLabel(levelRef)) {
         is PlayHeaderLevelLabel.Numbered -> stringResource(R.string.play_header_level, label.number)
         PlayHeaderLevelLabel.Daily -> stringResource(R.string.play_daily_subtitle, packName)
-        PlayHeaderLevelLabel.Intro -> stringResource(R.string.play_intro_subtitle, packName)
+        null -> null
     }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -360,9 +348,11 @@ private fun PlayHeader(
         Column(Modifier.weight(1f).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(contextLine, style = MaterialTheme.typography.labelMedium, color = WitgridTheme.colors.mutedInk,
                 maxLines = 1, softWrap = false)
-            Text(levelTitle, Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                maxLines = 1, softWrap = false)
+            levelTitle?.let {
+                Text(it, Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, softWrap = false)
+            }
             if (showsTimer) Text(formatDuration(elapsed), style = MaterialTheme.typography.labelSmall,
                 color = WitgridTheme.colors.mutedInk)
         }
@@ -381,12 +371,11 @@ private fun ZoomAction(enlarged: Boolean, onZoom: () -> Unit) {
 internal sealed interface PlayHeaderLevelLabel {
     data class Numbered(val number: Long) : PlayHeaderLevelLabel
     data object Daily : PlayHeaderLevelLabel
-    data object Intro : PlayHeaderLevelLabel
 }
 
-internal fun playHeaderLevelLabel(levelRef: LevelRef): PlayHeaderLevelLabel = when {
+internal fun playHeaderLevelLabel(levelRef: LevelRef): PlayHeaderLevelLabel? = when {
     levelRef.daily -> PlayHeaderLevelLabel.Daily
-    levelRef.isIntro -> PlayHeaderLevelLabel.Intro
+    levelRef.isIntro -> null
     else -> PlayHeaderLevelLabel.Numbered(levelRef.levelNumber ?: ((levelRef.bankIndex ?: 0) + 1L))
 }
 

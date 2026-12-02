@@ -274,7 +274,6 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
         },
         onBack = { persistence.scope.launch { leave() } },
         onRestart = { hint = null; perform { opened.restart() } },
-        onSkipIntro = null,
         matchModule = module,
     )
     if (hintedAction != null) {
