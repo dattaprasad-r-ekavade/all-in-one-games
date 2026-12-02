@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,7 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.audio.SoundCue
+import kotlinx.coroutines.flow.collect
 
 /** Returns the target scale for press feedback, while keeping motion-free users at rest. */
 internal fun pressedScale(isPressed: Boolean, reduceMotion: Boolean): Float =
@@ -33,6 +38,7 @@ fun Modifier.pressFeedback(
 ): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()
     val view = LocalView.current
+    val gameAudio = (LocalContext.current.applicationContext as? WitgridApp)?.gameAudio
     val systemReduceMotion = Settings.Global.getFloat(
         view.context.contentResolver,
         Settings.Global.ANIMATOR_DURATION_SCALE,
@@ -48,6 +54,13 @@ fun Modifier.pressFeedback(
     LaunchedEffect(pressed, enabled, hapticsEnabled) {
         if (pressed && enabled && hapticsEnabled) {
             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        }
+    }
+    LaunchedEffect(interactionSource, enabled, gameAudio) {
+        if (enabled && gameAudio != null) {
+            interactionSource.interactions.collect { interaction ->
+                if (interaction is PressInteraction.Release) gameAudio.playCue(SoundCue.TAP)
+            }
         }
     }
 

@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.WitgridApp
 import com.datathecodie.witgrid.audio.SoundCue
+import com.datathecodie.witgrid.engine.numbermerge.NumberMergeState
 import com.datathecodie.witgrid.data.progress.ProgressRepository
 import com.datathecodie.witgrid.engine.arrows.ArrowsAction
 import com.datathecodie.witgrid.engine.arrows.ArrowsState
@@ -323,11 +324,16 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
         val onMoves: (List<Move>) -> Unit = { moves ->
             performBoardInteraction {
                 if (controller.applyGesture(moves)) {
+                    gameAudio?.playCue(SoundCue.PLACE)
                     introMoves += 1
                 }
             }
         }
-        val onUndo: () -> Unit = { gameAudio?.playCue(SoundCue.UNDO); performBoardInteraction { controller.undo() } }
+        val onUndo: () -> Unit = {
+            performBoardInteraction {
+                if (controller.undo()) gameAudio?.playCue(SoundCue.UNDO)
+            }
+        }
         val onRedo: () -> Unit = { performBoardInteraction { controller.redo() } }
         val statusMessage = when (hintUiState.request) {
             HintDialogState.NoStep -> stringResource(R.string.hint_unavailable)
@@ -335,7 +341,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
             else -> null
         }
         val puzzleStatus = playPuzzleStatus(snapshot.state)
-        val visibleStatusMessage = statusMessage ?: if (snapshot.mistakeLimitEnabled) {
+        val visibleStatusMessage = if (snapshot.mistakeLimitEnabled) {
             val mistakes = stringResource(R.string.play_mistake_count, snapshot.mistakesMade, snapshot.mistakesAllowed)
             // Most games no longer have a puzzle status (UX5), so the mistakes count stands alone.
             if (puzzleStatus == null) mistakes else stringResource(R.string.play_status_with_mistakes, puzzleStatus, mistakes)
@@ -353,6 +359,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 saveFailed = saveFailed,
                 introCoachLine = introCoachLine,
                 statusMessage = visibleStatusMessage,
+                transientMessage = statusMessage,
                 hintOperationPending = hintUiState.pending,
                 enlargedBoardMode = enlargedBoardMode,
                 onToggleEnlargedBoard = { enlargedBoardMode = !enlargedBoardMode },
@@ -643,12 +650,18 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
         }
         val onAction: (A) -> Unit = { action ->
             performBoardInteraction {
+                val before = controller.snapshot.value.state
                 if (controller.applyAction(action)) {
+                    gameAudio?.playCue(boardActionCue(before, controller.snapshot.value.state))
                     introMoves += 1
                 }
             }
         }
-        val onUndo: () -> Unit = { performBoardInteraction { controller.undo() } }
+        val onUndo: () -> Unit = {
+            performBoardInteraction {
+                if (controller.undo()) gameAudio?.playCue(SoundCue.UNDO)
+            }
+        }
         val onRedo: () -> Unit = { performBoardInteraction { controller.redo() } }
         val statusMessage = when (hintUiState.request) {
             HintDialogState.NoStep -> stringResource(R.string.hint_unavailable)
@@ -665,7 +678,8 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 onRestart = { performBoardInteraction { controller.restart() } },
                 saveFailed = saveFailed,
                 introCoachLine = introCoachLine,
-                statusMessage = statusMessage,
+                statusMessage = null,
+                transientMessage = statusMessage,
                 hintOperationPending = hintUiState.pending,
                 enlargedBoardMode = enlargedBoardMode,
                 onToggleEnlargedBoard = { enlargedBoardMode = !enlargedBoardMode },
@@ -717,6 +731,17 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
             else -> Unit
         }
     }
+}
+
+private fun boardActionCue(before: Any, after: Any): SoundCue {
+    if (before is NumberMergeState && after is NumberMergeState) {
+        val beforeCount = before.tiles.sumOf { row -> row.count { it != 0 } }
+        val afterCount = after.tiles.sumOf { row -> row.count { it != 0 } }
+        // A spawn can replace the tile consumed by a merge, so account for it separately.
+        val spawnedCount = if (after.randomDrawCount > before.randomDrawCount) 1 else 0
+        if (afterCount < beforeCount + spawnedCount) return SoundCue.MERGE
+    }
+    return SoundCue.PLACE
 }
 
 private fun hintCellsForAction(action: Any, state: Any): Set<Cell> = when (action) {

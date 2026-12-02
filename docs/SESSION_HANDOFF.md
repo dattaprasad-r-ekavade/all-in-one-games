@@ -1,6 +1,6 @@
 # Session handoff: start here
 
-Last update: 2 Dec 2026, ~17:50, PC 1, handing over to the other PC. Read section 5 first: it has the live state, open owner questions and the PC 2 tasks.
+Last update: 2 Dec 2026, PC 1. Start with section 5.2a for the layout and audio fixes awaiting verification on PC 2. The rest of section 5 covers the other open tasks.
 
 A new Claude Code session starts by reading, in this order: `AGENTS.md`, `CLAUDE.md`, this file, then `docs/TASKS.md` (the "UX pass" section).
 This file replaces the chat history of the 1 Dec 2026 session. The older `docs/handover/HANDOVER.md` describes the state before 1 Dec and is out of date for the branch table.
@@ -109,6 +109,21 @@ FIX6 Home tiles even, art fills the tile, "New" badge on the art. FIX7 press fee
 Lead fixes at merge: press feedback now follows the Haptics and Reduce motion settings (provided in `MainActivity`); no square tint on rounded Material buttons, cards and chips (they keep their own ripple); audio lookup is a safe cast; audio focus has an API 24-25 fallback (lint NewApi).
 No phone build since 16:51. The next build should wait for FIX10.
 Next: **FIX10** text-overflow review of every screen (owner: "overflows are still present everywhere"). Its brief is not written yet; write it on PC 2 against current `main`.
+
+### 5.2a Layout and audio follow-up for PC 2
+
+- Play status, save errors and zoom instructions now use space outside the board. Hint-unavailable and hint-allowance notices clear after three seconds.
+- Landscape now uses the game-specific square or flexible board sizing. Check Solitaire, Spider, FreeCell and Yatzy alongside a square board such as Sudoku.
+- Shared press-feedback controls trigger a tap cue. Accepted player moves in solo games and matches trigger a placement cue, with a distinct cue for a Number Merge swipe that merges tiles. Both solo play flows play undo audio after a successful undo.
+- The audio service clears focus on permanent loss, stays paused through transient loss, and preserves ducked volume while the player adjusts settings.
+
+PC 1 ran `git diff --check`. Gradle and device verification are pending. On PC 2, start with:
+
+```powershell
+.\gradlew.bat --no-daemon :app:testDebugUnitTest :app:lintDebug :app:compileDebugAndroidTestKotlin
+```
+
+During the next phone pass, check a small portrait screen with enlarged text and zoom active, then rotate a tall board. Verify that zoom instructions and save notices leave the board visible and that hint notices expire. When the audio assets are available, check accepted moves, Number Merge swipes with and without a merge, undo, and focus loss while adjusting volume. Sample both the API 24–25 and API 26+ paths if devices are available.
 
 ### 5.3 Owner phone feedback still open (2 Dec, 15:30)
 | # | Owner item | Plan |

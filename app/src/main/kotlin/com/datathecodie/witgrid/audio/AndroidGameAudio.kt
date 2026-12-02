@@ -46,6 +46,8 @@ class AndroidGameAudio(
     private var effectsVolume = DEFAULT_EFFECTS_VOLUME
     private var musicRequested = false
     private var focusHeld = false
+    private var focusInterrupted = false
+    private var focusGain = 1f
     private var startedActivities = 0
     private var player: MediaPlayer? = null
     private val focusListener = AudioManager.OnAudioFocusChangeListener(::onAudioFocusChange)
@@ -100,10 +102,11 @@ class AndroidGameAudio(
 
     override fun startMusic() {
         musicRequested = true
-        if (!musicEnabled || !isForeground()) return
+        if (!musicEnabled || !isForeground() || focusInterrupted) return
         val track = player ?: createMusicPlayer()?.also { player = it } ?: return
         if (!requestFocus()) return
         runCatching {
+            applyMusicVolume()
             if (!track.isPlaying) track.start()
         }
     }
@@ -117,11 +120,12 @@ class AndroidGameAudio(
     override fun setVolumes(musicVolume: Float, effectsVolume: Float) {
         this.musicVolume = musicVolume.coerceIn(0f, 1f)
         this.effectsVolume = effectsVolume.coerceIn(0f, 1f)
-        player?.setVolume(this.musicVolume, this.musicVolume)
+        applyMusicVolume()
     }
 
     override fun setEnabled(effectsEnabled: Boolean, musicEnabled: Boolean) {
         this.effectsEnabled = effectsEnabled
+        if (this.musicEnabled == musicEnabled) return
         this.musicEnabled = musicEnabled
         if (musicEnabled) startMusic() else stopMusic()
     }
@@ -149,7 +153,11 @@ class AndroidGameAudio(
     }
 
     private fun abandonFocus() {
-        if (focusHeld) {
+        val hadFocus = focusHeld
+        focusHeld = false
+        focusInterrupted = false
+        focusGain = 1f
+        if (hadFocus) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && focusRequest != null) {
                 audioManager.abandonAudioFocusRequest(focusRequest)
             } else {
@@ -157,20 +165,35 @@ class AndroidGameAudio(
                 audioManager.abandonAudioFocus(focusListener)
             }
         }
-        focusHeld = false
     }
 
     private fun onAudioFocusChange(change: Int) {
+        if (!focusHeld) return
         when (change) {
             AudioManager.AUDIOFOCUS_GAIN -> {
-                player?.setVolume(musicVolume, musicVolume)
+                focusInterrupted = false
+                focusGain = 1f
+                applyMusicVolume()
                 if (musicRequested && isForeground()) startMusic()
             }
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK ->
-                player?.setVolume(musicVolume * DUCK_GAIN, musicVolume * DUCK_GAIN)
-            AudioManager.AUDIOFOCUS_LOSS,
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> pauseMusic()
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                focusGain = DUCK_GAIN
+                applyMusicVolume()
+            }
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                pauseMusic()
+                abandonFocus()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                focusInterrupted = true
+                pauseMusic()
+            }
         }
+    }
+
+    private fun applyMusicVolume() {
+        val volume = musicVolume * focusGain
+        player?.setVolume(volume, volume)
     }
 
     private fun pauseMusic() {

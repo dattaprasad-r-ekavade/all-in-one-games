@@ -29,6 +29,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +57,7 @@ import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,11 +83,21 @@ internal fun PlayScreenLayout(
     modeTools: (@Composable () -> Unit)? = null,
     matchModule: MatchGameModule<*, *, *>? = null,
     matchHeaderContent: (@Composable () -> Unit)? = null,
+    transientMessage: String? = null,
 ) {
     var rulesVisible by remember(levelRef) { mutableStateOf(false) }
     var restartVisible by remember(levelRef) { mutableStateOf(false) }
     val colors = WitgridTheme.colors
     val gameName = stringResource(matchModule?.nameResourceId ?: gameNameResource(levelRef.gameId))
+    val forceSquare = playBoardForcesSquare(levelRef.gameId)
+    var visibleTransientMessage by remember(levelRef, transientMessage) { mutableStateOf(transientMessage) }
+    LaunchedEffect(levelRef, transientMessage) {
+        if (transientMessage != null) {
+            delay(3_000)
+            visibleTransientMessage = null
+        }
+    }
+    val boardMessage = visibleTransientMessage ?: statusMessage
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = isLandscapeLayout(maxWidth, maxHeight)
         Scaffold(
@@ -123,19 +135,17 @@ internal fun PlayScreenLayout(
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .aspectRatio(1f),
-                        ) {
-                            PlayBoard(
-                                board = board,
-                                modifier = Modifier.fillMaxSize(),
-                                verticalPadding = 4.dp,
-                            )
-                            PlayMessages(statusMessage, saveFailed, enlargedBoardMode,
-                                Modifier.align(Alignment.BottomCenter).fillMaxWidth())
+                        val boardModifier = if (forceSquare) {
+                            Modifier.fillMaxHeight().aspectRatio(1f)
+                        } else {
+                            Modifier.weight(1f).fillMaxHeight()
                         }
+                        PlayBoard(
+                            board = board,
+                            modifier = boardModifier,
+                            verticalPadding = 4.dp,
+                            forceSquare = forceSquare,
+                        )
                         Column(
                             modifier = Modifier
                                 .weight(1f)
@@ -146,6 +156,7 @@ internal fun PlayScreenLayout(
                             verticalArrangement = Arrangement.Center,
                         ) {
                             introCoachLine?.let { HintMessage(it, Modifier.fillMaxWidth()) }
+                            PlayMessages(boardMessage, saveFailed, enlargedBoardMode, Modifier.fillMaxWidth())
                             Box(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                 gameControls()
                             }
@@ -177,16 +188,13 @@ internal fun PlayScreenLayout(
                                 Arrangement.Center
                             },
                         ) {
-                            Box(Modifier.weight(1f, fill = false).fillMaxWidth()) {
-                                PlayBoard(
-                                    board,
-                                    Modifier.fillMaxSize(),
-                                    verticalPadding = 16.dp,
-                                    forceSquare = playBoardForcesSquare(levelRef.gameId),
-                                )
-                                PlayMessages(statusMessage, saveFailed, enlargedBoardMode,
-                                    Modifier.align(Alignment.BottomCenter).fillMaxWidth())
-                            }
+                            PlayBoard(
+                                board,
+                                Modifier.weight(1f, fill = false).fillMaxWidth(),
+                                verticalPadding = 16.dp,
+                                forceSquare = forceSquare,
+                            )
+                            PlayMessages(boardMessage, saveFailed, enlargedBoardMode, Modifier.fillMaxWidth())
                             Box(Modifier.fillMaxWidth().padding(bottom = 12.dp)) { gameControls() }
                         }
                     }

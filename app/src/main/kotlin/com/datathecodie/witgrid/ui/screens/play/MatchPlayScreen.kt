@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -38,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.repeatOnLifecycle
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.audio.SoundCue
 import com.datathecodie.witgrid.data.progress.ProgressRepository
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.games.LevelRef
@@ -77,6 +80,7 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
     onLost: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val gameAudio = (LocalContext.current.applicationContext as? WitgridApp)?.gameAudio
     var controller by remember(levelRef, module) { mutableStateOf<MatchController<P, S, A>?>(null) }
     var loadFailed by remember(levelRef) { mutableStateOf(false) }
     val consumeContinue by rememberUpdatedState(onConsumeContinueTransaction)
@@ -196,7 +200,9 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
     var enlarged by remember(opened) { mutableStateOf(false) }
     val playAction: (A) -> Unit = { action ->
         hint = null
-        perform { opened.playHumanAction(action, revision) }
+        perform {
+            if (opened.playHumanAction(action, revision)) gameAudio?.playCue(SoundCue.PLACE)
+        }
     }
     PlayScreenLayout(
         levelRef = levelRef,
@@ -205,7 +211,8 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
         canRedo = false,
         saveFailed = saveFailed || computerTurnFailed,
         introCoachLine = levelRef.introCoachLineResourceId?.let { stringResource(it) },
-        statusMessage = when (hint) {
+        statusMessage = null,
+        transientMessage = when (hint) {
             MatchHint.Unavailable -> stringResource(R.string.hint_unavailable)
             MatchHint.NotAllowed -> stringResource(R.string.hint_allowance_unavailable)
             else -> null
