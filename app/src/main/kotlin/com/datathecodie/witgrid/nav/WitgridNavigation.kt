@@ -575,7 +575,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                                     navigator.navigate(AppDestination.LevelFailed(levelRef))
                                 }
                             },
-                            onBack = goBack,
+                            onBack = { navigator.returnHome() },
                         )
                     }
                     return@Box

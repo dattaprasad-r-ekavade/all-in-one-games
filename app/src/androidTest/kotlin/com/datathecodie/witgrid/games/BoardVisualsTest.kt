@@ -125,7 +125,7 @@ private fun VisualPlay(gameId: String, bank: AssetBankSource) {
     val frame: @Composable (@Composable () -> Unit, @Composable () -> Unit, (@Composable () -> Unit)?) -> Unit = { board, controls, tools ->
         PlayScreenLayout(ref, 123_000, true, false, false, null, playPuzzleStatus(state), false,
             board = board, gameControls = controls, onUndo = {}, onRedo = {}, onRequestHint = {},
-            onCheck = {}, onBack = {}, hintCredits = "3", modeTools = tools)
+            onBack = {}, hintCredits = "3", modeTools = tools)
     }
     CompositionLocalProvider(LocalBoardViewportMode provides BoardViewportMode(embedded = true)) {
         when (state) {

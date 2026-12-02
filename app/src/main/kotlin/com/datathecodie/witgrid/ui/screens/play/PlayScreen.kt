@@ -43,6 +43,8 @@ import com.datathecodie.witgrid.engine.klondike.Rank
 import com.datathecodie.witgrid.engine.klondike.Suit
 import com.datathecodie.witgrid.engine.minisudoku.MiniSudokuState
 import com.datathecodie.witgrid.engine.mosaic.MosaicState
+import com.datathecodie.witgrid.engine.minesweeper.MinesweeperAction
+import com.datathecodie.witgrid.engine.minesweeper.MinesweeperState
 import com.datathecodie.witgrid.engine.nonogram.NonogramState
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersState
 import com.datathecodie.witgrid.engine.sudoku.SudokuState
@@ -56,6 +58,7 @@ import com.datathecodie.witgrid.games.gameNameResourceId
 import com.datathecodie.witgrid.games.killersudoku.KillerSudokuBoard
 import com.datathecodie.witgrid.games.minisudoku.MiniSudokuBoard
 import com.datathecodie.witgrid.games.mosaic.MosaicBoard
+import com.datathecodie.witgrid.games.minesweeper.MinesweeperBoard
 import com.datathecodie.witgrid.games.nonogram.NonogramBoard
 import com.datathecodie.witgrid.games.skyscrapers.SkyscrapersBoard
 import com.datathecodie.witgrid.games.sudoku.SudokuBoard
@@ -677,6 +680,16 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
             LocalBoardViewportMode provides BoardViewportMode(enlargedBoardMode, embedded = true),
         ) {
             when (val state = snapshot.state) {
+                is MinesweeperState -> {
+                    @Suppress("UNCHECKED_CAST")
+                    val onMinesweeperAction = onAction as (MinesweeperAction) -> Unit
+                    MinesweeperBoard(
+                        state = state,
+                        onAction = onMinesweeperAction,
+                        onUndo = onUndo,
+                        playLayout = { board, modeTools -> layout(board, {}, modeTools) },
+                    )
+                }
                 is ArrowsState -> {
                     @Suppress("UNCHECKED_CAST")
                     val onArrowAction = onAction as (ArrowsAction) -> Unit

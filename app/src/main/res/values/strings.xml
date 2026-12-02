@@ -109,8 +109,6 @@
     <string name="home_game_new">New</string>
     <string name="home_daily_done">✓ %1$s</string>
     <string name="home_daily_ready">○ %1$s</string>
-    <string name="home_play_daily">Play daily %1$s</string>
-    <string name="home_daily_all_done">All daily puzzles solved today</string>
     <string name="home_games">Games</string>
     <string name="game_packs">Packs</string>
     <string name="game_in_progress">In progress</string>
@@ -140,7 +138,6 @@
     <string name="game_get_more">Get more</string>
     <string name="game_continue_status">%1$s · %2$s</string>
     <string name="game_elapsed">%1$d:%2$02d</string>
-    <string name="home_next_level">Level %1$d · %2$s</string>
     <string name="home_guided_intro">%1$s guided intro</string>
     <string name="game_next_level">Next: level %1$d</string>
     <string name="game_guided_intro">Guided intro</string>
@@ -373,21 +370,7 @@
     <string name="futoshiki_side_left">on the left</string>
     <string name="futoshiki_side_right">on the right</string>
     <string name="play_erase">Erase</string>
-    <string name="result_solved">Solved</string>
-    <string name="result_time_label">Time</string>
     <string name="result_best_label">Best</string>
-    <plurals name="result_hints_label">
-        <item quantity="one">Hint used</item>
-        <item quantity="other">Hints used</item>
-    </plurals>
-    <string name="result_unavailable">—</string>
-    <string name="result_personal_best">Personal best</string>
-    <string name="result_next_level">Next level</string>
-    <string name="result_daily_done">Done</string>
-    <string name="result_back_to_packs">Back to packs</string>
-    <string name="result_level_label">%1$s · %2$s · Level %3$d</string>
-    <string name="result_daily_label">%1$s · %2$s · Daily puzzle</string>
-    <string name="result_intro_label">%1$s · Guided intro</string>
     <string name="failed_explanation">Continue with one extra mistake, or restart with a fresh board.</string>
     <string name="failed_explanation_tube">Continue with one extra empty tube, or restart with a fresh board.</string>
     <string name="failed_explanation_undo">Continue with one extra undo, or restart with a fresh board.</string>

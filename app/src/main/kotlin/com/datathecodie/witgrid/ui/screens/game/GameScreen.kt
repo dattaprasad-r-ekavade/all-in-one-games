@@ -114,7 +114,6 @@ fun GameScreen(
     var rewardMessage by rememberSaveable { mutableStateOf<Int?>(null) }
     var showRewardPremium by rememberSaveable { mutableStateOf(false) }
     val colors = WitgridTheme.colors
-    val context = LocalContext.current
     val largeFontScale = LocalDensity.current.fontScale >= 1.3f
     if (showPremiumOffer) {
         PremiumOfferDialog(premiumEnabled, billingState, onPurchasePremium, { showPremiumOffer = false })
@@ -139,16 +138,17 @@ fun GameScreen(
                         availablePacks.forEach { packProgress ->
                             val pack = packProgress.pack
                             val isSelected = pack == selectedPack
+                            val packName = stringResource(packNameResource(pack))
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { selectedPackName = pack.name },
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                     .semantics {
-                                        contentDescription = context.getString(packNameResource(pack))
+                                        contentDescription = packName
                                         selected = isSelected
                                     },
                                 label = {
-                                    Text(stringResource(packNameResource(pack)), style = MaterialTheme.typography.labelLarge,
+                                    Text(packName, style = MaterialTheme.typography.labelLarge,
                                         maxLines = 2)
                                 },
                             )

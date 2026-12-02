@@ -124,27 +124,25 @@ class PlayLayoutMatrixTest {
     }
 
     @Test
-    fun timerRulesAndRestartActionsWork() {
+    fun rulesAndRestartActionsWork() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         var restarts = 0
         composeRule.setContent {
             WitgridTheme {
                 PlayScreenLayout(LevelRef("crowns", "test", Pack.EASY, levelNumber = 613), 123_000,
                     true, true, false, null, null, false, board = {}, gameControls = {},
-                    onUndo = {}, onRedo = {}, onRequestHint = {}, onCheck = {}, onBack = {},
+                    onUndo = {}, onRedo = {}, onRequestHint = {}, onBack = {},
                     onRestart = { restarts++ }, hintCredits = "3")
             }
         }
-        composeRule.onNodeWithText("Easy " + '\u00b7' + " Level 613").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(context.getString(R.string.button_hide_timer)).performClick()
+        composeRule.onNodeWithText("Level 613").assertIsDisplayed()
+        composeRule.onNodeWithText("Easy", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("2:03").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(context.getString(R.string.button_show_timer)).performClick()
-        composeRule.onNodeWithText("2:03").assertIsDisplayed()
         composeRule.onNodeWithContentDescription(context.getString(R.string.play_rules)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.play_rules_crowns)).assertIsDisplayed()
         InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(1)
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(context.getString(R.string.button_restart)).performClick()
+        composeRule.onNodeWithContentDescription(context.getString(R.string.button_restart)).performClick()
         composeRule.onAllNodes(hasText(context.getString(R.string.button_restart))).fetchSemanticsNodes().last().let {
             composeRule.runOnIdle { it.config[SemanticsActions.OnClick].action?.invoke() }
         }
@@ -230,6 +228,10 @@ class PlayLayoutMatrixTest {
     }
 }
 
+private typealias SampleLayout = @Composable (@Composable () -> Unit, @Composable () -> Unit, (@Composable () -> Unit)?) -> Unit
+
+private fun sampleContent(content: @Composable (SampleLayout) -> Unit) = content
+
 private data class Sample(val gameId: String = "crowns", val width: Int = 360, val height: Int = 780,
     val dark: Boolean = false, val fontScale: Float = 1f)
 
@@ -242,7 +244,7 @@ private fun SamplePlay(sample: Sample, bank: AssetBankSource) {
         Triple(
             levelRef,
             skyscrapersState,
-            @Composable { layout: (@Composable (@Composable () -> Unit, @Composable () -> Unit, (@Composable () -> Unit)?) -> Unit) ->
+            sampleContent { layout ->
                 SkyscrapersBoard(skyscrapersState, {}, {}, layout = { board, controls -> layout(board, controls, null) })
             },
         )
@@ -254,7 +256,7 @@ private fun SamplePlay(sample: Sample, bank: AssetBankSource) {
         Triple(
             levelRef,
             gameState,
-            @Composable { layout: (@Composable (@Composable () -> Unit, @Composable () -> Unit, (@Composable () -> Unit)?) -> Unit) ->
+            sampleContent { layout ->
                 when (gameState) {
                     is MiniSudokuState -> MiniSudokuBoard(gameState, {}, {}, playLayout = { board, actions ->
                         layout(board, { PlaySudokuDigits(gameState, actions) }, { PlaySudokuTools(actions) })
@@ -266,10 +268,10 @@ private fun SamplePlay(sample: Sample, bank: AssetBankSource) {
             },
         )
     }
-    val layout: @Composable (@Composable () -> Unit, @Composable () -> Unit, (@Composable () -> Unit)?) -> Unit = { board, controls, tools ->
+    val layout: SampleLayout = { board, controls, tools ->
         PlayScreenLayout(ref, 123_000, true, false, false, null, playPuzzleStatus(state), false,
             board = board, gameControls = controls, onUndo = {}, onRedo = {}, onRequestHint = {},
-            onCheck = {}, onBack = {}, hintCredits = "3", modeTools = tools)
+            onBack = {}, hintCredits = "3", modeTools = tools)
     }
     CompositionLocalProvider(LocalBoardViewportMode provides BoardViewportMode(embedded = true)) {
         boardContent(layout)

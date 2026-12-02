@@ -97,20 +97,18 @@ The owner installed `main` at `5c9441c` on the phone on 1 Dec evening (before UX
 
 ## 5. In progress / ready to start (in this order)
 
-Done 2 Dec (all merged on `main`; full app tests + lint passed on main after UX7B, UX7A, UX6G; UX8B full app tests passed before its merge):
-- **UX7B** no Welcome pages, app opens on Home. **UX7A** calm Dots and Boxes (steady computer-move ring, colour per side, no overlap). **UX6G** ownership marks (shape + colour) for Four in a Row, Mancala, Chain Burst; Dots and Boxes ignores ambiguous taps. **UX8B** game page: difficulty chips + one Play button at the bottom, resumes the level in progress.
-- Not yet seen on the phone (owner said "not yet" to installing). Install when the owner asks.
+Done 2 Dec (merged on `main`): UX7B (no Welcome), UX7A (calm Dots and Boxes), UX6G (ownership marks), UX8B (game page: chips + one Play), UX8A (Home tile grid + one daily row + bottom sheet), UX8C (play header "Game · Difficulty / Level N", Restart in header, Undo bottom-left, Hint bottom-right, timer hidden via `showsTimer`, Back goes Home for every game), UX8D (result: one Next, Details collapsed), UX5C (Calendar/Statistics hide empty details).
+Every lead decision made while the owner was away: `docs/reports/decisions-2dec-afternoon.md` (owner can reverse any).
+None of this is seen on the phone yet. Install when the owner asks.
 
-Next:
-1. **UX8A** Home tile grid + one compact daily row (owner decided). Codex brief to write from `ux8-simplify-plan.md` sections 4–6.
-2. **UX8C** play screen: header back / restart / centre difficulty + level; Undo bottom-left, Hint bottom-right with badge; timer hidden by default (per-game flag); Back after a level goes to Home (owner decided); for games vs the computer a score pill "You n · Computer n" in the side colours replaces the status/score/legend lines (plan section 7). Touches `PlayScreenLayout` (all games): run it alone, full app tests after.
-3. **UX8D** Result screen: one big Next. Capture the reference result screen first.
-4. Dots and Boxes follow-up: empty lines as a pale wide track (plan section 7).
-5. **UX5** items 1, 4–8 (some are now covered by UX7B/UX8B: Welcome text, "Next: level 1", pack "N cells"); re-check the list before carding.
-6. **UX6 decision follow-up** (no card yet): see `ux6-batches.md` + `owner-decisions-1dec.md`.
-7. Reference captures still missing (plan section 8 lists them): about 10 minutes with the phone.
+Running / next:
+1. **UX8E** (Codex, started 13:28): score pill for games vs the computer, pale Dots and Boxes tracks. Review, full tests + lint, merge.
+2. **UX8F** (Codex, started 13:26): Minesweeper Dig/Flag toggle + mines-left pill. Review, merge.
+3. **UX9A** (Claude builder): instrumented UI tests compile again. Review, merge.
+4. Phone pass of all UX8 screens when the owner asks (then fix what looks wrong).
+5. UX6 decision follow-up; reference captures still missing (plan section 8).
 
-Codex runner: `docs/handover/scripts/codex-card-run.sh ID "test filter"` with the brief in `../witgrid-wt/_logs/ID.extra.md`. Do not pass the repo `.git` as `--add-dir` (breaks the Windows sandbox); Kotlin compiles in-process. Three runs in parallel work.
+Codex runner: `docs/handover/scripts/codex-card-run.sh ID "test filter"` with the brief in `../witgrid-wt/_logs/ID.extra.md`. The Kotlin flag must stay quoted (`"-Pkotlin.compiler.execution.strategy=in-process"`), or PowerShell splits it. Do not pass the repo `.git` as `--add-dir`. Three or four runs in parallel work. Codex output still needs a lead review: this hour it left one compile error (UX8C), one too-strict rule (UX5C) and one missed screen (Back for games vs the computer).
 
 ---
 
