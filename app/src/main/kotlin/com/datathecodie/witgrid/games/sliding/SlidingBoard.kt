@@ -20,8 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.semantics
 import com.datathecodie.witgrid.R
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,6 +41,7 @@ import com.datathecodie.witgrid.engine.sliding.SlidingState
 import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridColors
+import com.datathecodie.witgrid.ui.board.drawFittedBoardText
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 @Composable
@@ -163,8 +163,8 @@ private fun SlidingTileFace(
             style = Stroke(width = if (hinted) 3.dp.toPx() else 1.5.dp.toPx()),
         )
         if (value != 0) {
-    // Tile glyph size follows the available cell pixels at every system font scale.
-    val fontSize = (size.minDimension / 3.4f).coerceIn(14.sp.toPx(), 38.sp.toPx())
+            // Tile glyph size follows the available cell pixels at every system font scale.
+            val fontSize = (size.minDimension / 3.4f).coerceIn(14.sp.toPx(), 38.sp.toPx())
             val layout = textMeasurer.measure(
                 AnnotatedString(value.toString()),
                 style = androidx.compose.ui.text.TextStyle(
@@ -173,13 +173,7 @@ private fun SlidingTileFace(
                     fontWeight = FontWeight.SemiBold,
                 ),
             )
-            drawText(
-                textLayoutResult = layout,
-                topLeft = Offset(
-                    (size.width - layout.size.width) / 2f,
-                    (size.height - layout.size.height) / 2f,
-                ),
-            )
+            drawFittedBoardText(layout, Rect(0f, 0f, size.width, size.height))
         }
     }
 }

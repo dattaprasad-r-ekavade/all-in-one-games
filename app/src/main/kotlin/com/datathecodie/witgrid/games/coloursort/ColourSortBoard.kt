@@ -58,7 +58,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
@@ -76,6 +75,7 @@ import com.datathecodie.witgrid.ui.theme.RegionStyle
 import com.datathecodie.witgrid.ui.theme.Spacing
 import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.board.drawFittedBoardText
 import com.datathecodie.witgrid.ui.theme.NumberStyles
 
 @Composable
@@ -372,13 +372,7 @@ private fun DrawScope.drawTube(
                 drawHatchPattern(style.hatch, slotRect, colors.ink)
                 val letter = ColourSortBoardInput.colourLetter(colour).toString()
                 val textLayout = textMeasurer.measure(AnnotatedString(letter), style = labelStyle)
-                drawText(
-                    textLayoutResult = textLayout,
-                    topLeft = Offset(
-                        x = slotRect.center.x - textLayout.size.width / 2f,
-                        y = slotRect.center.y - textLayout.size.height / 2f,
-                    ),
-                )
+                drawFittedBoardText(textLayout, slotRect)
             }
 
             if (slot > 0) {

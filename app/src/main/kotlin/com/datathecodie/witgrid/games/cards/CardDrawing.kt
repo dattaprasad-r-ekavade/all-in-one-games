@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.games.cards
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -11,10 +12,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.engine.cards.Card
 import com.datathecodie.witgrid.engine.cards.Suit
+import com.datathecodie.witgrid.ui.board.boardTextScale
+import com.datathecodie.witgrid.ui.board.drawFittedBoardText
 import com.datathecodie.witgrid.ui.theme.Colourway
 import com.datathecodie.witgrid.ui.theme.NumberStyles
 import com.datathecodie.witgrid.ui.theme.WitgridColors
@@ -56,19 +58,22 @@ internal fun DrawScope.drawCardFace(
         lineHeight = fontPx.toSp(),
         fontFeatureSettings = TABULAR_NUMERALS,
     )
-    val text = textMeasurer.measure(AnnotatedString(rank), style = style)
-    val pad = 3.dp.toPx()
-    drawText(text, topLeft = Offset(pad, pad))
+    val text = textMeasurer.measure(AnnotatedString(rank), style = style, maxLines = 1)
+    val pad = minOf(3.dp.toPx(), size.minDimension * 0.1f)
     val cornerMark = minOf(size.width, size.height) * 0.09f
+    val rankBounds = Rect(pad, pad, size.width - pad, size.height - pad - cornerMark * 2f)
+    val rankScale = boardTextScale(rankBounds.width, rankBounds.height, text.size.width, text.size.height)
+    drawFittedBoardText(text, rankBounds, horizontalBias = 0f, verticalBias = 0f)
+    val rankBottom = pad + text.size.height * rankScale
     drawSuitMark(
         suit = card.suit,
-        center = Offset(pad + text.size.width / 2f, pad + text.size.height + cornerMark),
+        center = Offset(pad + maxOf(cornerMark, text.size.width * rankScale / 2f), rankBottom + cornerMark),
         radius = cornerMark,
         color = ink,
     )
     val centerRadius = minOf(size.width, size.height) * 0.16f
     val center = Offset(size.width * 0.62f, size.height * 0.62f)
-    if (center.y - centerRadius > pad + text.size.height + cornerMark * 2f) {
+    if (center.y - centerRadius > rankBottom + cornerMark * 2f) {
         drawSuitMark(card.suit, center, centerRadius, ink)
     }
     drawCardOutline(bounds, selected, legalDest, colors)

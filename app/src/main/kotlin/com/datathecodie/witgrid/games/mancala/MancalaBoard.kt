@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +27,7 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.mancala.MancalaAction
 import com.datathecodie.witgrid.engine.mancala.MancalaRules
 import com.datathecodie.witgrid.engine.mancala.MancalaState
+import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.Spacing
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -167,11 +167,10 @@ private fun PitCell(
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        FittedBoardText(
             text = count.toString(),
             color = colors.ink,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         )
     }
 }
@@ -189,16 +188,15 @@ private fun StoreCell(count: Int, owner: MancalaStoreOwner, description: String,
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
+        FittedBoardText(
             text = stringResource(mancalaStoreOwnerResource(owner)),
             color = colors.ink,
             style = MaterialTheme.typography.labelMedium,
         )
-        Text(
+        FittedBoardText(
             text = count.toString(),
             color = colors.ink,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
         )
     }
 }

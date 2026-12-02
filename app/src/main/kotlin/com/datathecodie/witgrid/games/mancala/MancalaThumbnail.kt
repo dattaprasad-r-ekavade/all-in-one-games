@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -16,6 +15,7 @@ import androidx.compose.ui.semantics.contentDescription
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.mancala.MancalaRules
 import com.datathecodie.witgrid.engine.mancala.MancalaState
+import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.theme.Spacing
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
@@ -34,15 +34,15 @@ internal fun MancalaThumbnail(state: MancalaState, modifier: Modifier) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
-            Text(
+            FittedBoardText(
                 text = northScore.toString(),
-                modifier = Modifier.clearAndSetSemantics { contentDescription = northDescription },
+                modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = northDescription },
                 color = colors.ink,
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(
+            FittedBoardText(
                 text = southScore.toString(),
-                modifier = Modifier.clearAndSetSemantics { contentDescription = southDescription },
+                modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = southDescription },
                 color = colors.ink,
                 style = MaterialTheme.typography.titleMedium,
             )

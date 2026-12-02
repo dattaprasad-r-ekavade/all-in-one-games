@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.res.stringResource
@@ -27,6 +26,7 @@ import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.HatchPattern
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.board.drawFittedBoardText
 import com.datathecodie.witgrid.ui.theme.boardGlyphStyle
 
 @Composable
@@ -84,13 +84,7 @@ fun CrownsBoard(
                     },
                     maxLines = 1,
                 )
-                drawText(
-                    text,
-                    topLeft = Offset(
-                        x = bounds.center.x - text.size.width / 2f,
-                        y = bounds.center.y - text.size.height / 2f,
-                    ),
-                )
+                drawFittedBoardText(text, bounds)
             }
 
             when (state.marks[cell.index]) {

@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,6 +44,7 @@ import com.datathecodie.witgrid.engine.nonogram.NonogramPuzzle
 import com.datathecodie.witgrid.engine.nonogram.NonogramRules
 import com.datathecodie.witgrid.engine.nonogram.NonogramState
 import com.datathecodie.witgrid.ui.board.BoardCanvas
+import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
 import com.datathecodie.witgrid.ui.board.MIN_BOARD_CELL_SIZE
 import com.datathecodie.witgrid.ui.board.PannableBoardViewport
@@ -327,14 +327,11 @@ private fun clueLabels(clues: List<Int>): List<String> = if (clues.isEmpty()) {
 @Composable
 private fun ClueLabel(label: String, cellSize: Dp, color: Color) {
     Box(modifier = Modifier.size(cellSize), contentAlignment = Alignment.Center) {
-        Text(
+        FittedBoardText(
             text = label,
             modifier = Modifier.fillMaxWidth(),
             style = clueStyle(cellSize, color),
             textAlign = TextAlign.Center,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Clip,
         )
     }
 }

@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +44,7 @@ import com.datathecodie.witgrid.games.cards.drawCardFace
 import com.datathecodie.witgrid.games.cards.drawEmptySlot
 import com.datathecodie.witgrid.games.klondike.rankLabelRes
 import com.datathecodie.witgrid.games.klondike.suitLabelRes
+import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
@@ -112,6 +115,7 @@ fun SpadesBoard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(metrics.boardPaddingDp.dp),
             verticalArrangement = Arrangement.spacedBy(metrics.sectionGapDp.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -134,6 +138,7 @@ fun SpadesBoard(
             ) {
                 Text(
                     text = stringResource(R.string.spades_hand_number, state.handNumber + 1),
+                    modifier = Modifier.weight(0.7f),
                     style = scoreStyle,
                     color = colors.mutedInk,
                 )
@@ -169,20 +174,21 @@ fun SpadesBoard(
                             drawEmptySlot(colors, suit = null, legalDest = seat == state.turn)
                         }
                         Column(
-                            modifier = Modifier.align(Alignment.Center),
+                            modifier = Modifier.matchParentSize(),
                             horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
                         ) {
-                            Text(
+                            FittedBoardText(
                                 text = seatLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.ink,
-                                maxLines = 1,
+                                modifier = Modifier.weight(1f, fill = false),
                             )
-                            Text(
+                            FittedBoardText(
                                 text = "${bid?.toString() ?: "-"} / ${state.tricksWon[seat]}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.ink,
-                                maxLines = 1,
+                                modifier = Modifier.weight(1f, fill = false),
                             )
                         }
                     }
@@ -199,11 +205,11 @@ fun SpadesBoard(
                         val card = state.currentTrick.firstOrNull { it.seat == seat }?.card
                         val seatLabel = stringResource(SpadesBoardInput.seat(seat).stringResourceId)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
+                            FittedBoardText(
                                 text = seatLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.ink,
-                            maxLines = 1,
+                                modifier = Modifier.width(metrics.trickCardWidthDp.dp),
                             )
                             if (card == null) {
                                 Canvas(
@@ -370,7 +376,7 @@ private fun BidButton(
         Canvas(modifier = Modifier.matchParentSize()) {
             drawEmptySlot(colors, suit = null, legalDest = hinted && enabled)
         }
-        Text(action.tricks.toString(), color = colors.ink)
+        FittedBoardText(action.tricks.toString(), MaterialTheme.typography.bodyLarge, color = colors.ink)
     }
 }
 

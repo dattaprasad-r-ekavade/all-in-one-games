@@ -2,8 +2,8 @@ package com.datathecodie.witgrid.ui.screens.play
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -128,18 +128,22 @@ internal fun MatchPacksScreenRoute(
                         HintMessage(stringResource(coachLine), Modifier.fillMaxWidth())
                     }
                     if (!largeFontScale) Spacer(Modifier.weight(1f))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         availablePacks.forEach { pack ->
                             val isSelected = selectedPack == pack
                             val packDescription = stringResource(packNameResource(pack))
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { selectedPackName = pack.name },
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics {
+                                modifier = Modifier.heightIn(min = 48.dp).semantics {
                                     contentDescription = packDescription
                                     selected = isSelected
                                 },
-                                label = { Text(stringResource(packNameResource(pack)), maxLines = 2) },
+                                label = { Text(packDescription, maxLines = 2) },
                             )
                         }
                     }

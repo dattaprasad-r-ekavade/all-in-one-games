@@ -46,6 +46,7 @@ import com.datathecodie.witgrid.engine.minesweeper.MinesweeperRules
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperState
 import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
+import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.theme.NumberStyles
 import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -176,7 +177,9 @@ fun MinesweeperBoard(
     }
     val modeTools: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (showCounterInToolbar) MinesLeftPill(MinesweeperBoardInput.minesLeft(state))
+            if (showCounterInToolbar) {
+                MinesLeftPill(MinesweeperBoardInput.minesLeft(state), Modifier.weight(1f, fill = false))
+            }
             MinesweeperModeToggle(inputMode, onModeChange = { inputMode = it })
         }
     }
@@ -234,11 +237,11 @@ private fun MinesweeperModeButton(
 }
 
 @Composable
-private fun MinesLeftPill(minesLeft: Int) {
+private fun MinesLeftPill(minesLeft: Int, modifier: Modifier = Modifier) {
     val colors = WitgridTheme.colors
     val description = stringResource(R.string.minesweeper_remaining_mines, minesLeft)
     Row(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(50))
             .background(colors.cardEdge)
             .semantics(mergeDescendants = true) { contentDescription = description }
@@ -246,13 +249,11 @@ private fun MinesLeftPill(minesLeft: Int) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MineIcon(colors.mutedInk)
-        Text(
+        FittedBoardText(
             text = minesLeft.toString(),
             modifier = Modifier.padding(start = 4.dp),
             style = MaterialTheme.typography.labelMedium,
             color = colors.mutedInk,
-            maxLines = 1,
-            softWrap = false,
         )
     }
 }
