@@ -52,6 +52,19 @@ internal object BlockEscapeBoardInput {
         return null
     }
 
+    /** A quick flick moves the block to the furthest legal cell in the flicked direction. */
+    fun actionForSwipe(state: BlockEscapeState, blockId: Int, deltaX: Float, deltaY: Float): SlideBlock? {
+        val block = state.blocks.firstOrNull { it.id == blockId } ?: return null
+        val delta = if (block.orientation == BlockOrientation.HORIZONTAL) deltaX else deltaY
+        if (delta == 0f || state.escaped) return null
+        val direction = if (delta > 0f) 1 else -1
+        for (steps in state.puzzle.boardSize downTo 1) {
+            val action = SlideBlock(blockId, steps * direction)
+            if (BlockEscapeRules.isLegalMove(state, action)) return action
+        }
+        return null
+    }
+
     /** Legal one-step accessibility moves for one block, including the key block's exit slide at the edge. */
     fun accessibilityMoves(state: BlockEscapeState, blockId: Int): List<BlockAccessibilityMove> {
         if (state.escaped) return emptyList()
