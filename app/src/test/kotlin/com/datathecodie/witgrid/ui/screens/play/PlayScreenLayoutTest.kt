@@ -34,6 +34,12 @@ class PlayScreenLayoutTest {
     }
 
     @Test
+    fun toolbarHeightKeepsCornerLabelsOnlyAtReadableScales() {
+        assertEquals(64.dp, playToolbarHeight(1.0f))
+        assertEquals(48.dp, playToolbarHeight(1.5f))
+    }
+
+    @Test
     fun zoomIsHiddenForBoardlessCardAndTubeGames() {
         assertFalse(supportsBoardZoom("coloursort"))
         assertFalse(supportsBoardZoom("klondike"))
