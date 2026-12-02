@@ -82,7 +82,7 @@ Every index row in `docs/TASKS.md` that is not done.
 | Launch | H6 | Live ad units, staged rollout, weekly review | Human | H5, H7 | todo |
 | Expansion foundations | VB1 | Faster bank validation | Cursor | — | review |
 | Expansion foundations | DT1 | Device smoke tests for the expansion games | Cursor | — | review |
-| Expansion foundations | AID | Dominoes AI: faster Expert move | Grok | R9 | active |
+| Expansion foundations | AID | Dominoes AI: faster Expert move | Gemini (AID2) | R9 | active |
 | Wave 1 — Solo games | H9 | Hand-test Wave 1 games | Human | Wave 1 xC cards | todo |
 | Wave 2 — Against the computer | H10 | Hand-test Wave 2 games | Human | Wave 2 xC cards | todo |
 | Wave 3 — Word games | WSC | Word Search intro, config | Gemini (WSC) | WSA, WSB, F4 | active |

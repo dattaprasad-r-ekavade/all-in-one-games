@@ -53,7 +53,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | done |
 | VB1 | Faster bank validation | M | Cursor | Codex | — | review |
 | DT1 | Device smoke tests for the expansion games | M | Cursor | Codex | — | review |
-| AID | Dominoes AI: faster Expert move | H | Grok | Codex | R9 | active |
+| AID | Dominoes AI: faster Expert move | H | Gemini (AID2) | Codex | R9 | active |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 done |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | done |
@@ -276,6 +276,12 @@ Tier M. One agent, task name WSC. The boards and game files are merged (WSA, HMA
 **Owns:** the shared registration files: `games/GameRegistry.kt` or `PlayRegistry`, `games/GameNames.kt`, `ui/preview/GameArt.kt`, `ui/screens/failed/ContinueCopy.kt`, `ui/screens/play/ActionHints.kt`, `ConfigKeys` and its defaults, `INTERSTITIAL_GAME_IDS`, the tall-board and zoom sets in `ui/screens/play/**`, pack labels in `strings_packs.xml`, `Local*BoardOptions` providers, `app/src/main/assets/bank/wordsearch-intro.txt` and `hangman-intro.txt`, `RegisteredGamesTest` and other registry tests, `docs/reports/name-check-expansion.md`.
 **Do:** register both games everywhere the other 39 games are registered (search for `"yatzy"` and `YatzyGameModule` to find every place). Hints: Word Search `Select` marks its first and last cell; Secret Word `Guess` marks key index A = 0 to Z = 25 (the board reads `LocalBoardHighlightCells`). Both boards need the tall board slot. Interstitial interval 2 (lead value, as the agents used; plan 17.5 has none). Intro levels `WS-INTRO-01` and `HM-INTRO-01`: hand-made easy levels that are not in the bank, in the bank line format, valid for the validator (Word Search: only words of the playable list, no blocked word in the filler; Secret Word: a common 4-letter word). Home order: they are already in `HOME_GAME_IDS`; remove the test skip for them.
 **Done when:** the lead's `:app:testDebugUnitTest :app:lintDebug` and `:bankgen:run --args="validate --all"` pass.
+
+### AID2 — Dominoes: same search, faster (3 Dec 2026)
+Tier H. **Owns:** `engine/…/dominoes/DominoesAi.kt`, new files in `engine/…/dominoes/`, tests in `engine/…/dominoes/`. Do not edit `engine/ai/**`.
+The first try (branch `task/AID`, rule policies and a new search) was fast but lost strength: 53, 50, 57 of 100 (limit: more than 60). The current AI on `main` passes (74, 63, 61) but its slowest Expert move is 810 ms on the PC; a phone is slower.
+**Do:** keep the same algorithm and the same strength. Write a Dominoes-only copy of the determinised Monte Carlo loop that `DominoesAi` uses now (`engine/ai/DeterminisedMonteCarlo.kt`), with the same budgets (`AiStrength.forPack`), the same weak-move rule, the same estimate and the same random-number use, but a cheap state: bit masks for hands and boneyard, two open-end pips, counts, no list copies and no `validate` call inside a playout. If you keep the random sequence exactly, the moves are the same as now: add a test that compares the new and the old chooser on 200 positions from seeded matches (the old chooser stays available in the test through the shared class). If an exact match is not possible, say why in the handoff.
+**Done when:** the lead's harness gives more than 60 for each pair and the slowest Expert move is under 200 ms on the PC.
 
 ### TRK1 — Hearts and Spades: last trick in its own field (3 Dec 2026)
 Tier H. **Owns:** `engine/…/hearts/**`, `engine/…/spades/**` (main and test), `app/…/games/hearts/**`, `app/…/games/spades/**` and their tests.
