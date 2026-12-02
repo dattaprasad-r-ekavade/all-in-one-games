@@ -14,21 +14,20 @@ $env:WITGRID_HEARTS_AI_HARNESS = "1"
 
 ## Results
 
-Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
+Measured on the harness PC on 1 Dec 2026 (task AIH): 100 matches for each pair.
 
-| Comparison | Stronger wins | Weaker wins | Draws |
-|---|---:|---:|---:|
-| Medium vs Easy | 90 | Not recorded | Not recorded |
-| Hard vs Medium | Not run | Not run | Not run |
-| Expert vs Hard | Not run | Not run | Not run |
+| Comparison | Stronger wins | Slowest move of each strength |
+|---|---:|---:|
+| Medium vs Easy | 75 | Medium 2 ms, Easy 1 ms |
+| Hard vs Medium | 67 | Hard 1 ms, Medium 0 ms |
+| Expert vs Hard | 68 | Expert 67 ms, Hard 0 ms |
 
-Slowest move: 5,661 ms (Medium against Easy).
+Repeated on PC 1 on 1 Dec 2026 (same seeds, JDK 17.0.21): the same wins (75, 67, 68). Slowest moves: Medium 13 ms and Easy 6 ms; Hard 23 ms and Medium 1 ms; Expert 288 ms and Hard 12 ms. All 40 Hearts engine tests pass.
 
-Result: **Fail:** a move took more than one second. The harness stopped there, so the other pairs have no result.
+Result: Pass.
 
 ## Implementation notes
 
 - Each move uses a deterministic seed from the match seed, action count, acting seat, scores, that seat's hand and the public trick.
-- Hidden hands are canonicalized before shuffling while preserving the acting seat's cards, and every other seat's private pass selection is resampled from its sampled hand.
-- Playouts stop at a nonterminal hand boundary and evaluate the settled round scores without inspecting any undealt next-round deal.
-- Passing search considers eight deterministic high-risk candidate passes so each strength can sample complete pass sequences within its node budget.
+- Easy plays a random legal card in 40 % of its moves, Medium in 10 %. The other moves use a rule policy for the strength.
+- Expert compares up to four candidates on shared sampled hands, at most 8,000 playout steps, and stops at the end of the hand.

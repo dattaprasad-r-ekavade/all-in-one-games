@@ -51,11 +51,20 @@ private fun countLabel(single: Int, range: Int, sizes: IntRange): PackLabel =
 data class GameUiState(
     val gameId: String,
     val packs: List<PackProgress> = emptyList(),
+    val defaultPack: Pack = Pack.EASY,
+    val coachLineResourceId: Int? = null,
     val continueLevelRef: LevelRef? = null,
     val isLoading: Boolean = true,
     val continueProgress: LevelProgress? = null,
     val continueState: Any? = null,
 )
+
+internal fun defaultGamePack(availablePacks: List<Pack>, continueLevelRef: LevelRef?): Pack {
+    require(availablePacks.isNotEmpty()) { "At least one pack must be available" }
+    return continueLevelRef?.pack?.takeIf { it in availablePacks }
+        ?: Pack.EASY.takeIf { it in availablePacks }
+        ?: availablePacks.first()
+}
 
 class GameViewModel(
     private val gameId: String,
@@ -70,6 +79,9 @@ class GameViewModel(
         val progress = progressRepository.getProgressForGame(gameId).filter { it.gameId == gameId }
         val orderedRefs = Pack.entries.flatMap { levelRefsByPack[it].orEmpty() }
         val continueLevelRef = nextGameLevel(orderedRefs, progress)
+        val availablePacks = Pack.entries.filter { levelRefsByPack[it].orEmpty().any { ref -> !ref.isIntro } }
+            .ifEmpty { Pack.entries.filter { levelRefsByPack[it].orEmpty().isNotEmpty() } }
+        val coachLineResourceId = orderedRefs.firstNotNullOfOrNull(LevelRef::introCoachLineResourceId)
         val saved = continueLevelRef?.let { ref ->
             progress.firstOrNull { saved ->
                 !saved.completed && saved.levelId == ref.levelId &&
@@ -94,6 +106,8 @@ class GameViewModel(
         mutableState.value = GameUiState(
             gameId = gameId,
             packs = packs,
+            defaultPack = defaultGamePack(availablePacks, continueLevelRef),
+            coachLineResourceId = coachLineResourceId,
             continueLevelRef = continueLevelRef,
             isLoading = false,
             continueProgress = saved,

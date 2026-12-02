@@ -1,0 +1,9 @@
+Verdict: fix first
+
+Blockers:
+1. `engine/src/main/kotlin/com/datathecodie/witgrid/engine/spades/SpadesAi.kt:206` (with `:188`, `:210`, `:223`, and `:98`). On a follow, a live partner nil is scored as a contract dump whenever `contractCanUseTrick()` is false. `needsTrick` is `!countsCards || contractCanUseTrick()`, and `contractCanUseTrick()` skips every 0 bid, so once the non-nil contracts are made or already impossible the partner nil does not count. `score` then hits `if (!needsTrick) return if (takesLead) -60 - cost else cost` before the nil-cover return at `:210`. Taking the trick is negative; ducking is `+cost`, so the highest loser wins. Hard plays that duck. Expert ranks the same way and keeps only `ranked.take(PLAY_CANDIDATES)` (5), so with five or more losers the covering card is never searched. Easy and Medium stay on the take branch because `countsCards` is false. Fix: if the partner nil is still live and `laterSeats >= 2` (partner has not played), score a taking card as a cover (`120 - cost`, or the existing nil-cover bonus) before the `!needsTrick` dump, so the cover ranks first and stays inside the five candidates. Add a follow position where the partner nil is still to play, both non-nil contracts are already settled, and the only winner is a high card.
+
+Suggestions:
+- `searchBid` (`:71`) replays one baseline line and only rewrites the bid before `applyHandScores`. Nearby contracts are charged the tricks that line chose to take. Nil correctly uses its own line.
+- `handValue` (`:164`) subtracts `bagCost` from scores that already include the −100 ten-bag penalty from `applyHandScores`, so bags are counted twice. The sign matches the rules; the size does not.
+- Easy’s 24-point window can include a duck when the only winner is an ace of spades. A cheap winner stays about 45 points clear of a duck, so this is limited to an expensive sole cover.

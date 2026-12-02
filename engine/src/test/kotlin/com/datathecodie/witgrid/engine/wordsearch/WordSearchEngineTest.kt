@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 
 class WordSearchEngineTest {
     private val fixture = WordSearchPuzzle(
@@ -87,6 +89,46 @@ class WordSearchEngineTest {
         assertThrows(IllegalArgumentException::class.java) {
             WordSearchStateCodec.encode(progress.copy(foundWords = setOf("MISSING")))
         }
+    }
+
+    @Test
+    fun selectedSecondPlacementKeepsItsLineAndRoundTrips() {
+        val puzzle = fixture.copy(rows = listOf("CATX", "XXXX", "CATX", "XXXX"), words = listOf("CAT"))
+        val selected = WordSearchEngine.applyAction(WordSearchEngine.initialState(puzzle), Select(8, 10))
+        assertEquals(Select(8, 10), selected.foundLines["CAT"])
+        assertEquals(selected, WordSearchEngine.decodeState(WordSearchEngine.encodeState(selected)))
+    }
+
+    @Test
+    fun oldVersionSaveUsesSolverPlacement() {
+        val bytes = ByteArrayOutputStream().also { buffer ->
+            DataOutputStream(buffer).use { output ->
+                output.writeInt(0x57535053)
+                output.writeByte(1)
+                output.writeUTF(WordSearchCodec.encodePuzzle(fixture))
+                output.writeInt(1)
+                output.writeUTF("CAT")
+            }
+        }.toByteArray()
+        val decoded = WordSearchStateCodec.decode(bytes)
+        assertEquals(setOf("CAT"), decoded.foundWords)
+        assertEquals(WordSearchSolver.findSelection(fixture, "CAT"), decoded.foundLines["CAT"])
+    }
+
+    @Test
+    fun stateCodecRejectsSavedLineThatDoesNotSpellTheWord() {
+        val bytes = ByteArrayOutputStream().also { buffer ->
+            DataOutputStream(buffer).use { output ->
+                output.writeInt(0x57535053)
+                output.writeByte(2)
+                output.writeUTF(WordSearchCodec.encodePuzzle(fixture))
+                output.writeInt(1)
+                output.writeUTF("CAT")
+                output.writeInt(0)
+                output.writeInt(3)
+            }
+        }.toByteArray()
+        assertThrows(IllegalArgumentException::class.java) { WordSearchStateCodec.decode(bytes) }
     }
 
     @Test

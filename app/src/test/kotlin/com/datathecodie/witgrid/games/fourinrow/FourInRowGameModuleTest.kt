@@ -11,6 +11,12 @@ import org.junit.jupiter.api.Test
 
 class FourInRowGameModuleTest {
     @Test
+    fun scoreIsNotShownForFourInARow() {
+        val state = FourInRowEngine.initialState(FourInRowEngine.newMatch(1L, Pack.EASY))
+        assertNull(FourInRowGameModule.scores(state))
+    }
+
+    @Test
     fun exposesBoardCategoryAndMatchResources() {
         val module = FourInRowGameModule
 

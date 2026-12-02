@@ -1,43 +1,56 @@
 package com.datathecodie.witgrid.ui.screens.home
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
@@ -46,17 +59,26 @@ import com.datathecodie.witgrid.billing.BillingUiState
 import com.datathecodie.witgrid.data.progress.GameProgressSummaryRepository
 import com.datathecodie.witgrid.data.settings.StreakData
 import com.datathecodie.witgrid.engine.core.Pack
-import com.datathecodie.witgrid.games.GameCategory
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.gameNameResourceId
 import com.datathecodie.witgrid.ui.components.Chip
-import com.datathecodie.witgrid.ui.components.PrimaryButton
-import com.datathecodie.witgrid.ui.components.SectionHeader
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
-import java.text.DateFormat
-import java.util.Date
+import kotlinx.coroutines.delay
+
+internal data class DailySummary(val done: Int, val total: Int, val firstUnfinished: String?)
+
+internal fun dailySummary(dailyGameIds: List<String>, completedIds: Set<String>): DailySummary =
+    DailySummary(
+        done = dailyGameIds.count { it in completedIds },
+        total = dailyGameIds.size,
+        firstUnfinished = dailyGameIds.firstOrNull { it !in completedIds },
+    )
+
+internal fun shouldShowHomeStreak(currentDays: Int): Boolean = currentDays > 0
+
+internal fun isNewHomeGame(isIntro: Boolean): Boolean = isIntro
 
 @Composable
 fun HomeScreenRoute(
@@ -70,16 +92,45 @@ fun HomeScreenRoute(
     premiumEnabled: Boolean = false,
     billingState: BillingUiState = BillingUiState(),
     onPurchasePremium: () -> Unit = {},
+    startupDataReady: Boolean = true,
 ) {
     val viewModel = remember(gameIds, levelRefsByGame, progressRepository) {
         HomeViewModel(gameIds, levelRefsByGame, progressRepository)
     }
     val state by viewModel.state.collectAsState()
     LaunchedEffect(viewModel) { viewModel.refresh() }
-    HomeScreen(state, streak, completedDailyGameIds, onSelectGame, onPlayDaily,
-        premiumEnabled, billingState, onPurchasePremium)
+    val timedOut by produceState(false, viewModel) {
+        delay(HOME_STARTUP_TIMEOUT_MILLIS)
+        value = true
+    }
+    val liveState = state.takeUnless { it.isLoading }
+    LaunchedEffect(liveState) { liveState?.let { LastShownHomeState.value = it } }
+    // Ready is decided in composition (no effect), so returning to Home never shows a blank frame;
+    // while a fresh view model reloads, the last Home the player saw stays on screen.
+    val homeState = when {
+        isHomeStartupReady(dataReady = startupDataReady && liveState != null, timeoutElapsed = false) -> liveState
+        LastShownHomeState.value != null -> LastShownHomeState.value
+        timedOut -> liveState ?: HomeUiState(games = gameIds.distinct().map { HomeGameProgress(it, null) })
+        else -> null
+    }
+    if (homeState == null) {
+        Box(
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        )
+    } else {
+        HomeScreen(homeState, streak, completedDailyGameIds, onSelectGame, onPlayDaily,
+            premiumEnabled, billingState, onPurchasePremium)
+    }
 }
 
+private const val HOME_STARTUP_TIMEOUT_MILLIS = 1_500L
+
+/** Last loaded Home, kept for the process so a return to Home draws at once (FIX2). */
+private object LastShownHomeState {
+    var value: HomeUiState? = null
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     state: HomeUiState,
@@ -90,52 +141,56 @@ fun HomeScreen(
     premiumEnabled: Boolean = false,
     billingState: BillingUiState = BillingUiState(),
     onPurchasePremium: () -> Unit = {},
-    todayLabel: String = DateFormat.getDateInstance(DateFormat.FULL).format(Date()),
 ) {
     var showPremiumOffer by rememberSaveable { mutableStateOf(false) }
+    var showDailySheet by rememberSaveable { mutableStateOf(false) }
     if (showPremiumOffer) {
         PremiumOfferDialog(premiumEnabled, billingState, onPurchasePremium, { showPremiumOffer = false })
     }
-    val colors = WitgridTheme.colors
-    AdaptiveScreen {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (state.isLoading) {
-                CircularProgressIndicator()
-            } else {
-                WitgridCard(Modifier.fillMaxWidth()) {
-                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            Text(todayLabel, color = colors.mutedInk,
-                                style = MaterialTheme.typography.bodyMedium)
-                            Text(stringResource(R.string.home_today), style = MaterialTheme.typography.titleLarge)
-                        }
-                        Chip(stringResource(R.string.home_streak_days, streak.currentDays), highlighted = true)
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        state.dailyGames.forEach { game ->
-                            val completed = game.gameId in completedDailyGameIds
-                            Chip(stringResource(if (completed) R.string.home_daily_done else R.string.home_daily_ready,
-                                stringResource(gameNameResource(game.gameId))), highlighted = completed,
-                                onClick = { onPlayDaily(game.gameId) })
-                        }
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    val firstUnfinished = state.dailyGames.firstOrNull { it.gameId !in completedDailyGameIds }
-                    if (firstUnfinished != null) {
-                        PrimaryButton(stringResource(R.string.home_play_daily, stringResource(gameNameResource(firstUnfinished.gameId))),
-                            { onPlayDaily(firstUnfinished.gameId) }, Modifier.fillMaxWidth())
-                    } else if (state.dailyGames.isNotEmpty()) {
-                        Text(stringResource(R.string.home_daily_all_done), color = colors.accent)
-                    }
+    if (showDailySheet) {
+        ModalBottomSheet(onDismissRequest = { showDailySheet = false }) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                state.dailyGames.forEach { game ->
+                    val completed = game.gameId in completedDailyGameIds
+                    Chip(
+                        stringResource(if (completed) R.string.home_daily_done else R.string.home_daily_ready,
+                            stringResource(gameNameResource(game.gameId))),
+                        modifier = Modifier.fillMaxWidth(),
+                        highlighted = completed,
+                        onClick = {
+                            showDailySheet = false
+                            onPlayDaily(game.gameId)
+                        },
+                    )
                 }
-                state.sections.forEach { section ->
-                    HomeCategorySection(section, onSelectGame)
+            }
+        }
+    }
+
+    AdaptiveScreen {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            DailyPuzzleRow(
+                dailyGameIds = state.dailyGames.map { it.gameId },
+                completedIds = completedDailyGameIds,
+                streak = streak,
+                onOpenList = { showDailySheet = true },
+                onPlayDaily = onPlayDaily,
+            )
+            state.games.chunked(2).forEach { rowGames ->
+                Row(
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    rowGames.forEach { game ->
+                        GameTile(game, Modifier.weight(1f).fillMaxHeight(), onSelectGame)
+                    }
+                    if (rowGames.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -173,32 +228,99 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeCategorySection(section: HomeGameSection, onSelectGame: (String) -> Unit) {
-    val title = when (section.category) {
-        GameCategory.LOGIC -> R.string.home_category_logic
-        GameCategory.SORT_AND_MOVE -> R.string.home_category_sort_and_move
-        GameCategory.CARDS -> R.string.home_category_cards
-        GameCategory.BOARD -> R.string.home_category_board
-        GameCategory.WORD -> R.string.home_category_word
+private fun DailyPuzzleRow(
+    dailyGameIds: List<String>,
+    completedIds: Set<String>,
+    streak: StreakData,
+    onOpenList: () -> Unit,
+    onPlayDaily: (String) -> Unit,
+) {
+    val summary = dailySummary(dailyGameIds, completedIds)
+    val label = stringResource(R.string.home_daily_puzzles)
+    WitgridCard(
+        Modifier.fillMaxWidth(),
+        onClick = onOpenList,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(label, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    pluralStringResource(R.plurals.home_daily_progress, summary.total, summary.done, summary.total),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WitgridTheme.colors.mutedInk,
+                )
+            }
+            if (shouldShowHomeStreak(streak.currentDays)) {
+                Chip(pluralStringResource(R.plurals.home_streak_days, streak.currentDays, streak.currentDays), highlighted = true)
+            }
+            if (summary.firstUnfinished != null) {
+                Surface(
+                    onClick = { onPlayDaily(summary.firstUnfinished) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = WitgridTheme.colors.accent,
+                    contentColor = WitgridTheme.colors.onAccent,
+                ) {
+                    Text(stringResource(R.string.home_play), Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        style = MaterialTheme.typography.labelLarge)
+                }
+            } else {
+                Text(stringResource(R.string.home_daily_all_done), style = MaterialTheme.typography.labelMedium,
+                    color = WitgridTheme.colors.accent)
+            }
+        }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(title))
-        section.games.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { game ->
-                    WitgridCard(Modifier.weight(1f), onClick = { onSelectGame(game.gameId) }) {
-                        GameBoardPreview(game.gameId)
-                        Spacer(Modifier.height(12.dp))
-                        Text(stringResource(gameNameResource(game.gameId)), style = MaterialTheme.typography.titleMedium)
-                        game.nextLevelRef?.let { level ->
-                            Text(if (level.isIntro) stringResource(R.string.home_guided_intro, stringResource(packNameResource(level.pack)))
-                                else stringResource(R.string.home_next_level, requireNotNull(level.levelNumber), stringResource(packNameResource(level.pack))),
-                                style = MaterialTheme.typography.bodyMedium, color = WitgridTheme.colors.mutedInk)
-                        }
+}
+
+@Composable
+private fun GameTile(game: HomeGameProgress, modifier: Modifier, onSelectGame: (String) -> Unit) {
+    val name = stringResource(gameNameResource(game.gameId))
+    val isNew = game.nextLevelRef?.isIntro?.let(::isNewHomeGame) == true
+    val accessibleName = stringResource(
+        if (isNew) R.string.home_game_accessibility_new else R.string.home_game_accessibility,
+        name,
+    )
+    WitgridCard(
+        modifier.semantics { contentDescription = accessibleName },
+        onClick = { onSelectGame(game.gameId) },
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        Column {
+            Box {
+                GameBoardPreview(
+                    game.gameId,
+                    Modifier.fillMaxWidth().aspectRatio(1f).clip(
+                        RoundedCornerShape(topStart = 17.dp, topEnd = 17.dp),
+                    ),
+                )
+                if (isNew) {
+                    Surface(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        color = WitgridTheme.colors.accent,
+                        contentColor = WitgridTheme.colors.onAccent,
+                    ) {
+                        Text(
+                            stringResource(R.string.home_game_new_badge),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).widthIn(min = 32.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
                     }
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
+            Text(
+                name,
+                modifier = Modifier.padding(start = 9.dp, top = 8.dp, end = 9.dp, bottom = 8.dp),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 2,
+                minLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

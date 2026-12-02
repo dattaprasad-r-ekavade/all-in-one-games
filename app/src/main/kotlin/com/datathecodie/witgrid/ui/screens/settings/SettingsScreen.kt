@@ -24,6 +24,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -267,6 +268,30 @@ fun SettingsScreen(
                     }
                 }
             }
+            SectionHeader(stringResource(R.string.settings_sound_section))
+            WitgridCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
+                ListRow(
+                    title = stringResource(R.string.settings_sound_effects),
+                    checked = editedSettings.soundEnabled,
+                    onCheckedChange = { updateSettings(editedSettings.copy(soundEnabled = it)) },
+                )
+                VolumeSetting(
+                    label = stringResource(R.string.settings_effects_volume),
+                    value = editedSettings.effectsVolume,
+                    onValueChange = { updateSettings(editedSettings.copy(effectsVolume = it)) },
+                )
+                SettingsDivider()
+                ListRow(
+                    title = stringResource(R.string.settings_music),
+                    checked = editedSettings.musicEnabled,
+                    onCheckedChange = { updateSettings(editedSettings.copy(musicEnabled = it)) },
+                )
+                VolumeSetting(
+                    label = stringResource(R.string.settings_music_volume),
+                    value = editedSettings.musicVolume,
+                    onValueChange = { updateSettings(editedSettings.copy(musicVolume = it)) },
+                )
+            }
             SectionHeader(stringResource(R.string.settings_assists))
             WitgridCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
                 AssistSetting(R.string.settings_crowns_region_aids, R.string.settings_region_aids_subtitle,
@@ -339,6 +364,20 @@ private fun ColourwaySwatch(colourway: Colourway, selected: Boolean, onClick: ()
 private fun AssistSetting(title: Int, subtitle: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
     ListRow(stringResource(title), subtitle = stringResource(subtitle), checked = checked, onCheckedChange = onChange)
     SettingsDivider()
+}
+
+@Composable
+private fun VolumeSetting(label: String, value: Int, onValueChange: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+        Slider(
+            value = value.toFloat(),
+            onValueChange = { onValueChange(it.toInt().coerceIn(0, 100)) },
+            valueRange = 0f..100f,
+            steps = 99,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 @Composable

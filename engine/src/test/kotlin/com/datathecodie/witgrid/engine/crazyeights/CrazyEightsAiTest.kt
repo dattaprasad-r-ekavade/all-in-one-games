@@ -119,27 +119,40 @@ class CrazyEightsAiTest {
     @Test
     fun strengthHarnessComparesAdjacentPacksInOneHundredBalancedMatches() {
         assumeTrue(System.getenv("WITGRID_CRAZYEIGHTS_AI_HARNESS") == "1")
+        // Measure every pair before asserting, so the first miss does not hide the other two.
+        val results = mutableListOf<HarnessResult>()
         for (index in 1 until Pack.entries.size) {
             val stronger = Pack.entries[index]
             val weaker = Pack.entries[index - 1]
             val result = runBalancedHarness(stronger, weaker, seed = 31_700L + index)
             val line = "${stronger.name} vs ${weaker.name}: " +
                 "strong wins ${result.strongWins}/100, weak wins ${result.weakWins}/100, " +
-                "draws ${result.draws}/100, slowest Expert move ${result.slowestExpertNanos} ns"
+                "draws ${result.draws}/100, " +
+                "slowest ${stronger.name} move ${result.slowestStrongNanos} ns, " +
+                "slowest ${weaker.name} move ${result.slowestWeakNanos} ns"
             println(line)
-
-            assertEquals(100, result.strongWins + result.weakWins + result.draws)
-            assertTrue(result.strongWins > 60) { line }
-            if (stronger == Pack.EXPERT) assertTrue(result.slowestExpertNanos > 0L) { line }
+            results.add(result)
+        }
+        for (result in results) {
+            val line = "${result.stronger.name} vs ${result.weaker.name}"
+            assertEquals(100, result.strongWins + result.weakWins + result.draws, line)
+            // Owner decision (1 Dec 2026): dice and draw luck lower the required strength margin.
+            assertTrue(result.strongWins > result.weakWins) { line }
+            assertTrue(result.slowestStrongNanos < NANOSECONDS_PER_SECOND) { line }
+            assertTrue(result.slowestWeakNanos < NANOSECONDS_PER_SECOND) { line }
+            if (result.stronger == Pack.EXPERT) assertTrue(result.slowestStrongNanos > 0L) { line }
         }
     }
 }
 
 private data class HarnessResult(
+    val stronger: Pack,
+    val weaker: Pack,
     val strongWins: Int,
     val weakWins: Int,
     val draws: Int,
-    val slowestExpertNanos: Long,
+    val slowestStrongNanos: Long,
+    val slowestWeakNanos: Long,
 )
 
 private fun requireFinished(outcome: MatchOutcome): MatchOutcome {
@@ -151,7 +164,8 @@ private fun runBalancedHarness(stronger: Pack, weaker: Pack, seed: Long): Harnes
     var strongWins = 0
     var weakWins = 0
     var draws = 0
-    var slowestExpertNanos = 0L
+    var slowestStrongNanos = 0L
+    var slowestWeakNanos = 0L
 
     repeat(HARNESS_GAMES) { gameIndex ->
         val strongerSeats = if (gameIndex % 2 == 0) setOf(0, 2) else setOf(1, 3)
@@ -165,7 +179,8 @@ private fun runBalancedHarness(stronger: Pack, weaker: Pack, seed: Long): Harnes
             val started = System.nanoTime()
             val action = requireNotNull(CrazyEightsEngine.computerAction(state, strength))
             val elapsed = System.nanoTime() - started
-            if (strength == Pack.EXPERT && elapsed > slowestExpertNanos) slowestExpertNanos = elapsed
+            if (strength == stronger && elapsed > slowestStrongNanos) slowestStrongNanos = elapsed
+            if (strength == weaker && elapsed > slowestWeakNanos) slowestWeakNanos = elapsed
             state = CrazyEightsEngine.applyAction(state, action)
             moves++
         }
@@ -192,10 +207,13 @@ private fun runBalancedHarness(stronger: Pack, weaker: Pack, seed: Long): Harnes
     }
 
     return HarnessResult(
+        stronger = stronger,
+        weaker = weaker,
         strongWins = strongWins,
         weakWins = weakWins,
         draws = draws,
-        slowestExpertNanos = slowestExpertNanos,
+        slowestStrongNanos = slowestStrongNanos,
+        slowestWeakNanos = slowestWeakNanos,
     )
 }
 
@@ -211,3 +229,4 @@ private fun fisherYates(cards: List<CrazyEightsCard>, rng: SplitMix64): List<Cra
 }
 
 private const val HARNESS_GAMES = 100
+private const val NANOSECONDS_PER_SECOND = 1_000_000_000L

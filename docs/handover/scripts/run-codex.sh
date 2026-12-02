@@ -1,0 +1,2 @@
+cd "/d/cash-grabs/all-in-one games"; T="$1"
+powershell.exe -NoProfile -File scripts/agent-task.ps1 -Task $T -Agent codex -Tier H -Extra "Read the $T card in docs/TASKS.md. If Gradle or git commit is blocked by the sandbox, note it in the handoff and stop trying; do not work around it. The lead compiles, tests and commits. Write code carefully so that it compiles. $2" > ../witgrid-wt/_logs/$T-run.txt 2>&1; echo "exit $?" >> ../witgrid-wt/_logs/$T-run.txt; tail -12 ../witgrid-wt/_logs/$T-run.txt

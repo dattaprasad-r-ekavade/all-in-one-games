@@ -16,8 +16,18 @@ import com.datathecodie.witgrid.ui.theme.WitgridTheme
 fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {
     WitgridCard(modifier.semantics(mergeDescendants = true) {}) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, style = NumberStyles.display, color = WitgridTheme.colors.ink, textAlign = TextAlign.Center)
+            Text(
+                value,
+                style = if (value.length > LONG_STAT_VALUE_LENGTH) NumberStyles.displayLong else NumberStyles.display,
+                color = WitgridTheme.colors.ink,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+            )
             Text(label, style = MaterialTheme.typography.bodyMedium, color = WitgridTheme.colors.mutedInk, textAlign = TextAlign.Center)
         }
     }
 }
+
+private const val LONG_STAT_VALUE_LENGTH = 8

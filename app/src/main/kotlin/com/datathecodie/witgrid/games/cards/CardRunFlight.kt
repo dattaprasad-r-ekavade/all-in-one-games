@@ -33,13 +33,14 @@ internal fun FlyCardRunToPile(
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
     reduceMotion: Boolean,
+    durationMillis: Int = cardMoveDurationMillis(reduceMotion),
     onArrival: () -> Unit,
 ) {
     val latestOnArrival = rememberUpdatedState(onArrival)
     val progress = remember(flight, reduceMotion) { Animatable(0f) }
     LaunchedEffect(progress) {
         if (!reduceMotion) {
-            progress.animateTo(1f, tween(durationMillis = cardMoveDurationMillis(reduceMotion)))
+            progress.animateTo(1f, tween(durationMillis = durationMillis))
         }
         latestOnArrival.value()
     }

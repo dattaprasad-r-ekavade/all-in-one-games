@@ -12,30 +12,35 @@ class SpadesAiHarnessTest {
         assumeTrue(System.getenv(HARNESS_ENVIRONMENT_VARIABLE) == "1")
 
         val packs = listOf(Pack.EASY, Pack.MEDIUM, Pack.HARD, Pack.EXPERT)
-        for (index in 1 until packs.size) {
-            val stronger = packs[index]
-            val weaker = packs[index - 1]
-            val results = compare(stronger, weaker)
+        val comparisons = packs.zipWithNext().map { (weaker, stronger) ->
+            Triple(stronger, weaker, compare(stronger, weaker))
+        }
+        for ((stronger, weaker, results) in comparisons) {
             val winTenthsOfPercent = results.strongerWins * 1_000 / GAME_COUNT
-            val slowestMilliseconds = results.slowestActionNanos / NANOS_PER_MILLISECOND
+            val strongerMilliseconds = results.strongerNanos / NANOS_PER_MILLISECOND
+            val weakerMilliseconds = results.weakerNanos / NANOS_PER_MILLISECOND
             println(
                 "$stronger over $weaker: ${winTenthsOfPercent / 10}.${winTenthsOfPercent % 10}% " +
-                    "(${results.strongerWins}/$GAME_COUNT wins); slowest move ${slowestMilliseconds}ms",
+                    "(${results.strongerWins}/$GAME_COUNT wins); " +
+                    "slowest $stronger move ${strongerMilliseconds}ms, $weaker move ${weakerMilliseconds}ms",
             )
+        }
+        for ((stronger, weaker, results) in comparisons) {
             assertTrue(
                 results.strongerWins * 100 > GAME_COUNT * 60,
                 "$stronger must win more than 60% against $weaker",
             )
             assertTrue(
-                results.slowestActionNanos < NANOS_PER_SECOND,
-                "$stronger took at least one second to choose a move",
+                maxOf(results.strongerNanos, results.weakerNanos) < NANOS_PER_SECOND,
+                "$stronger or $weaker took at least one second to choose a move",
             )
         }
     }
 
     private fun compare(stronger: Pack, weaker: Pack): MatchResults {
         var strongerWins = 0
-        var slowestActionNanos = 0L
+        var strongerNanos = 0L
+        var weakerNanos = 0L
         repeat(GAME_COUNT) { game ->
             val strongerTeam = game % 2
             val match = SpadesEngine.newMatch(HARNESS_SEED + game, Pack.EASY)
@@ -47,17 +52,22 @@ class SpadesAiHarnessTest {
                 val pack = if (team == strongerTeam) stronger else weaker
                 val startedAt = System.nanoTime()
                 val action = checkNotNull(SpadesEngine.computerAction(state, pack))
-                slowestActionNanos = maxOf(slowestActionNanos, System.nanoTime() - startedAt)
+                val elapsed = System.nanoTime() - startedAt
+                if (team == strongerTeam) {
+                    strongerNanos = maxOf(strongerNanos, elapsed)
+                } else {
+                    weakerNanos = maxOf(weakerNanos, elapsed)
+                }
                 state = SpadesEngine.applyAction(state, action)
             }
             if (state.teamScores[strongerTeam] > state.teamScores[1 - strongerTeam]) {
                 strongerWins++
             }
         }
-        return MatchResults(strongerWins, slowestActionNanos)
+        return MatchResults(strongerWins, strongerNanos, weakerNanos)
     }
 
-    private data class MatchResults(val strongerWins: Int, val slowestActionNanos: Long)
+    private data class MatchResults(val strongerWins: Int, val strongerNanos: Long, val weakerNanos: Long)
 
     private companion object {
         const val HARNESS_ENVIRONMENT_VARIABLE = "WITGRID_SPADES_AI_HARNESS"

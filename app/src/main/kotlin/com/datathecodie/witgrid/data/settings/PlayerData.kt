@@ -1,7 +1,10 @@
 package com.datathecodie.witgrid.data.settings
 
 data class AppSettings(
-    val soundEnabled: Boolean = false,
+    val soundEnabled: Boolean = true,
+    val musicEnabled: Boolean = false,
+    val musicVolume: Int = 60,
+    val effectsVolume: Int = 80,
     val hapticsEnabled: Boolean = true,
     val mistakeLimitEnabled: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -12,7 +15,12 @@ data class AppSettings(
     val autoNotesEnabled: Boolean = false,
     val reduceMotion: Boolean = false,
     val welcomeSeen: Boolean = false,
-)
+) {
+    init {
+        require(musicVolume in 0..100) { "Music volume must be between 0 and 100" }
+        require(effectsVolume in 0..100) { "Effects volume must be between 0 and 100" }
+    }
+}
 
 enum class ThemeMode(val storageId: String) {
     SYSTEM("system"),

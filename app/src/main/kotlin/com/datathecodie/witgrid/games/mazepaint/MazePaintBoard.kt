@@ -149,7 +149,23 @@ fun MazePaintBoard(
                     val cellSize = Size(cellWidth, cellHeight)
                     when {
                         cell in puzzle.wallCells -> drawRect(colors.ink, cellRect, cellSize)
-                        cell in state.paintedCells -> drawRect(colors.accentSoft, cellRect, cellSize)
+                        mazePaintHasVisibleMark(state, cell) -> {
+                            drawRect(colors.accent, cellRect, cellSize)
+                            val markCenter = Offset(left + cellWidth / 2f, top + cellHeight / 2f)
+                            val markSize = minOf(cellWidth, cellHeight) * 0.2f
+                            drawLine(
+                                colors.ink,
+                                Offset(markCenter.x - markSize, markCenter.y),
+                                Offset(markCenter.x - markSize * 0.25f, markCenter.y + markSize * 0.7f),
+                                strokeWidth = 3.dp.toPx(),
+                            )
+                            drawLine(
+                                colors.ink,
+                                Offset(markCenter.x - markSize * 0.25f, markCenter.y + markSize * 0.7f),
+                                Offset(markCenter.x + markSize, markCenter.y - markSize * 0.8f),
+                                strokeWidth = 3.dp.toPx(),
+                            )
+                        }
                         else -> drawRect(colors.card, cellRect, cellSize)
                     }
                     if (cell in highlighted) {
@@ -232,3 +248,6 @@ fun MazePaintBoard(
 }
 
 private const val BALL_MOVE_MILLIS = 180
+
+internal fun mazePaintHasVisibleMark(state: MazePaintState, cell: Int): Boolean =
+    cell in state.paintedCells

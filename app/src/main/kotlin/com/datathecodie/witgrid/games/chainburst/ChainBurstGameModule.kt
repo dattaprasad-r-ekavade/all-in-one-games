@@ -22,11 +22,23 @@ object ChainBurstGameModule : MatchGameModule<ChainBurstMatch, ChainBurstState, 
     override val nameResourceId = R.string.game_chainburst
     override val rulesResourceId = R.string.play_rules_chainburst
     override val introCoachLineResourceId = R.string.intro_coach_chainburst
+    override fun scores(state: ChainBurstState): Pair<Int, Int> =
+        state.owners.count { it == ChainBurstRules.HUMAN_PLAYER_ID } to
+            state.owners.count { it == ChainBurstRules.COMPUTER_PLAYER_ID }
 
     @Composable
     override fun Board(state: ChainBurstState, enabled: Boolean, suggestedAction: Place?, onAction: (Place) -> Unit) {
         ChainBurstBoard(state, enabled, suggestedAction, onAction)
     }
+
+    @Composable
+    override fun BoardWithHighlight(
+        state: ChainBurstState,
+        enabled: Boolean,
+        suggestedAction: Place?,
+        computerAction: Place?,
+        onAction: (Place) -> Unit,
+    ) = ChainBurstBoard(state, enabled, resolveComputerHighlight(suggestedAction, computerAction), onAction)
 
     @Composable
     override fun HintDescription(state: ChainBurstState, action: Place): String =
@@ -53,3 +65,6 @@ object ChainBurstGameModule : MatchGameModule<ChainBurstMatch, ChainBurstState, 
         }
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

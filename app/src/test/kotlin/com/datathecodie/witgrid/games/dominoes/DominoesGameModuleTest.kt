@@ -19,6 +19,12 @@ import org.junit.jupiter.api.Test
 
 class DominoesGameModuleTest {
     @Test
+    fun dominoTileFaceProvidesCountablePipsAtLeastFortyEightDpTall() {
+        assertTrue(TILE_HEIGHT >= 48)
+        assertTrue(PIP_RADIUS_Y > 0.075f)
+    }
+
+    @Test
     fun exposesBoardMatchResourcesAndCoachesOnlyTheFirstEasyMatch() {
         val module = DominoesGameModule
 

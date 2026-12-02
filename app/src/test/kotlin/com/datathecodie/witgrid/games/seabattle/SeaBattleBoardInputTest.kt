@@ -8,11 +8,19 @@ import com.datathecodie.witgrid.engine.seabattle.SeaBattleMatch
 import com.datathecodie.witgrid.engine.seabattle.ShipOrientation
 import com.datathecodie.witgrid.engine.seabattle.ShipPlacement
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class SeaBattleBoardInputTest {
+    @Test
+    fun onlyAnActiveTargetCellExposesATapAction() {
+        assertTrue(seaBattleCellIsInteractive(SeaBattleBoardSide.COMPUTER, enabled = true))
+        assertFalse(seaBattleCellIsInteractive(SeaBattleBoardSide.COMPUTER, enabled = false))
+        assertFalse(seaBattleCellIsInteractive(SeaBattleBoardSide.HUMAN, enabled = false))
+    }
+
     @Test
     fun humanTargetTapsPlayASeededMatchFixtureToTheEnd() {
         val fixtureMatch = SeaBattleMatch(seed = 87L, strength = Pack.EASY)

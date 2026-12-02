@@ -1,8 +1,15 @@
 package com.datathecodie.witgrid.games.seabattle
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -16,13 +23,15 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.seabattle.SeaBattleAction
 import com.datathecodie.witgrid.engine.seabattle.SeaBattleState
-import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -68,7 +77,6 @@ fun SeaBattleBoard(
             side = SeaBattleBoardSide.HUMAN,
             hintedCell = null,
             colors = colors,
-            reduceMotion = options.reduceMotion,
             hapticsEnabled = options.hapticsEnabled,
             enabled = false,
             onCellTap = {},
@@ -80,7 +88,6 @@ fun SeaBattleBoard(
             side = SeaBattleBoardSide.COMPUTER,
             hintedCell = hintedCell,
             colors = colors,
-            reduceMotion = options.reduceMotion,
             hapticsEnabled = options.hapticsEnabled,
             enabled = enabled && state.humanFleet != null && state.humanToMove,
             onCellTap = { cell ->
@@ -98,43 +105,73 @@ private fun SeaBattleGrid(
     side: SeaBattleBoardSide,
     hintedCell: Int?,
     colors: WitgridColors,
-    reduceMotion: Boolean,
     hapticsEnabled: Boolean,
     enabled: Boolean,
     onCellTap: (Cell) -> Unit,
 ) {
-    BoardCanvas(
-        gridSize = SeaBattleState.BOARD_SIZE,
-        cellDescription = { cell ->
-            val row = cell.index / SeaBattleState.BOARD_SIZE + 1
-            val column = cell.index % SeaBattleState.BOARD_SIZE + 1
-            val mark = SeaBattleBoardInput.mark(state, side, cell.index)
-            val markDescription = when (mark) {
-                SeaBattleCellMark.WATER -> stringResource(R.string.seabattle_mark_water)
-                SeaBattleCellMark.SHIP -> stringResource(R.string.seabattle_mark_ship)
-                SeaBattleCellMark.HIT -> stringResource(R.string.seabattle_mark_hit)
-                SeaBattleCellMark.MISS -> stringResource(R.string.seabattle_mark_miss)
+    val haptics = rememberBoardHaptics(hapticsEnabled && enabled)
+    Column(
+        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+        verticalArrangement = Arrangement.spacedBy(1.dp),
+    ) {
+        repeat(SeaBattleState.BOARD_SIZE) { row ->
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(1.dp),
+            ) {
+                repeat(SeaBattleState.BOARD_SIZE) { column ->
+                    val cell = Cell(row * SeaBattleState.BOARD_SIZE + column)
+                    val mark = SeaBattleBoardInput.mark(state, side, cell.index)
+                    val markDescription = when (mark) {
+                        SeaBattleCellMark.WATER -> stringResource(R.string.seabattle_mark_water)
+                        SeaBattleCellMark.SHIP -> stringResource(R.string.seabattle_mark_ship)
+                        SeaBattleCellMark.HIT -> stringResource(R.string.seabattle_mark_hit)
+                        SeaBattleCellMark.MISS -> stringResource(R.string.seabattle_mark_miss)
+                    }
+                    val description = stringResource(
+                        R.string.seabattle_cell_accessibility_label,
+                        row + 1,
+                        column + 1,
+                        markDescription,
+                    )
+                    val interactionSource = remember { MutableInteractionSource() }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(1f)
+                            .semantics { contentDescription = description }
+                            .then(
+                                if (seaBattleCellIsInteractive(side, enabled)) {
+                                    Modifier.clickable(
+                                        interactionSource = interactionSource,
+                                        indication = null,
+                                        role = Role.Button,
+                                    ) {
+                                        haptics.mark()
+                                        onCellTap(cell)
+                                        }
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                    ) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            drawSeaBattleCell(
+                                bounds = Rect(0f, 0f, size.width, size.height),
+                                mark = mark,
+                                hinted = cell.index == hintedCell,
+                                colors = colors,
+                            )
+                        }
+                    }
+                }
             }
-            stringResource(R.string.seabattle_cell_accessibility_label, row, column, markDescription)
-        },
-        solved = false,
-        reduceMotion = reduceMotion,
-        hapticsEnabled = hapticsEnabled && enabled,
-        dragPaintEnabled = false,
-        drawCell = { cell, bounds ->
-            drawSeaBattleCell(
-                bounds = bounds,
-                mark = SeaBattleBoardInput.mark(state, side, cell.index),
-                hinted = cell.index == hintedCell,
-                colors = colors,
-            )
-        },
-        onCellTap = { cell -> if (enabled) onCellTap(cell) },
-        onDragPaint = {},
-        onLongPress = {},
-        onUndo = {},
-    )
+        }
+    }
 }
+
+internal fun seaBattleCellIsInteractive(side: SeaBattleBoardSide, enabled: Boolean): Boolean =
+    side == SeaBattleBoardSide.COMPUTER && enabled
 
 internal fun DrawScope.drawSeaBattleCell(
     bounds: Rect,

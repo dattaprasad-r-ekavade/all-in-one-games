@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import androidx.compose.ui.unit.dp
 import org.junit.jupiter.api.Test
 
 class LudoBoardGeometryTest {
@@ -203,5 +204,34 @@ class LudoBoardGeometryTest {
             winner = null,
         )
         assertFalse(shouldShowLudoRoll(ongoing, enabled = false))
+    }
+
+    @Test
+    fun passRollRemainsVisibleAndTokenHitAreaIsAtLeastFortyEightDp() {
+        val passed = LudoState(
+            match = LudoMatch(5L, Pack.EASY),
+            tokenProgress = List(4) { List(4) { -1 } },
+            currentPlayer = 1,
+            diceRollCount = 1,
+            pendingRoll = null,
+            winner = null,
+        )
+
+        assertTrue(ludoDisplayedDieValue(passed) in 1..6)
+        assertEquals(null, ludoDisplayedDieValue(passed.copy(diceRollCount = 0)))
+        assertEquals(48.dp, ludoTokenTouchSize(24.dp))
+        assertEquals(56.dp, ludoTokenTouchSize(56.dp))
+    }
+
+    @Test
+    fun safeSquaresAreMarkedAndFinalTrackSquareTouchesItsHomeLane() {
+        assertEquals(8, LudoBoardGeometry.safeTrackIndices.size)
+        for (player in 0..3) {
+            val lastTrackPoint = LudoBoardGeometry.tokenPosition(player, token = 0, progress = 51)
+            val firstLaneCell = LudoBoardGeometry.homeLane(player).first()
+            val distance = kotlin.math.abs(lastTrackPoint.x - (firstLaneCell.x + 0.5f)) +
+                kotlin.math.abs(lastTrackPoint.y - (firstLaneCell.y + 0.5f))
+            assertEquals(1f, distance)
+        }
     }
 }

@@ -5,6 +5,9 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 class ThemeTokensTest {
     private data class Setup(val regions: List<RegionHue>, val paper: Int, val ink: Int)
@@ -74,6 +77,29 @@ class ThemeTokensTest {
         assertEquals(15, roles.size)
         roles.forEach { assertEquals(InterFamily, it.fontFamily) }
         assertTrue(roles.all { it.fontSize.value >= 14f })
+    }
+
+    @Test
+    fun boardGlyphsFitTheirCellsAtSupportedFontScales() {
+        listOf(1f, 1.3f, 2f).forEach { fontScale ->
+            val density = Density(density = 1f, fontScale = fontScale)
+            with(density) {
+                val glyphStyle = boardGlyphStyle(
+                    cellSize = 36.dp,
+                    baseStyle = NumberStyles.clue,
+                    maximumCellFraction = 0.62f,
+                )
+                assertTrue(glyphStyle.fontSize.toPx() <= 36.dp.toPx() * 0.62f + 0.01f, "scale $fontScale")
+                assertTrue(glyphStyle.fontSize.toPx() >= minOf(12.sp.toPx(), 36.dp.toPx() * 0.62f) - 0.01f, "scale $fontScale")
+
+                val wideGlyphStyle = boardGlyphStyle(
+                    cellSize = 56.dp,
+                    baseStyle = NumberStyles.cell,
+                    characterCount = 5,
+                )
+                assertTrue(wideGlyphStyle.fontSize.toPx() * 5 * 0.58f <= 56.dp.toPx() * 0.85f + 0.01f, "scale $fontScale")
+            }
+        }
     }
 
     @Test

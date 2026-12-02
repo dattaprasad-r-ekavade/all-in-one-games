@@ -3,8 +3,10 @@ package com.datathecodie.witgrid.ui.screens.play
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.games.LevelRef
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -32,6 +34,12 @@ class PlayScreenLayoutTest {
     }
 
     @Test
+    fun toolbarHeightKeepsCornerLabelsOnlyAtReadableScales() {
+        assertEquals(64.dp, playToolbarHeight(1.0f))
+        assertEquals(48.dp, playToolbarHeight(1.5f))
+    }
+
+    @Test
     fun zoomIsHiddenForBoardlessCardAndTubeGames() {
         assertFalse(supportsBoardZoom("coloursort"))
         assertFalse(supportsBoardZoom("klondike"))
@@ -55,6 +63,29 @@ class PlayScreenLayoutTest {
         assertEquals("2", visibleHintBadge("2"))
         assertEquals(null, visibleHintBadge(null))
         assertEquals(null, visibleHintBadge(""))
+    }
+
+    @Test
+    fun headerUsesNumberedAndDailyLabelsAndOmitsIntroLabel() {
+        assertEquals(
+            PlayHeaderLevelLabel.Numbered(7L),
+            playHeaderLevelLabel(LevelRef("binary", "BI-MEDIUM-007", Pack.MEDIUM, levelNumber = 7L)),
+        )
+        assertEquals(
+            PlayHeaderLevelLabel.Daily,
+            playHeaderLevelLabel(LevelRef("binary", "BI-DAILY-001", Pack.EASY, daily = true)),
+        )
+        assertNull(
+            playHeaderLevelLabel(LevelRef("binary", "BI-INTRO-001", Pack.EASY, introCoachLineResourceId = 1)),
+        )
+    }
+
+    @Test
+    fun timerIsOffForEveryGameByDefault() {
+        assertFalse(gameShowsTimer("crowns"))
+        assertFalse(gameShowsTimer("coloursort"))
+        assertFalse(gameShowsTimer("dotsboxes"))
+        assertFalse(gameShowsTimer("unknown-game"))
     }
 
     @Test

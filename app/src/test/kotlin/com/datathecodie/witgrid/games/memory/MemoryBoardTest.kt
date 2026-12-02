@@ -1,10 +1,28 @@
 package com.datathecodie.witgrid.games.memory
 
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.memory.MemoryPuzzle
+import com.datathecodie.witgrid.engine.memory.MemoryState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class MemoryBoardTest {
+    @Test
+    fun repeatedSymbolShapesGetCountableMarks() {
+        assertEquals(listOf(1, 2, 3), (0..2).map { memorySymbolMarkCount(it * 6) })
+    }
+
+    @Test
+    fun remainingFlipsIncludeContinuesAndHideForUnlimitedDeals() {
+        val limited = MemoryPuzzle("limited", Pack.HARD, "d1", 6, 4, 1, flipLimit = 36)
+        val state = MemoryState(limited, List(24) { false }, List(24) { false }, flipCount = 20, extraFlips = 5)
+        assertEquals(21, memoryRemainingFlips(state))
+
+        val unlimited = limited.copy(flipLimit = null)
+        assertEquals(null, memoryRemainingFlips(MemoryState(unlimited, List(24) { false }, List(24) { false }, 0)))
+    }
+
     @Test
     fun memoryCardLabelChoosesResourceAndOneBasedArgumentsForEachCardState() {
         assertEquals(

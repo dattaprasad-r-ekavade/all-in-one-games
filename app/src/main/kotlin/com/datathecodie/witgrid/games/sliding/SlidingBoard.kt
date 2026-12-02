@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -74,7 +77,12 @@ fun SlidingBoard(
         val metrics = remember(state.puzzle.size, maxWidth.value, height) {
             SlidingBoardLayout.calculate(state.puzzle.size, maxWidth.value, height)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(metrics.gapDp.dp)) {
+        Column(
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(metrics.gapDp.dp),
+        ) {
             for (rowIndex in 0 until state.puzzle.size) {
                 Row(horizontalArrangement = Arrangement.spacedBy(metrics.gapDp.dp)) {
                     for (columnIndex in 0 until state.puzzle.size) {
@@ -155,7 +163,8 @@ private fun SlidingTileFace(
             style = Stroke(width = if (hinted) 3.dp.toPx() else 1.5.dp.toPx()),
         )
         if (value != 0) {
-            val fontSize = (size.minDimension / 3.4f).coerceIn(14.sp.toPx(), 38.sp.toPx())
+    // Tile glyph size follows the available cell pixels at every system font scale.
+    val fontSize = (size.minDimension / 3.4f).coerceIn(14.sp.toPx(), 38.sp.toPx())
             val layout = textMeasurer.measure(
                 AnnotatedString(value.toString()),
                 style = androidx.compose.ui.text.TextStyle(

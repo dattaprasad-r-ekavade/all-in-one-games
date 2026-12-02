@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.chess.ChessEngine
 import com.datathecodie.witgrid.engine.chess.ChessState
@@ -43,10 +42,12 @@ fun ChessBoard(
     val board = state.board
     val humanColor = state.match.humanColor
     val colors = WitgridTheme.colors
+    val pieceColors = colors.copy(mutedInk = colors.accentSoft)
     val textMeasurer = rememberTextMeasurer()
-    val coordinateStyle = NumberStyles.cell.copy(color = colors.ink, fontSize = 10.sp)
+    val coordinateStyle = NumberStyles.coordinate.copy(color = colors.ink)
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val isOngoing = ChessEngine.outcome(state) == MatchOutcome.ONGOING
+    val checkedKing = chessCheckedKingCell(state)
     val legalTargets = remember(state, selectedFrom, isOngoing) {
         if (!isOngoing) {
             emptySet()
@@ -61,7 +62,7 @@ fun ChessBoard(
         gridSize = BOARD_SIZE,
         cellDescription = { displayCell ->
             val engineCell = ChessBoardInput.displayCellToEngineCell(humanColor, displayCell)
-            describeChessCell(board.pieceAt(engineCell), engineCell)
+            describeChessCell(board.pieceAt(engineCell), engineCell, engineCell == checkedKing)
         },
         modifier = modifier,
         reduceMotion = options.reduceMotion,
@@ -75,7 +76,15 @@ fun ChessBoard(
             drawRect(if (lightSquare) colors.card else colors.paper, topLeft = bounds.topLeft, size = bounds.size)
 
             drawMoveHighlight(bounds, engineCell, selectedFrom, suggestedAction, colors.accentSoft)
-            drawTacticsPiece(board.pieceAt(engineCell), bounds, colors)
+            drawTacticsPiece(board.pieceAt(engineCell), bounds, pieceColors)
+            if (engineCell == checkedKing) {
+                drawCircle(
+                    colors.accent,
+                    radius = bounds.width * CHECKED_KING_RADIUS,
+                    center = bounds.center,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * CHECKED_KING_STROKE),
+                )
+            }
 
             val displayRow = displayCell.index / BOARD_SIZE
             val displayColumn = displayCell.index % BOARD_SIZE
@@ -124,13 +133,16 @@ fun ChessBoard(
 }
 
 @Composable
-private fun describeChessCell(piece: Piece?, cell: Cell): String = stringResource(
-    R.string.tactics_cell_accessibility_label,
-    cell.index / BOARD_SIZE + 1,
-    cell.index % BOARD_SIZE + 1,
-    cellToSquare(cell),
-    chessPieceLabel(piece),
-)
+private fun describeChessCell(piece: Piece?, cell: Cell, inCheck: Boolean): String {
+    val base = stringResource(
+        R.string.tactics_cell_accessibility_label,
+        cell.index / BOARD_SIZE + 1,
+        cell.index % BOARD_SIZE + 1,
+        cellToSquare(cell),
+        chessPieceLabel(piece),
+    )
+    return if (inCheck) "$base, ${stringResource(R.string.chess_king_in_check)}" else base
+}
 
 @Composable
 private fun chessPieceLabel(piece: Piece?): String {
@@ -145,6 +157,9 @@ private fun chessPieceLabel(piece: Piece?): String {
     }
     return stringResource(resource)
 }
+
+internal fun chessCheckedKingCell(state: ChessState): Cell? =
+    state.board.sideToMove.takeIf { state.board.isCheck() }?.let(state.board::kingCell)
 
 private fun DrawScope.drawMoveHighlight(
     bounds: Rect,
@@ -164,3 +179,5 @@ private const val EMPTY_TARGET_RADIUS = 0.13f
 private const val OCCUPIED_TARGET_RADIUS = 0.34f
 private const val TARGET_STROKE_WIDTH = 0.07f
 private const val SELECTION_ALPHA = 0.8f
+private const val CHECKED_KING_RADIUS = 0.43f
+private const val CHECKED_KING_STROKE = 0.07f

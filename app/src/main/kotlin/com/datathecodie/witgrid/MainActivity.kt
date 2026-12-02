@@ -19,6 +19,9 @@ import androidx.compose.ui.Modifier
 import com.datathecodie.witgrid.nav.WitgridNavigation
 import com.datathecodie.witgrid.data.settings.PlayerData
 import com.datathecodie.witgrid.data.settings.ThemeMode
+import androidx.compose.runtime.CompositionLocalProvider
+import com.datathecodie.witgrid.ui.components.LocalPressHapticsEnabled
+import com.datathecodie.witgrid.ui.components.LocalPressReduceMotion
 import com.datathecodie.witgrid.ui.theme.Colourway
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
@@ -39,6 +42,10 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
             WitgridTheme(colourway = colourway, darkTheme = darkTheme) {
+                CompositionLocalProvider(
+                    LocalPressHapticsEnabled provides settings.hapticsEnabled,
+                    LocalPressReduceMotion provides settings.reduceMotion,
+                ) {
                 // Surface sets the content colour; a plain background left text black in dark mode.
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -53,6 +60,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         WitgridNavigation(app.navigator)
                     }
+                }
                 }
             }
         }

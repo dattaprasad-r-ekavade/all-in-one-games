@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -20,6 +24,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -30,6 +35,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.blockescape.BlockEscapeBlock
 import com.datathecodie.witgrid.engine.blockescape.BlockOrientation
@@ -118,6 +126,23 @@ private fun BlockTile(
     onAction: (SlideBlock) -> Unit,
 ) {
     val colors = WitgridTheme.colors
+    val animatedRow = remember(block.id) { Animatable(block.row.toFloat()) }
+    val animatedColumn = remember(block.id) { Animatable(block.column.toFloat()) }
+    LaunchedEffect(block.row, block.column) {
+        val distance = maxOf(
+            abs(block.row.toFloat() - animatedRow.value),
+            abs(block.column.toFloat() - animatedColumn.value),
+        ).roundToInt()
+        if (distance > 0) {
+            val duration = 120 + 25 * distance
+            val easing = Easing { fraction -> 1f - (1f - fraction) * (1f - fraction) }
+            if (block.orientation == BlockOrientation.HORIZONTAL) {
+                animatedColumn.animateTo(block.column.toFloat(), tween(duration, easing = easing))
+            } else {
+                animatedRow.animateTo(block.row.toFloat(), tween(duration, easing = easing))
+            }
+        }
+    }
     val orientationLabel = stringResource(
         if (block.orientation == BlockOrientation.HORIZONTAL) {
             R.string.blockescape_orientation_horizontal
@@ -163,7 +188,12 @@ private fun BlockTile(
     }
     Box(
         modifier = Modifier
-            .offset(x = (block.column * cellSizeDp).dp, y = (block.row * cellSizeDp).dp)
+            .offset {
+                IntOffset(
+                    x = (animatedColumn.value * cellSizeDp.dp.toPx()).roundToInt(),
+                    y = (animatedRow.value * cellSizeDp.dp.toPx()).roundToInt(),
+                )
+            }
             .size(width = blockWidth.dp, height = blockHeight.dp)
             .testTag("blockescape-block-${block.id}")
             .clip(RoundedCornerShape(9.dp))
@@ -178,15 +208,25 @@ private fun BlockTile(
             .pointerInput(state, block.id, cellSizePx) {
                 if (state.escaped) return@pointerInput
                 var delta = Offset.Zero
+                val velocityTracker = VelocityTracker()
                 detectDragGestures(
                     onDragEnd = {
-                        BlockEscapeBoardInput.actionForDrag(state, block.id, delta.x, delta.y, cellSizePx)?.let(onAction)
+                        val blockDelta = if (block.orientation == BlockOrientation.HORIZONTAL) delta.x else delta.y
+                        val velocity = velocityTracker.calculateVelocity()
+                        val axisVelocity = if (block.orientation == BlockOrientation.HORIZONTAL) velocity.x else velocity.y
+                        val action = if (abs(axisVelocity) >= QUICK_FLICK_VELOCITY_PX_PER_SECOND) {
+                            BlockEscapeBoardInput.actionForSwipe(state, block.id, delta.x, delta.y)
+                        } else {
+                            BlockEscapeBoardInput.actionForDrag(state, block.id, delta.x, delta.y, cellSizePx)
+                        }
+                        if (blockDelta != 0f) action?.let(onAction)
                         delta = Offset.Zero
                     },
                     onDragCancel = { delta = Offset.Zero },
                     onDrag = { change, dragAmount ->
                         change.consume()
                         delta += dragAmount
+                        velocityTracker.addPosition(change.uptimeMillis, change.position)
                     },
                 )
             }
@@ -213,3 +253,5 @@ private fun BlockTile(
         }
     }
 }
+
+private const val QUICK_FLICK_VELOCITY_PX_PER_SECOND = 1_000f

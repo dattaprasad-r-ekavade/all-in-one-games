@@ -51,9 +51,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | done |
 | R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Gemini | Codex | — | done |
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | done |
-| VB1 | Faster bank validation | M | Cursor | Codex | — | active |
-| DT1 | Device smoke tests for the expansion games | M | Cursor | Codex | — | active |
-| AID | Dominoes AI: faster Expert move | H | Cursor | Codex | R9 | active |
+| VB1 | Faster bank validation | M | Cursor | Codex | — | review |
+| DT1 | Device smoke tests for the expansion games | M | Cursor | Codex | — | review |
+| AID | Dominoes AI: faster Expert move | H | Grok | Codex | R9 | active |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 done |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | done |
@@ -126,41 +126,171 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | CH1–CH3 | Chain Burst engine and AI | see wave lane table | | | F2, F3 | CH1 done, CH2 done, CH3 done |
 | CHA | Chain Burst board | M | Gemini | Codex | CH1 | done |
 | CHC | Chain Burst intro, config | L | Cursor (XCE) | Claude | CHA, CH2 | done |
-| HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | HE1 done, HE2 review, HE3 done |
+| HE1–HE3 | Hearts engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | HE1 done, HE2 done, HE3 done |
 | HEA | Hearts board | M | Codex | Claude | HE1 | done |
 | HEC | Hearts intro, config | L | Codex (XCF) | Claude | HEA, HE2 | done |
-| SD1–SD3 | Spades engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | SD1 done, SD2 review, SD3 done |
+| SD1–SD3 | Spades engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | SD1 done, SD2 done, SD3 done |
 | SDA | Spades board | M | Codex | Claude | SD1 | done |
 | SDC | Spades intro, config | L | Codex (XCF) | Claude | SDA, SD2 | done |
-| CE1–CE3 | Crazy Eights engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | CE1 done, CE2 review, CE3 done |
+| CE1–CE3 | Crazy Eights engine and AI | see wave lane table | | | F1, F2, F3, AIF (x2 only) | CE1 done, CE2 done, CE3 done |
 | CEA | Crazy Eights board | M | Codex | Claude | CE1 | done |
 | CEC | Crazy Eights intro, config | L | Codex (XCF) | Claude | CEA, CE2 | done |
 | DO1–DO3 | Dominoes engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | DO1 done, DO2 done, DO3 done |
 | DOA | Dominoes board | M | Gemini | Codex | DO1 | done |
 | DOC | Dominoes intro, config | L | Codex (XCF) | Claude | DOA, DO2 | done |
-| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | LU1 done, LU2 review, LU3 done |
+| LU1–LU3 | Ludo engine and AI | see wave lane table | | | F2, F3, AIF (x2 only) | LU1 done, LU2 done, LU3 done |
 | LUA | Ludo board | M | Gemini | Codex | LU1 | done |
 | LUC | Ludo intro, config | L | Cursor (XCE) | Claude | LUA, LU2 | done |
 | CC1–CC3 | Chess engine and AI | see wave lane table | | | F2, F3 | CC1 done, CC2 done, CC3 done |
 | CCA | Chess board | M | Codex | Claude | CC1 | done |
 | CCC | Chess intro, config | L | Cursor (XCE) | Claude | CCA, CC2 | done |
-| AIH | Hearts AI: strength and move time | H | Codex | Cursor | R9 | active |
-| AIS | Spades AI: strength ladder | H | Codex | Cursor | R9 | active |
-| AIL | Ludo AI: Expert strength | H | Cursor | Codex | R9 | active |
-| AIC | Crazy Eights AI: strength ladder | H | Cursor | Codex | R9 | active |
+| AIH | Hearts AI: strength and move time | H | Codex | Cursor | R9 | done |
+| AIS | Spades AI: strength ladder | H | Codex | Cursor | R9 | done |
+| AIL | Ludo AI: Expert strength | H | Cursor | Codex | R9 | done |
+| AIC | Crazy Eights AI: strength ladder | H | Cursor | Codex | R9 | done |
 | H10 | Hand-test Wave 2 games | Human | — | — | Wave 2 xC cards | todo |
 | **Wave 3 — Word games** |||||||
 | WS1–WS3 | Word Search engine | see wave lane table | | | F5 | done |
-| WSA | Word Search board | M | Cursor | Codex | WS1 | active |
+| WSA | Word Search board | M | Cursor | Codex | WS1 | done |
 | WSB | Word Search bank | L | Codex | Claude | WS2 | done |
-| WSC | Word Search intro, config | L | Cursor | Codex | WSA, WSB, F4 | active |
+| WSC | Word Search intro, config | L | Gemini (WSC) | Codex | WSA, WSB, F4 | active |
 | HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | done |
 | WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | done |
 | HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | done |
-| HMA | Secret Word board | M | Cursor | Codex | HM1 | active |
+| HMA | Secret Word board | M | Cursor | Codex | HM1 | done |
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | done |
-| HMC | Secret Word intro, continue, config | L | Cursor | Codex | HMA, HMB, F4 | active |
+| HMC | Secret Word intro, continue, config | L | Gemini (WSC) | Codex | HMA, HMB, F4 | active |
 | H11 | Hand-test Wave 3 games | Human | — | — | Wave 3 xC cards | todo |
+| **UX pass — owner feedback (1 Dec 2026)** |||||||
+| UX0 | UI and UX audit of every page | M | Codex | Owner | — | done |
+| UX1 | Ad wording: drop the "between levels" claims | L | Codex | Claude | — | done |
+| UX2 | Home: one game list in a fixed order, no type groups | M | Codex | Claude | — | done |
+| UX3 | Computer turn: thinking pause, move highlight, clear turn bar | H | Codex | Claude | — | done |
+| UX3B | Computer move highlight on each board; Dots and Boxes line owners | H | Codex | Claude | UX3 | done |
+| UX4 | Type scale: one set of font sizes, checked at every font scale | M | Codex | Claude | UX0 | done |
+| UX5 | Remove unnecessary details and data | M | Codex | Claude | UX0 (owner approves the list) | active (UX5A, UX5B merged; items 1, 4-8 left) |
+| UX6A | Page fixes: Welcome and Home | H | Codex | Claude | H12 | done |
+| UX7A | Dots and Boxes: stop blinking, clear computer move, fix overlap (phone test 2) | H | Codex | Claude | UX3B | done |
+| UX7B | First start: cut the Welcome pages and first-run popups to the minimum | M | Codex | Claude | — | done |
+| UX8A | Home: 2-column game tile grid; daily puzzles as one compact row (plan `docs/reports/ux8-simplify-plan.md`) | H | Codex | Claude | UX7B | done |
+| UX8B | Game page: difficulty selector and one "Play · Level N" button | H | Codex | Claude | — | done |
+| UX8C | Play screen: calm header, timer hidden by default (per-game flag), icon-only toolbar | H | Codex | Claude | UX7A | done |
+| UX8D | Result screen: one big Next button, details behind "Details" | M | Codex | Claude | — | done |
+| UX5C | UX5 leftovers: Calendar repair line and day count, Statistics empty time tiles | L | Codex | Claude | UX5 | done |
+| UX8E | Games vs the computer: score pill "You · Computer" in side colours replaces status, score and legend lines; Dots and Boxes empty lines as pale tracks | H | Codex | Claude | UX8C | done |
+| UX8F | Minesweeper: Dig/Flag toggle beside the board and a mines-left pill (plan section 8) | M | Codex | Claude | UX8C | done |
+| UX9A | Instrumented UI tests (androidTest) compile again on main (`onCheck`, `layout` refs in PlayLayoutMatrixTest, BoardVisualsTest) and match the UX8 screens | M | Claude | Claude | UX8C | done |
+| FIX1 | No "Guided intro" name anywhere; intro guidance shown as hints (owner, 2 Dec phone pass) | M | Codex | Claude | — | done |
+| FIX2 | App opens straight onto the finished Home, no load flicker | M | Codex | Claude | — | done |
+| FIX3 | Spider (and Klondike/FreeCell): dragged cards leave their pile | M | Codex | Claude | — | done |
+| FIX4 | Block Escape swipe slides all the way; Arrows slide animation without flicker | M | Codex | Claude | — | done |
+| FIX5 | Solitaire crash | M | Claude | Claude | — | done |
+| FIX6 | Home tiles: even rows, art fills the tile, "New" badge on the art | M | Codex | Claude | UX8A | done |
+| FIX7 | Press feedback (scale + haptic) on every shared button, chip, card and icon | M | Codex | Claude | — | done |
+| FIX8 | Slim play bottom bar (≤64 dp); messages overlay the board edge | M | Codex | Claude | UX8C | done |
+| FIX9 | Sound and music settings + audio service (no files yet; silent until the owner supplies audio) | M | Codex | Claude | — | done |
+| FIX10 | Text overflow review on every screen (owner: "overflows are still present everywhere") | M | Codex | Claude | FIX6, FIX8 | active (FIX10A, FIX10B) |
+| FIX10A | Text overflow: app pages (Welcome, Home, Game page, packs, Result, Level failed, Calendar, Statistics, Settings, dialogs, sheets) | M | Codex | Claude | FIX6, FIX8 | active |
+| FIX10B | Text overflow: play screen and every board (header, bottom bar, overlays, pills, chips, labels, hand and pile text) | M | Codex | Claude | FIX6, FIX8 | active |
+| UX5D | UX5 leftovers: Welcome page 1 line, pack "cells" lines, "Next: level N" | L | Gemini | Claude | UX5 | active |
+| UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
+| UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | done |
+| UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | done |
+| UX6E | Page fixes: Solo games: symbols, hints, and rules | H | Codex | Claude | H12 | done |
+| UX6F | Page fixes: Solo games: board cues and play status | H | Codex | Claude | H12 | done |
+| UX6G | Page fixes: Board games: marks and ownership | H | Codex | Claude | UX3B, H12 | done |
+| UX6H | Page fixes: Board games: turns and state | H | Codex | Claude | H12 | done |
+| UX6I | Page fixes: Card games: trick and seat information | H | Codex | Claude | UX4, H12 | done |
+| UX6J | Page fixes: Card games: play controls and piles | H | Codex | Claude | H12 | done |
+| H12 | Approve the UX0 findings and the UX5 removal list | Human | — | — | UX0 | done |
+
+---
+
+## UX pass — owner feedback (1 Dec 2026)
+
+The owner tested the build of 1 Dec 2026 on a phone (CPH2767, Android 17). Feedback, in the owner's words: the UI is not optimal; font sizes need to be checked everywhere; do not group games by type; in Dots and Boxes the computer turn finished in 0.1 s and looked like a flicker or glitch, and it was not clear which entries were the computer's and which the player's; every page needs a UI and UX review; pages show unnecessary details and data; do not mention that ads come only after a level.
+
+**Owner decisions (1 Dec 2026):** games on Home in one fixed order (no type groups); a computer turn shows a short thinking pause, then the move with a highlight, and a clear bar says whose turn it is; only the "between levels" ad claims go (the "Watch an ad to…" buttons and "Remove ads" on the premium offer stay).
+
+Rules for every UX card: change only what the card names; user-visible text in `strings.xml`; no ad during a puzzle (AGENTS.md rule 1 still holds, only the wording about it goes); test at font scale 1.0 and 2.0 and at 320 dp and 411 dp widths; light and dark theme. `docs/reports/audit-expansion.md` (37 major, 25 minor defects in the 25 expansion games) feeds UX6.
+
+### UX0 — UI and UX audit of every page
+Tier M · Lead with the owner. Uses the phone over adb (screenshots with `adb exec-out screencap -p`); no install unless the owner asks.
+**Do:** For every page — Welcome, Home, Game (pack list), Play for each game family (grid, play, match), Result, Level failed, Calendar, Statistics, Settings, Match packs — take screenshots at font scale 1.0 and 2.0, light and dark. For each page list: layout problems (crowding, clipping, alignment, spacing, tap targets under 48 dp), text problems (sizes, hierarchy, wording), flow problems (unclear next step, dead ends, extra taps), and every detail or number that does not help the player (UX5). Mark each finding blocker / major / minor. Merge in the relevant findings of `docs/reports/audit-expansion.md`.
+**Output:** `docs/reports/audit-ui.md` with one section per page and screenshots under `docs/reports/audit-ui/`. The owner approves it (H12) before UX4 to UX6 start.
+
+### UX1 — Ad wording: drop the "between levels" claims
+Tier L. **Owns:** `app/src/main/res/values/strings.xml`, the Welcome and Home premium UI that shows these strings, their tests.
+**Do:** Remove `welcome_ads_title` / `welcome_ads_body` ("Ads only between levels. An ad never interrupts a puzzle. Premium removes the ads.") and the Welcome page or point that shows them; change `home_premium_subtitle` ("No ads between levels. Unlimited hints.") to a line without the ad claim (for example "Unlimited hints, checks and continues."). Search all strings, the store text drafts and screenshots captions for "between levels", "never interrupts" and similar claims, and list any you find in the handoff. Keep "Watch an ad to…" buttons and the premium "Remove ads" offer. Update tests that read these strings.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass.
+
+### UX2 — Home: one game list in a fixed order, no type groups
+Tier M. **Owns:** `app/…/ui/screens/home/**`, `app/…/games/GameCategory.kt` users on Home, Home strings, their tests.
+**Do:** Show all games in one grid with no section headers (`HomeCategorySection`, `home_category_*`). Order: one fixed list kept in one place (a constant list of game ids), starting with the launch catalog in today's order, then Wave 1, Wave 2 and Wave 3 in registry order. The owner can reorder it later by editing that list. Keep Continue and daily entries as they are. Remove the category strings if nothing else uses them; keep `GameCategory` if other code needs it. Test: the Home state lists every registered game exactly once, in the fixed order, with no sections.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass.
+
+### UX3 — Computer turn: thinking pause, move highlight, clear turn bar
+Tier H. **Owns:** `app/…/ui/screens/play/MatchPlayScreen.kt`, `app/…/play/MatchController.kt` (pacing only), the shared match UI, `strings_match.xml`, each Family C board's highlight hook, their tests. Do not change engines or AI.
+**Now:** `MatchPlayScreen` calls `playComputerAction` as soon as the state revision changes, so a computer move lands in about 0.1 s and the only label is "Computer turn".
+**Do:**
+1. Pacing: before each computer action show "Computer is thinking…" for a fixed pause (about 700 ms; one constant; 0 in tests), then apply the move. Several computer moves in a row (card games, Ludo, a Dots and Boxes chain) each get the pause, so the player can follow them. Input stays locked during a computer turn. Pause and resume must not skip or repeat a move.
+2. Highlight: after a computer move, mark what changed (the line, cell, card or piece) for about 1 s, with a shape or outline, not colour only. Use the move the controller just applied; each Family C board draws it.
+3. Turn bar: always show whose turn it is ("Your turn" / "Computer's turn"), with each side's colour or symbol next to its name and the score per side where the game has one. In Dots and Boxes, lines and boxes of each side must be told apart by colour and pattern or letter, with a legend.
+4. TalkBack announces the computer move.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass; tests cover the pause, a chain of computer moves, pause and resume during the pause, and the turn bar text.
+
+### UX4 — Type scale: one set of font sizes, checked at every font scale
+Tier M. **Needs:** UX0. **Owns:** `app/…/ui/theme/Type.kt`, `Spacing.kt`, and the font sizes in screens and boards.
+**Now:** `Type.kt` has a type scale, but 28 hand-set `.sp` sizes sit in 14 files (most game boards, `PlayScreenLayout.kt`, `Spacing.kt`).
+**Do:** Define the roles the app needs (screen title, section title, body, label, caption, number on a board cell) in `Type.kt`. Replace hand-set sizes in screens with these roles. Board glyphs size from the cell (in px, with a readable minimum and `maxLines = 1`) so they never clip at font scale 2.0. Fix the sizes UX0 lists. Add a test or a preview set at font scale 1.0, 1.3 and 2.0 for each page.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass; no `.sp` literal is left outside `Type.kt` except cell-sized board glyphs, each with a comment.
+
+### UX5 — Remove unnecessary details and data
+Tier M. **Needs:** UX0 and the owner's approved list (H12).
+**List:** `docs/reports/ux5-removal-list.md` (prepared 1 Dec 2026; the owner ticks Remove or Keep).
+**Do:** Remove or hide each item ticked Remove on that list. Do not remove anything the owner did not approve. Update tests.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass.
+
+### FIX10A, FIX10B — Text overflow on every screen (3 Dec 2026)
+Tier M. Owner (2 Dec phone pass): "overflows are still present everywhere". The owner's phone is 363 dp wide, font scale 1.15, dark theme.
+**FIX10A owns:** `app/src/main/kotlin/com/datathecodie/witgrid/ui/**` except `ui/screens/play/**` and `ui/board/**`; `app/src/main/res/values/strings*.xml` only to shorten a text (keep the meaning; no new claims); tests beside the changed code.
+**FIX10B owns:** `app/src/main/kotlin/com/datathecodie/witgrid/ui/screens/play/**`, `ui/board/**`, `games/**` (Compose files only: no rules, no engine), the same strings rule, tests beside the changed code.
+**Do:**
+1. Read every Composable in your area. List each `Text` (and drawn text) that can overflow, clip, overlap or be cut with an ellipsis that hides the meaning, at widths 320, 363 and 411 dp and font scales 1.0, 1.15, 1.3 and 2.0, in both themes, with the longest real value (12-letter words, 4-digit scores, "Level 9999", the longest game name and pack name, the longest translation-free string we have).
+2. Fix each one with the smallest change that keeps the design: let text wrap (`maxLines` 2 where a label can grow), `Modifier.weight` instead of a fixed width, `heightIn(min = …)` instead of a fixed height for anything that holds text, `FlowRow` for chip rows, scroll for a long page, a shorter string. Text drawn on a Canvas is sized from its box (measure it; never a fixed sp in a fixed dp box). Single-line labels that must stay on one line use `autoSize`-like fitting through the shared helper if one exists (search `ui/theme` and `ui/components` first); do not add a library.
+3. Touch targets stay at least 48 dp (44 dp where a card already allows it). Do not change layout structure, colours or behaviour beyond the fix.
+4. Write the list from step 1 in your handoff: file:line, what overflowed, the fix. Mark anything you did not fix and why.
+5. Add or extend JVM tests where logic decides a layout (for example a column count or a label choice). Do not add screenshot libraries.
+**Done when:** the lead's `:app:testDebugUnitTest :app:lintDebug :app:compileDebugAndroidTestKotlin` pass and the lead's check on the phone sizes finds no overflow.
+
+### UX5D — UX5 leftovers (3 Dec 2026)
+Tier L. **Owns:** `ui/screens/welcome/**` (or wherever `welcome_offline_body` is used), `ui/screens/game/**`, `ui/screens/match/**` or the Match packs screen, `app/src/main/res/values/strings.xml`, `strings_packs.xml`, their tests. Owner approved items 1, 7 and 8 of `docs/reports/ux5-removal-list.md` as written:
+1. Welcome page 1: replace `welcome_offline_body` with one short line, for example "Over 40 games. Play anywhere, no connection needed." If the string or page is already gone, say so.
+7. Game page packs: replace "N cells" / "N to M cells" with the board size ("8 × 8", "8 × 8 to 12 × 12") where the pack has a fixed grid, otherwise remove the line. Remove strings that are no longer used.
+8. Game page and Match packs: "Next: level N" becomes "Level N"; a pack not started yet shows nothing.
+**Done when:** the lead's `:app:testDebugUnitTest :app:lintDebug` pass.
+
+### WSC + HMC — Register Word Search and Secret Word (3 Dec 2026)
+Tier M. One agent, task name WSC. The boards and game files are merged (WSA, HMA). Use the merge of `task/XC2` as the pattern (`git show --stat` of that merge, then read its files) and `docs/handover/HANDOVER.md` step 3.
+**Owns:** the shared registration files: `games/GameRegistry.kt` or `PlayRegistry`, `games/GameNames.kt`, `ui/preview/GameArt.kt`, `ui/screens/failed/ContinueCopy.kt`, `ui/screens/play/ActionHints.kt`, `ConfigKeys` and its defaults, `INTERSTITIAL_GAME_IDS`, the tall-board and zoom sets in `ui/screens/play/**`, pack labels in `strings_packs.xml`, `Local*BoardOptions` providers, `app/src/main/assets/bank/wordsearch-intro.txt` and `hangman-intro.txt`, `RegisteredGamesTest` and other registry tests, `docs/reports/name-check-expansion.md`.
+**Do:** register both games everywhere the other 39 games are registered (search for `"yatzy"` and `YatzyGameModule` to find every place). Hints: Word Search `Select` marks its first and last cell; Secret Word `Guess` marks key index A = 0 to Z = 25 (the board reads `LocalBoardHighlightCells`). Both boards need the tall board slot. Interstitial interval 2 (lead value, as the agents used; plan 17.5 has none). Intro levels `WS-INTRO-01` and `HM-INTRO-01`: hand-made easy levels that are not in the bank, in the bank line format, valid for the validator (Word Search: only words of the playable list, no blocked word in the filler; Secret Word: a common 4-letter word). Home order: they are already in `HOME_GAME_IDS`; remove the test skip for them.
+**Done when:** the lead's `:app:testDebugUnitTest :app:lintDebug` and `:bankgen:run --args="validate --all"` pass.
+
+### UX6 — Page fixes from the audits
+Tier H. Split into ten batches UX6A to UX6J (1 Dec 2026): the findings, owned files and order are in `docs/reports/ux6-batches.md`. Each batch is one card; findings marked "Decision? yes" wait for the owner (H12).
+**Do:** Fix the approved blocker and major findings of `docs/reports/audit-ui.md` and `docs/reports/audit-expansion.md` for the batch's pages. Check each finding in the code first.
+**Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass for each batch; screenshots before and after in the handoff.
+
+### UX3B — Computer move highlight on each board; Dots and Boxes line owners
+Tier H. **Needs:** UX3 merged. **Owns:** each Family C board in `app/…/games/<game>/`, `engine/…/dotsboxes/**` (state, rules, codec), their tests.
+**Why:** UX3 added the pause, the turn bar and a move announcement, but only Dots and Boxes marks the changed line; the other 13 boards flash a border around the whole board, which does not show what changed. Dots and Boxes cannot colour lines by player: the engine does not record who drew each line.
+**Do:**
+1. Each Family C board overrides `BoardWithHighlight` (or an equivalent hook) to mark exactly what the computer changed for about 1 s: the cell, piece path, pit, card played, domino, token, or shot. Use an outline or shape, not colour only. Remove the whole-board border fallback once every board has its own.
+2. Dots and Boxes: store the owner of each drawn line in the engine state (new state codec version; the old version still decodes, with owner unknown drawn as neutral). Draw each side's lines and boxes in that side's colour plus a pattern or letter, and show a small legend ("You" / "Computer") next to the score.
+**Done when:** `./gradlew :engine:test :app:testDebugUnitTest :app:lintDebug` pass; a test per board shows the highlight for a computer move; Dots and Boxes codec tests cover the old and new versions.
+
+### H12 — Approve the UX0 findings and the UX5 removal list (Human)
+Read `docs/reports/audit-ui.md`. Mark each finding fix / skip, and tick the details to remove for UX5.
 
 ---
 
@@ -662,6 +792,8 @@ Tier H. Each card fixes one game. R9 measured these results (100 matches, two se
 | AIC | Crazy Eights | Medium vs Easy 52; the other pairs did not run | `engine/…/crazyeights/CrazyEightsAi.kt`, tests in `engine/…/crazyeights/` |
 
 **Goal:** each strength wins more than 60 of 100 against the strength below it, and the slowest move is under 1 second on the harness PC (aim for under 300 ms: phones are slower).
+
+**Owner decision (1 Dec 2026):** Ludo (AIL) and Crazy Eights (AIC) get a lower limit, because dice and draw luck dominate: in each adjacent pair the stronger side wins more of the same 100 harness games than the weaker side (draws count for neither), and the slowest move stays under 1 s. This replaces the 60 % limit for those two games only; rule 7 still applies otherwise. Spades (AIS) keeps the 60 % limit. PC 1 measured on 1 Dec 2026, before the fix round: AIS 100, 46, 76 (Hard below Medium); AIC 44–56, 59–41, 51–49; AIL 61–15 (24 draws), 70–30, 50–50.
 
 **Do:**
 1. Find the cause first. Read `AiStrength`, `DeterminisedMonteCarlo`, the game's AI, rules and harness. Write the cause in the handoff.

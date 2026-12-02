@@ -139,7 +139,6 @@ import com.datathecodie.witgrid.ui.screens.result.loadMatchFinish
 import com.datathecodie.witgrid.ui.screens.result.nextResultLevel
 import com.datathecodie.witgrid.ui.screens.settings.SettingsScreen
 import com.datathecodie.witgrid.ui.screens.stats.StatisticsScreenRoute
-import com.datathecodie.witgrid.ui.screens.welcome.WelcomeScreen
 import java.util.TimeZone
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -212,7 +211,9 @@ fun WitgridNavigation(navigator: AppNavigator) {
     val interstitialTracker = remember(playerDataRepository, config) {
         InterstitialTracker(playerDataRepository, config, System::currentTimeMillis)
     }
-    val playerData by playerDataRepository.playerData.collectAsState(initial = PlayerData())
+    val loadedPlayerData by playerDataRepository.playerData.collectAsState(initial = null)
+    val playerDataLoaded = loadedPlayerData != null
+    val playerData = loadedPlayerData ?: PlayerData()
     val dailyClock = remember { DailyClock { System.currentTimeMillis() } }
     val dailyProgressCoordinator = remember(playerDataRepository, dailyCompletionRepository, dailyClock) {
         DailyProgressCoordinator(
@@ -291,7 +292,8 @@ fun WitgridNavigation(navigator: AppNavigator) {
     val todayCompletionsFlow = remember(dailyCompletionRepository, currentDailyDay.epochDay) {
         dailyCompletionRepository.observeBetween(currentDailyDay.epochDay, currentDailyDay.epochDay)
     }
-    val todayCompletions by todayCompletionsFlow.collectAsState(initial = emptyList())
+    val loadedTodayCompletions by todayCompletionsFlow.collectAsState(initial = null)
+    val todayCompletions = loadedTodayCompletions.orEmpty()
     LaunchedEffect(destination, lifecycleOwner, dailyProgressCoordinator) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (isActive) {
@@ -310,12 +312,9 @@ fun WitgridNavigation(navigator: AppNavigator) {
     val dailyGameIds = remember { GameRegistry.games.map { it.id } + PlayRegistry.games.map { it.id } }
     val allGameIds = remember(dailyGameIds) { dailyGameIds + MatchRegistry.games.map { it.id } }
     var catalog by remember { mutableStateOf<Map<String, List<LevelRef>>>(emptyMap()) }
+    var catalogLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(bankSource) {
         val loaded = linkedMapOf<String, List<LevelRef>>()
-        suspend fun publish(gameId: String, refs: List<LevelRef>) {
-            loaded[gameId] = refs
-            catalog = loaded.toMap()
-        }
         for (module in GameRegistry.games) {
             val refs = withContext(Dispatchers.IO) {
                 Pack.entries.flatMap { pack ->
@@ -328,7 +327,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                     }
                 }
             }
-            publish(module.id, refs)
+            loaded[module.id] = refs
         }
         for (module in PlayRegistry.games) {
             val refs = withContext(Dispatchers.IO) {
@@ -342,8 +341,10 @@ fun WitgridNavigation(navigator: AppNavigator) {
                     }
                 }
             }
-            publish(module.id, refs)
+            loaded[module.id] = refs
         }
+        catalog = loaded.toMap()
+        catalogLoaded = true
     }
 
     var backProgress by remember { mutableFloatStateOf(0f) }
@@ -362,35 +363,6 @@ fun WitgridNavigation(navigator: AppNavigator) {
         } finally {
             backProgress = 0f
         }
-    }
-
-    val storedWelcomeSeen by produceState<Boolean?>(null, playerDataRepository) {
-        value = try {
-            playerDataRepository.playerData.first().settings.welcomeSeen
-        } catch (exception: CancellationException) {
-            throw exception
-        } catch (_: Exception) {
-            // A storage failure must not block play; skip the welcome instead.
-            true
-        }
-    }
-    var welcomeDismissed by rememberSaveable { mutableStateOf(false) }
-    when (storedWelcomeSeen) {
-        // The splash and the paper window background cover this short read.
-        null -> return
-        false -> if (!welcomeDismissed) {
-            WelcomeScreen(
-                onFinish = {
-                    welcomeDismissed = true
-                    persistence.scope.launch {
-                        val settings = playerDataRepository.playerData.first().settings
-                        playerDataRepository.updateSettings(settings.copy(welcomeSeen = true))
-                    }
-                },
-            )
-            return
-        }
-        true -> Unit
     }
 
     val levelRefsByGame = catalog
@@ -435,6 +407,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                 completedDailyGameIds = todayCompletions.map { it.gameId }.toSet(),
                 premiumEnabled = playerData.premiumEnabled,
                 billingState = billingState,
+                startupDataReady = catalogLoaded && playerDataLoaded && loadedTodayCompletions != null,
                 onPurchasePremium = { activity?.let(billingService::launchPurchase) },
                 onSelectGame = { navigator.navigate(AppDestination.Game(it)) },
                 onPlayDaily = { gameId ->
@@ -605,7 +578,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                                     navigator.navigate(AppDestination.LevelFailed(levelRef))
                                 }
                             },
-                            onBack = goBack,
+                            onBack = { navigator.returnHome() },
                         )
                     }
                     return@Box
@@ -750,7 +723,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                                     navigator.navigate(AppDestination.LevelFailed(levelRef))
                                 }
                             },
-                            onBack = { navigator.goBack() },
+                            onBack = { navigator.returnHome() },
                             onSkipIntro = {
                                 val next = module.nextLevelRef(levelRef, bankSource)
                                 if (next != null) {
@@ -789,7 +762,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                                     navigator.navigate(AppDestination.LevelFailed(levelRef))
                                 }
                             },
-                            onBack = { navigator.goBack() },
+                            onBack = { navigator.returnHome() },
                             onSkipIntro = {
                                 val next = playModule?.nextLevelRef(levelRef, bankSource)
                                 if (next != null) {

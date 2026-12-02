@@ -136,3 +136,10 @@ internal object CardPileLayout {
         return column
     }
 }
+
+/** Keeps the source pile's layout intact while omitting the run shown by the drag overlay. */
+internal fun cardIndicesDrawnDuringDrag(cardCount: Int, draggedFromIndex: Int?): IntRange {
+    require(cardCount >= 0) { "Card count cannot be negative" }
+    if (draggedFromIndex == null || draggedFromIndex !in 0 until cardCount) return 0 until cardCount
+    return 0 until draggedFromIndex
+}

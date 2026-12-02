@@ -63,7 +63,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.coloursort.ColourSortAction
 import com.datathecodie.witgrid.engine.coloursort.ColourSortPuzzle
@@ -77,6 +76,7 @@ import com.datathecodie.witgrid.ui.theme.RegionStyle
 import com.datathecodie.witgrid.ui.theme.Spacing
 import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.theme.NumberStyles
 
 @Composable
 fun ColourSortBoard(
@@ -234,9 +234,8 @@ private fun TubeItem(
     }
     val labelStyle = TextStyle(
         color = colors.ink,
-        fontSize = COLOUR_LABEL_SP.sp,
         fontWeight = FontWeight.SemiBold,
-    )
+    ).merge(NumberStyles.regionLabel)
 
     Box(
         modifier = Modifier
@@ -683,7 +682,6 @@ private fun previewState(): ColourSortState {
 }
 
 private const val LIFT_ANIMATION_MILLIS = 140
-private const val COLOUR_LABEL_SP = 12
 private const val LIP_OVERHANG_DP = 3f
 private const val INDICATOR_SPACE_DP = 10f
 private const val TOP_CORNER_RADIUS_DP = 3f

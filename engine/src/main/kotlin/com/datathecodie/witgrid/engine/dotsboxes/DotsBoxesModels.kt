@@ -39,6 +39,8 @@ data class DotsBoxesState(
     val boxOwners: List<Int>,
     val playerToMoveId: Int,
     val turnCount: Int,
+    /** Edge owner: 0 unknown/neutral, 1 human, 2 computer. Empty is accepted for older callers. */
+    val lineOwners: List<Int> = emptyList(),
 ) {
     init {
         require(drawnEdges.edgeCount == dotsBoxesEdgeCount(match.boxRows))
@@ -46,6 +48,8 @@ data class DotsBoxesState(
         require(boxOwners.all { it in 0..2 })
         require(playerToMoveId in 0..1)
         require(turnCount >= 0)
+        require(lineOwners.isEmpty() || lineOwners.size == dotsBoxesEdgeCount(match.boxRows))
+        require(lineOwners.all { it in 0..2 })
     }
 }
 

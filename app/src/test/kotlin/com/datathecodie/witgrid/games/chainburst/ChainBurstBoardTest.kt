@@ -16,6 +16,14 @@ import org.junit.jupiter.api.Test
 
 class ChainBurstBoardTest {
     @Test
+    fun displayedOrbsNeverExceedTheCellCriticalMass() {
+        assertEquals(2, chainBurstDisplayedOrbCount(cell = 0, orbCount = 5))
+        assertEquals(3, chainBurstDisplayedOrbCount(cell = 1, orbCount = 3))
+        assertEquals(1, chainBurstDisplayedOrbCount(cell = 1, orbCount = 1))
+        assertEquals(0, chainBurstDisplayedOrbCount(cell = 1, orbCount = -1))
+    }
+
+    @Test
     fun legalTapCanPlayFixtureToWinAndInvalidTapDoesNothing() {
         val match = ChainBurstMatch(seed = 17L, strength = Pack.EASY)
         val owners = MutableList(ChainBurstRules.CELL_COUNT) { 0 }

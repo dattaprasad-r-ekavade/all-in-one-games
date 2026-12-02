@@ -23,6 +23,15 @@ object HeartsGameModule : MatchGameModule<HeartsMatch, HeartsState, HeartsAction
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: HeartsState,
+        enabled: Boolean,
+        suggestedAction: HeartsAction?,
+        computerAction: HeartsAction?,
+        onAction: (HeartsAction) -> Unit,
+    ) = HeartsBoard(state, enabled, resolveComputerHighlight(suggestedAction, computerAction), onAction)
+
+    @Composable
     override fun HintDescription(state: HeartsState, action: HeartsAction): String = when (action) {
         is HeartsAction.Pass -> action.cards.joinToString { card -> "${card.rankEnum.symbol}${card.suit.symbol}" }
         is HeartsAction.Play -> "${action.card.rankEnum.symbol}${action.card.suit.symbol}"
@@ -33,3 +42,6 @@ object HeartsGameModule : MatchGameModule<HeartsMatch, HeartsState, HeartsAction
         HeartsThumbnail(state, modifier)
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

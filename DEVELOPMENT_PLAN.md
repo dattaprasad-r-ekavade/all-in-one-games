@@ -11,52 +11,7 @@ This plan replaces the game design document (the GDD PDF in this folder) where t
 <!-- progress:start -->
 ## Progress
 
-Updated 01 Dec 2026 from the status column in `docs/TASKS.md`. Rebuild with `python scripts/progress.py`.
-
-█ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
-
-```text
-All tasks                         █████████████████▒▒░  86 %  (170 of 197 done, 15 in progress)
-
-Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
-Expansion foundations             ██████████████████▒▒  89 %  (24 of 27 done, 3 in progress)
-Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
-Wave 2 — Against the computer     ██████████████████▒▒  88 %  (66 of 75 done, 8 in progress)
-Wave 3 — Word games               █████████████▒▒▒▒▒▒░  67 %  (10 of 15 done, 4 in progress)
-
-Expansion games, by lane
-  Nuts & Bolts                    ████████████████████ 100 %  (6 of 6 done)
-  Minesweeper                     ████████████████████ 100 %  (7 of 7 done)
-  Maze Paint                      ████████████████████ 100 %  (6 of 6 done)
-  Number Merge                    ████████████████████ 100 %  (6 of 6 done)
-  Sliding Puzzle                  ████████████████████ 100 %  (6 of 6 done)
-  Memory Pairs                    ████████████████████ 100 %  (6 of 6 done)
-  Block Escape                    ████████████████████ 100 %  (6 of 6 done)
-  Yatzy                           ████████████████████ 100 %  (6 of 6 done)
-  Shikaku                         ████████████████████ 100 %  (7 of 7 done)
-  Spider Solitaire                ████████████████████ 100 %  (6 of 6 done)
-  FreeCell                        ████████████████████ 100 %  (6 of 6 done)
-  Tic-Tac-Toe                     ████████████████████ 100 %  (5 of 5 done)
-  Four in a Row                   ████████████████████ 100 %  (5 of 5 done)
-  Mancala                         ████████████████████ 100 %  (5 of 5 done)
-  Reversi                         ████████████████████ 100 %  (5 of 5 done)
-  Dots and Boxes                  ████████████████████ 100 %  (5 of 5 done)
-  Sea Battle                      ████████████████████ 100 %  (5 of 5 done)
-  Checkers                        ████████████████████ 100 %  (5 of 5 done)
-  Chain Burst                     ████████████████████ 100 %  (5 of 5 done)
-  Hearts                          ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
-  Spades                          ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
-  Crazy Eights                    ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
-  Dominoes                        ████████████████████ 100 %  (5 of 5 done)
-  Ludo                            ████████████████▒▒▒▒  80 %  (4 of 5 done, 1 in progress)
-  Chess                           ████████████████████ 100 %  (5 of 5 done)
-  Word Search                     ██████████████▒▒▒▒▒▒  71 %  (5 of 7 done, 2 in progress)
-  Secret Word                     ██████████████▒▒▒▒▒▒  71 %  (5 of 7 done, 2 in progress)
-
-Games playable                    █████████████████░░░  85 %  (35 of 41 ready)
-```
-
-Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11.
+216 of 238 task cards done, 10 in progress; 39 of 41 games playable (03 Dec 2026). Details, open cards and unmerged branches: [docs/PROGRESS.md](docs/PROGRESS.md). Rebuild with `python scripts/progress.py`.
 <!-- progress:end -->
 
 Labels used in this plan:

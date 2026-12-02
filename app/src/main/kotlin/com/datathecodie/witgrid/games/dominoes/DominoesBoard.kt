@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.games.dominoes
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +31,7 @@ import com.datathecodie.witgrid.engine.dominoes.DominoesState
 import com.datathecodie.witgrid.engine.dominoes.DominoTile
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.Spacing
+import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 @Composable
 fun DominoesBoard(
@@ -38,6 +41,7 @@ fun DominoesBoard(
     onAction: (DominoesAction) -> Unit,
     options: DominoesBoardOptions = LocalDominoesBoardOptions.current,
     modifier: Modifier = Modifier,
+    computerAction: DominoesAction? = null,
 ) {
     var selectedTile by remember(state.hands[0], state.chain, state.actionCount) {
         mutableStateOf<DominoTile?>(null)
@@ -47,6 +51,8 @@ fun DominoesBoard(
     val canDraw = DominoesBoardInput.canDraw(state)
     val isHumanTurn = DominoesBoardInput.humanCanAct(state, enabled)
     val hintedPlace = suggestedAction as? DominoesAction.Place
+    val computerPlacementIndex = dominoComputerHighlightIndex(state.chain, computerAction)
+    val highlightColor = WitgridTheme.colors.accent
     val drawDescription = stringResource(R.string.dominoes_hint_draw)
     val opponentLabel = stringResource(
         R.string.dominoes_opponent_tiles,
@@ -71,6 +77,13 @@ fun DominoesBoard(
             Text(
                 boneyardLabel,
                 modifier = Modifier
+                    .then(
+                        if (computerAction == DominoesAction.Draw) {
+                            Modifier.border(2.dp, highlightColor, RoundedCornerShape(4.dp))
+                        } else {
+                            Modifier
+                        },
+                    )
                     .testTag("dominoes-boneyard-count")
                     .semantics { contentDescription = boneyardLabel },
             )
@@ -80,9 +93,10 @@ fun DominoesBoard(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            state.chain.forEach { placement ->
+            state.chain.forEachIndexed { index, placement ->
                 DominoesTileFace(
                     tile = placement.tile,
+                    selected = index == computerPlacementIndex,
                     description = stringResource(
                         R.string.dominoes_tile_accessibility,
                         placement.leftPip,
@@ -158,6 +172,18 @@ fun DominoesBoard(
             }
         }
     }
+}
+
+internal fun dominoComputerHighlightIndex(
+    chain: List<com.datathecodie.witgrid.engine.dominoes.DominoPlacement>,
+    action: DominoesAction?,
+): Int? {
+    val placementAction = action as? DominoesAction.Place ?: return null
+    val index = when (placementAction.end) {
+        com.datathecodie.witgrid.engine.dominoes.DominoEnd.LEFT -> 0
+        com.datathecodie.witgrid.engine.dominoes.DominoEnd.RIGHT -> chain.lastIndex
+    }
+    return index.takeIf { chain.getOrNull(it)?.tile == placementAction.tile }
 }
 
 private const val HUMAN_SEAT = 0

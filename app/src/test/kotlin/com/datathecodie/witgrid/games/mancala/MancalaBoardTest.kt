@@ -12,6 +12,12 @@ import org.junit.jupiter.api.Test
 
 class MancalaBoardTest {
     @Test
+    fun storeOwnershipNamesThePlayerAndComputerSides() {
+        assertEquals(MancalaStoreOwner.COMPUTER, mancalaStoreOwner(MancalaRules.NORTH_STORE))
+        assertEquals(MancalaStoreOwner.YOU, mancalaStoreOwner(MancalaRules.SOUTH_STORE))
+    }
+
+    @Test
     fun displayedPitMapsToItsSideRelativeAction() {
         val match = MancalaMatch(seed = 1L, strength = Pack.EASY)
         val initial = MancalaState.initial(match)

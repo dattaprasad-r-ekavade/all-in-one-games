@@ -26,6 +26,7 @@ import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEngine
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesState
 import com.datathecodie.witgrid.engine.dotsboxes.DrawLine
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
+import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 @Composable
@@ -36,6 +37,7 @@ fun DotsBoxesBoard(
     onAction: (DrawLine) -> Unit,
     options: DotsBoxesBoardOptions = LocalDotsBoxesBoardOptions.current,
     modifier: Modifier = Modifier,
+    computerAction: DrawLine? = null,
 ) {
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
@@ -94,17 +96,49 @@ fun DotsBoxesBoard(
             val dotRadius = spacing * DOT_RADIUS_FRACTION
             val lineWidth = spacing * LINE_WIDTH_FRACTION
             val hinted = suggestedAction?.edge
+            val lineColors = DotsBoxesLineColors(
+                human = dotsBoxesHumanLineColor(colors),
+                computer = dotsBoxesComputerLineColor(colors),
+                neutral = colors.ink,
+                hint = colors.accent,
+                paper = colors.paper,
+            )
 
             for (row in 0 until rows) {
                 for (column in 0 until rows) {
                     val owner = state.boxOwners[row * rows + column]
                     if (owner != 0) {
-                        val ownerColor = if (owner == 1) colors.accentSoft else colors.cardEdge
-                        drawRect(
-                            color = ownerColor,
-                            topLeft = Offset((column + 1) * spacing + lineWidth, (row + 1) * spacing + lineWidth),
-                            size = Size(spacing - lineWidth * 2, spacing - lineWidth * 2),
-                        )
+                        val ownerColor = (if (owner == 1) lineColors.human else lineColors.computer)
+                            .copy(alpha = CLAIMED_BOX_ALPHA)
+                        val boxLeft = (column + 1) * spacing + lineWidth
+                        val boxTop = (row + 1) * spacing + lineWidth
+                        val boxSize = spacing - lineWidth * 2
+                        drawRect(ownerColor, Offset(boxLeft, boxTop), Size(boxSize, boxSize))
+                        // Shape patterns keep box ownership clear when the two fills look alike.
+                        if (owner == 1) {
+                            val markerRadius = spacing * BOX_MARKER_RADIUS_FRACTION
+                            for (markerRow in 0..1) {
+                                for (markerColumn in 0..1) {
+                                    drawCircle(
+                                        color = colors.ink,
+                                        radius = markerRadius,
+                                        center = Offset(
+                                            boxLeft + boxSize * (0.35f + markerColumn * 0.3f),
+                                            boxTop + boxSize * (0.35f + markerRow * 0.3f),
+                                        ),
+                                    )
+                                }
+                            }
+                        } else {
+                            val markerInset = boxSize * BOX_MARKER_INSET_FRACTION
+                            drawLine(
+                                color = colors.ink,
+                                start = Offset(boxLeft + markerInset, boxTop + boxSize - markerInset),
+                                end = Offset(boxLeft + boxSize - markerInset, boxTop + markerInset),
+                                strokeWidth = lineWidth * BOX_MARKER_LINE_MULTIPLIER,
+                                cap = StrokeCap.Round,
+                            )
+                        }
                     }
                 }
             }
@@ -117,8 +151,8 @@ fun DotsBoxesBoard(
                         hinted,
                         spacing,
                         lineWidth,
-                        colors.ink,
-                        colors.accent,
+                        lineColors,
+                        computerAction?.edge,
                     )
                 }
             }
@@ -130,8 +164,8 @@ fun DotsBoxesBoard(
                         hinted,
                         spacing,
                         lineWidth,
-                        colors.ink,
-                        colors.accent,
+                        lineColors,
+                        computerAction?.edge,
                     )
                 }
             }
@@ -154,9 +188,14 @@ private fun DrawScope.drawEdge(
     hinted: DotsBoxesEdge?,
     spacing: Float,
     lineWidth: Float,
-    ink: Color,
-    accent: Color,
+    lineColors: DotsBoxesLineColors,
+    highlighted: DotsBoxesEdge?,
 ) {
+    val humanLineColor = lineColors.human
+    val computerLineColor = lineColors.computer
+    val neutralLineColor = lineColors.neutral
+    val accent = lineColors.hint
+    val paperColor = lineColors.paper
     val start: Offset
     val end: Offset
     when (edge.orientation) {
@@ -170,9 +209,37 @@ private fun DrawScope.drawEdge(
         }
     }
     val drawn = DotsBoxesEngine.isDrawn(state, edge)
-    val color = if (edge == hinted) accent else if (drawn) ink else ink.copy(alpha = EMPTY_EDGE_ALPHA)
-    val width = if (edge == hinted) lineWidth * HINT_LINE_MULTIPLIER else lineWidth
-    drawLine(color, start, end, width, cap = StrokeCap.Round)
+    val owner = DotsBoxesEngine.lineOwner(state, edge)
+    val lineColor = when (owner) {
+        1 -> humanLineColor
+        2 -> computerLineColor
+        else -> neutralLineColor
+    }
+    if (!drawn) {
+        drawLine(
+            color = neutralLineColor.copy(alpha = EMPTY_TRACK_ALPHA),
+            start = start,
+            end = end,
+            strokeWidth = lineWidth * EMPTY_TRACK_WIDTH_MULTIPLIER,
+            cap = StrokeCap.Round,
+        )
+    }
+    if (drawn || edge == hinted) {
+        val color = if (edge == hinted) accent else lineColor
+        val width = when {
+            edge == hinted -> lineWidth * HINT_LINE_MULTIPLIER
+            edge == highlighted -> lineWidth * LAST_MOVE_LINE_MULTIPLIER
+            else -> lineWidth
+        }
+        drawLine(color = color, start = start, end = end, strokeWidth = width, cap = StrokeCap.Round)
+    }
+    // A steady ring on the computer's last line marks it until the player moves, without flashing.
+    // It is hollow so it does not read as another grid dot.
+    if (edge == highlighted) {
+        val middle = Offset((start.x + end.x) / 2, (start.y + end.y) / 2)
+        drawCircle(lineColor, lineWidth * LAST_MOVE_RING_MULTIPLIER, middle)
+        drawCircle(paperColor, lineWidth * LAST_MOVE_RING_MULTIPLIER * LAST_MOVE_RING_HOLE_FRACTION, middle)
+    }
 }
 
 @Composable
@@ -224,6 +291,27 @@ internal fun DotsBoxesThumbnail(state: DotsBoxesState, modifier: Modifier = Modi
 private const val DOT_RADIUS_FRACTION = 0.075f
 private const val LINE_WIDTH_FRACTION = 0.065f
 private const val HINT_LINE_MULTIPLIER = 1.8f
-private const val EMPTY_EDGE_ALPHA = 0.28f
+private const val EMPTY_TRACK_ALPHA = 0.10f
+private const val EMPTY_TRACK_WIDTH_MULTIPLIER = 1.6f
+private const val CLAIMED_BOX_ALPHA = 0.25f
+private const val LAST_MOVE_LINE_MULTIPLIER = 1.4f
+private const val LAST_MOVE_RING_MULTIPLIER = 1.7f
+private const val LAST_MOVE_RING_HOLE_FRACTION = 0.5f
 private const val THUMBNAIL_DOT_FRACTION = 0.07f
 private const val THUMBNAIL_LINE_FRACTION = 0.05f
+private const val BOX_MARKER_RADIUS_FRACTION = 0.035f
+private const val BOX_MARKER_INSET_FRACTION = 0.25f
+private const val BOX_MARKER_LINE_MULTIPLIER = 1.4f
+
+internal class DotsBoxesLineColors(
+    val human: Color,
+    val computer: Color,
+    val neutral: Color,
+    val hint: Color,
+    val paper: Color,
+)
+
+/** The player's lines use the accent; the computer's use full ink, so the two differ in hue and brightness. */
+internal fun dotsBoxesHumanLineColor(colors: WitgridColors): Color = colors.accent
+
+internal fun dotsBoxesComputerLineColor(colors: WitgridColors): Color = colors.ink

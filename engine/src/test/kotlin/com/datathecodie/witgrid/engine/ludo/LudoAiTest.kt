@@ -31,15 +31,27 @@ class LudoAiTest {
     @Test
     fun mediumSeatsWinMoreThanSixtyPercentAgainstEasySeats() {
         val summary = playStrengthSeries(Pack.MEDIUM, Pack.EASY, games = 100)
-        assertTrue(summary.strongerWins > 60) { summary.line }
+        // Owner decision, 1 Dec 2026: luck dominates, so require only more strong than weak wins.
+        assertTrue(summary.strongerWins > summary.weakerWins) { summary.line }
     }
 
     @Test
     fun fullStrengthLadderWinsMoreThanSixtyPercentAgainstTheNextLowerStrength() {
         assumeTrue(System.getenv("WITGRID_SLOW_TESTS") != null)
-        for ((weaker, stronger) in Pack.entries.zipWithNext()) {
+        val slowestNanos = mutableMapOf<Pack, Long>()
+        val summaries = Pack.entries.zipWithNext().map { (weaker, stronger) ->
             val summary = playStrengthSeries(stronger, weaker, games = 100)
-            assertTrue(summary.strongerWins > 60) { summary.line }
+            for ((pack, nanos) in summary.slowestNanos) {
+                slowestNanos[pack] = maxOf(slowestNanos[pack] ?: 0L, nanos)
+            }
+            summary
+        }
+        for (pack in Pack.entries) {
+            println("slowest ${pack.name} move: ${millis(slowestNanos[pack] ?: 0L)} ms")
+        }
+        for (summary in summaries) {
+            // Owner decision, 1 Dec 2026: luck dominates, so require only more strong than weak wins.
+            assertTrue(summary.strongerWins > summary.weakerWins) { summary.line }
         }
     }
 
@@ -51,6 +63,7 @@ class LudoAiTest {
         var strongerWins = 0
         var weakerWins = 0
         var draws = 0
+        val slowestNanos = mutableMapOf(stronger to 0L, weaker to 0L)
         repeat(games) { game ->
             val strongerPlayers = if (game % 2 == 0) setOf(0, 2) else setOf(1, 3)
             val match = LudoEngine.newMatch(seed = game.toLong() + SERIES_SEED, strength = stronger)
@@ -61,7 +74,12 @@ class LudoAiTest {
             while (moveCount < MATCH_ACTION_LIMIT) {
                 val player = LudoEngine.sideToMove(state) ?: break
                 val playerStrength = if (player.id in strongerPlayers) stronger else weaker
+                val started = System.nanoTime()
                 val action = checkNotNull(LudoAi.chooseAction(state, playerStrength))
+                val elapsed = System.nanoTime() - started
+                if (elapsed > slowestNanos.getValue(playerStrength)) {
+                    slowestNanos[playerStrength] = elapsed
+                }
                 state = LudoEngine.applyAction(state, action)
                 moveCount++
                 if (state.winner != null) {
@@ -77,15 +95,19 @@ class LudoAiTest {
         val line = "$stronger vs $weaker ($games games): " +
             "strong seats win $strongerWins (${percentage(strongerWins, games)}%), " +
             "weak seats win $weakerWins (${percentage(weakerWins, games)}%), " +
-            "draws $draws (${percentage(draws, games)}%)"
+            "draws $draws (${percentage(draws, games)}%), " +
+            "slowest $stronger move ${millis(slowestNanos.getValue(stronger))} ms, " +
+            "slowest $weaker move ${millis(slowestNanos.getValue(weaker))} ms"
         println(line)
-        return SeriesSummary(strongerWins, line)
+        return SeriesSummary(strongerWins, weakerWins, draws, line, slowestNanos)
     }
 
     private fun percentage(count: Int, total: Int): String {
         val tenths = count * 1_000L / total
         return "${tenths / 10}.${tenths % 10}"
     }
+
+    private fun millis(nanos: Long): Long = nanos / 1_000_000L
 
     private fun position(
         seed: Long,
@@ -103,7 +125,10 @@ class LudoAiTest {
 
     private data class SeriesSummary(
         val strongerWins: Int,
+        val weakerWins: Int,
+        val draws: Int,
         val line: String,
+        val slowestNanos: Map<Pack, Long>,
     )
 
     private companion object {

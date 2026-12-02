@@ -7,6 +7,7 @@ import com.datathecodie.witgrid.engine.spider.SpiderAction
 import com.datathecodie.witgrid.engine.spider.SpiderEngine
 import com.datathecodie.witgrid.engine.spider.SpiderPuzzle
 import com.datathecodie.witgrid.engine.spider.SpiderState
+import com.datathecodie.witgrid.games.cards.cardIndicesDrawnDuringDrag
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -14,6 +15,11 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class SpiderBoardInputTest {
+    @Test
+    fun draggingRunLeavesCardsUnderItDrawnInTheSourceColumn() {
+        assertEquals(0 until 3, cardIndicesDrawnDuringDrag(cardCount = 7, draggedFromIndex = 3))
+    }
+
     @Test
     fun tappingSourceAndDestinationCompletesFixtureAndWins() {
         val descendingRun = (13 downTo 1).map { Card(it, Suit.SPADES, faceUp = true) }
@@ -68,6 +74,17 @@ class SpiderBoardInputTest {
         val king = SpiderBoardInput.tap(state, null, SpiderHit.Tableau(0, 0))
         assertEquals(SpiderSelection(0, 0), king.selection)
         assertNull(SpiderBoardInput.dragMove(state, king.selection, SpiderHit.Tableau(1, 0)))
+    }
+
+    @Test
+    fun accessibilityCanSelectEachMovableSuffixInAColumn() {
+        val pile = listOf(
+            Card(9, Suit.SPADES, true),
+            Card(8, Suit.SPADES, true),
+            Card(7, Suit.SPADES, true),
+        )
+
+        assertEquals(listOf(0, 1, 2), SpiderBoardInput.selectableRunBases(pile))
     }
 
     private fun columns(vararg piles: List<Card>): List<List<Card>> =

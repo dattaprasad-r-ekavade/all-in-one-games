@@ -17,6 +17,7 @@ object FourInRowGameModule : MatchGameModule<FourInRowMatch, FourInRowState, Fou
     override val nameResourceId = R.string.game_fourinrow
     override val rulesResourceId = R.string.play_rules_fourinrow
     override val introCoachLineResourceId = R.string.intro_coach_fourinrow
+    override fun scores(state: FourInRowState): Pair<Int, Int>? = null
 
     @Composable
     override fun Board(
@@ -29,6 +30,15 @@ object FourInRowGameModule : MatchGameModule<FourInRowMatch, FourInRowState, Fou
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: FourInRowState,
+        enabled: Boolean,
+        suggestedAction: FourInRowAction?,
+        computerAction: FourInRowAction?,
+        onAction: (FourInRowAction) -> Unit,
+    ) = FourInRowBoard(state, enabled, resolveComputerHighlight(suggestedAction, computerAction), onAction)
+
+    @Composable
     override fun HintDescription(state: FourInRowState, action: FourInRowAction): String =
         stringResource(R.string.fourinrow_hint_drop, action.column + 1)
 
@@ -39,3 +49,6 @@ object FourInRowGameModule : MatchGameModule<FourInRowMatch, FourInRowState, Fou
         }
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

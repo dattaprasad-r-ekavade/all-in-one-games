@@ -14,12 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,12 +28,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.audio.SoundCue
 import com.datathecodie.witgrid.data.progress.LevelProgress
 import com.datathecodie.witgrid.data.progress.ProgressRepository
 import com.datathecodie.witgrid.engine.core.MatchOutcome
@@ -44,7 +46,6 @@ import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.components.IconActionButton
 import com.datathecodie.witgrid.ui.components.PrimaryButton
-import com.datathecodie.witgrid.ui.components.SecondaryButton
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 import com.datathecodie.witgrid.ui.screens.home.gameNameResource
@@ -89,6 +90,7 @@ fun ResultScreenRoute(
         onBackToPacks = onBackToPacks,
         levelRef = levelRef,
         hintsUsed = progress?.hintsUsed ?: 0,
+        mistakesMade = progress?.mistakesMade ?: 0,
         boardState = boardState,
         matchOutcome = matchFinish?.outcome,
         matchThumbnail = matchFinish?.thumbnail,
@@ -103,49 +105,68 @@ fun ResultScreen(
     onBackToPacks: () -> Unit,
     levelRef: LevelRef? = null,
     hintsUsed: Int = 0,
+    mistakesMade: Int = 0,
     boardState: Any? = null,
     matchOutcome: MatchOutcome? = null,
     matchThumbnail: (@Composable (Modifier) -> Unit)? = null,
 ) {
-    var advancing by remember(levelRef) { mutableStateOf(false) }
-    FinishScreenFrame(onClose = onBackToPacks, enabled = !advancing) {
-        if (matchThumbnail == null) BoardThumbnail(boardState, Modifier.size(168.dp))
-        else matchThumbnail(Modifier.size(168.dp))
-        Spacer(Modifier.height(14.dp))
-        val title = if (matchOutcome != null || levelRef?.let { MatchRegistry.find(it.gameId) } != null) {
-            matchOutcomeResource(matchOutcome)
-        } else {
-            R.string.result_solved
+    val gameAudio = (LocalContext.current.applicationContext as? WitgridApp)?.gameAudio
+    LaunchedEffect(levelRef, elapsedTimeMillis, matchOutcome) {
+        if (elapsedTimeMillis != null && matchOutcome != MatchOutcome.LOSS) {
+            gameAudio?.playCue(SoundCue.WIN)
         }
-        Text(stringResource(title), style = MaterialTheme.typography.displaySmall)
-        levelRef?.let { FinishLevelLabel(it) }
-        Spacer(Modifier.height(12.dp))
-        if (elapsedTimeMillis == null) CircularProgressIndicator() else {
-            ResultStats(elapsedTimeMillis, bestTimeMillis, hintsUsed)
-            if (bestTimeMillis != null && elapsedTimeMillis <= bestTimeMillis) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = WitgridTheme.colors.accent.copy(alpha = 0.12f),
-                ) {
-                    Text(stringResource(R.string.result_personal_best), Modifier.padding(16.dp),
-                        color = WitgridTheme.colors.accent, style = MaterialTheme.typography.titleMedium)
+    }
+    var advancing by remember(levelRef) { mutableStateOf(false) }
+    var detailsState by remember(levelRef) { mutableStateOf(ResultDetailsState()) }
+    AdaptiveScreen {
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                Modifier.widthIn(max = 600.dp).fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (matchThumbnail == null) BoardThumbnail(boardState, Modifier.size(168.dp))
+                else matchThumbnail(Modifier.size(168.dp))
+                Text(
+                    stringResource(resultLineResource(
+                        matchOutcome,
+                        isMatch = matchOutcome != null || levelRef?.let { MatchRegistry.find(it.gameId) } != null,
+                    )),
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                )
+                TextButton(onClick = { detailsState = detailsState.toggle() }) {
+                    Text(stringResource(if (detailsState.expanded) R.string.result_hide_details else R.string.result_details))
+                }
+                if (detailsState.expanded) {
+                    if (elapsedTimeMillis == null) {
+                        CircularProgressIndicator()
+                    } else {
+                        levelRef?.let { FinishLevelLabel(it) }
+                        ResultStats(elapsedTimeMillis, bestTimeMillis, hintsUsed, mistakesMade)
+                    }
+                } else if (elapsedTimeMillis == null) {
+                    CircularProgressIndicator()
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            PrimaryButton(
+                stringResource(R.string.result_next),
+                { if (!advancing) { advancing = true; onNext() } },
+                Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                enabled = elapsedTimeMillis != null && !advancing,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                TextButton(onClick = onBackToPacks, enabled = !advancing) {
+                    Text(stringResource(R.string.result_back_to_packs), textAlign = TextAlign.Center)
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
-        PrimaryButton(
-            stringResource(if (levelRef?.daily == true) R.string.result_daily_done else R.string.result_next_level),
-            { if (!advancing) { advancing = true; onNext() } },
-            Modifier.fillMaxWidth(), enabled = elapsedTimeMillis != null && !advancing,
-        )
-        SecondaryButton(stringResource(R.string.result_back_to_packs), onBackToPacks,
-            Modifier.fillMaxWidth(), enabled = !advancing)
     }
 }
 
 @Composable
-private fun ResultStats(elapsed: Long, best: Long?, hints: Int) {
+private fun ResultStats(elapsed: Long, best: Long?, hints: Int, mistakes: Int) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = when {
@@ -153,11 +174,13 @@ private fun ResultStats(elapsed: Long, best: Long?, hints: Int) {
             maxWidth.value / fontScale >= 220 -> 2
             else -> 1
         }
-        val stats = listOf(
-            formatFinishDuration(elapsed) to stringResource(R.string.result_time_label),
-            (best?.let(::formatFinishDuration) ?: stringResource(R.string.result_unavailable)) to stringResource(R.string.result_best_label),
-            hints.toString() to pluralStringResource(R.plurals.result_hints_label, hints),
-        )
+        val stats = buildList {
+            add(formatFinishDuration(elapsed) to stringResource(R.string.result_time_label))
+            add((best?.let(::formatFinishDuration) ?: stringResource(R.string.result_unavailable)) to
+                stringResource(R.string.result_best_label))
+            add(hints.toString() to pluralStringResource(R.plurals.result_hints_label, hints))
+            add(mistakes.toString() to pluralStringResource(R.plurals.result_mistakes_label, mistakes))
+        }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             stats.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -174,6 +197,18 @@ private fun ResultStats(elapsed: Long, best: Long?, hints: Int) {
             }
         }
     }
+}
+
+internal data class ResultDetailsState(val expanded: Boolean = false) {
+    fun toggle(): ResultDetailsState = copy(expanded = !expanded)
+}
+
+internal fun resultLineResource(outcome: MatchOutcome?, isMatch: Boolean): Int = when {
+    !isMatch -> R.string.result_solved
+    outcome == MatchOutcome.WIN -> R.string.result_won
+    outcome == MatchOutcome.LOSS -> R.string.result_lost
+    outcome == MatchOutcome.DRAW -> R.string.result_draw
+    else -> R.string.match_result
 }
 
 @Composable
@@ -204,16 +239,34 @@ internal fun FinishLevelLabel(level: LevelRef) {
     val match = MatchRegistry.find(level.gameId)
     val game = stringResource(match?.nameResourceId ?: gameNameResource(level.gameId))
     val pack = stringResource(packNameResource(level.pack))
-    val label = when {
-        level.daily -> stringResource(R.string.result_daily_label, game, pack)
-        level.isIntro && match == null -> stringResource(R.string.result_intro_label, game)
-        else -> stringResource(R.string.result_level_label, game, pack, requireNotNull(level.levelNumber))
+    when (resultLevelLabelResource(level)) {
+        R.string.result_daily_label -> Text(
+            stringResource(R.string.result_daily_label, game, pack),
+            style = MaterialTheme.typography.bodyLarge,
+            color = WitgridTheme.colors.mutedInk,
+            textAlign = TextAlign.Center,
+        )
+        R.string.result_level_label -> Text(
+            stringResource(R.string.result_level_label, game, pack, requireNotNull(level.levelNumber)),
+            style = MaterialTheme.typography.bodyLarge,
+            color = WitgridTheme.colors.mutedInk,
+            textAlign = TextAlign.Center,
+        )
+        null -> Unit
+        else -> Unit
     }
-    Text(label, style = MaterialTheme.typography.bodyLarge, color = WitgridTheme.colors.mutedInk,
-        textAlign = TextAlign.Center)
+}
+
+internal fun resultLevelLabelResource(level: LevelRef): Int? = when {
+    level.daily -> R.string.result_daily_label
+    level.isIntro -> null
+    else -> R.string.result_level_label
 }
 
 internal fun formatFinishDuration(milliseconds: Long): String {
     val seconds = milliseconds.coerceAtLeast(0) / 1_000
     return "%d:%02d".format(seconds / 60, seconds % 60)
 }
+
+internal fun shouldShowPersonalBest(elapsedTimeMillis: Long, bestTimeMillis: Long?): Boolean =
+    bestTimeMillis != null && elapsedTimeMillis <= bestTimeMillis

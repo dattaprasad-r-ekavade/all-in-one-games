@@ -35,7 +35,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Move
@@ -66,7 +65,7 @@ fun MiniSudokuBoard(
     val textMeasurer = rememberTextMeasurer()
     val digitStyle = NumberStyles.cell.copy(color = colors.accent)
     val givenStyle = NumberStyles.cell.copy(color = colors.ink)
-    val noteStyle = NumberStyles.clue.copy(color = colors.mutedInk, fontSize = 11.sp)
+    val noteStyle = NumberStyles.compactClue.copy(color = colors.mutedInk)
 
     val boardContent: @Composable () -> Unit = {
         BoardCanvas(

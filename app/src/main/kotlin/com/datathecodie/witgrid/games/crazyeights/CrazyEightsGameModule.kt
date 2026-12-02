@@ -31,6 +31,15 @@ object CrazyEightsGameModule : MatchGameModule<CrazyEightsMatch, CrazyEightsStat
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: CrazyEightsState,
+        enabled: Boolean,
+        suggestedAction: CrazyEightsAction?,
+        computerAction: CrazyEightsAction?,
+        onAction: (CrazyEightsAction) -> Unit,
+    ) = CrazyEightsBoard(state, enabled, resolveComputerHighlight(suggestedAction, computerAction), onAction)
+
+    @Composable
     override fun HintDescription(state: CrazyEightsState, action: CrazyEightsAction): String =
         crazyEightsHintText(state, action).resolve()
 
@@ -39,3 +48,6 @@ object CrazyEightsGameModule : MatchGameModule<CrazyEightsMatch, CrazyEightsStat
         Text(stringResource(nameResourceId), modifier = modifier)
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

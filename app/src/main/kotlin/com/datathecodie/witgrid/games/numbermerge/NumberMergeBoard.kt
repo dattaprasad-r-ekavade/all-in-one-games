@@ -1,16 +1,17 @@
 package com.datathecodie.witgrid.games.numbermerge
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
@@ -18,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -25,7 +27,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.theme.boardGlyphStyle
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeAction
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeEngine
@@ -147,20 +150,48 @@ fun NumberMergeBoard(
                         contentAlignment = Alignment.Center,
                     ) {
                         if (tile != 0) {
-                            Text(
-                                text = tile.toString(),
-                                color = colors.ink,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = if (dimension == 5) 20.sp else 24.sp,
-                                textAlign = TextAlign.Center,
-                            )
+                            BoxWithConstraints {
+                                Text(
+                                    text = tile.toString(),
+                                    color = colors.ink,
+                                    style = with(LocalDensity.current) {
+                                        boardGlyphStyle(maxWidth, NumberStyles.cell, characterCount = tile.toString().length)
+                                    },
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                            val repeatMarkCount = numberMergePaletteCycle(tile, colors.regions.size)
+                            if (repeatMarkCount > 0) {
+                                Canvas(Modifier.matchParentSize()) {
+                                    val markWidth = 8.dp.toPx()
+                                    val markHeight = 3.dp.toPx()
+                                    val gap = 2.dp.toPx()
+                                    val totalWidth = repeatMarkCount * markWidth + (repeatMarkCount - 1) * gap
+                                    repeat(repeatMarkCount) { mark ->
+                                        val left = (size.width - totalWidth) / 2f + mark * (markWidth + gap)
+                                        drawRect(
+                                            color = colors.ink,
+                                            topLeft = androidx.compose.ui.geometry.Offset(left, size.height - 7.dp.toPx()),
+                                            size = androidx.compose.ui.geometry.Size(markWidth, markHeight),
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+internal fun numberMergePaletteCycle(tile: Int, paletteSize: Int): Int {
+    require(tile > 0 && tile.countOneBits() == 1)
+    require(paletteSize > 0)
+    return (Integer.numberOfTrailingZeros(tile) - 1) / paletteSize
 }
 
 private fun performAccessibleSwipe(

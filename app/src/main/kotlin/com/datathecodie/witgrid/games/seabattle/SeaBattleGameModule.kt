@@ -45,6 +45,15 @@ object SeaBattleGameModule : MatchGameModule<SeaBattleMatch, SeaBattleState, Sea
     }
 
     @Composable
+    override fun BoardWithHighlight(
+        state: SeaBattleState,
+        enabled: Boolean,
+        suggestedAction: SeaBattleAction?,
+        computerAction: SeaBattleAction?,
+        onAction: (SeaBattleAction) -> Unit,
+    ) = Board(state, enabled, resolveComputerHighlight(suggestedAction, computerAction), onAction)
+
+    @Composable
     @Suppress("UNUSED_PARAMETER")
     override fun HintDescription(state: SeaBattleState, action: SeaBattleAction): String = when (action) {
         is SeaBattleAction.PlaceFleet -> stringResource(R.string.seabattle_hint_place_fleet)
@@ -86,3 +95,6 @@ object SeaBattleGameModule : MatchGameModule<SeaBattleMatch, SeaBattleState, Sea
         }
     }
 }
+
+internal fun <A : Any> resolveComputerHighlight(suggestedAction: A?, computerAction: A?): A? =
+    computerAction ?: suggestedAction

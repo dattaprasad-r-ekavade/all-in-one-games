@@ -2,6 +2,17 @@ package com.datathecodie.witgrid.games.chainburst
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -13,7 +24,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.chainburst.ChainBurstRules
 import com.datathecodie.witgrid.engine.chainburst.ChainBurstState
@@ -22,6 +33,8 @@ import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.theme.boardGlyphStyle
 
 @Composable
 fun ChainBurstBoard(
@@ -33,9 +46,7 @@ fun ChainBurstBoard(
 ) {
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
-    val countStyle = remember(colors.ink) {
-        TextStyle(color = colors.ink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-    }
+    val density = androidx.compose.ui.platform.LocalDensity.current
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val cellLabel: @Composable (Cell) -> String = { cell ->
         val accessibility = chainBurstCellAccessibility(state, cell.index)
@@ -53,7 +64,18 @@ fun ChainBurstBoard(
         )
     }
 
-    BoardCanvas(
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ChainBurstLegendMark(isComputer = false)
+            Text(stringResource(R.string.chainburst_legend_you), style = MaterialTheme.typography.labelMedium)
+            Spacer(Modifier.width(16.dp))
+            ChainBurstLegendMark(isComputer = true)
+            Text(stringResource(R.string.chainburst_legend_computer), style = MaterialTheme.typography.labelMedium)
+        }
+        BoardCanvas(
         gridSize = ChainBurstRules.ROWS,
         cellDescription = cellLabel,
         solved = false,
@@ -64,12 +86,18 @@ fun ChainBurstBoard(
             val owner = state.owners[cell.index]
             drawChainBurstCell(
                 bounds = bounds,
-                orbCount = state.orbs[cell.index],
+                orbCount = chainBurstDisplayedOrbCount(cell.index, state.orbs[cell.index]),
                 owner = owner,
                 humanColor = colors.accent,
-                computerColor = colors.mutedInk,
+                computerColor = colors.ink,
+                markColor = colors.paper,
                 highlightColor = colors.ink,
-                countStyle = countStyle,
+                countStyle = with(density) {
+                    androidx.compose.ui.text.TextStyle(
+                        color = colors.ink,
+                        fontWeight = FontWeight.Bold,
+                    ).merge(boardGlyphStyle(bounds.width.toDp(), NumberStyles.boardMark, 0.55f))
+                },
                 textMeasurer = textMeasurer,
                 highlighted = suggestedAction?.cell == cell.index,
             )
@@ -84,7 +112,28 @@ fun ChainBurstBoard(
         onDragPaint = {},
         onLongPress = {},
         onUndo = {},
-    )
+        )
+    }
+}
+
+@Composable
+private fun ChainBurstLegendMark(isComputer: Boolean) {
+    val colors = WitgridTheme.colors
+    Canvas(Modifier.size(16.dp)) {
+        val center = Offset(size.width / 2, size.height / 2)
+        val radius = size.minDimension / 2
+        drawCircle(if (isComputer) colors.ink else colors.accent, radius, center)
+        if (isComputer) {
+            drawLine(
+                colors.paper,
+                Offset(center.x - radius * 0.4f, center.y - radius * 0.4f),
+                Offset(center.x + radius * 0.4f, center.y + radius * 0.4f),
+                radius * 0.2f,
+            )
+        } else {
+            drawCircle(colors.paper, radius * 0.22f, center)
+        }
+    }
 }
 
 private fun DrawScope.drawChainBurstCell(
@@ -93,6 +142,7 @@ private fun DrawScope.drawChainBurstCell(
     owner: Int,
     humanColor: Color,
     computerColor: Color,
+    markColor: Color,
     highlightColor: Color,
     countStyle: TextStyle,
     textMeasurer: TextMeasurer,
@@ -107,15 +157,36 @@ private fun DrawScope.drawChainBurstCell(
     val positions = when (orbCount) {
         1 -> listOf(bounds.center)
         2 -> listOf(Offset(bounds.center.x - radius * 1.15f, bounds.center.y), Offset(bounds.center.x + radius * 1.15f, bounds.center.y))
-        else -> listOf(
+        3 -> listOf(
             Offset(bounds.center.x, bounds.center.y - radius),
             Offset(bounds.center.x - radius * 1.05f, bounds.center.y + radius * 0.8f),
             Offset(bounds.center.x + radius * 1.05f, bounds.center.y + radius * 0.8f),
         )
+        else -> listOf(
+            Offset(bounds.center.x - radius * 0.85f, bounds.center.y - radius * 0.85f),
+            Offset(bounds.center.x + radius * 0.85f, bounds.center.y - radius * 0.85f),
+            Offset(bounds.center.x - radius * 0.85f, bounds.center.y + radius * 0.85f),
+            Offset(bounds.center.x + radius * 0.85f, bounds.center.y + radius * 0.85f),
+        )
     }
-    positions.forEach { center -> drawCircle(fill, radius, center) }
+    positions.forEach { center ->
+        drawCircle(fill, radius, center)
+        if (owner == ChainBurstRules.HUMAN_PLAYER_ID) {
+            drawCircle(markColor, radius * 0.22f, center)
+        } else {
+            drawLine(
+                markColor,
+                Offset(center.x - radius * 0.3f, center.y - radius * 0.3f),
+                Offset(center.x + radius * 0.3f, center.y + radius * 0.3f),
+                strokeWidth = radius * 0.22f,
+            )
+        }
+    }
     drawText(textMeasurer.measure(orbCount.toString(), countStyle), topLeft = Offset(bounds.left + 2f, bounds.top + 2f))
 }
+
+internal fun chainBurstDisplayedOrbCount(cell: Int, orbCount: Int): Int =
+    orbCount.coerceIn(0, ChainBurstRules.criticalMass(cell))
 
 internal fun chainBurstCellAccessibility(
     state: ChainBurstState,
@@ -128,7 +199,7 @@ internal fun chainBurstCellAccessibility(
         ChainBurstRules.COMPUTER_PLAYER_ID -> ChainBurstCellOwner.COMPUTER
         else -> throw IllegalArgumentException("Invalid Chain Burst owner")
     }
-    return ChainBurstCellAccessibility(owner, state.orbs[cell])
+    return ChainBurstCellAccessibility(owner, chainBurstDisplayedOrbCount(cell, state.orbs[cell]))
 }
 
 internal data class ChainBurstCellAccessibility(

@@ -13,7 +13,18 @@ internal enum class HeartsPassDirection {
     HOLD,
 }
 
+internal enum class HeartsSeat(val stringResourceId: Int) {
+    YOU(com.datathecodie.witgrid.R.string.cards_seat_you),
+    LEFT(com.datathecodie.witgrid.R.string.cards_seat_left),
+    ACROSS(com.datathecodie.witgrid.R.string.cards_seat_across),
+    RIGHT(com.datathecodie.witgrid.R.string.cards_seat_right),
+}
+
 internal object HeartsBoardInput {
+    fun seat(playerId: Int): HeartsSeat = HeartsSeat.entries[playerId.also {
+        require(it in HeartsSeat.entries.indices)
+    }]
+
     fun passDirection(round: Int): HeartsPassDirection = when (Math.floorMod(round, 4)) {
         0 -> HeartsPassDirection.LEFT
         1 -> HeartsPassDirection.RIGHT

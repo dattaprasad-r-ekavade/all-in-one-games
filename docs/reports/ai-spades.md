@@ -21,14 +21,16 @@ $env:WITGRID_SPADES_AI_HARNESS = "1"
 
 ## Results
 
-Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
+Measured on PC 1 on 1 Dec 2026 after the lead review (JDK 17.0.21, harness seeds unchanged, 100 partner matches per pair).
 
-| Comparison | Stronger wins | Weaker wins | Draws |
-|---|---:|---:|---:|
-| Medium vs Easy | 57 | Not recorded | Not recorded |
-| Hard vs Medium | Not run | Not run | Not run |
-| Expert vs Hard | Not run | Not run | Not run |
+| Comparison | Stronger wins | Win rate | Slowest stronger move | Slowest weaker move |
+|---|---:|---:|---:|---:|
+| Medium over Easy | 100/100 | 100.0% | 0 ms | 0 ms |
+| Hard over Medium | 76/100 | 76.0% | 35 ms | 0 ms |
+| Expert over Hard | 65/100 | 65.0% | 52 ms | 44 ms |
 
-Slowest move: 69 ms (Medium against Easy).
+All 47 Spades engine tests pass.
 
-Result: **Fail:** Medium wins 57 of 100 against Easy; more than 60 is necessary. The harness stopped there.
+Lead review notes: the test `expertLooksPastTheCurrentTrickToAvoidATenBagPenalty` expected the wrong card (seat 1's club ace wins the trick and its last card must be the heart queen, so keeping the heart king takes the tenth bag); it now expects the heart king. The round 3 shortcut `expertBagProtection` (throw the highest card that loses the current trick) was removed: it skipped Expert's look-ahead and took that bag. Expert's search, which charges carried bags, finds the right card.
+
+Result: Pass.

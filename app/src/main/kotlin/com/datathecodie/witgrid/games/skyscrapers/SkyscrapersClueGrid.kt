@@ -179,7 +179,8 @@ private fun ClueLabel(
     ) {
         if (clue != null) {
             val description = stringResource(accessibilityLabel, clue, index + 1)
-            val maximumFontSize = with(LocalDensity.current) { (bandSize * 0.65f).toSp() }
+    // Clue text follows its band size so large font scales cannot clip it.
+    val maximumFontSize = with(LocalDensity.current) { (bandSize * 0.65f).toSp() }
             val fontSize = minOf(NumberStyles.clue.fontSize.value, maximumFontSize.value).sp
             Text(
                 text = clue.toString(),

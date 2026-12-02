@@ -23,12 +23,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.audio.SoundCue
 import com.datathecodie.witgrid.data.progress.ProgressRepository
 import com.datathecodie.witgrid.engine.arrows.ArrowsAction
 import com.datathecodie.witgrid.engine.arrows.ArrowsState
@@ -43,6 +46,8 @@ import com.datathecodie.witgrid.engine.klondike.Rank
 import com.datathecodie.witgrid.engine.klondike.Suit
 import com.datathecodie.witgrid.engine.minisudoku.MiniSudokuState
 import com.datathecodie.witgrid.engine.mosaic.MosaicState
+import com.datathecodie.witgrid.engine.minesweeper.MinesweeperAction
+import com.datathecodie.witgrid.engine.minesweeper.MinesweeperState
 import com.datathecodie.witgrid.engine.nonogram.NonogramState
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersState
 import com.datathecodie.witgrid.engine.sudoku.SudokuState
@@ -56,6 +61,7 @@ import com.datathecodie.witgrid.games.gameNameResourceId
 import com.datathecodie.witgrid.games.killersudoku.KillerSudokuBoard
 import com.datathecodie.witgrid.games.minisudoku.MiniSudokuBoard
 import com.datathecodie.witgrid.games.mosaic.MosaicBoard
+import com.datathecodie.witgrid.games.minesweeper.MinesweeperBoard
 import com.datathecodie.witgrid.games.nonogram.NonogramBoard
 import com.datathecodie.witgrid.games.skyscrapers.SkyscrapersBoard
 import com.datathecodie.witgrid.games.sudoku.SudokuBoard
@@ -112,6 +118,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
         stringResource(introCoachLineResourceId)
     }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val gameAudio = (LocalContext.current.applicationContext as? WitgridApp)?.gameAudio
     val controllerState = remember(levelRef) { mutableStateOf<PlayController<P, S>?>(null) }
     var loadFailed by remember(levelRef) { mutableStateOf(false) }
     var saveFailed by remember(levelRef) { mutableStateOf(false) }
@@ -320,7 +327,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 }
             }
         }
-        val onUndo: () -> Unit = { performBoardInteraction { controller.undo() } }
+        val onUndo: () -> Unit = { gameAudio?.playCue(SoundCue.UNDO); performBoardInteraction { controller.undo() } }
         val onRedo: () -> Unit = { performBoardInteraction { controller.redo() } }
         val statusMessage = when (hintUiState.request) {
             HintDialogState.NoStep -> stringResource(R.string.hint_unavailable)
@@ -329,11 +336,9 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
         }
         val puzzleStatus = playPuzzleStatus(snapshot.state)
         val visibleStatusMessage = statusMessage ?: if (snapshot.mistakeLimitEnabled) {
-            stringResource(
-                R.string.play_status_with_mistakes,
-                puzzleStatus.orEmpty(),
-                stringResource(R.string.play_mistake_count, snapshot.mistakesMade, snapshot.mistakesAllowed),
-            )
+            val mistakes = stringResource(R.string.play_mistake_count, snapshot.mistakesMade, snapshot.mistakesAllowed)
+            // Most games no longer have a puzzle status (UX5), so the mistakes count stands alone.
+            if (puzzleStatus == null) mistakes else stringResource(R.string.play_status_with_mistakes, puzzleStatus, mistakes)
         } else {
             puzzleStatus
         }
@@ -358,7 +363,6 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 onRedo = onRedo,
                 onRequestHint = hintSession::requestHint,
                 onBack = leave,
-                onSkipIntro = onSkipIntro,
             )
         }
         val flaggedCells = if (snapshot.mistakeLimitEnabled) snapshot.mistakes.toSet() else emptySet()
@@ -393,7 +397,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 hint = request.hint,
                 applyPending = hintUiState.pending,
                 onDismiss = hintSession::dismiss,
-                onApply = { hintSession.applyHint(request.hint, request.state) },
+                onApply = { gameAudio?.playCue(SoundCue.HINT); hintSession.applyHint(request.hint, request.state) },
             )
             else -> Unit
         }
@@ -438,6 +442,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
     val introCoachLineResourceId = levelRef.introCoachLineResourceId
     val introCoachLine = introCoachLineResourceId?.let { stringResource(it) }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val gameAudio = (LocalContext.current.applicationContext as? WitgridApp)?.gameAudio
     val controllerState = remember(levelRef) { mutableStateOf<PlayActionController<P, S, A>?>(null) }
     var loadFailed by remember(levelRef) { mutableStateOf(false) }
     var saveFailed by remember(levelRef) { mutableStateOf(false) }
@@ -671,7 +676,6 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 onRedo = onRedo,
                 onRequestHint = hintSession::requestHint,
                 onBack = leave,
-                onSkipIntro = onSkipIntro,
             )
         }
         CompositionLocalProvider(
@@ -679,6 +683,16 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
             LocalBoardViewportMode provides BoardViewportMode(enlargedBoardMode, embedded = true),
         ) {
             when (val state = snapshot.state) {
+                is MinesweeperState -> {
+                    @Suppress("UNCHECKED_CAST")
+                    val onMinesweeperAction = onAction as (MinesweeperAction) -> Unit
+                    MinesweeperBoard(
+                        state = state,
+                        onAction = onMinesweeperAction,
+                        onUndo = onUndo,
+                        playLayout = { board, modeTools -> layout(board, {}, modeTools) },
+                    )
+                }
                 is ArrowsState -> {
                     @Suppress("UNCHECKED_CAST")
                     val onArrowAction = onAction as (ArrowsAction) -> Unit
@@ -698,7 +712,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 state = request.state,
                 applyPending = hintUiState.pending,
                 onDismiss = hintSession::dismiss,
-                onApply = { hintSession.applyHint(request.hint, request.state) },
+                onApply = { gameAudio?.playCue(SoundCue.HINT); hintSession.applyHint(request.hint, request.state) },
             )
             else -> Unit
         }

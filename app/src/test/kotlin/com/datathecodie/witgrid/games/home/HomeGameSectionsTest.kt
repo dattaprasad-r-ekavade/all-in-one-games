@@ -1,52 +1,33 @@
 package com.datathecodie.witgrid.games.home
 
-import com.datathecodie.witgrid.games.GameCategory
 import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
+import com.datathecodie.witgrid.ui.screens.home.HOME_GAME_IDS
 import com.datathecodie.witgrid.ui.screens.home.HomeGameProgress
 import com.datathecodie.witgrid.ui.screens.home.HomeUiState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-class HomeGameSectionsTest {
+class HomeGameOrderTest {
     @Test
-    fun sectionsShowEachRegisteredGameOnceInRegistryOrder() {
-        val registeredGames = GameRegistry.games.map { it.id to it.category } +
-            PlayRegistry.games.map { it.id to it.category }
-        val state = HomeUiState(
-            games = registeredGames.map { (id, _) -> HomeGameProgress(id, nextLevelRef = null) },
-            isLoading = false,
-        )
+    fun fixedOrderListsEveryRegisteredGameOnce() {
+        val launchPlayIds = setOf("coloursort", "arrows", "klondike")
+        val launchIds = GameRegistry.games.filter { it.id != "shikaku" }.map { it.id } +
+            PlayRegistry.games.filter { it.id in launchPlayIds }.map { it.id }
+        val waveOneIds = GameRegistry.games.filter { it.id == "shikaku" }.map { it.id } +
+            PlayRegistry.games.filter { it.id !in launchPlayIds }.map { it.id }
+        val expectedOrder = launchIds + waveOneIds + MatchRegistry.games.map { it.id }
+        val registeredIds = GameRegistry.games.map { it.id } +
+            PlayRegistry.games.map { it.id } + MatchRegistry.games.map { it.id }
 
-        val registeredGamesByCategory = registeredGames.groupBy({ it.second }, { it.first })
-        val expectedSections = GameCategory.entries.mapNotNull { category ->
-            registeredGamesByCategory[category]?.let { category to it }
-        }
-        assertEquals(expectedSections, state.sections.map { it.category to it.games.map { game -> game.gameId } })
-        assertEquals(
-            registeredGames.associate { (id, _) -> id to 1 },
-            state.sections.flatMap { it.games }.groupingBy { it.gameId }.eachCount(),
-        )
-    }
-
-    @Test
-    fun launchCategoriesAreUsedAndEmptySectionsAreHidden() {
-        val state = HomeUiState(
-            games = listOf("crowns", "tactics", "coloursort", "arrows", "klondike")
-                .map { HomeGameProgress(it, nextLevelRef = null) },
-            isLoading = false,
-        )
-
-        assertEquals(
-            listOf(
-                GameCategory.LOGIC to listOf("crowns", "tactics"),
-                GameCategory.SORT_AND_MOVE to listOf("coloursort", "arrows"),
-                GameCategory.CARDS to listOf("klondike"),
-            ),
-            state.sections.map { it.category to it.games.map { game -> game.gameId } },
-        )
+        // Word Search and Secret Word are listed before WSC and HMC register them; skip ids not registered yet.
+        val registeredOrder = HOME_GAME_IDS.filter { it in registeredIds }
+        assertEquals(expectedOrder, registeredOrder)
+        assertEquals(registeredIds.toSet(), registeredOrder.toSet())
+        assertEquals(listOf("wordsearch", "hangman"), HOME_GAME_IDS.filter { it !in registeredIds })
+        assertEquals(HOME_GAME_IDS.size, HOME_GAME_IDS.toSet().size)
     }
 
     @Test
@@ -60,7 +41,12 @@ class HomeGameSectionsTest {
     }
 
     @Test
-    fun noGamesProducesNoSections() {
-        assertTrue(HomeUiState(isLoading = false).sections.isEmpty())
+    fun homeStateKeepsOneFlatGameList() {
+        val games = listOf("crowns", "tactics", "coloursort")
+            .map { HomeGameProgress(it, nextLevelRef = null) }
+        val state = HomeUiState(games = games, isLoading = false)
+
+        assertEquals(games, state.games)
+        assertTrue(state.dailyGames.all { MatchRegistry.find(it.gameId) == null })
     }
 }

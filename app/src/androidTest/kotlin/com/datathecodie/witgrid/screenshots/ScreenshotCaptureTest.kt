@@ -80,7 +80,6 @@ import com.datathecodie.witgrid.ui.screens.play.playPuzzleStatus
 import com.datathecodie.witgrid.ui.screens.result.ResultScreen
 import com.datathecodie.witgrid.ui.screens.settings.SettingsScreen
 import com.datathecodie.witgrid.ui.screens.stats.StatisticsScreen
-import com.datathecodie.witgrid.ui.screens.welcome.WelcomeScreen
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import java.util.Locale
 import java.util.TimeZone
@@ -123,8 +122,6 @@ class ScreenshotCaptureTest {
             captureBoard("mini_sudoku_board", MiniSudokuGameModule, bank, context)
             return
         }
-        setScreenContent { WelcomeScreen(onFinish = {}) }
-        captureScreenshot("welcome", context)
         showHome()
         captureScreenshot("home", context)
         setScreenContent { CaptureFrame(R.string.game_crowns) { SampleGame() } }
@@ -447,7 +444,6 @@ class ScreenshotCaptureTest {
                     onUndo = {},
                     onRedo = {},
                     onRequestHint = {},
-                    onCheck = {},
                     onBack = {},
                 )
             }
@@ -493,7 +489,6 @@ class ScreenshotCaptureTest {
         const val ANIMATION_SETTLE_MILLIS = 1_500L
         val SCREENSHOT_NAMES = listOf(
             "home",
-            "welcome",
             "game",
             "level_failed",
             "calendar",

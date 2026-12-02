@@ -11,6 +11,11 @@ import org.junit.jupiter.api.Test
 
 class NutsBoltsModuleValuesTest {
     @Test
+    fun nutRegionMarksAreReadableLetters() {
+        assertEquals(listOf('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'), (1..8).map(::nutsBoltsRegionMark))
+    }
+
+    @Test
     fun moduleUsesSortCategoryIntroAndInterstitialEveryTwoLevels() {
         assertEquals(GameCategory.SORT_AND_MOVE, NutsBoltsGameModule.category)
         assertEquals("NB-INTRO-01", Intro.definition.levelId)

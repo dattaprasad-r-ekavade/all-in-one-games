@@ -40,6 +40,7 @@ fun MancalaBoard(
     onAction: (MancalaAction) -> Unit,
     options: MancalaBoardOptions = LocalMancalaBoardOptions.current,
     modifier: Modifier = Modifier,
+    computerAction: MancalaAction? = null,
 ) {
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
@@ -48,6 +49,7 @@ fun MancalaBoard(
     val suggestedBoardIndex = suggestedAction?.let { action ->
         if (state.sideToMove == 0) action.pit else 7 + action.pit
     }
+    val computerBoardIndex = mancalaComputerPitBoardIndex(computerAction)
 
     Row(
         modifier = modifier
@@ -59,8 +61,10 @@ fun MancalaBoard(
     ) {
         StoreCell(
             count = state.seeds[MancalaRules.NORTH_STORE],
+            owner = mancalaStoreOwner(MancalaRules.NORTH_STORE),
             description = stringResource(
-                R.string.mancala_north_store_accessibility,
+                R.string.mancala_store_accessibility,
+                stringResource(mancalaStoreOwnerResource(mancalaStoreOwner(MancalaRules.NORTH_STORE))),
                 state.seeds[MancalaRules.NORTH_STORE],
             ),
             modifier = Modifier.weight(0.8f),
@@ -78,7 +82,7 @@ fun MancalaBoard(
                             13 - boardIndex,
                             state.seeds[boardIndex],
                         ),
-                        highlighted = suggestedBoardIndex == boardIndex,
+                        highlighted = suggestedBoardIndex == boardIndex || computerBoardIndex == boardIndex,
                         enabled = enabled && MancalaBoardInput.actionForPit(state, boardIndex, true) != null,
                         modifier = Modifier.weight(1f),
                         onClick = {
@@ -99,7 +103,7 @@ fun MancalaBoard(
                             boardIndex + 1,
                             state.seeds[boardIndex],
                         ),
-                        highlighted = suggestedBoardIndex == boardIndex,
+                        highlighted = suggestedBoardIndex == boardIndex || computerBoardIndex == boardIndex,
                         enabled = enabled && MancalaBoardInput.actionForPit(state, boardIndex, true) != null,
                         modifier = Modifier.weight(1f),
                         onClick = {
@@ -114,13 +118,30 @@ fun MancalaBoard(
         }
         StoreCell(
             count = state.seeds[MancalaRules.SOUTH_STORE],
+            owner = mancalaStoreOwner(MancalaRules.SOUTH_STORE),
             description = stringResource(
-                R.string.mancala_south_store_accessibility,
+                R.string.mancala_store_accessibility,
+                stringResource(mancalaStoreOwnerResource(mancalaStoreOwner(MancalaRules.SOUTH_STORE))),
                 state.seeds[MancalaRules.SOUTH_STORE],
             ),
             modifier = Modifier.weight(0.8f),
         )
     }
+}
+
+internal fun mancalaComputerPitBoardIndex(action: MancalaAction?): Int? = action?.let { 7 + it.pit }
+
+internal enum class MancalaStoreOwner { YOU, COMPUTER }
+
+internal fun mancalaStoreOwner(store: Int): MancalaStoreOwner = when (store) {
+    MancalaRules.SOUTH_STORE -> MancalaStoreOwner.YOU
+    MancalaRules.NORTH_STORE -> MancalaStoreOwner.COMPUTER
+    else -> throw IllegalArgumentException("Unknown Mancala store")
+}
+
+private fun mancalaStoreOwnerResource(owner: MancalaStoreOwner): Int = when (owner) {
+    MancalaStoreOwner.YOU -> R.string.mancala_store_you
+    MancalaStoreOwner.COMPUTER -> R.string.mancala_store_computer
 }
 
 @Composable
@@ -156,7 +177,7 @@ private fun PitCell(
 }
 
 @Composable
-private fun StoreCell(count: Int, description: String, modifier: Modifier) {
+private fun StoreCell(count: Int, owner: MancalaStoreOwner, description: String, modifier: Modifier) {
     val colors = WitgridTheme.colors
     Column(
         modifier = modifier
@@ -168,6 +189,11 @@ private fun StoreCell(count: Int, description: String, modifier: Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Text(
+            text = stringResource(mancalaStoreOwnerResource(owner)),
+            color = colors.ink,
+            style = MaterialTheme.typography.labelMedium,
+        )
         Text(
             text = count.toString(),
             color = colors.ink,

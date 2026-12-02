@@ -10,7 +10,10 @@ object WordSearchRules {
         val word = requireNotNull(listedWords.firstOrNull { it !in state.foundWords }) {
             "Word has already been found"
         }
-        return state.copy(foundWords = state.foundWords + word)
+        return state.copy(
+            foundWords = state.foundWords + word,
+            foundLines = state.foundLines + (word to action),
+        )
     }
 
     fun isWon(puzzle: WordSearchPuzzle, state: WordSearchState): Boolean =
@@ -51,6 +54,14 @@ object WordSearchRules {
             }
         }
     }
+
+    fun selectionSpells(puzzle: WordSearchPuzzle, word: String, selection: Select): Boolean =
+        try {
+            val letters = selectedLetters(puzzle, selection)
+            letters == word || letters.reversed() == word
+        } catch (_: IllegalArgumentException) {
+            false
+        }
 
     private fun opposite(direction: WordSearchDirection): WordSearchDirection =
         WordSearchDirection.entries.single {

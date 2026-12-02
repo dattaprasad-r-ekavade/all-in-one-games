@@ -1,7 +1,6 @@
 package com.datathecodie.witgrid.ui.theme
 
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 object Spacing {
     val xxs = 2.dp
@@ -15,9 +14,4 @@ object Spacing {
     /** Screen and grid margin from plan section 4. */
     val screenMargin = 16.dp
     val minTouchTarget = 48.dp
-}
-
-object TypeScale {
-    /** Plan section 4: clue text is at least 14 sp. */
-    val clueMinimum = 14.sp
 }

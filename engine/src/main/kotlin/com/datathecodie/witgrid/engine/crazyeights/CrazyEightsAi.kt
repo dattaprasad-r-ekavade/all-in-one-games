@@ -1,29 +1,28 @@
 package com.datathecodie.witgrid.engine.crazyeights
 
-import com.datathecodie.witgrid.engine.ai.AiStrength
-import com.datathecodie.witgrid.engine.ai.DeterminisedMonteCarlo
-import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
 
 internal object CrazyEightsAi {
     private val deck = CrazyEightsRules.createDeck()
-    private val search = DeterminisedMonteCarlo(
-        engine = CrazyEightsEngine,
-        determinise = ::determinise,
-        terminalOutcome = ::terminalOutcome,
-        stepCap = { _, _ -> MAX_PLAYOUT_STEPS },
-        estimate = ::estimate,
-        applyAction = ::applySimulated,
-    )
 
     /**
-     * Uses bounded Monte Carlo search. [seed] must be derived from this match's seed and move count,
-     * never a constant.
+     * Picks the pack's policy move. [seed] must be derived from this match's seed and move count,
+     * never a constant. Medium and Hard sometimes play the pack below; Easy and Expert do not.
+     * A winning play is never given up.
      */
-    fun chooseAction(state: CrazyEightsState, strength: Pack, seed: Long): CrazyEightsAction? =
-        search.chooseAction(state, AiStrength.forPack(strength), seed)
+    fun chooseAction(state: CrazyEightsState, strength: Pack, seed: Long): CrazyEightsAction? {
+        val legal = CrazyEightsRules.legalActions(state)
+        if (legal.isEmpty()) return null
+        val preferred = CrazyEightsPolicy.preferredAction(state, strength)
+        val weaker = CrazyEightsPolicy.weakerPack(strength) ?: return preferred
+        val percent = CrazyEightsPolicy.weakMovePercent(strength)
+        if (percent == 0) return preferred
+        val lower = CrazyEightsPolicy.preferredAction(state, weaker)
+        if (lower == preferred) return preferred
+        return if (SplitMix64(seed).nextInt(100) < percent) lower else preferred
+    }
 
     internal fun determinise(
         state: CrazyEightsState,
@@ -71,24 +70,4 @@ internal object CrazyEightsAi {
         action: CrazyEightsAction,
         rng: SplitMix64,
     ): CrazyEightsState = CrazyEightsRules.applyAction(state, action, rng)
-
-    private fun terminalOutcome(state: CrazyEightsState, player: MatchPlayer): MatchOutcome =
-        CrazyEightsRules.outcomeFor(state, player.id)
-
-    private fun estimate(state: CrazyEightsState, player: MatchPlayer): Int {
-        val opponents = state.hands.indices
-            .filter { it != player.id }
-            .map { state.hands[it].size }
-        if (opponents.isEmpty()) return 0
-
-        val nearestOpponent = opponents.minOrNull() ?: return 0
-        val averageOpponent = opponents.sum() / opponents.size
-        val weightedOpponentHand = (averageOpponent * 2 + nearestOpponent) / 3
-        return ((weightedOpponentHand - state.hands[player.id].size) * SCORE_PER_CARD)
-            .coerceIn(-MAX_ESTIMATE, MAX_ESTIMATE)
-    }
-
-    private const val MAX_PLAYOUT_STEPS = 96
-    private const val SCORE_PER_CARD = 3
-    private const val MAX_ESTIMATE = 99
 }
