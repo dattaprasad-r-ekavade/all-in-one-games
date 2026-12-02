@@ -97,15 +97,20 @@ The owner installed `main` at `5c9441c` on the phone on 1 Dec evening (before UX
 
 ## 5. In progress / ready to start (in this order)
 
-1. ~~**Gate `main`**~~ — done 2 Dec, passed (see section 3).
-2. **UX7A** (ready): Dots and Boxes still blinks too much, the computer move is not clear, and the layout overlaps (owner phone test 2). Notes on what to check are in `owner-feedback-1dec-phone2.md`. Capture the phone screen first (363 dp, font scale 1.15, dark).
-   - 2 Dec: built on `task/UX7A` (commit 3148205): 98 targeted tests pass, debug APK builds. Not merged: waits for a phone check (install only when the owner asks).
-3. **UX7B** (ready): first start shows too much to read (Welcome pages and popups). Cut to the minimum.
-3a. **UX8A–UX8D** (ready, after UX7B): fewer taps, less reading. Plan and owner answers (2 Dec: daily row, game page with one Play button, timer hidden by default per game) in `docs/reports/ux8-simplify-plan.md`. Order: UX7B → UX8A → UX8B → UX8C → UX8D.
-4. **UX6G** (ready): ownership marks for Four in a Row, Mancala, Dots and Boxes tap tolerance, Chain Burst. Codex brief: `docs/reports/ux6g-codex-notes.md`. Do UX7A first or together, because both touch Dots and Boxes.
-5. **UX5** (active): items 2, 3, 9–12 merged. Items **1 and 4–8** are left (Welcome text, Calendar "no repair" line and day count, Statistics empty time tiles, pack "N cells" labels, "Next: level 1"). Proposed actions are in `docs/reports/ux5-removal-list.md`; the owner approved all of them.
-6. **UX6 decision follow-up** (no card yet): build the "Decision? yes" rows of `ux6-batches.md` as decided in `owner-decisions-1dec.md`. Suggest one card per page group (for example UX6K Home/Calendar/Stats/Settings, UX6L small-board Enlarge, UX6M coach wording and gesture hints, UX6N Dominoes placement).
-7. After a group of merges: full app tests + lint; at the end of the pass: `./gradlew check`, then install on the phone when the owner asks.
+Done 2 Dec (all merged on `main`; full app tests + lint passed on main after UX7B, UX7A, UX6G; UX8B full app tests passed before its merge):
+- **UX7B** no Welcome pages, app opens on Home. **UX7A** calm Dots and Boxes (steady computer-move ring, colour per side, no overlap). **UX6G** ownership marks (shape + colour) for Four in a Row, Mancala, Chain Burst; Dots and Boxes ignores ambiguous taps. **UX8B** game page: difficulty chips + one Play button at the bottom, resumes the level in progress.
+- Not yet seen on the phone (owner said "not yet" to installing). Install when the owner asks.
+
+Next:
+1. **UX8A** Home tile grid + one compact daily row (owner decided). Codex brief to write from `ux8-simplify-plan.md` sections 4–6.
+2. **UX8C** play screen: header back / restart / centre difficulty + level; Undo bottom-left, Hint bottom-right with badge; timer hidden by default (per-game flag); Back after a level goes to Home (owner decided); for games vs the computer a score pill "You n · Computer n" in the side colours replaces the status/score/legend lines (plan section 7). Touches `PlayScreenLayout` (all games): run it alone, full app tests after.
+3. **UX8D** Result screen: one big Next. Capture the reference result screen first.
+4. Dots and Boxes follow-up: empty lines as a pale wide track (plan section 7).
+5. **UX5** items 1, 4–8 (some are now covered by UX7B/UX8B: Welcome text, "Next: level 1", pack "N cells"); re-check the list before carding.
+6. **UX6 decision follow-up** (no card yet): see `ux6-batches.md` + `owner-decisions-1dec.md`.
+7. Reference captures still missing (plan section 8 lists them): about 10 minutes with the phone.
+
+Codex runner: `docs/handover/scripts/codex-card-run.sh ID "test filter"` with the brief in `../witgrid-wt/_logs/ID.extra.md`. Do not pass the repo `.git` as `--add-dir` (breaks the Windows sandbox); Kotlin compiles in-process. Three runs in parallel work.
 
 ---
 

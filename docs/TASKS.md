@@ -170,10 +170,10 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX4 | Type scale: one set of font sizes, checked at every font scale | M | Codex | Claude | UX0 | done |
 | UX5 | Remove unnecessary details and data | M | Codex | Claude | UX0 (owner approves the list) | active (UX5A, UX5B merged; items 1, 4-8 left) |
 | UX6A | Page fixes: Welcome and Home | H | Codex | Claude | H12 | done |
-| UX7A | Dots and Boxes: stop blinking, clear computer move, fix overlap (phone test 2) | H | Codex | Claude | UX3B | ready |
-| UX7B | First start: cut the Welcome pages and first-run popups to the minimum | M | Codex | Claude | — | ready |
+| UX7A | Dots and Boxes: stop blinking, clear computer move, fix overlap (phone test 2) | H | Codex | Claude | UX3B | done |
+| UX7B | First start: cut the Welcome pages and first-run popups to the minimum | M | Codex | Claude | — | done |
 | UX8A | Home: 2-column game tile grid; daily puzzles as one compact row (plan `docs/reports/ux8-simplify-plan.md`) | H | Codex | Claude | UX7B | ready |
-| UX8B | Game page: difficulty selector and one "Play · Level N" button | H | Codex | Claude | — | ready |
+| UX8B | Game page: difficulty selector and one "Play · Level N" button | H | Codex | Claude | — | done |
 | UX8C | Play screen: calm header, timer hidden by default (per-game flag), icon-only toolbar | H | Codex | Claude | UX7A | ready |
 | UX8D | Result screen: one big Next button, details behind "Details" | M | Codex | Claude | — | ready |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
@@ -181,7 +181,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | done |
 | UX6E | Page fixes: Solo games: symbols, hints, and rules | H | Codex | Claude | H12 | done |
 | UX6F | Page fixes: Solo games: board cues and play status | H | Codex | Claude | H12 | done |
-| UX6G | Page fixes: Board games: marks and ownership | H | Codex | Claude | UX3B, H12 | ready |
+| UX6G | Page fixes: Board games: marks and ownership | H | Codex | Claude | UX3B, H12 | done |
 | UX6H | Page fixes: Board games: turns and state | H | Codex | Claude | H12 | done |
 | UX6I | Page fixes: Card games: trick and seat information | H | Codex | Claude | UX4, H12 | done |
 | UX6J | Page fixes: Card games: play controls and piles | H | Codex | Claude | H12 | done |
