@@ -39,9 +39,9 @@ import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 /** A decorative board motif; game controls and accessibility belong to the playable board. */
 @Composable
-internal fun GameBoardPreview(gameId: String, modifier: Modifier = Modifier, boardState: Any? = null) {
+internal fun GameBoardPreview(gameId: String, modifier: Modifier = Modifier.size(64.dp), boardState: Any? = null) {
     val colors = WitgridTheme.colors
-    Canvas(modifier.size(64.dp)) {
+    Canvas(modifier) {
         if (boardState != null && drawGameThumbnail(boardState, colors)) return@Canvas
         gameMotifs[gameId]?.let { drawMotif ->
             drawMotif(colors)
