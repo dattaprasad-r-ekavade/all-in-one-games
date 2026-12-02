@@ -51,9 +51,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | done |
 | R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Gemini | Codex | — | done |
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | done |
-| VB1 | Faster bank validation | M | Cursor | Codex | — | review |
-| DT1 | Device smoke tests for the expansion games | M | Cursor | Codex | — | review |
-| AID | Dominoes AI: faster Expert move | H | Gemini (AID2) | Codex | R9 | active |
+| VB1 | Faster bank validation | M | Cursor | Codex | — | done |
+| DT1 | Device smoke tests for the expansion games | M | Cursor | Codex | — | done |
+| AID | Dominoes AI: faster Expert move | H | Gemini (AID2) | Codex | R9 | done |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 done |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | done |
@@ -153,13 +153,13 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | WS1–WS3 | Word Search engine | see wave lane table | | | F5 | done |
 | WSA | Word Search board | M | Cursor | Codex | WS1 | done |
 | WSB | Word Search bank | L | Codex | Claude | WS2 | done |
-| WSC | Word Search intro, config | L | Gemini (WSC) | Codex | WSA, WSB, F4 | active |
+| WSC | Word Search intro, config | L | Gemini (WSC) | Codex | WSA, WSB, F4 | done |
 | HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | done |
 | WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | done |
 | HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | done |
 | HMA | Secret Word board | M | Cursor | Codex | HM1 | done |
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | done |
-| HMC | Secret Word intro, continue, config | L | Gemini (WSC) | Codex | HMA, HMB, F4 | active |
+| HMC | Secret Word intro, continue, config | L | Gemini (WSC) | Codex | HMA, HMB, F4 | done |
 | H11 | Hand-test Wave 3 games | Human | — | — | Wave 3 xC cards | todo |
 | **UX pass — owner feedback (1 Dec 2026)** |||||||
 | UX0 | UI and UX audit of every page | M | Codex | Owner | — | done |
@@ -189,11 +189,11 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | FIX7 | Press feedback (scale + haptic) on every shared button, chip, card and icon | M | Codex | Claude | — | done |
 | FIX8 | Slim play bottom bar (≤64 dp); messages overlay the board edge | M | Codex | Claude | UX8C | done |
 | FIX9 | Sound and music settings + audio service (no files yet; silent until the owner supplies audio) | M | Codex | Claude | — | done |
-| FIX10 | Text overflow review on every screen (owner: "overflows are still present everywhere") | M | Codex | Claude | FIX6, FIX8 | active (FIX10A, FIX10B) |
-| FIX10A | Text overflow: app pages (Welcome, Home, Game page, packs, Result, Level failed, Calendar, Statistics, Settings, dialogs, sheets) | M | Codex | Claude | FIX6, FIX8 | active |
-| FIX10B | Text overflow: play screen and every board (header, bottom bar, overlays, pills, chips, labels, hand and pile text) | M | Codex | Claude | FIX6, FIX8 | active |
-| UX5D | UX5 leftovers: Welcome page 1 line, pack "cells" lines, "Next: level N" | L | Gemini | Claude | UX5 | active |
-| TRK1 | Hearts and Spades: last trick in its own field (UX6I engine fix) | H | Codex | Claude | UX6I | active |
+| FIX10 | Text overflow review on every screen (owner: "overflows are still present everywhere") | M | Codex | Claude | FIX6, FIX8 | done |
+| FIX10A | Text overflow: app pages (Welcome, Home, Game page, packs, Result, Level failed, Calendar, Statistics, Settings, dialogs, sheets) | M | Codex | Claude | FIX6, FIX8 | done |
+| FIX10B | Text overflow: play screen and every board (header, bottom bar, overlays, pills, chips, labels, hand and pile text) | M | Codex | Claude | FIX6, FIX8 | done |
+| UX5D | UX5 leftovers: Welcome page 1 line, pack "cells" lines, "Next: level N" | L | Gemini | Claude | UX5 | done |
+| TRK1 | Hearts and Spades: last trick in its own field (UX6I engine fix) | H | Codex | Claude | UX6I | done |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
 | UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | done |
 | UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | done |

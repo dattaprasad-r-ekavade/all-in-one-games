@@ -36,6 +36,6 @@ Measured on the harness PC on 1 Dec 2026 (R9): 100 matches for each pair.
 | Hard vs Medium | 63 | 37 | 0 |
 | Expert vs Hard | 61 | 38 | 1 |
 
-Slowest Expert move: 810 ms with no other heavy job on the PC (1,096 ms in an earlier run beside other jobs).
+Slowest Expert move: 10 ms (AID2, 3 Dec 2026: the same search on a bit-mask playout state; the moves are the same as before, so the win counts did not change). Before AID2: 810 ms.
 
-Result: Pass, with little margin: Expert against Hard is one win above the limit, and the slowest move is close to one second. Measure the move time on a phone.
+Result: Pass, with little margin: Expert against Hard is one win above the limit.
