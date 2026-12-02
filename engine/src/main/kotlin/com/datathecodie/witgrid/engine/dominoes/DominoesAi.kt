@@ -1,18 +1,25 @@
 package com.datathecodie.witgrid.engine.dominoes
 
+import com.datathecodie.witgrid.engine.ai.AiStrength
+import com.datathecodie.witgrid.engine.ai.DeterminisedMonteCarlo
+import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
 
 internal object DominoesAi {
-    fun chooseAction(state: DominoesState, strength: Pack): DominoesAction? {
-        val player = DominoesEngine.sideToMove(state) ?: return null
-        val legal = DominoesEngine.legalActions(state)
-        if (legal.isEmpty()) return null
-        if (legal.size == 1) return legal.single()
-        if (strength != Pack.EXPERT) return DominoesPolicy.preferredAction(state, strength)
-        return DominoesSearch.choose(state, player.id, legal, actionSeed(state, strength))
-    }
+    private val search = DeterminisedMonteCarlo(
+        engine = DominoesEngine,
+        determinise = ::determinise,
+        terminalOutcome = ::outcomeFor,
+        stepCap = { state, _ ->
+            (state.hands.sumOf { hand -> hand.size } + 2 * state.boneyard.size).coerceAtLeast(1)
+        },
+        estimate = ::estimate,
+    )
+
+    fun chooseAction(state: DominoesState, strength: Pack): DominoesAction? =
+        search.chooseAction(state, AiStrength.forPack(strength), aiSeed(state, strength))
 
     internal fun determinise(
         state: DominoesState,
@@ -44,11 +51,51 @@ internal object DominoesAi {
         return sampled
     }
 
-    private fun actionSeed(state: DominoesState, strength: Pack): Long =
+    private fun outcomeFor(state: DominoesState, player: MatchPlayer): MatchOutcome {
+        if (state.winnerSeat != null) {
+            return if (state.winnerSeat == player.id) MatchOutcome.WIN else MatchOutcome.LOSS
+        }
+        if (!DominoesRules.isBlocked(state)) return MatchOutcome.ONGOING
+
+        val ownPips = pipTotal(state.hands[player.id])
+        val opponentPips = pipTotal(state.hands[1 - player.id])
+        return when {
+            ownPips < opponentPips -> MatchOutcome.WIN
+            ownPips > opponentPips -> MatchOutcome.LOSS
+            else -> MatchOutcome.DRAW
+        }
+    }
+
+    private fun estimate(state: DominoesState, player: MatchPlayer): Int {
+        val ownHand = state.hands[player.id]
+        val opponentHand = state.hands[1 - player.id]
+        val pipAdvantage = pipTotal(opponentHand) - pipTotal(ownHand)
+        val tileAdvantage = opponentHand.size - ownHand.size
+        val ownPlayable = DominoesRules.legalPlacements(state, player.id)
+            .map { action -> action.tile }
+            .toSet()
+            .size
+        val opponentPlayable = DominoesRules.legalPlacements(state, 1 - player.id)
+            .map { action -> action.tile }
+            .toSet()
+            .size
+        val mobilityAdvantage = ownPlayable - opponentPlayable
+
+        return (pipAdvantage * PIP_WEIGHT + tileAdvantage * TILE_WEIGHT + mobilityAdvantage * MOBILITY_WEIGHT)
+            .coerceIn(-ESTIMATE_LIMIT, ESTIMATE_LIMIT)
+    }
+
+    private fun pipTotal(hand: List<DominoTile>): Int = hand.sumOf(DominoTile::pipCount)
+
+    private fun aiSeed(state: DominoesState, strength: Pack): Long =
         state.match.seed xor
             (state.actionCount.toLong() * ACTION_SEED_MULTIPLIER) xor
             (state.turn.toLong() shl 32) xor
             strength.ordinal.toLong()
 
+    private const val PIP_WEIGHT = 2
+    private const val TILE_WEIGHT = 5
+    private const val MOBILITY_WEIGHT = 3
+    private const val ESTIMATE_LIMIT = 80
     private const val ACTION_SEED_MULTIPLIER = -7046029254386353131L
 }
