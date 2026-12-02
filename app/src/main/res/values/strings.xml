@@ -95,7 +95,6 @@
     <string name="stats_daily_completions">Daily puzzles completed: %1$d</string>
     <string name="stats_best_time">Best time: %1$s</string>
     <string name="stats_average_best_time">Average best time: %1$s</string>
-    <string name="stats_time_unavailable">Not available</string>
     <string name="stats_duration_minutes_seconds">%1$d:%2$02d</string>
     <string name="stats_duration_hours_minutes_seconds">%1$d:%2$02d:%3$02d</string>
     <string name="screen_settings">Settings</string>
@@ -147,18 +146,17 @@
     <string name="game_guided_intro">Guided intro</string>
     <string name="game_daily_entry">Play daily puzzle</string>
     <string name="game_daily_entry_completed">Daily puzzle complete · play again</string>
+    <string name="calendar_streak_days">%1$d-day streak</string>
     <string name="calendar_streak_status">%1$d-day streak · %2$d weekly freeze available</string>
     <string name="calendar_repair_available">A streak repair is available for your latest missed day.</string>
-    <string name="calendar_repair_unavailable">No streak repair is available.</string>
     <string name="calendar_previous_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>
     <string name="calendar_previous_month_symbol">‹</string>
     <string name="calendar_next_month_symbol">›</string>
-    <string name="calendar_no_completions">No daily puzzles completed on this day</string>
     <string name="calendar_today_puzzles">Daily puzzles for today</string>
     <string name="calendar_game_completed">%1$s · completed</string>
     <string name="calendar_game_play">Play %1$s daily puzzle</string>
-    <string name="calendar_day_accessibility">Day %1$d, %2$s, %3$d daily puzzles completed</string>
+    <string name="calendar_day_accessibility">Day %1$d, %2$s</string>
     <string name="calendar_day_completion_marker">•</string>
     <string name="pack_easy">Easy</string>
     <string name="pack_medium">Medium</string>
@@ -401,10 +399,6 @@
     <string name="stats_solved_label">Levels solved</string>
     <string name="stats_daily_label">Daily solves</string>
     <string name="stats_average_label">Average best</string>
-    <plurals name="calendar_completed_count">
-        <item quantity="one">%d daily puzzle completed</item>
-        <item quantity="other">%d daily puzzles completed</item>
-    </plurals>
     <string name="calendar_solved">Solved · play again</string>
     <string name="calendar_ready">Ready to play</string>
     <string name="calendar_day_done">done</string>

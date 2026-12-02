@@ -95,6 +95,9 @@ fun StatisticsScreen(
 
 @Composable
 private fun GameStatisticsCard(game: GameStatistics) {
+    val visibleStatistics = visibleStatistics(game)
+    if (visibleStatistics.isEmpty()) return
+
     WitgridCard(modifier = Modifier.fillMaxWidth()) {
         val name = MatchRegistry.find(game.gameId)?.nameResourceId ?: gameNameResource(game.gameId)
         Text(stringResource(name), style = MaterialTheme.typography.titleLarge)
@@ -102,16 +105,17 @@ private fun GameStatisticsCard(game: GameStatistics) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val columns = statisticsColumnCount(maxWidth.value, fontScale)
             val match = game.matchStatistics
-            val statistics = if (match != null) listOf(
-                match.wins.toString() to stringResource(R.string.match_stats_wins),
-                match.losses.toString() to stringResource(R.string.match_stats_losses),
-                match.draws.toString() to stringResource(R.string.match_stats_draws),
-            ) else listOf(
-                game.solvedRegularLevels.toString() to stringResource(R.string.stats_solved_label),
-                game.dailyCompletions.toString() to stringResource(R.string.stats_daily_label),
-                formatDuration(game.bestTimeMillis) to stringResource(R.string.result_best_label),
-                formatDuration(game.averageBestTimeMillis) to stringResource(R.string.stats_average_label),
-            )
+            val statistics = visibleStatistics.map { kind ->
+                when (kind) {
+                    StatisticKind.WINS -> match!!.wins.toString() to stringResource(R.string.match_stats_wins)
+                    StatisticKind.LOSSES -> match!!.losses.toString() to stringResource(R.string.match_stats_losses)
+                    StatisticKind.DRAWS -> match!!.draws.toString() to stringResource(R.string.match_stats_draws)
+                    StatisticKind.SOLVED -> game.solvedRegularLevels.toString() to stringResource(R.string.stats_solved_label)
+                    StatisticKind.DAILY -> game.dailyCompletions.toString() to stringResource(R.string.stats_daily_label)
+                    StatisticKind.BEST_TIME -> formatDuration(game.bestTimeMillis!!) to stringResource(R.string.result_best_label)
+                    StatisticKind.AVERAGE_TIME -> formatDuration(game.averageBestTimeMillis!!) to stringResource(R.string.stats_average_label)
+                }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 statistics.chunked(columns).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -136,10 +140,31 @@ private fun CompactStatTile(value: String, label: String, modifier: Modifier = M
 internal fun statisticsColumnCount(availableWidthDp: Float, fontScale: Float): Int =
     if (availableWidthDp / fontScale >= MIN_STATISTICS_COLUMN_WIDTH_DP) 2 else 1
 
-@Composable
-private fun formatDuration(milliseconds: Long?): String {
-    if (milliseconds == null) return stringResource(R.string.stats_time_unavailable)
+internal enum class StatisticKind {
+    WINS,
+    LOSSES,
+    DRAWS,
+    SOLVED,
+    DAILY,
+    BEST_TIME,
+    AVERAGE_TIME,
+}
 
+internal fun visibleStatistics(game: GameStatistics): List<StatisticKind> = game.matchStatistics?.let { match ->
+    buildList {
+        if (match.wins > 0) add(StatisticKind.WINS)
+        if (match.losses > 0) add(StatisticKind.LOSSES)
+        if (match.draws > 0) add(StatisticKind.DRAWS)
+    }
+} ?: buildList {
+    if (game.solvedRegularLevels > 0) add(StatisticKind.SOLVED)
+    if (game.dailyCompletions > 0) add(StatisticKind.DAILY)
+    if (game.bestTimeMillis != null) add(StatisticKind.BEST_TIME)
+    if (game.averageBestTimeMillis != null) add(StatisticKind.AVERAGE_TIME)
+}
+
+@Composable
+private fun formatDuration(milliseconds: Long): String {
     val totalSeconds = milliseconds.coerceAtLeast(0L) / MILLIS_PER_SECOND
     val seconds = (totalSeconds % SECONDS_PER_MINUTE).toInt()
     val totalMinutes = totalSeconds / SECONDS_PER_MINUTE
