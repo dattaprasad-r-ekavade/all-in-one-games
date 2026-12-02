@@ -444,7 +444,6 @@ class ScreenshotCaptureTest {
                     onUndo = {},
                     onRedo = {},
                     onRequestHint = {},
-                    onCheck = {},
                     onBack = {},
                 )
             }

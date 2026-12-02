@@ -62,7 +62,6 @@ class PlayIntroLayoutTest {
                             onUndo = {},
                             onRedo = {},
                             onRequestHint = {},
-                            onCheck = {},
                             onBack = {},
                         )
                     }

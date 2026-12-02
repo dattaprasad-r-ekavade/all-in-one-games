@@ -177,7 +177,7 @@ class UtilityScreensTest {
                     Surface(Modifier.requiredSize(width.dp, 844.dp).testTag("sample"),
                         color = WitgridTheme.colors.paper, contentColor = WitgridTheme.colors.ink) {
                         when (screen) {
-                            "result" -> ResultScreen(168_000, 168_000, {}, {}, level, 1, solvedState)
+                            "result" -> ResultScreen(168_000, 168_000, {}, {}, level, 1, boardState = solvedState)
                             "failed" -> LevelFailedScreen({}, {}, {}, level, solvedState, premiumEnabled = true)
                             "calendar" -> WitgridScreenFrame({ WitgridTopBar("Calendar", onBack = {}) }) {
                                 CalendarScreen(20774, TimeZone.getTimeZone("UTC"), Locale.US, 20758, 20774,
