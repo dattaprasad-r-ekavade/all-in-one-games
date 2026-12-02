@@ -14,12 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +43,6 @@ import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.components.IconActionButton
 import com.datathecodie.witgrid.ui.components.PrimaryButton
-import com.datathecodie.witgrid.ui.components.SecondaryButton
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 import com.datathecodie.witgrid.ui.screens.home.gameNameResource
@@ -89,6 +87,7 @@ fun ResultScreenRoute(
         onBackToPacks = onBackToPacks,
         levelRef = levelRef,
         hintsUsed = progress?.hintsUsed ?: 0,
+        mistakesMade = progress?.mistakesMade ?: 0,
         boardState = boardState,
         matchOutcome = matchFinish?.outcome,
         matchThumbnail = matchFinish?.thumbnail,
@@ -103,49 +102,62 @@ fun ResultScreen(
     onBackToPacks: () -> Unit,
     levelRef: LevelRef? = null,
     hintsUsed: Int = 0,
+    mistakesMade: Int = 0,
     boardState: Any? = null,
     matchOutcome: MatchOutcome? = null,
     matchThumbnail: (@Composable (Modifier) -> Unit)? = null,
 ) {
     var advancing by remember(levelRef) { mutableStateOf(false) }
-    FinishScreenFrame(onClose = onBackToPacks, enabled = !advancing) {
-        if (matchThumbnail == null) BoardThumbnail(boardState, Modifier.size(168.dp))
-        else matchThumbnail(Modifier.size(168.dp))
-        Spacer(Modifier.height(14.dp))
-        val title = if (matchOutcome != null || levelRef?.let { MatchRegistry.find(it.gameId) } != null) {
-            matchOutcomeResource(matchOutcome)
-        } else {
-            R.string.result_solved
-        }
-        Text(stringResource(title), style = MaterialTheme.typography.displaySmall)
-        levelRef?.let { FinishLevelLabel(it) }
-        PrimaryButton(
-            stringResource(if (levelRef?.daily == true) R.string.result_daily_done else R.string.result_next_level),
-            { if (!advancing) { advancing = true; onNext() } },
-            Modifier.fillMaxWidth(), enabled = elapsedTimeMillis != null && !advancing,
-        )
-        Spacer(Modifier.height(12.dp))
-        if (elapsedTimeMillis == null) CircularProgressIndicator() else {
-            val showPersonalBest = shouldShowPersonalBest(elapsedTimeMillis, bestTimeMillis)
-            ResultStats(elapsedTimeMillis, bestTimeMillis, hintsUsed, showBest = !showPersonalBest)
-            if (showPersonalBest) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = WitgridTheme.colors.accent.copy(alpha = 0.12f),
-                ) {
-                    Text(stringResource(R.string.result_personal_best), Modifier.padding(16.dp),
-                        color = WitgridTheme.colors.accent, style = MaterialTheme.typography.titleMedium)
+    var detailsState by remember(levelRef) { mutableStateOf(ResultDetailsState()) }
+    AdaptiveScreen {
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                Modifier.widthIn(max = 600.dp).fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (matchThumbnail == null) BoardThumbnail(boardState, Modifier.size(168.dp))
+                else matchThumbnail(Modifier.size(168.dp))
+                Text(
+                    stringResource(resultLineResource(
+                        matchOutcome,
+                        isMatch = matchOutcome != null || levelRef?.let { MatchRegistry.find(it.gameId) } != null,
+                    )),
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                )
+                TextButton(onClick = { detailsState = detailsState.toggle() }) {
+                    Text(stringResource(if (detailsState.expanded) R.string.result_hide_details else R.string.result_details))
+                }
+                if (detailsState.expanded) {
+                    if (elapsedTimeMillis == null) {
+                        CircularProgressIndicator()
+                    } else {
+                        levelRef?.let { FinishLevelLabel(it) }
+                        ResultStats(elapsedTimeMillis, bestTimeMillis, hintsUsed, mistakesMade)
+                    }
+                } else if (elapsedTimeMillis == null) {
+                    CircularProgressIndicator()
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            PrimaryButton(
+                stringResource(R.string.result_next),
+                { if (!advancing) { advancing = true; onNext() } },
+                Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                enabled = elapsedTimeMillis != null && !advancing,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                TextButton(onClick = onBackToPacks, enabled = !advancing) {
+                    Text(stringResource(R.string.result_back_to_packs), textAlign = TextAlign.Center)
                 }
             }
         }
-        SecondaryButton(stringResource(R.string.result_back_to_packs), onBackToPacks,
-            Modifier.fillMaxWidth(), enabled = !advancing)
     }
 }
 
 @Composable
-private fun ResultStats(elapsed: Long, best: Long?, hints: Int, showBest: Boolean) {
+private fun ResultStats(elapsed: Long, best: Long?, hints: Int, mistakes: Int) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = when {
@@ -155,11 +167,10 @@ private fun ResultStats(elapsed: Long, best: Long?, hints: Int, showBest: Boolea
         }
         val stats = buildList {
             add(formatFinishDuration(elapsed) to stringResource(R.string.result_time_label))
-            if (showBest) {
-                add((best?.let(::formatFinishDuration) ?: stringResource(R.string.result_unavailable)) to
-                    stringResource(R.string.result_best_label))
-            }
+            add((best?.let(::formatFinishDuration) ?: stringResource(R.string.result_unavailable)) to
+                stringResource(R.string.result_best_label))
             add(hints.toString() to pluralStringResource(R.plurals.result_hints_label, hints))
+            add(mistakes.toString() to pluralStringResource(R.plurals.result_mistakes_label, mistakes))
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             stats.chunked(columns).forEach { row ->
@@ -177,6 +188,18 @@ private fun ResultStats(elapsed: Long, best: Long?, hints: Int, showBest: Boolea
             }
         }
     }
+}
+
+internal data class ResultDetailsState(val expanded: Boolean = false) {
+    fun toggle(): ResultDetailsState = copy(expanded = !expanded)
+}
+
+internal fun resultLineResource(outcome: MatchOutcome?, isMatch: Boolean): Int = when {
+    !isMatch -> R.string.result_solved
+    outcome == MatchOutcome.WIN -> R.string.result_won
+    outcome == MatchOutcome.LOSS -> R.string.result_lost
+    outcome == MatchOutcome.DRAW -> R.string.result_draw
+    else -> R.string.match_result
 }
 
 @Composable
