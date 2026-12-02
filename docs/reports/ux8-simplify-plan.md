@@ -99,3 +99,22 @@ Opened three grid games (a rectangle-division game, a picture-grid logic game an
 | UX8C | Header: back left, restart right, centre "Difficulty" chip over "Level N". Controls: Undo bottom left, Hint bottom right, both large round icon buttons with a short label and a count badge on Hint; Undo disabled when there is nothing to undo; a mode toggle only where a game needs it. Board full width. Thicker group lines on grids of 10+ cells where the game has a natural group. |
 | UX7B / UX6M | Tips in context: show a one-line card over the lower board when it helps (first move, first mistake), never as a page before play. |
 | Decided (owner, 2 Dec) | After a level, Back goes to Home (not the game page). Goes into UX8C. |
+
+---
+
+## 7. Third look: games against the computer (2 Dec, 12:30–12:42)
+
+Captured Dots and Boxes, Mancala and Checkers before the phone dropped off USB. Not reached (capture later): Chess, Chess Puzzles, Reversi, Sea Battle, Four in a Row, Tic-Tac-Toe, Ludo, Dominoes, Yatzy, all puzzle games, all card games.
+
+- **Game page (vs computer):** rule text on a picture of the game, a difficulty word over a 3-stop slider, then two big buttons: play against the computer, play against a friend on the same phone.
+- **Play header = score pill:** "YOU 0" in one colour on the left, "BOT 0" in a second colour on the right, the difficulty over "VS" in the middle. The two colours are the same ones the board uses for each side, so the header is also the legend. No turn sentence, no legend line.
+- **Dots and Boxes board:** the board is a light card filling the width. Every empty line is drawn as a pale wide track between large black dots, so the player sees where they can tap. Claimed lines and boxes take the owner's colour (from the Home tile: red lines and box for one side, blue for the other).
+- **Calm:** nothing moves or blinks on an idle play screen (two captures 3–4 s apart are identical).
+- **Checkers:** one Undo button bottom right with a count badge.
+
+### What this changes
+| Card | Add |
+|---|---|
+| UX8C (match games) | Replace the status/score/legend lines with one score pill in the header: "You n" and "Computer n" in the two side colours, the difficulty in the middle. The side whose turn it is gets a subtle underline (no animation). |
+| UX7A follow-up | Draw empty Dots and Boxes lines as a pale wide track (tap target) instead of a faint thin line; fill a claimed box with the owner's colour at low alpha. |
+| Later card | "Play against a friend" (two players on one phone) is a common option in this genre; note it for the backlog, no card yet. |
