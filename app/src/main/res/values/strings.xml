@@ -109,8 +109,6 @@
     <string name="home_game_new">New</string>
     <string name="home_daily_done">✓ %1$s</string>
     <string name="home_daily_ready">○ %1$s</string>
-    <string name="home_play_daily">Play daily %1$s</string>
-    <string name="home_daily_all_done">All daily puzzles solved today</string>
     <string name="home_games">Games</string>
     <string name="game_packs">Packs</string>
     <string name="game_in_progress">In progress</string>
@@ -140,7 +138,6 @@
     <string name="game_get_more">Get more</string>
     <string name="game_continue_status">%1$s · %2$s</string>
     <string name="game_elapsed">%1$d:%2$02d</string>
-    <string name="home_next_level">Level %1$d · %2$s</string>
     <string name="home_guided_intro">%1$s guided intro</string>
     <string name="game_next_level">Next: level %1$d</string>
     <string name="game_guided_intro">Guided intro</string>

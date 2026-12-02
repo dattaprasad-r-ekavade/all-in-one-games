@@ -1,6 +1,5 @@
 package com.datathecodie.witgrid.ui.screens.home
 
-import com.datathecodie.witgrid.R
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -15,8 +14,27 @@ class HomeLabelsTest {
     }
 
     @Test
-    fun gameSubtitleUsesNewForIntroAndLevelForStartedGames() {
-        assertEquals(R.string.home_game_new, homeGameSubtitleResourceId(isIntro = true))
-        assertEquals(R.string.home_next_level, homeGameSubtitleResourceId(isIntro = false))
+    fun onlyGamesAtTheirIntroShowTheNewBadge() {
+        assertTrue(isNewHomeGame(isIntro = true))
+        assertFalse(isNewHomeGame(isIntro = false))
+    }
+
+    @Test
+    fun dailySummaryCountsCompletedGamesAndChoosesFirstUnfinished() {
+        assertEquals(
+            DailySummary(done = 2, total = 4, firstUnfinished = "binary"),
+            dailySummary(
+                dailyGameIds = listOf("crowns", "binary", "path", "sudoku"),
+                completedIds = setOf("crowns", "sudoku"),
+            ),
+        )
+    }
+
+    @Test
+    fun dailySummaryHasNoFirstUnfinishedWhenAllAreDone() {
+        assertEquals(
+            DailySummary(done = 2, total = 2, firstUnfinished = null),
+            dailySummary(listOf("crowns", "binary"), setOf("crowns", "binary")),
+        )
     }
 }
