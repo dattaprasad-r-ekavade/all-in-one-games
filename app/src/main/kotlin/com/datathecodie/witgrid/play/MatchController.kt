@@ -7,6 +7,7 @@ import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.MatchGameModule
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +21,7 @@ internal data class MatchSnapshot<S : Any, A : Any>(
     val outcome: MatchOutcome,
     val humanTurn: Boolean,
     val elapsedTimeMillis: Long,
-    val justCompleted: Boolean,
+    val completionEligible: Boolean,
     val lastComputerAction: A?,
 )
 
@@ -37,6 +38,7 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
     private val repository: ProgressRepository,
     private val clock: MonotonicClock,
     private val computerThinkingPauseMillis: Long,
+    private val saveGate: Mutex,
     private var position: MatchPosition<S>,
     private var elapsed: Long,
     private var hints: Int,
@@ -45,7 +47,6 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
     private val engine = module.engine
     private val mutex = Mutex()
     private var runningSince: Long? = null
-    private var justCompleted = false
     private var lastComputerAction: A? = null
     private var revision = 0L
     private val mutableSnapshot = MutableStateFlow<MatchSnapshot<S, A>>(snapshotAt(clock.nowMillis()))
@@ -180,17 +181,21 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
         } else {
             position.losses
         }
-        val next = MatchPosition(state, turnStart, losses)
+        val next = MatchPosition(state, turnStart, losses, completionEligible = outcome.isCompletedMatch)
         val now = clock.nowMillis()
         val nextElapsed = elapsedAt(now)
-        persist(next, nextElapsed, hints, pending = null)
-        position = next
-        elapsed = nextElapsed
-        runningSince = now.takeIf { runningSince != null && outcome == MatchOutcome.ONGOING }
-        justCompleted = outcome.isCompletedMatch
-        lastComputerAction = action.takeIf { computerMove }
-        revision++
-        publish(now)
+        saveGate.withLock {
+            // A lifecycle cancellation must not leave the controller behind its committed save.
+            withContext(NonCancellable) {
+                persist(next, nextElapsed, hints, pending = null)
+                position = next
+                elapsed = nextElapsed
+                runningSince = now.takeIf { runningSince != null && outcome == MatchOutcome.ONGOING }
+                lastComputerAction = action.takeIf { computerMove }
+                revision++
+                publish(now)
+            }
+        }
     }
 
     private suspend fun persist(next: MatchPosition<S>, time: Long, hints: Int, pending: String?) {
@@ -219,7 +224,7 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
         outcome = engine.outcome(position.state),
         humanTurn = engine.sideToMove(position.state)?.isHuman == true,
         elapsedTimeMillis = elapsedAt(now),
-        justCompleted = justCompleted,
+        completionEligible = position.completionEligible,
         lastComputerAction = lastComputerAction,
     )
 
@@ -234,13 +239,14 @@ internal class MatchController<P : Any, S : Any, A : Any> private constructor(
             repository: ProgressRepository,
             clock: MonotonicClock = SystemMonotonicClock,
             computerThinkingPauseMillis: Long = COMPUTER_THINKING_PAUSE_MILLIS,
-        ): MatchController<P, S, A> {
+            saveGate: Mutex = Mutex(),
+        ): MatchController<P, S, A> = saveGate.withLock {
             val match = module.matchFor(ref)
             val saved = repository.getAttemptProgress(ref.gameId, ref.levelId, requireNotNull(ref.levelNumber))
             val restored = saved?.let { module.restoreMatch(ref, it, match) }
             val progress = saved.takeIf { restored != null }
-            return MatchController(
-                module, ref, match, repository, clock, computerThinkingPauseMillis,
+            MatchController(
+                module, ref, match, repository, clock, computerThinkingPauseMillis, saveGate,
                 position = restored ?: MatchPosition(module.engine.initialState(match)),
                 elapsed = progress?.elapsedTimeMillis ?: 0L,
                 hints = progress?.hintsUsed ?: 0,

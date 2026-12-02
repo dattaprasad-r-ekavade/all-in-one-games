@@ -381,7 +381,7 @@ private fun PlayHeader(
             if (showsTimer) Text(formatDuration(elapsed), style = MaterialTheme.typography.labelSmall,
                 color = WitgridTheme.colors.mutedInk)
         }
-        if (supportsBoardZoom(levelRef.gameId)) ZoomAction(enlarged, onZoom)
+        if (supportsBoardZoom(levelRef.gameId, levelRef.pack)) ZoomAction(enlarged, onZoom)
         IconActionButton(playIcon(PlayIcon.RESTART), stringResource(R.string.button_restart), onRestart)
         IconActionButton(painterResource(R.drawable.ic_info), stringResource(R.string.play_rules), onRules)
     }
@@ -424,7 +424,7 @@ internal fun isPlayHeaderCompact(maxWidth: Dp, fontScale: Float): Boolean =
 /** Boards that do not read the viewport mode have no zoom action. */
 private val gamesWithoutZoom = setOf(
     "coloursort", "klondike", "spider", "freecell", "nutsbolts", "yatzy", "memory", "minesweeper", "numbermerge", "mazepaint",
-    "blockescape", "sliding", "shikaku", "fourinrow", "mancala", "reversi", "dotsboxes", "seabattle", "checkers", "chainburst",
+    "blockescape", "sliding", "fourinrow", "mancala", "dotsboxes", "checkers", "chainburst",
     "hearts", "spades", "crazyeights", "dominoes", "ludo", "chess",
 )
 
@@ -432,7 +432,8 @@ private val gamesWithTallBoard = setOf(
     "coloursort", "klondike", "spider", "freecell", "nutsbolts", "yatzy", "memory", "minesweeper", "shikaku",
 )
 
-internal fun supportsBoardZoom(gameId: String): Boolean = gameId !in gamesWithoutZoom
+internal fun supportsBoardZoom(gameId: String, pack: Pack = Pack.EASY): Boolean =
+    gameId !in gamesWithoutZoom && (gameId != "shikaku" || pack == Pack.HARD || pack == Pack.EXPERT)
 
 internal fun playBoardForcesSquare(gameId: String): Boolean = gameId !in gamesWithTallBoard
 

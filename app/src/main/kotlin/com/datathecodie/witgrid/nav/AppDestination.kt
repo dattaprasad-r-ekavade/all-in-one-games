@@ -19,6 +19,7 @@ sealed interface AppDestination {
 class AppNavigator(startDestination: AppDestination = AppDestination.Home) {
     private val backStack = mutableListOf(startDestination)
     private val mutableDestination = MutableStateFlow(startDestination)
+    private var pendingContinue: Pair<LevelRef, String>? = null
 
     val destination: StateFlow<AppDestination> = mutableDestination.asStateFlow()
 
@@ -32,12 +33,28 @@ class AppNavigator(startDestination: AppDestination = AppDestination.Home) {
 
     fun goBack(): Boolean {
         if (!canGoBack) return false
-        backStack.removeAt(backStack.lastIndex)
+        val leaving = backStack.removeAt(backStack.lastIndex)
+        if (leaving is AppDestination.Play && pendingContinue?.first == leaving.levelRef) {
+            pendingContinue = null
+        }
         mutableDestination.value = backStack.last()
         return true
     }
 
+    internal fun continueLevel(levelRef: LevelRef, transactionId: String) {
+        pendingContinue = levelRef to transactionId
+        goBack()
+    }
+
+    internal fun continueRequestId(levelRef: LevelRef): String? =
+        pendingContinue?.takeIf { it.first == levelRef }?.second
+
+    internal fun consumeContinueRequest(transactionId: String) {
+        if (pendingContinue?.second == transactionId) pendingContinue = null
+    }
+
     fun returnHome() {
+        pendingContinue = null
         backStack.clear()
         backStack += AppDestination.Home
         mutableDestination.value = AppDestination.Home

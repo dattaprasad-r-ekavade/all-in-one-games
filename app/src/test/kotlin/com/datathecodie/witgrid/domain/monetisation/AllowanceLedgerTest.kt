@@ -23,6 +23,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -319,6 +320,21 @@ class AllowanceLedgerTest {
     }
 
     @Test
+    fun restoredMatchCompletionIsCountedOnceEvenAfterAnInterstitial() = runBlocking {
+        val repository = FakePlayerDataRepository()
+        val tracker = InterstitialTracker(repository, DefaultConfig) { 100_000L }
+        tracker.recordMatchCompleted("spades", "EASY-1")
+        InterstitialTracker(repository, DefaultConfig) { 100_000L }.recordMatchCompleted("spades", "EASY-1")
+        assertEquals(1, repository.playerData.first().levelsSinceLastInterstitial["spades"])
+
+        tracker.recordInterstitialShown("spades")
+        tracker.recordMatchCompleted("spades", "EASY-1")
+        assertTrue(repository.playerData.first().levelsSinceLastInterstitial.isEmpty())
+        tracker.recordMatchCompleted("spades", "HARD-1")
+        assertEquals(1, repository.playerData.first().levelsSinceLastInterstitial["spades"])
+    }
+
+    @Test
     fun interstitialTrackerPersistsSessionCounterAndMinimumGap() = runBlocking {
         val repository = FakePlayerDataRepository()
         val now = AtomicLong(100_000)
@@ -429,6 +445,7 @@ class AllowanceLedgerTest {
                 allowanceUsage = next.allowanceUsage,
                 processedRewardGrantIds = next.processedRewardGrantIds,
                 processedContinueTransactionIds = next.processedContinueTransactionIds,
+                recordedMatchCompletions = next.recordedMatchCompletions,
                 levelsSinceLastInterstitial = next.levelsSinceLastInterstitial,
                 lastInterstitialShownEpochMillis = next.lastInterstitialShownEpochMillis,
                 hasStartedAppSession = next.hasStartedAppSession,

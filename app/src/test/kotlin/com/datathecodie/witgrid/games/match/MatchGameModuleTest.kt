@@ -1,6 +1,8 @@
 package com.datathecodie.witgrid.games.match
 
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.data.progress.LevelProgress
+import com.datathecodie.witgrid.data.progress.ProgressRepository
 import com.datathecodie.witgrid.domain.stats.MatchStatistics
 import com.datathecodie.witgrid.domain.stats.StatisticsCalculator
 import com.datathecodie.witgrid.engine.core.MatchOutcome
@@ -16,10 +18,12 @@ import com.datathecodie.witgrid.ui.screens.result.loadMatchFinish
 import com.datathecodie.witgrid.ui.screens.result.matchOutcomeResource
 import com.datathecodie.witgrid.ui.screens.result.nextResultLevel
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -98,6 +102,30 @@ class MatchGameModuleTest {
         assertEquals(FakeAction.PASS, controller.snapshot.value.lastComputerAction)
         assertFalse(controller.playComputerAction(initialRevision))
         assertEquals(0, controller.snapshot.value.state.step)
+    }
+
+    @Test
+    fun cancellationAfterTheComputerSaveDoesNotRollBackTheMove() = runBlocking {
+        val saved = CompletableDeferred<Unit>()
+        val returnFromSave = CompletableDeferred<Unit>()
+        val blockingRepository = object : ProgressRepository by repository {
+            override suspend fun saveLevelProgress(progress: LevelProgress) {
+                repository.saveLevelProgress(progress)
+                if (saved.complete(Unit)) returnFromSave.await()
+            }
+        }
+        val ref = module.levelRef(Pack.HARD, 1)
+        val controller = MatchController.open(module, ref, blockingRepository, clock, computerThinkingPauseMillis = 0L)
+        controller.resume()
+        val computer = launch { controller.playComputerAction(0L) }
+        withTimeout(5_000) { saved.await() }
+        computer.cancel()
+        returnFromSave.complete(Unit)
+        computer.join()
+        controller.pause()
+
+        assertEquals(0, controller.snapshot.value.state.step)
+        assertEquals(0, MatchController.open(module, ref, repository, clock).snapshot.value.state.step)
     }
 
     @Test
@@ -186,7 +214,8 @@ class MatchGameModuleTest {
         val second = MatchController.open(module, next, repository, clock)
         playOpening(second)
         finish(second, FakeAction.DRAW)
-        assertTrue(second.snapshot.value.justCompleted)
+        assertTrue(second.snapshot.value.completionEligible)
+        assertTrue(MatchController.open(module, next, repository, clock).snapshot.value.completionEligible)
         assertTrue(repository.progress.last().completed)
         assertNull(repository.progress.last().bestTimeMillis)
         val draw = module.loadMatchFinish(next, repository.progress.last())!!

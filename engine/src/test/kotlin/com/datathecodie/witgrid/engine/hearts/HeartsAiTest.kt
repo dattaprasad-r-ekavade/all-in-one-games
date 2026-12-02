@@ -14,6 +14,26 @@ import org.junit.jupiter.api.Test
 
 class HeartsAiTest {
     @Test
+    fun expertPassIgnoresPreviousDealsVoidSuits() {
+        val match = HeartsEngine.newMatch(91, Pack.EXPERT)
+        val freshDeal = HeartsEngine.initialState(match).copy(round = 1)
+        val leadSuit = freshDeal.hands[0].first().suit
+        val deck = Deck.standard().map { it.withFaceUp(true) }
+        val retainedTrick = listOf(HeartsPlayedCard(1, deck.first { it.suit == leadSuit })) +
+            listOf(2, 3, 0).zip(deck.filter { it.suit != leadSuit }.take(3)) { seat, card ->
+                HeartsPlayedCard(seat, card)
+            }
+        val passing = freshDeal.copy(trick = retainedTrick)
+        val state = HeartsEngine.applyAction(passing, HeartsEngine.legalActions(passing).first())
+        assertEquals(1, state.turn)
+
+        val sampled = HeartsAi.determinise(state, MatchPlayer(1, false), SplitMix64(99))
+        assertEquals(state.hands[1], sampled.hands[1])
+        assertEquals(state.hands.flatten().toSet(), sampled.hands.flatten().toSet())
+        assertTrue(requireNotNull(HeartsEngine.computerAction(state, Pack.EXPERT)) in HeartsEngine.legalActions(state))
+    }
+
+    @Test
     fun eachStrengthReturnsALegalActionAndTheHintMatchesTheExpertMove() {
         val state = HeartsEngine.initialState(HeartsEngine.newMatch(73, Pack.EASY))
         val legal = HeartsEngine.legalActions(state)

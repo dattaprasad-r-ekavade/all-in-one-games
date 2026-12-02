@@ -59,6 +59,7 @@ class SpadesEngineTest {
         assertEquals(1, state.tricksWon.sum())
         assertEquals(state.leader, state.turn)
         assertEquals(SpadesRules.SEAT_COUNT, state.currentTrick.size)
+        assertNotEquals(state.currentTrick.first().seat, state.leader)
         assertEquals(state, SpadesEngine.decodeState(SpadesEngine.encodeState(state)))
 
         val led = SpadesEngine.legalActions(state).first() as SpadesAction.Play

@@ -1,6 +1,6 @@
 # Session handoff: start here
 
-Last update: 2 Dec 2026, PC 1. Start with section 5.2a for the layout and audio fixes awaiting verification on PC 2. The rest of section 5 covers the other open tasks.
+Last update: 2 Dec 2026, PC 1. Start with sections 5.2a and 5.2b for the changes awaiting verification on PC 2.
 
 A new Claude Code session starts by reading, in this order: `AGENTS.md`, `CLAUDE.md`, this file, then `docs/TASKS.md` (the "UX pass" section).
 This file replaces the chat history of the 1 Dec 2026 session. The older `docs/handover/HANDOVER.md` describes the state before 1 Dec and is out of date for the branch table.
@@ -125,16 +125,21 @@ PC 1 ran `git diff --check`. Gradle and device verification are pending. On PC 2
 
 During the next phone pass, check a small portrait screen with enlarged text and zoom active, then rotate a tall board. Verify that zoom instructions and save notices leave the board visible and that hint notices expire. When the audio assets are available, check accepted moves, Number Merge swipes with and without a merge, undo, and focus loss while adjusting volume. Sample both the API 24–25 and API 26+ paths if devices are available.
 
-### 5.2b Open findings from the static review
+### 5.2b Six review fixes awaiting verification on PC 2
 
-1. **Spades save restore.** Save and reload after a nonfinal trick won by a seat other than the original leader. `SpadesStateCodec.stateTurnIsConsistent` checks the retained trick against the next leader and rejects a valid save. Cover the same state when it appears in a Continue checkpoint.
-2. **Hearts Expert passing.** Start the next passing round after a final trick in which all three other seats discarded off-suit. Exercise Expert sampling with the old lead suit present among the newly dealt hidden cards. `HeartsAi.determinise` applies the previous round's suit constraints to the new deal and can throw on the computer's pass.
-3. **Match save during backgrounding.** Cancel the computer-turn coroutine after the database writes the new position but before `MatchController` updates its in-memory state. Check that `pause()` preserves the committed position instead of overwriting it with the previous one.
-4. **Continue during Activity recreation.** Recreate the Activity after Continue navigates back to play and before the transaction ID is persisted. The destination survives, but the composition-local ID is lost and the match returns to the failure screen.
-5. **Match completion counting.** Recreate the Activity while the final human move is saving. The restored result can skip `recordLevelCompleted` because the in-memory completion flag starts false. Check that completion tracking records the attempt exactly once.
-6. **Enlarge mode.** The owner approved zoom and pan for Reversi, Sea Battle and Hard/Expert Shikaku. All three game IDs are still excluded by `supportsBoardZoom`. Check the board implementations as well as the header button when adding it.
+1. **Spades save restore.** The decoder validates the completed trick in the old leader's order and uses the winner for the next turn. Reopen after a nonfinal trick won by a follower. Also reload a Continue checkpoint taken at that boundary. The Spades engine save format is unchanged.
+2. **Hearts Expert passing.** The sampler ignores the previous deal's retained trick until play begins in the new deal. Run the Expert pass test with an old lead suit present among the freshly dealt hidden cards.
+3. **Match save during backgrounding.** A move save and the corresponding in-memory update finish together through lifecycle cancellation. The next match load waits for any in-flight move commit. Check that backgrounding at the write boundary preserves the computer move.
+4. **Continue during Activity recreation.** The process-scoped navigator holds the request until the play route consumes it. Recreate the Activity after returning to play and before the transaction is written. The play route should still complete Continue with the original ID.
+5. **Match completion counting.** A new terminal match save records completion eligibility. DataStore records the attempt and advances the interstitial counter atomically. Recreate the Activity during a final move, then reopen the same result before and after an interstitial. It should count once. Version 1 saves remain readable and retain their previous counting behavior.
+6. **Enlarge mode.** Reversi and Sea Battle now offer zoom and pan. Hard/Expert Shikaku uses the shared pannable board. On a narrow phone, pan to a far edge, play a legal move there, and return to Fit. In Sea Battle, check both grids. In Shikaku, select a clue and tap cells in Enlarge mode.
 
-These findings are open. They were traced in source and await reproduction or regression tests on PC 2.
+PC 1 ran `git diff --check`. Gradle and device checks are pending. Run the targeted regressions first on PC 2, then use the app test and lint command in section 5.2a.
+
+```powershell
+.\gradlew.bat --no-daemon :engine:test --tests "*spades.SpadesEngineTest" --tests "*hearts.HeartsAiTest"
+.\gradlew.bat --no-daemon :app:testDebugUnitTest --tests "*MatchGameModuleTest" --tests "*MatchContinueCheckpointTest" --tests "*AppNavigatorTest" --tests "*AllowanceLedgerTest" --tests "*PlayerDataRepositoryTest" --tests "*PlayScreenLayoutTest"
+```
 
 ### 5.3 Owner phone feedback still open (2 Dec, 15:30)
 | # | Owner item | Plan |

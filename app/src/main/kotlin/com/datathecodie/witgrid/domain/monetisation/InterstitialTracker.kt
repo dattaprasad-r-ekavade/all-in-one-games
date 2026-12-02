@@ -30,6 +30,23 @@ class InterstitialTracker(
         }
     }
 
+    /** A restored terminal match may report the same completion again. */
+    suspend fun recordMatchCompleted(gameId: String, levelId: String) {
+        require(gameId.isNotBlank() && levelId.isNotBlank())
+        val completion = "$gameId:$levelId"
+        playerDataRepository.updateMonetisationData { current ->
+            if (completion in current.recordedMatchCompletions) {
+                current
+            } else {
+                val nextCount = (current.levelsSinceLastInterstitial[gameId] ?: 0) + 1
+                current.copy(
+                    recordedMatchCompletions = current.recordedMatchCompletions + completion,
+                    levelsSinceLastInterstitial = current.levelsSinceLastInterstitial + (gameId to nextCount),
+                )
+            }
+        }
+    }
+
     suspend fun shouldShow(
         gameId: String,
         boardSize: Int,

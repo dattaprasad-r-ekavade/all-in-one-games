@@ -5,10 +5,28 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class AppNavigatorTest {
+    @Test
+    fun continueRequestFollowsThePlayDestinationUntilConsumed() {
+        val navigator = AppNavigator()
+        val levelRef = LevelRef("spades", "test", Pack.EASY)
+        navigator.navigate(AppDestination.Play(levelRef))
+        navigator.navigate(AppDestination.LevelFailed(levelRef))
+        navigator.continueLevel(levelRef, "continue-1")
+
+        assertEquals(AppDestination.Play(levelRef), navigator.destination.value)
+        assertEquals("continue-1", navigator.continueRequestId(levelRef))
+        assertNull(navigator.continueRequestId(levelRef.copy(levelId = "other")))
+        navigator.consumeContinueRequest("old-request")
+        assertEquals("continue-1", navigator.continueRequestId(levelRef))
+        navigator.consumeContinueRequest("continue-1")
+        assertNull(navigator.continueRequestId(levelRef))
+    }
+
     @Test
     fun freshPlayerStartsOnHomeWithoutWelcomeBeingSeen() {
         val playerData = PlayerData()

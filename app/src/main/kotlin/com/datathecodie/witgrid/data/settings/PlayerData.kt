@@ -81,6 +81,7 @@ data class MonetisationData(
     val hasStartedAppSession: Boolean = false,
     val latestMissedEpochDay: Long? = null,
     val latestMissedRepairDeadlineEpochMillis: Long? = null,
+    val recordedMatchCompletions: Set<String> = emptySet(),
 )
 
 data class PlayerData(
@@ -95,6 +96,7 @@ data class PlayerData(
     val lastInterstitialShownEpochMillis: Long? = null,
     val hasStartedAppSession: Boolean = false,
     val reminder: ReminderSettings = ReminderSettings(),
+    val recordedMatchCompletions: Set<String> = emptySet(),
 )
 
 fun PlayerData.toMonetisationData(): MonetisationData = MonetisationData(
@@ -108,4 +110,5 @@ fun PlayerData.toMonetisationData(): MonetisationData = MonetisationData(
     hasStartedAppSession = hasStartedAppSession,
     latestMissedEpochDay = streak.latestMissedEpochDay,
     latestMissedRepairDeadlineEpochMillis = streak.latestMissedRepairDeadlineEpochMilli,
+    recordedMatchCompletions = recordedMatchCompletions,
 )

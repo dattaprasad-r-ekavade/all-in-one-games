@@ -304,7 +304,6 @@ fun WitgridNavigation(navigator: AppNavigator) {
     }
     var restartRequest by remember { mutableStateOf<PlayRestartRequest?>(null) }
     var nextRestartRequestId by remember { mutableStateOf(0L) }
-    var continueRequest by remember { mutableStateOf<PlayContinueRequest?>(null) }
     var activeBackAction by remember(destination) {
         mutableStateOf<suspend () -> Unit>({ navigator.goBack() })
     }
@@ -520,7 +519,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                     )
                 }
                 val matchingRestartRequest = restartRequest?.takeIf { it.levelRef == levelRef }
-                val matchingContinueRequest = continueRequest?.takeIf { it.levelRef == levelRef }
+                val continueRequestId = navigator.continueRequestId(levelRef)
                 val matchModule = MatchRegistry.find(levelRef.gameId)
                 if (matchModule != null) {
                     CompositionLocalProvider(
@@ -550,10 +549,8 @@ fun WitgridNavigation(navigator: AppNavigator) {
                             onRestartRequestConsumed = { requestId ->
                                 if (restartRequest?.id == requestId) restartRequest = null
                             },
-                            continueRequestId = matchingContinueRequest?.transactionId,
-                            onContinueRequestConsumed = { transactionId ->
-                                if (continueRequest?.transactionId == transactionId) continueRequest = null
-                            },
+                            continueRequestId = continueRequestId,
+                            onContinueRequestConsumed = navigator::consumeContinueRequest,
                             onConsumeContinueTransaction = { transactionId ->
                                 rewardLedger.allowContinue(transactionId, ContinueReward.typeFor(levelRef.gameId))
                             },
@@ -561,7 +558,9 @@ fun WitgridNavigation(navigator: AppNavigator) {
                             onCompleted = { recordCompletion ->
                                 persistence.scope.launch {
                                     try {
-                                        if (recordCompletion) interstitialTracker.recordLevelCompleted(levelRef.gameId)
+                                        if (recordCompletion) {
+                                            interstitialTracker.recordMatchCompleted(levelRef.gameId, levelRef.levelId)
+                                        }
                                     } catch (exception: CancellationException) {
                                         throw exception
                                     } catch (_: Exception) {
@@ -706,10 +705,8 @@ fun WitgridNavigation(navigator: AppNavigator) {
                             onRestartRequestConsumed = { requestId ->
                                 if (restartRequest?.id == requestId) restartRequest = null
                             },
-                            continueRequestId = matchingContinueRequest?.transactionId,
-                            onContinueRequestConsumed = { transactionId ->
-                                if (continueRequest?.transactionId == transactionId) continueRequest = null
-                            },
+                            continueRequestId = continueRequestId,
+                            onContinueRequestConsumed = navigator::consumeContinueRequest,
                             onConsumeContinueTransaction = { transactionId ->
                                 rewardLedger.allowContinue(
                                     transactionId,
@@ -745,10 +742,8 @@ fun WitgridNavigation(navigator: AppNavigator) {
                             onRestartRequestConsumed = { requestId ->
                                 if (restartRequest?.id == requestId) restartRequest = null
                             },
-                            continueRequestId = matchingContinueRequest?.transactionId,
-                            onContinueRequestConsumed = { transactionId ->
-                                if (continueRequest?.transactionId == transactionId) continueRequest = null
-                            },
+                            continueRequestId = continueRequestId,
+                            onContinueRequestConsumed = navigator::consumeContinueRequest,
                             onConsumeContinueTransaction = { transactionId ->
                                 rewardLedger.allowContinue(
                                     transactionId,
@@ -855,11 +850,10 @@ fun WitgridNavigation(navigator: AppNavigator) {
                 }
                 LevelFailedScreen(
                     onContinue = {
-                        continueRequest = PlayContinueRequest(
+                        navigator.continueLevel(
                             currentDestination.levelRef,
                             UUID.randomUUID().toString(),
                         )
-                        navigator.goBack()
                     },
                     onRestart = {
                         nextRestartRequestId += 1
@@ -1029,8 +1023,6 @@ private fun loadLevelSize(levelRef: LevelRef, bankSource: AssetBankSource): Int 
 private fun gameTitleResource(gameId: String): Int = gameNameResourceId(gameId)
 
 private data class PlayRestartRequest(val levelRef: LevelRef, val id: Long)
-
-private data class PlayContinueRequest(val levelRef: LevelRef, val transactionId: String)
 
 private fun hasValidatedInternet(context: Context): Boolean {
     val connectivityManager = context.getSystemService(ConnectivityManager::class.java) ?: return false

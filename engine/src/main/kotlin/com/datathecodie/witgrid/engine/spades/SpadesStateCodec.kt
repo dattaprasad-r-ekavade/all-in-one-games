@@ -205,8 +205,10 @@ object SpadesStateCodec {
         if (completed == SpadesRules.TRICKS_PER_HAND) return trick.size == SpadesRules.SEAT_COUNT && bids.none { it == null }
         if (bids.any { it == null }) return trick.isEmpty() && completed == 0 && turn == bids.indexOfFirst { it == null }
         if (trick.size == SpadesRules.SEAT_COUNT) {
-            return turn == SpadesRules.trickWinner(trick) && trick.map { it.seat } ==
-                trick.indices.map { (leader + it) % SpadesRules.SEAT_COUNT }
+            val winner = SpadesRules.trickWinner(trick)
+            val previousLeader = trick.first().seat
+            return leader == winner && turn == winner && trick.map { it.seat } ==
+                trick.indices.map { (previousLeader + it) % SpadesRules.SEAT_COUNT }
         }
         if (trick.isEmpty()) return turn == leader
         return turn == (trick.last().seat + 1) % SpadesRules.SEAT_COUNT &&

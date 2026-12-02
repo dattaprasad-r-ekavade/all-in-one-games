@@ -51,6 +51,16 @@ class PlayScreenLayoutTest {
     }
 
     @Test
+    fun zoomIsAvailableForReversiSeaBattleAndLargerShikakuPacks() {
+        assertTrue(supportsBoardZoom("reversi"))
+        assertTrue(supportsBoardZoom("seabattle"))
+        assertFalse(supportsBoardZoom("shikaku", Pack.EASY))
+        assertFalse(supportsBoardZoom("shikaku", Pack.MEDIUM))
+        assertTrue(supportsBoardZoom("shikaku", Pack.HARD))
+        assertTrue(supportsBoardZoom("shikaku", Pack.EXPERT))
+    }
+
+    @Test
     fun tallPlayBoardsAreUsedForKlondikeAndColourSort() {
         assertFalse(playBoardForcesSquare("klondike"))
         assertFalse(playBoardForcesSquare("coloursort"))

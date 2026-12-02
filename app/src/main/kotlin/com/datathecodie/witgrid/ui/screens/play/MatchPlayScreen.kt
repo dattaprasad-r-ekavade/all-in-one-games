@@ -87,7 +87,7 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
     LaunchedEffect(levelRef, module, progressRepository) {
         try {
             val opened = withContext(Dispatchers.IO) {
-                MatchController.open(module, levelRef, progressRepository).also {
+                MatchController.open(module, levelRef, progressRepository, saveGate = persistence.matchSaveGate).also {
                     it.continueAfterFailure(continueRequestId, consumeContinue)
                     if (restartRequestId != null) it.restart()
                 }
@@ -158,7 +158,7 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
 
     LaunchedEffect(opened, snapshot.outcome) {
         when (snapshot.outcome) {
-            MatchOutcome.WIN, MatchOutcome.DRAW -> latestOnCompleted(snapshot.justCompleted)
+            MatchOutcome.WIN, MatchOutcome.DRAW -> latestOnCompleted(snapshot.completionEligible)
             MatchOutcome.LOSS -> latestOnLost()
             MatchOutcome.ONGOING -> Unit
         }

@@ -2,14 +2,17 @@ package com.datathecodie.witgrid.games.seabattle
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -32,6 +35,8 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.seabattle.SeaBattleAction
 import com.datathecodie.witgrid.engine.seabattle.SeaBattleState
+import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
+import com.datathecodie.witgrid.ui.board.MIN_BOARD_CELL_SIZE
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -49,53 +54,63 @@ fun SeaBattleBoard(
     modifier: Modifier = Modifier,
 ) {
     val colors = WitgridTheme.colors
+    val enlarged = LocalBoardViewportMode.current.enlarged
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val hintedCell = (suggestedAction as? SeaBattleAction.Fire)?.cell
     val canPlaceFleet = enabled && state.humanFleet == null
     val placeFleet = remember(state, enabled) {
         if (enabled) SeaBattleBoardInput.placeFleetAction(state) else null
     }
-    Column(
-        modifier = modifier.verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (canPlaceFleet && placeFleet != null) {
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    haptics.placement()
-                    onAction(placeFleet)
-                },
-            ) {
-                Text(placeFleetLabel)
-            }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val boardSize = SeaBattleState.BOARD_SIZE
+        val enlargedWidth = MIN_BOARD_CELL_SIZE * boardSize + (boardSize - 1).dp
+        val fleetModifier = if (enlarged && maxWidth < enlargedWidth) {
+            Modifier.horizontalScroll(rememberScrollState()).width(enlargedWidth)
+        } else {
+            Modifier.fillMaxWidth()
         }
-
-        Text(humanFleetLabel, style = MaterialTheme.typography.titleMedium)
-        SeaBattleGrid(
-            state = state,
-            side = SeaBattleBoardSide.HUMAN,
-            hintedCell = null,
-            colors = colors,
-            hapticsEnabled = options.hapticsEnabled,
-            enabled = false,
-            onCellTap = {},
-        )
-
-        Text(targetGridLabel, style = MaterialTheme.typography.titleMedium)
-        SeaBattleGrid(
-            state = state,
-            side = SeaBattleBoardSide.COMPUTER,
-            hintedCell = hintedCell,
-            colors = colors,
-            hapticsEnabled = options.hapticsEnabled,
-            enabled = enabled && state.humanFleet != null && state.humanToMove,
-            onCellTap = { cell ->
-                SeaBattleBoardInput.fireAction(state, cell.index)?.let { action ->
-                    onAction(action)
+        Column(
+            modifier = fleetModifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (canPlaceFleet && placeFleet != null) {
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        haptics.placement()
+                        onAction(placeFleet)
+                    },
+                ) {
+                    Text(placeFleetLabel)
                 }
-            },
-        )
+            }
+
+            Text(humanFleetLabel, style = MaterialTheme.typography.titleMedium)
+            SeaBattleGrid(
+                state = state,
+                side = SeaBattleBoardSide.HUMAN,
+                hintedCell = null,
+                colors = colors,
+                hapticsEnabled = options.hapticsEnabled,
+                enabled = false,
+                onCellTap = {},
+            )
+
+            Text(targetGridLabel, style = MaterialTheme.typography.titleMedium)
+            SeaBattleGrid(
+                state = state,
+                side = SeaBattleBoardSide.COMPUTER,
+                hintedCell = hintedCell,
+                colors = colors,
+                hapticsEnabled = options.hapticsEnabled,
+                enabled = enabled && state.humanFleet != null && state.humanToMove,
+                onCellTap = { cell ->
+                    SeaBattleBoardInput.fireAction(state, cell.index)?.let { action ->
+                        onAction(action)
+                    }
+                },
+            )
+        }
     }
 }
 

@@ -17,6 +17,7 @@ internal data class MatchPosition<S : Any>(
     val turnStart: S? = null,
     // A loss is still counted if the player restarts or takes back the turn.
     val losses: Int = 0,
+    val completionEligible: Boolean = false,
 )
 
 /**
@@ -30,34 +31,41 @@ internal fun <S> continueCheckpoint(state: S, existing: S?, legalActionCount: In
 /** The app stores the retry checkpoint alongside the lane's versioned position. */
 internal object MatchProgressCodec {
     private const val MAGIC = 0x574D4154
-    private const val VERSION = 1
+    private const val LEGACY_VERSION = 1
+    private const val VERSION = 2
 
     fun <S : Any> encode(engine: MatchEngine<*, S, *>, position: MatchPosition<S>): ByteArray {
         val bytes = ByteArrayOutputStream()
         DataOutputStream(bytes).use { output ->
             output.writeInt(MAGIC)
-            output.writeByte(VERSION)
+            output.writeByte(if (position.completionEligible) VERSION else LEGACY_VERSION)
             output.writeInt(position.losses)
             output.writeState(engine.encodeState(position.state))
             position.turnStart?.let { output.writeState(engine.encodeState(it)) } ?: output.writeInt(0)
+            if (position.completionEligible) output.writeBoolean(true)
         }
         return bytes.toByteArray()
     }
 
     fun <S : Any> decode(engine: MatchEngine<*, S, *>, bytes: ByteArray): MatchPosition<S> = try {
         DataInputStream(ByteArrayInputStream(bytes)).use { input ->
-            require(input.readInt() == MAGIC && input.readUnsignedByte() == VERSION)
+            require(input.readInt() == MAGIC)
+            val version = input.readUnsignedByte()
+            require(version == LEGACY_VERSION || version == VERSION)
             val losses = input.readInt()
             require(losses >= 0)
             val state = engine.decodeState(requireNotNull(input.readState()))
             val turnStart = input.readState()?.let(engine::decodeState)
+            val completionEligible = version == VERSION && input.readBoolean()
             require(input.available() == 0) { "Match save contains trailing data" }
             require(turnStart == null ||
                 (engine.matchOf(turnStart) == engine.matchOf(state) &&
                     engine.outcome(turnStart) == MatchOutcome.ONGOING && engine.sideToMove(turnStart)?.isHuman == true)
             ) { "Invalid match checkpoint" }
-            require(engine.outcome(state) != MatchOutcome.LOSS || (turnStart != null && losses > 0))
-            MatchPosition(state, turnStart, losses)
+            val outcome = engine.outcome(state)
+            require(outcome != MatchOutcome.LOSS || (turnStart != null && losses > 0))
+            require(!completionEligible || outcome == MatchOutcome.WIN || outcome == MatchOutcome.DRAW)
+            MatchPosition(state, turnStart, losses, completionEligible)
         }
     } catch (exception: IOException) {
         throw IllegalArgumentException("Malformed match save", exception)

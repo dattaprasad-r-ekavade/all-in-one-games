@@ -93,6 +93,7 @@ class DataStorePlayerDataRepository(
             allowanceUsage = monetisation.allowanceUsage,
             processedRewardGrantIds = monetisation.processedRewardGrantIds,
             processedContinueTransactionIds = monetisation.processedContinueTransactionIds,
+            recordedMatchCompletions = monetisation.recordedMatchCompletions,
             levelsSinceLastInterstitial = monetisation.levelsSinceLastInterstitial,
             lastInterstitialShownEpochMillis = monetisation.lastInterstitialShownEpochMillis,
             hasStartedAppSession = monetisation.hasStartedAppSession,
@@ -256,6 +257,7 @@ class DataStorePlayerDataRepository(
         ),
         processedRewardGrantIds = preferences[PROCESSED_REWARD_GRANT_IDS] ?: emptySet(),
         processedContinueTransactionIds = preferences[PROCESSED_CONTINUE_TRANSACTION_IDS] ?: emptySet(),
+        recordedMatchCompletions = preferences[RECORDED_MATCH_COMPLETIONS] ?: emptySet(),
         levelsSinceLastInterstitial = INTERSTITIAL_GAME_IDS.mapNotNull { gameId ->
             preferences[interstitialLevelKey(gameId)]?.let { gameId to it }
         }.toMap(),
@@ -280,6 +282,7 @@ class DataStorePlayerDataRepository(
         preferences[CHARGED_HINT_KEYS] = data.allowanceUsage.chargedHintKeys
         preferences[PROCESSED_REWARD_GRANT_IDS] = data.processedRewardGrantIds
         preferences[PROCESSED_CONTINUE_TRANSACTION_IDS] = data.processedContinueTransactionIds
+        preferences[RECORDED_MATCH_COMPLETIONS] = data.recordedMatchCompletions
         (previouslyTrackedGames + data.levelsSinceLastInterstitial.keys).forEach { gameId ->
             val key = interstitialLevelKey(gameId)
             val count = data.levelsSinceLastInterstitial[gameId] ?: 0
@@ -345,6 +348,8 @@ class DataStorePlayerDataRepository(
             androidx.datastore.preferences.core.stringSetPreferencesKey("processed_reward_grant_ids")
         val PROCESSED_CONTINUE_TRANSACTION_IDS =
             androidx.datastore.preferences.core.stringSetPreferencesKey("processed_continue_transaction_ids")
+        val RECORDED_MATCH_COMPLETIONS =
+            androidx.datastore.preferences.core.stringSetPreferencesKey("recorded_match_completions")
         val LAST_INTERSTITIAL_SHOWN_EPOCH_MILLIS = longPreferencesKey("last_interstitial_shown_epoch_millis")
         val HAS_STARTED_APP_SESSION = booleanPreferencesKey("has_started_app_session")
         val INTERSTITIAL_GAME_IDS = listOf("crowns", "binary", "nonogram", "minisudoku", "sudoku", "skyscrapers", "futoshiki", "path", "killersudoku", "arrows", "coloursort", "mosaic", "klondike", "tactics",
