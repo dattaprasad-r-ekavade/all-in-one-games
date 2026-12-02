@@ -230,13 +230,28 @@ internal fun FinishLevelLabel(level: LevelRef) {
     val match = MatchRegistry.find(level.gameId)
     val game = stringResource(match?.nameResourceId ?: gameNameResource(level.gameId))
     val pack = stringResource(packNameResource(level.pack))
-    val label = when {
-        level.daily -> stringResource(R.string.result_daily_label, game, pack)
-        level.isIntro && match == null -> stringResource(R.string.result_intro_label, game)
-        else -> stringResource(R.string.result_level_label, game, pack, requireNotNull(level.levelNumber))
+    when (resultLevelLabelResource(level)) {
+        R.string.result_daily_label -> Text(
+            stringResource(R.string.result_daily_label, game, pack),
+            style = MaterialTheme.typography.bodyLarge,
+            color = WitgridTheme.colors.mutedInk,
+            textAlign = TextAlign.Center,
+        )
+        R.string.result_level_label -> Text(
+            stringResource(R.string.result_level_label, game, pack, requireNotNull(level.levelNumber)),
+            style = MaterialTheme.typography.bodyLarge,
+            color = WitgridTheme.colors.mutedInk,
+            textAlign = TextAlign.Center,
+        )
+        null -> Unit
+        else -> Unit
     }
-    Text(label, style = MaterialTheme.typography.bodyLarge, color = WitgridTheme.colors.mutedInk,
-        textAlign = TextAlign.Center)
+}
+
+internal fun resultLevelLabelResource(level: LevelRef): Int? = when {
+    level.daily -> R.string.result_daily_label
+    level.isIntro -> null
+    else -> R.string.result_level_label
 }
 
 internal fun formatFinishDuration(milliseconds: Long): String {

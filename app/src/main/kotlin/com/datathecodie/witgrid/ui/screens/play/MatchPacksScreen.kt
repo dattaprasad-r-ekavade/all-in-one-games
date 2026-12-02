@@ -52,6 +52,7 @@ import com.datathecodie.witgrid.ui.layout.TopBarAction
 import com.datathecodie.witgrid.ui.layout.WitgridScreenFrame
 import com.datathecodie.witgrid.ui.layout.WitgridTopBar
 import com.datathecodie.witgrid.ui.screens.game.defaultGamePack
+import com.datathecodie.witgrid.ui.screens.game.gamePagePlayLabel
 import com.datathecodie.witgrid.ui.screens.home.packNameResource
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import kotlinx.coroutines.CancellationException
@@ -124,7 +125,7 @@ internal fun MatchPacksScreenRoute(
                     CircularProgressIndicator()
                 } else {
                     module.introCoachLineResourceId?.let { coachLine ->
-                        Text(stringResource(coachLine), color = colors.mutedInk, style = MaterialTheme.typography.bodyMedium)
+                        HintMessage(stringResource(coachLine), Modifier.fillMaxWidth())
                     }
                     if (!largeFontScale) Spacer(Modifier.weight(1f))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -143,17 +144,20 @@ internal fun MatchPacksScreenRoute(
                         }
                     }
                     selectedLevel?.let { level ->
-                        val levelLabel = if (level.levelNumber == null) {
-                            stringResource(R.string.game_guided_intro)
-                        } else {
-                            stringResource(R.string.gamepage_level, level.levelNumber)
+                        val playLabel = gamePagePlayLabel(level)
+                        val levelLabel = playLabel.levelNumber?.let {
+                            stringResource(R.string.gamepage_level, it)
                         }
-                        val playDescription = stringResource(
-                            R.string.gamepage_play_content_description,
-                            stringResource(R.string.gamepage_play),
-                            levelLabel,
-                            stringResource(packNameResource(level.pack)),
-                        )
+                        val playDescription = if (levelLabel == null) {
+                            stringResource(playLabel.buttonResourceId)
+                        } else {
+                            stringResource(
+                                R.string.gamepage_play_content_description,
+                                stringResource(playLabel.buttonResourceId),
+                                levelLabel,
+                                stringResource(packNameResource(level.pack)),
+                            )
+                        }
                         Button(
                             onClick = { onPlay(level) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
@@ -163,8 +167,8 @@ internal fun MatchPacksScreenRoute(
                             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(stringResource(R.string.gamepage_play), style = MaterialTheme.typography.titleLarge)
-                                Text(levelLabel, style = MaterialTheme.typography.bodyMedium)
+                                Text(stringResource(playLabel.buttonResourceId), style = MaterialTheme.typography.titleLarge)
+                                levelLabel?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                             }
                         }
                     }
