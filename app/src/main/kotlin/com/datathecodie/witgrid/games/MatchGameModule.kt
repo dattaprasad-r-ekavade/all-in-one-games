@@ -21,6 +21,11 @@ interface MatchGameModule<P : Any, S : Any, A : Any> {
     @get:StringRes val nameResourceId: Int
     @get:StringRes val rulesResourceId: Int
     @get:StringRes val introCoachLineResourceId: Int? get() = null
+    /**
+     * Games where the computer often plays several moves in a row keep its last move marked on the board
+     * until the player moves. A mark that vanishes after a second read as a flicker on Dots and Boxes.
+     */
+    val keepsComputerMoveMark: Boolean get() = false
 
     fun levelRef(pack: Pack, number: Long): LevelRef = LevelRef(
         gameId = id,

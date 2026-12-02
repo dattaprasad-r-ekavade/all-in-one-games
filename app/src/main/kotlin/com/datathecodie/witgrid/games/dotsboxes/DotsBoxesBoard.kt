@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
@@ -27,6 +26,7 @@ import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesEngine
 import com.datathecodie.witgrid.engine.dotsboxes.DotsBoxesState
 import com.datathecodie.witgrid.engine.dotsboxes.DrawLine
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
+import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 @Composable
@@ -96,6 +96,13 @@ fun DotsBoxesBoard(
             val dotRadius = spacing * DOT_RADIUS_FRACTION
             val lineWidth = spacing * LINE_WIDTH_FRACTION
             val hinted = suggestedAction?.edge
+            val lineColors = DotsBoxesLineColors(
+                human = dotsBoxesHumanLineColor(colors),
+                computer = dotsBoxesComputerLineColor(colors),
+                neutral = colors.ink,
+                hint = colors.accent,
+                paper = colors.paper,
+            )
 
             for (row in 0 until rows) {
                 for (column in 0 until rows) {
@@ -143,10 +150,7 @@ fun DotsBoxesBoard(
                         hinted,
                         spacing,
                         lineWidth,
-                        colors.accent,
-                        colors.cardEdge,
-                        colors.ink,
-                        colors.accent,
+                        lineColors,
                         computerAction?.edge,
                     )
                 }
@@ -159,10 +163,7 @@ fun DotsBoxesBoard(
                         hinted,
                         spacing,
                         lineWidth,
-                        colors.accent,
-                        colors.cardEdge,
-                        colors.ink,
-                        colors.accent,
+                        lineColors,
                         computerAction?.edge,
                     )
                 }
@@ -186,12 +187,14 @@ private fun DrawScope.drawEdge(
     hinted: DotsBoxesEdge?,
     spacing: Float,
     lineWidth: Float,
-    humanLineColor: Color,
-    computerLineColor: Color,
-    neutralLineColor: Color,
-    accent: Color,
+    lineColors: DotsBoxesLineColors,
     highlighted: DotsBoxesEdge?,
 ) {
+    val humanLineColor = lineColors.human
+    val computerLineColor = lineColors.computer
+    val neutralLineColor = lineColors.neutral
+    val accent = lineColors.hint
+    val paperColor = lineColors.paper
     val start: Offset
     val end: Offset
     when (edge.orientation) {
@@ -205,28 +208,30 @@ private fun DrawScope.drawEdge(
         }
     }
     val drawn = DotsBoxesEngine.isDrawn(state, edge)
-    if (edge == highlighted) {
-        drawLine(color = neutralLineColor, start = start, end = end, strokeWidth = lineWidth * 2.7f, cap = StrokeCap.Round)
-        drawLine(accent, start, end, lineWidth * 1.7f, cap = StrokeCap.Round)
-        drawCircle(accent, lineWidth * 1.15f, start)
-        drawCircle(accent, lineWidth * 1.15f, end)
-    }
     val owner = DotsBoxesEngine.lineOwner(state, edge)
     val lineColor = when (owner) {
         1 -> humanLineColor
         2 -> computerLineColor
         else -> neutralLineColor
     }
-    val color = if (edge == hinted) accent else if (drawn) lineColor else lineColor.copy(alpha = EMPTY_EDGE_ALPHA)
-    val width = if (edge == hinted) lineWidth * HINT_LINE_MULTIPLIER else lineWidth
-    drawLine(
-        color = color,
-        start = start,
-        end = end,
-        strokeWidth = width,
-        cap = StrokeCap.Round,
-        pathEffect = if (drawn && owner == 2) PathEffect.dashPathEffect(floatArrayOf(width * 2.5f, width * 1.5f)) else null,
-    )
+    val color = when {
+        edge == hinted -> accent
+        drawn -> lineColor
+        else -> neutralLineColor.copy(alpha = EMPTY_EDGE_ALPHA)
+    }
+    val width = when {
+        edge == hinted -> lineWidth * HINT_LINE_MULTIPLIER
+        edge == highlighted -> lineWidth * LAST_MOVE_LINE_MULTIPLIER
+        else -> lineWidth
+    }
+    drawLine(color = color, start = start, end = end, strokeWidth = width, cap = StrokeCap.Round)
+    // A steady ring on the computer's last line marks it until the player moves, without flashing.
+    // It is hollow so it does not read as another grid dot.
+    if (edge == highlighted) {
+        val middle = Offset((start.x + end.x) / 2, (start.y + end.y) / 2)
+        drawCircle(lineColor, lineWidth * LAST_MOVE_RING_MULTIPLIER, middle)
+        drawCircle(paperColor, lineWidth * LAST_MOVE_RING_MULTIPLIER * LAST_MOVE_RING_HOLE_FRACTION, middle)
+    }
 }
 
 @Composable
@@ -278,9 +283,25 @@ internal fun DotsBoxesThumbnail(state: DotsBoxesState, modifier: Modifier = Modi
 private const val DOT_RADIUS_FRACTION = 0.075f
 private const val LINE_WIDTH_FRACTION = 0.065f
 private const val HINT_LINE_MULTIPLIER = 1.8f
-private const val EMPTY_EDGE_ALPHA = 0.28f
+private const val EMPTY_EDGE_ALPHA = 0.16f
+private const val LAST_MOVE_LINE_MULTIPLIER = 1.4f
+private const val LAST_MOVE_RING_MULTIPLIER = 1.7f
+private const val LAST_MOVE_RING_HOLE_FRACTION = 0.5f
 private const val THUMBNAIL_DOT_FRACTION = 0.07f
 private const val THUMBNAIL_LINE_FRACTION = 0.05f
 private const val BOX_MARKER_RADIUS_FRACTION = 0.035f
 private const val BOX_MARKER_INSET_FRACTION = 0.25f
 private const val BOX_MARKER_LINE_MULTIPLIER = 1.4f
+
+internal class DotsBoxesLineColors(
+    val human: Color,
+    val computer: Color,
+    val neutral: Color,
+    val hint: Color,
+    val paper: Color,
+)
+
+/** The player's lines use the accent; the computer's use full ink, so the two differ in hue and brightness. */
+internal fun dotsBoxesHumanLineColor(colors: WitgridColors): Color = colors.accent
+
+internal fun dotsBoxesComputerLineColor(colors: WitgridColors): Color = colors.ink
