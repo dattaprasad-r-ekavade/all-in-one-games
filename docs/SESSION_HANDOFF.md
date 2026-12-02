@@ -99,7 +99,9 @@ The owner installed `main` at `5c9441c` on the phone on 1 Dec evening (before UX
 
 1. ~~**Gate `main`**~~ — done 2 Dec, passed (see section 3).
 2. **UX7A** (ready): Dots and Boxes still blinks too much, the computer move is not clear, and the layout overlaps (owner phone test 2). Notes on what to check are in `owner-feedback-1dec-phone2.md`. Capture the phone screen first (363 dp, font scale 1.15, dark).
+   - 2 Dec: built on `task/UX7A` (commit 3148205): 98 targeted tests pass, debug APK builds. Not merged: waits for a phone check (install only when the owner asks).
 3. **UX7B** (ready): first start shows too much to read (Welcome pages and popups). Cut to the minimum.
+3a. **UX8A–UX8D** (ready, after UX7B): fewer taps, less reading. Plan and owner answers (2 Dec: daily row, game page with one Play button, timer hidden by default per game) in `docs/reports/ux8-simplify-plan.md`. Order: UX7B → UX8A → UX8B → UX8C → UX8D.
 4. **UX6G** (ready): ownership marks for Four in a Row, Mancala, Dots and Boxes tap tolerance, Chain Burst. Codex brief: `docs/reports/ux6g-codex-notes.md`. Do UX7A first or together, because both touch Dots and Boxes.
 5. **UX5** (active): items 2, 3, 9–12 merged. Items **1 and 4–8** are left (Welcome text, Calendar "no repair" line and day count, Statistics empty time tiles, pack "N cells" labels, "Next: level 1"). Proposed actions are in `docs/reports/ux5-removal-list.md`; the owner approved all of them.
 6. **UX6 decision follow-up** (no card yet): build the "Decision? yes" rows of `ux6-batches.md` as decided in `owner-decisions-1dec.md`. Suggest one card per page group (for example UX6K Home/Calendar/Stats/Settings, UX6L small-board Enlarge, UX6M coach wording and gesture hints, UX6N Dominoes placement).

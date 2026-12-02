@@ -41,9 +41,9 @@ Reference: `com.JindoBlu.OfflineGames` on the phone (CPH2767, dark). We copy **p
 
 | Card | Scope | Tier | Depends on | Owner decision needed? |
 |---|---|---|---|---|
-| **UX8A** Home grid | Replace the game rows with a 2-column grid of tiles: thumbnail + name + "New" badge. Remove the date line. Daily puzzles become one compact row at the top ("Today's puzzles · 3 of 28 done ›" opening the Calendar/daily list) instead of 28 chips. Streak chip stays (hidden at 0, UX5A). | H | UX7B | **Yes**: daily row vs daily chips |
-| **UX8B** Game page → one Play button | Replace the four pack rows with a difficulty selector (four segmented chips; remembers the last choice per game) and one large "Play · Level N" button. One rule line from the existing coach/rules text. Rewarded-ad button becomes a small text button below. | H | — | **Yes**: keep the game page, or tile → resume level directly |
-| **UX8C** Play screen calm header | Centre "Medium · Level 1" under the title; timer as small text (not a pill), hidden by default with the option in Settings; toolbar icon-only with content descriptions and a hint count badge (one row at every font scale); legend and coach lines move into the rules sheet after the first level. | H | UX7A | **Yes**: timer hidden by default? |
+| **UX8A** Home grid | Replace the game rows with a 2-column grid of tiles: thumbnail + name + "New" badge. Remove the date line. Daily puzzles become one compact row at the top ("Today's puzzles · 3 of 28 done ›" opening the Calendar/daily list) instead of 28 chips. Streak chip stays (hidden at 0, UX5A). | H | UX7B | Decided: daily row |
+| **UX8B** Game page → one Play button | Replace the four pack rows with a difficulty selector (four segmented chips; remembers the last choice per game) and one large "Play · Level N" button. One rule line from the existing coach/rules text. Rewarded-ad button becomes a small text button below. | H | — | Decided: keep the game page |
+| **UX8C** Play screen calm header | Centre "Medium · Level 1" under the title; timer hidden by default (per-game flag, default off; small text, not a pill, where a game turns it on); toolbar icon-only with content descriptions and a hint count badge (one row at every font scale); legend and coach lines move into the rules sheet after the first level. | H | UX7A | Decided: timer hidden |
 | **UX7B** (existing) First start | No Welcome pages: open on Home. The first level of each game shows a one-line gesture hint on the board (owner decision of 1 Dec). | M | — | No (decided) |
 | **UX8D** Result screen | One big "Next" button; one result line; other stats behind "Details". Check on the phone first (not yet captured for this plan). | M | — | No |
 
@@ -51,7 +51,17 @@ Suggested order: UX7B → UX8A → UX8B → UX8C → UX8D. UX8A and UX8B each to
 
 Each card: capture before and after on the phone (363 dp, font 1.15, dark) and check font scale 2.0, 320 dp, light theme. Count taps from app open to playing in the handoff note.
 
-## 5. Questions for the owner
+## 5. Owner answers (2 Dec 2026)
+
+All three recommendations accepted:
+
+1. **Daily puzzles on Home:** one compact row that opens the daily list. The 28 chips leave Home.
+2. **Tile tap:** opens the game page with one Play button (2 taps to play).
+3. **Timer:** hidden by default. Many games do not need a timer, so it is off everywhere; a game shows it only when we decide that game needs one (a per-game flag, default off). No Settings switch is needed for now.
+
+UX8A, UX8B and UX8C need no further owner decision.
+
+### Original questions
 
 1. **Daily puzzles on Home:** one compact row that opens the daily list (recommended), or keep the chips but below the game grid?
 2. **Tile tap:** open the game page with one Play button (recommended; 2 taps), or start the last-played difficulty directly (1 tap, difficulty changed from the play screen)?
