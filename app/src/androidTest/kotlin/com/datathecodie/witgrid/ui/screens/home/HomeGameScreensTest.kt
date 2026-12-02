@@ -144,8 +144,7 @@ class HomeGameScreensTest {
                                     hintCredits = 3, checkCredits = 1)
                             } else {
                                 HomeScreen(HomeUiState(ids.map { HomeGameProgress(it, level(it)) }, false),
-                                    StreakData(currentDays = 3), setOf("crowns", "nonogram"), {}, {},
-                                    todayLabel = "Tuesday, 17 November")
+                                    StreakData(currentDays = 3), setOf("crowns", "nonogram"), {}, {})
                             }
                         }
                     }
