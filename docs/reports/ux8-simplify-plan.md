@@ -118,3 +118,23 @@ Captured Dots and Boxes, Mancala and Checkers before the phone dropped off USB. 
 | UX8C (match games) | Replace the status/score/legend lines with one score pill in the header: "You n" and "Computer n" in the two side colours, the difficulty in the middle. The side whose turn it is gets a subtle underline (no animation). |
 | UX7A follow-up | Draw empty Dots and Boxes lines as a pale wide track (tap target) instead of a faint thin line; fill a claimed box with the owner's colour at low alpha. |
 | Later card | "Play against a friend" (two players on one phone) is a common option in this genre; note it for the backlog, no card yet. |
+
+---
+
+## 8. Fourth look: more puzzles and Checkers detail (2 Dec, 12:50–12:56)
+
+Captured: Minesweeper, Sudoku, Hangman, Sliding Puzzle (page + play); Chess, Chess Puzzles, Memory, Solitaire, Hearts (page only). Still to capture: Reversi, Sea Battle, Four in a Row, Tic-Tac-Toe, Ludo, Dominoes, Yatzy, Water Sort, Escape, Pointers, Color Connect, Number Merge, the nuts-sort game, Spider Solitaire, FreeCell, Spades, Color Cards.
+
+**Common game page for single-player puzzles:** back + title; 2–3 line rule on a dimmed picture; a mood face; the difficulty word; a 3-stop slider; one big PLAY with "?" beside it. Identical across Sliding Puzzle, Sudoku, Minesweeper, Hangman: the player learns one page and knows them all.
+
+| Game | Play screen layout | Controls | Ideas for our version |
+|---|---|---|---|
+| Minesweeper | 8×8 raised white tiles, full width (16 dp margin), board in the middle ~45% of height. | Bottom row: mine counter pill (left), a two-part **Dig / Flag** toggle with icons (centre, selected half in colour), Hint with count badge (right). | Our Minesweeper: replace any long-press/flag text with a two-icon Dig/Flag toggle in the bottom bar; mines-left as a small pill. |
+| Sudoku | 9×9 full width; three hearts at the top for mistakes; a row of four icon buttons with labels (Undo, Erase, Notes, Hint); a big **1–9 number row** across the full width at the bottom. | When a puzzle is in progress, Play shows "Continue the previous puzzle?" NEW / CONTINUE. | Number pad as one full-width row of big digits under the board; tool row above it (icon + one-word label). We resume silently instead of asking. |
+| Hangman | Word slots in the middle, a full QWERTY keyboard of big plain letters below, used letters struck through, correct letters in green; one Hint button with badge under the keyboard. | — | Secret Word: big plain-letter keyboard, struck-through used letters, no key borders; picture area above. |
+| Sliding Puzzle | (page as above) | — | — |
+| Checkers | Board full width with a thick frame; score pill shows pieces left (YOU 12 / BOT 12). | One Undo bottom right with a count badge. | Pieces-left in the score pill gives "who is winning" without text. |
+
+**Shared play-screen header for streak games:** back, two small stat tiles ("Current streak", "All time"), restart. We do **not** copy this: numbers the player did not ask for (UX5 rule).
+
+**Not to copy:** a banner ad under the board in Sudoku and Nonograms; "If you don't continue, your streak will be reset!" pressure text.
