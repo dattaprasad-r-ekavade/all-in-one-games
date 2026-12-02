@@ -174,7 +174,12 @@ fun SettingsScreen(
                     Text(stringResource(R.string.button_close))
                 }
             },
-            text = { Text(stringResource(requireNotNull(informationDialog))) },
+            text = {
+                Text(
+                    stringResource(requireNotNull(informationDialog)),
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            },
         )
     }
 
@@ -218,25 +223,17 @@ fun SettingsScreen(
             onDismissRequest = { showReminder = false },
             title = { Text(stringResource(R.string.settings_reminder)) },
             text = {
-                Column {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     ListRow(
                         title = stringResource(R.string.settings_daily_reminder),
                         checked = reminder.enabled,
                         onCheckedChange = onReminderEnabledChange,
                     )
-                    if (LocalDensity.current.fontScale >= 1.8f) {
-                        ListRow(
-                            title = stringResource(R.string.settings_reminder_time),
-                            subtitle = reminderTime,
-                            onClick = ::showTimePicker,
-                        )
-                    } else {
-                        ListRow(
-                            title = stringResource(R.string.settings_reminder_time),
-                            trailingValue = reminderTime,
-                            onClick = ::showTimePicker,
-                        )
-                    }
+                    ListRow(
+                        title = stringResource(R.string.settings_reminder_time),
+                        subtitle = reminderTime,
+                        onClick = ::showTimePicker,
+                    )
                     (actionError ?: reminderActionMessage)?.let { Text(stringResource(it)) }
                 }
             },
@@ -311,13 +308,24 @@ fun SettingsScreen(
             }
             SectionHeader(stringResource(R.string.settings_more))
             WitgridCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
-                ListRow(stringResource(R.string.settings_reminder),
-                    trailingValue = if (reminder.enabled) formattedTime(context, reminder.hourOfDay, reminder.minute)
-                        else stringResource(R.string.settings_off), onClick = { showReminder = true })
+                val stackValues = shouldStackSettingsValues(LocalDensity.current.fontScale)
+                val reminderValue = if (reminder.enabled) formattedTime(context, reminder.hourOfDay, reminder.minute)
+                    else stringResource(R.string.settings_off)
+                val premiumValue = if (premiumEnabled) stringResource(R.string.settings_premium_active)
+                    else billingState.productPrice
+                ListRow(
+                    stringResource(R.string.settings_reminder),
+                    subtitle = reminderValue.takeIf { stackValues },
+                    trailingValue = reminderValue.takeUnless { stackValues },
+                    onClick = { showReminder = true },
+                )
                 SettingsDivider()
-                ListRow(stringResource(R.string.home_premium_row),
-                    trailingValue = if (premiumEnabled) stringResource(R.string.settings_premium_active) else billingState.productPrice,
-                    onClick = { showPremium = true })
+                ListRow(
+                    stringResource(R.string.home_premium_row),
+                    subtitle = premiumValue.takeIf { stackValues },
+                    trailingValue = premiumValue.takeUnless { stackValues },
+                    onClick = { showPremium = true },
+                )
                 SettingsDivider()
                 ListRow(stringResource(R.string.settings_restore_purchases), onClick = onRestorePurchases,
                     enabled = !billingState.isLoading && !billingState.isProcessing)
@@ -347,6 +355,8 @@ fun SettingsScreen(
         }
     }
 }
+
+internal fun shouldStackSettingsValues(fontScale: Float): Boolean = fontScale >= 1.3f
 
 @Composable
 private fun ColourwaySwatch(colourway: Colourway, selected: Boolean, onClick: () -> Unit) {

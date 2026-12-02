@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.ui.theme
 
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -43,6 +44,11 @@ object NumberStyles {
     val regionLabel = style(FontWeight.SemiBold, 12, 14, tabular = true)
     val keypadDigit = style(FontWeight.SemiBold, 18, 22, tabular = true)
 }
+
+internal fun TextStyle.fitSingleLine(): TextAutoSize = TextAutoSize.StepBased(
+    minFontSize = NumberStyles.coordinate.fontSize,
+    maxFontSize = fontSize,
+)
 
 /** Fits a scalable board glyph inside its fixed physical cell while retaining a readable floor. */
 fun Density.boardGlyphStyle(
