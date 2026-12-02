@@ -7,6 +7,7 @@ import com.datathecodie.witgrid.engine.spider.SpiderAction
 import com.datathecodie.witgrid.engine.spider.SpiderEngine
 import com.datathecodie.witgrid.engine.spider.SpiderPuzzle
 import com.datathecodie.witgrid.engine.spider.SpiderState
+import com.datathecodie.witgrid.games.cards.cardIndicesDrawnDuringDrag
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -14,6 +15,11 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class SpiderBoardInputTest {
+    @Test
+    fun draggingRunLeavesCardsUnderItDrawnInTheSourceColumn() {
+        assertEquals(0 until 3, cardIndicesDrawnDuringDrag(cardCount = 7, draggedFromIndex = 3))
+    }
+
     @Test
     fun tappingSourceAndDestinationCompletesFixtureAndWins() {
         val descendingRun = (13 downTo 1).map { Card(it, Suit.SPADES, faceUp = true) }
