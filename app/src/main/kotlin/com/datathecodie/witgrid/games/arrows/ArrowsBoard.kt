@@ -56,6 +56,7 @@ fun ArrowsBoard(
     val livesLeft = ArrowsBoardInput.livesLeft(state)
     val livesTotal = ArrowsRules.MAX_MISTAKES
     var sliding by remember { mutableStateOf<Pair<Int, ArrowsDirection>?>(null) }
+    var animatedSlide by remember { mutableStateOf<Pair<Int, ArrowsDirection>?>(null) }
     val slideProgress = remember { Animatable(0f) }
     val blockedShake = remember { Animatable(0f) }
     var blockedShakeToken by remember { mutableStateOf(0) }
@@ -74,8 +75,10 @@ fun ArrowsBoard(
     LaunchedEffect(sliding) {
         val move = sliding ?: return@LaunchedEffect
         slideProgress.snapTo(0f)
+        animatedSlide = move
         slideProgress.animateTo(1f, tween(260))
         latestOnAction.value(ArrowsAction(Cell(move.first)))
+        animatedSlide = null
         sliding = null
     }
 
@@ -90,7 +93,7 @@ fun ArrowsBoard(
             dragPaintEnabled = false,
             drawCell = { cell, bounds ->
                 drawRect(colors.card, topLeft = bounds.topLeft, size = bounds.size)
-                val activeSlide = sliding
+                val activeSlide = animatedSlide
                 val direction = if (activeSlide?.first == cell.index) null else state.arrows[cell.index]
                 if (direction != null) {
                     drawArrow(
