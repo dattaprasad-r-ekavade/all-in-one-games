@@ -1,7 +1,9 @@
 package com.datathecodie.witgrid.ui.screens.home
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +60,8 @@ import com.datathecodie.witgrid.ui.components.Chip
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 internal data class DailySummary(val done: Int, val total: Int, val firstUnfinished: String?)
 
@@ -85,15 +88,43 @@ fun HomeScreenRoute(
     premiumEnabled: Boolean = false,
     billingState: BillingUiState = BillingUiState(),
     onPurchasePremium: () -> Unit = {},
+    startupDataReady: Boolean = true,
 ) {
     val viewModel = remember(gameIds, levelRefsByGame, progressRepository) {
         HomeViewModel(gameIds, levelRefsByGame, progressRepository)
     }
     val state by viewModel.state.collectAsState()
     LaunchedEffect(viewModel) { viewModel.refresh() }
-    HomeScreen(state, streak, completedDailyGameIds, onSelectGame, onPlayDaily,
-        premiumEnabled, billingState, onPurchasePremium)
+    var firstFrameState by remember(viewModel) { mutableStateOf<HomeUiState?>(null) }
+    LaunchedEffect(viewModel, startupDataReady) {
+        if (startupDataReady) {
+            val loadedState = viewModel.state.first { !it.isLoading }
+            if (firstFrameState == null) firstFrameState = loadedState
+        }
+    }
+    LaunchedEffect(viewModel) {
+        delay(HOME_STARTUP_TIMEOUT_MILLIS)
+        if (firstFrameState == null) {
+            firstFrameState = viewModel.state.value.takeUnless { it.isLoading }
+                ?: HomeUiState(games = gameIds.distinct().map { HomeGameProgress(it, null) })
+        }
+    }
+    val ready = isHomeStartupReady(
+        dataReady = startupDataReady && !state.isLoading,
+        timeoutElapsed = firstFrameState != null,
+    )
+    val homeState = firstFrameState.takeIf { ready }
+    if (homeState == null) {
+        Box(
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        )
+    } else {
+        HomeScreen(homeState, streak, completedDailyGameIds, onSelectGame, onPlayDaily,
+            premiumEnabled, billingState, onPurchasePremium)
+    }
 }
+
+private const val HOME_STARTUP_TIMEOUT_MILLIS = 1_500L
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -140,26 +171,22 @@ fun HomeScreen(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (state.isLoading) {
-                CircularProgressIndicator()
-            } else {
-                DailyPuzzleRow(
-                    dailyGameIds = state.dailyGames.map { it.gameId },
-                    completedIds = completedDailyGameIds,
-                    streak = streak,
-                    onOpenList = { showDailySheet = true },
-                    onPlayDaily = onPlayDaily,
-                )
-                state.games.chunked(2).forEach { rowGames ->
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        rowGames.forEach { game ->
-                            GameTile(game, Modifier.weight(1f), onSelectGame)
-                        }
-                        if (rowGames.size == 1) Spacer(Modifier.weight(1f))
+            DailyPuzzleRow(
+                dailyGameIds = state.dailyGames.map { it.gameId },
+                completedIds = completedDailyGameIds,
+                streak = streak,
+                onOpenList = { showDailySheet = true },
+                onPlayDaily = onPlayDaily,
+            )
+            state.games.chunked(2).forEach { rowGames ->
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    rowGames.forEach { game ->
+                        GameTile(game, Modifier.weight(1f), onSelectGame)
                     }
+                    if (rowGames.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
             Spacer(Modifier.height(8.dp))
