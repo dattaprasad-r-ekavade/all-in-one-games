@@ -14,6 +14,7 @@ internal object DotsBoxesBoardInput {
         val rows = state.match.boxRows
         var closest: DrawLine? = null
         var closestDistance = Float.POSITIVE_INFINITY
+        var secondClosestDistance = Float.POSITIVE_INFINITY
 
         for (row in 0..rows) {
             for (column in 0 until rows) {
@@ -23,8 +24,11 @@ internal object DotsBoxesBoardInput {
                     val centerY = row.toFloat() / rows
                     val distance = abs(x - centerX) + abs(y - centerY)
                     if (distance < closestDistance) {
+                        secondClosestDistance = closestDistance
                         closest = DrawLine(edge)
                         closestDistance = distance
+                    } else if (distance < secondClosestDistance) {
+                        secondClosestDistance = distance
                     }
                 }
             }
@@ -37,12 +41,17 @@ internal object DotsBoxesBoardInput {
                     val centerY = (row + 0.5f) / rows
                     val distance = abs(x - centerX) + abs(y - centerY)
                     if (distance < closestDistance) {
+                        secondClosestDistance = closestDistance
                         closest = DrawLine(edge)
                         closestDistance = distance
+                    } else if (distance < secondClosestDistance) {
+                        secondClosestDistance = distance
                     }
                 }
             }
         }
-        return closest
+        return closest?.takeIf { secondClosestDistance - closestDistance >= CLEAR_NEAREST_MARGIN_PER_ROW / rows }
     }
 }
+
+private const val CLEAR_NEAREST_MARGIN_PER_ROW = 0.1f

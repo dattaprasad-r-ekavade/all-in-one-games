@@ -374,7 +374,8 @@ private fun PlayHeader(
                 IconActionButton(painterResource(R.drawable.ic_info), stringResource(R.string.play_rules), onRules)
             }
             if (compact) {
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                // End padding keeps the timer chip off the screen edge (it was clipped on a 363 dp phone).
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(subtitle, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = WitgridTheme.colors.mutedInk)
                     TimerChip(elapsed, timerVisible, onTimer)
                     if (supportsBoardZoom(levelRef.gameId)) ZoomAction(enlarged, onZoom)

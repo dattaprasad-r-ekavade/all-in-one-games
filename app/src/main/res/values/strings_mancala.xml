@@ -13,4 +13,7 @@
         A loss fails the level, and you can restart for free or use Continue with a saved credit, a rewarded ad, or Premium to return to your last choice.
     </string>
     <string name="mancala_hint_sow">Sow the seeds from pit %1$d on your side.</string>
+    <string name="mancala_store_you">You</string>
+    <string name="mancala_store_computer">Computer</string>
+    <string name="mancala_store_accessibility">%1$s store, %2$d seeds</string>
 </resources>

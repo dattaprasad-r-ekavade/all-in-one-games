@@ -139,7 +139,6 @@ import com.datathecodie.witgrid.ui.screens.result.loadMatchFinish
 import com.datathecodie.witgrid.ui.screens.result.nextResultLevel
 import com.datathecodie.witgrid.ui.screens.settings.SettingsScreen
 import com.datathecodie.witgrid.ui.screens.stats.StatisticsScreenRoute
-import com.datathecodie.witgrid.ui.screens.welcome.WelcomeScreen
 import java.util.TimeZone
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -362,35 +361,6 @@ fun WitgridNavigation(navigator: AppNavigator) {
         } finally {
             backProgress = 0f
         }
-    }
-
-    val storedWelcomeSeen by produceState<Boolean?>(null, playerDataRepository) {
-        value = try {
-            playerDataRepository.playerData.first().settings.welcomeSeen
-        } catch (exception: CancellationException) {
-            throw exception
-        } catch (_: Exception) {
-            // A storage failure must not block play; skip the welcome instead.
-            true
-        }
-    }
-    var welcomeDismissed by rememberSaveable { mutableStateOf(false) }
-    when (storedWelcomeSeen) {
-        // The splash and the paper window background cover this short read.
-        null -> return
-        false -> if (!welcomeDismissed) {
-            WelcomeScreen(
-                onFinish = {
-                    welcomeDismissed = true
-                    persistence.scope.launch {
-                        val settings = playerDataRepository.playerData.first().settings
-                        playerDataRepository.updateSettings(settings.copy(welcomeSeen = true))
-                    }
-                },
-            )
-            return
-        }
-        true -> Unit
     }
 
     val levelRefsByGame = catalog

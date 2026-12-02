@@ -61,8 +61,10 @@ fun MancalaBoard(
     ) {
         StoreCell(
             count = state.seeds[MancalaRules.NORTH_STORE],
+            owner = mancalaStoreOwner(MancalaRules.NORTH_STORE),
             description = stringResource(
-                R.string.mancala_north_store_accessibility,
+                R.string.mancala_store_accessibility,
+                stringResource(mancalaStoreOwnerResource(mancalaStoreOwner(MancalaRules.NORTH_STORE))),
                 state.seeds[MancalaRules.NORTH_STORE],
             ),
             modifier = Modifier.weight(0.8f),
@@ -116,8 +118,10 @@ fun MancalaBoard(
         }
         StoreCell(
             count = state.seeds[MancalaRules.SOUTH_STORE],
+            owner = mancalaStoreOwner(MancalaRules.SOUTH_STORE),
             description = stringResource(
-                R.string.mancala_south_store_accessibility,
+                R.string.mancala_store_accessibility,
+                stringResource(mancalaStoreOwnerResource(mancalaStoreOwner(MancalaRules.SOUTH_STORE))),
                 state.seeds[MancalaRules.SOUTH_STORE],
             ),
             modifier = Modifier.weight(0.8f),
@@ -126,6 +130,19 @@ fun MancalaBoard(
 }
 
 internal fun mancalaComputerPitBoardIndex(action: MancalaAction?): Int? = action?.let { 7 + it.pit }
+
+internal enum class MancalaStoreOwner { YOU, COMPUTER }
+
+internal fun mancalaStoreOwner(store: Int): MancalaStoreOwner = when (store) {
+    MancalaRules.SOUTH_STORE -> MancalaStoreOwner.YOU
+    MancalaRules.NORTH_STORE -> MancalaStoreOwner.COMPUTER
+    else -> throw IllegalArgumentException("Unknown Mancala store")
+}
+
+private fun mancalaStoreOwnerResource(owner: MancalaStoreOwner): Int = when (owner) {
+    MancalaStoreOwner.YOU -> R.string.mancala_store_you
+    MancalaStoreOwner.COMPUTER -> R.string.mancala_store_computer
+}
 
 @Composable
 private fun PitCell(
@@ -160,7 +177,7 @@ private fun PitCell(
 }
 
 @Composable
-private fun StoreCell(count: Int, description: String, modifier: Modifier) {
+private fun StoreCell(count: Int, owner: MancalaStoreOwner, description: String, modifier: Modifier) {
     val colors = WitgridTheme.colors
     Column(
         modifier = modifier
@@ -172,6 +189,11 @@ private fun StoreCell(count: Int, description: String, modifier: Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Text(
+            text = stringResource(mancalaStoreOwnerResource(owner)),
+            color = colors.ink,
+            style = MaterialTheme.typography.labelMedium,
+        )
         Text(
             text = count.toString(),
             color = colors.ink,

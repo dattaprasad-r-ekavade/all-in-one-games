@@ -66,3 +66,55 @@ UX8A, UX8B and UX8C need no further owner decision.
 1. **Daily puzzles on Home:** one compact row that opens the daily list (recommended), or keep the chips but below the game grid?
 2. **Tile tap:** open the game page with one Play button (recommended; 2 taps), or start the last-played difficulty directly (1 tap, difficulty changed from the play screen)?
 3. **Timer:** hidden by default (recommended; the reference app shows none), or visible as small text?
+
+---
+
+## 6. Second look at the reference app (2 Dec, afternoon): grids and layouts
+
+Opened three grid games (a rectangle-division game, a picture-grid logic game and a number-pairs game) on the phone. Principles only; nothing copied.
+
+### Game page
+- **Same skeleton in every game:** back (left), game name (centre), settings (right); a 2–5 line rule paragraph on a dimmed picture of the game; a large difficulty word under a face icon whose mood changes with difficulty; a slider; one big **PLAY** button with "Level N" in small text inside it; a "?" for full rules.
+- **The difficulty colours the page:** the word, the slider and the Play button all take the difficulty's colour (green Easy … purple Extra Hard). The choice is visible without reading.
+- **Packs variant:** a game with themed packs shows the pack list (icon, name, stars, "14/20", lock) above, with the difficulty slider and the Play button **pinned at the bottom** in the thumb zone. Play always starts the next unfinished level; the list is optional browsing.
+- Their rule text is too long (up to five lines). We keep our one-line rule.
+
+### Play screen
+- **Header pattern, every game:** round back button top left, round restart button top right, centre: a small difficulty chip over a large "Level N", and sometimes the board size ("10x10"). Nothing else.
+- **The board takes the full width** (16 dp side margin), square cells with small gaps, numbers only where there is a clue. An 11×12 grid still fits on a 360 dp phone with large, readable numbers.
+- **Controls sit in the bottom corners:** two large round buttons (Undo bottom left, Hint bottom right with a count badge), short label under each. A mode toggle (fill / cross) sits between them only when the game needs one. **Undo is greyed out until there is a move to undo.**
+- **Board grouping:** thicker lines every 5 cells on large grids; the clue of the active row is highlighted.
+- **Feedback in place:** while dragging, the selected rectangle shows as a translucent colour block. When the board has a mistake, a dark card slides over the lower board: "There are mistakes on the board. A hint can fix them." with a hint icon. Tips come at the moment they help, not up front.
+- **Resume:** tapping Play on a game with a level in progress went straight back into it. One game instead asked "Continue your previous game?" (Restart / Continue), an extra tap.
+- **Back from a level goes straight to Home**, not to the game page.
+
+### Things not to copy
+- A banner ad under the board during play, and a full-screen ad when leaving a level. One of these opened the Play Store when a tap landed during the transition. Witgrid hard rule 1 stays: no ad during a puzzle.
+- Score tiles ("Easy mode 57", "All time 327") at the top of the play screen: numbers the player did not ask for.
+
+### What this changes in the cards
+| Card | Add |
+|---|---|
+| UX8B | Pin the difficulty selector and the Play button to the bottom of the page (thumb zone); "Level N" inside the button; give the selected difficulty its own colour on the chip and the button (from the existing theme, no new palette). Play resumes a level in progress with no "Continue?" dialog. |
+| UX8C | Header: back left, restart right, centre "Difficulty" chip over "Level N". Controls: Undo bottom left, Hint bottom right, both large round icon buttons with a short label and a count badge on Hint; Undo disabled when there is nothing to undo; a mode toggle only where a game needs it. Board full width. Thicker group lines on grids of 10+ cells where the game has a natural group. |
+| UX7B / UX6M | Tips in context: show a one-line card over the lower board when it helps (first move, first mistake), never as a page before play. |
+| Decided (owner, 2 Dec) | After a level, Back goes to Home (not the game page). Goes into UX8C. |
+
+---
+
+## 7. Third look: games against the computer (2 Dec, 12:30–12:42)
+
+Captured Dots and Boxes, Mancala and Checkers before the phone dropped off USB. Not reached (capture later): Chess, Chess Puzzles, Reversi, Sea Battle, Four in a Row, Tic-Tac-Toe, Ludo, Dominoes, Yatzy, all puzzle games, all card games.
+
+- **Game page (vs computer):** rule text on a picture of the game, a difficulty word over a 3-stop slider, then two big buttons: play against the computer, play against a friend on the same phone.
+- **Play header = score pill:** "YOU 0" in one colour on the left, "BOT 0" in a second colour on the right, the difficulty over "VS" in the middle. The two colours are the same ones the board uses for each side, so the header is also the legend. No turn sentence, no legend line.
+- **Dots and Boxes board:** the board is a light card filling the width. Every empty line is drawn as a pale wide track between large black dots, so the player sees where they can tap. Claimed lines and boxes take the owner's colour (from the Home tile: red lines and box for one side, blue for the other).
+- **Calm:** nothing moves or blinks on an idle play screen (two captures 3–4 s apart are identical).
+- **Checkers:** one Undo button bottom right with a count badge.
+
+### What this changes
+| Card | Add |
+|---|---|
+| UX8C (match games) | Replace the status/score/legend lines with one score pill in the header: "You n" and "Computer n" in the two side colours, the difficulty in the middle. The side whose turn it is gets a subtle underline (no animation). |
+| UX7A follow-up | Draw empty Dots and Boxes lines as a pale wide track (tap target) instead of a faint thin line; fill a claimed box with the owner's colour at low alpha. |
+| Later card | "Play against a friend" (two players on one phone) is a common option in this genre; note it for the backlog, no card yet. |
