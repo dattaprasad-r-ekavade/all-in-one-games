@@ -103,7 +103,7 @@ fun HeartsBoard(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            state.trick.forEach { played ->
+            HeartsBoardInput.displayedTrick(state).forEach { played ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     PlayingCard(
                         card = played.card.withFaceUp(true),

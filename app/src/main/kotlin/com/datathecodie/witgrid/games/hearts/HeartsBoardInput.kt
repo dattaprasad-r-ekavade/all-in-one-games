@@ -3,6 +3,7 @@ package com.datathecodie.witgrid.games.hearts
 import com.datathecodie.witgrid.engine.cards.Card
 import com.datathecodie.witgrid.engine.hearts.HeartsAction
 import com.datathecodie.witgrid.engine.hearts.HeartsPhase
+import com.datathecodie.witgrid.engine.hearts.HeartsPlayedCard
 import com.datathecodie.witgrid.engine.hearts.HeartsRules
 import com.datathecodie.witgrid.engine.hearts.HeartsState
 
@@ -21,6 +22,9 @@ internal enum class HeartsSeat(val stringResourceId: Int) {
 }
 
 internal object HeartsBoardInput {
+    fun displayedTrick(state: HeartsState): List<HeartsPlayedCard> =
+        state.trick.ifEmpty { state.lastTrick }
+
     fun seat(playerId: Int): HeartsSeat = HeartsSeat.entries[playerId.also {
         require(it in HeartsSeat.entries.indices)
     }]

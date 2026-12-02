@@ -1,10 +1,11 @@
 package com.datathecodie.witgrid.games.spades
 
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.cards.Card
 import com.datathecodie.witgrid.engine.spades.SpadesAction
+import com.datathecodie.witgrid.engine.spades.SpadesPlay
 import com.datathecodie.witgrid.engine.spades.SpadesRules
 import com.datathecodie.witgrid.engine.spades.SpadesState
-import com.datathecodie.witgrid.R
 
 internal enum class SpadesSeat(val stringResourceId: Int) {
     YOU(R.string.cards_seat_you),
@@ -26,6 +27,9 @@ internal object SpadesBoardInput {
 
     fun displayedHand(state: SpadesState): List<Card> =
         state.hands[SpadesRules.HUMAN_SEAT].sortedWith(compareBy({ it.suit.ordinal }, { it.rank }))
+
+    fun displayedTrick(state: SpadesState): List<SpadesPlay> =
+        state.currentTrick.ifEmpty { state.lastTrick }
 
     fun isBiddingPhase(state: SpadesState): Boolean =
         state.completedTricks < SpadesRules.TRICKS_PER_HAND && state.bids.any { it == null }

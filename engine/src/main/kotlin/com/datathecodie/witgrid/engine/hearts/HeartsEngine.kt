@@ -83,11 +83,10 @@ object HeartsEngine : MatchEngine<HeartsMatch, HeartsState, HeartsAction> {
     private fun applyPlay(state: HeartsState, card: Card): HeartsState {
         val hands = state.hands.map { it.toMutableList() }
         check(hands[state.turn].remove(card))
-        val trick = state.trick.takeIf { it.size < HeartsRules.PLAYER_COUNT }.orEmpty() +
-            HeartsPlayedCard(state.turn, card)
+        val trick = state.trick + HeartsPlayedCard(state.turn, card)
         val isHeartsBroken = state.heartsBroken || card.suit == Suit.HEARTS
         if (trick.size < HeartsRules.PLAYER_COUNT) {
-            return state.copy(hands = hands.map { it.toList() }, trick = trick,
+            return state.copy(hands = hands.map { it.toList() }, trick = trick, lastTrick = emptyList(),
                 turn = (state.turn + 1) % HeartsRules.PLAYER_COUNT, heartsBroken = isHeartsBroken)
         }
 
@@ -99,7 +98,8 @@ object HeartsEngine : MatchEngine<HeartsMatch, HeartsState, HeartsAction> {
         // Points are assigned immediately; a moon is settled when the last trick is complete.
         nextScores[winner] += roundPoints
         val nextState = state.copy(hands = hands.map { it.toList() }, scores = nextScores,
-            trick = trick, turn = winner, tricksPlayed = completedTricks, heartsBroken = isHeartsBroken)
+            trick = emptyList(), lastTrick = trick, turn = winner,
+            tricksPlayed = completedTricks, heartsBroken = isHeartsBroken)
         if (completedTricks < HeartsRules.CARDS_PER_HAND) return nextState
 
         val roundScores = nextScores.toMutableList()
@@ -115,7 +115,7 @@ object HeartsEngine : MatchEngine<HeartsMatch, HeartsState, HeartsAction> {
         if (roundScores.any { it >= HeartsRules.POINTS_TO_END }) {
             return nextState.copy(scores = roundScores, phase = HeartsPhase.COMPLETE)
         }
-        return newRound(state.match, state.round + 1, roundScores).copy(trick = trick)
+        return newRound(state.match, state.round + 1, roundScores)
     }
 
     private fun newRound(match: HeartsMatch, round: Int, scores: List<Int>): HeartsState {
