@@ -23,12 +23,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.audio.SoundCue
 import com.datathecodie.witgrid.data.progress.ProgressRepository
 import com.datathecodie.witgrid.engine.arrows.ArrowsAction
 import com.datathecodie.witgrid.engine.arrows.ArrowsState
@@ -115,6 +118,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
         stringResource(introCoachLineResourceId)
     }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val gameAudio = (LocalContext.current.applicationContext as WitgridApp).gameAudio
     val controllerState = remember(levelRef) { mutableStateOf<PlayController<P, S>?>(null) }
     var loadFailed by remember(levelRef) { mutableStateOf(false) }
     var saveFailed by remember(levelRef) { mutableStateOf(false) }
@@ -323,7 +327,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 }
             }
         }
-        val onUndo: () -> Unit = { performBoardInteraction { controller.undo() } }
+        val onUndo: () -> Unit = { gameAudio.playCue(SoundCue.UNDO); performBoardInteraction { controller.undo() } }
         val onRedo: () -> Unit = { performBoardInteraction { controller.redo() } }
         val statusMessage = when (hintUiState.request) {
             HintDialogState.NoStep -> stringResource(R.string.hint_unavailable)
@@ -393,7 +397,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 hint = request.hint,
                 applyPending = hintUiState.pending,
                 onDismiss = hintSession::dismiss,
-                onApply = { hintSession.applyHint(request.hint, request.state) },
+                onApply = { gameAudio.playCue(SoundCue.HINT); hintSession.applyHint(request.hint, request.state) },
             )
             else -> Unit
         }
@@ -438,6 +442,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
     val introCoachLineResourceId = levelRef.introCoachLineResourceId
     val introCoachLine = introCoachLineResourceId?.let { stringResource(it) }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val gameAudio = (LocalContext.current.applicationContext as WitgridApp).gameAudio
     val controllerState = remember(levelRef) { mutableStateOf<PlayActionController<P, S, A>?>(null) }
     var loadFailed by remember(levelRef) { mutableStateOf(false) }
     var saveFailed by remember(levelRef) { mutableStateOf(false) }
@@ -707,7 +712,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 state = request.state,
                 applyPending = hintUiState.pending,
                 onDismiss = hintSession::dismiss,
-                onApply = { hintSession.applyHint(request.hint, request.state) },
+                onApply = { gameAudio.playCue(SoundCue.HINT); hintSession.applyHint(request.hint, request.state) },
             )
             else -> Unit
         }

@@ -65,7 +65,10 @@ class DataStorePlayerDataRepository(
         val monetisation = readMonetisationData(preferences)
         PlayerData(
             settings = AppSettings(
-                soundEnabled = preferences[SOUND_ENABLED] ?: false,
+                soundEnabled = preferences[SOUND_ENABLED] ?: true,
+                musicEnabled = preferences[MUSIC_ENABLED] ?: false,
+                musicVolume = (preferences[MUSIC_VOLUME] ?: 60).coerceIn(0, 100),
+                effectsVolume = (preferences[EFFECTS_VOLUME] ?: 80).coerceIn(0, 100),
                 hapticsEnabled = preferences[HAPTICS_ENABLED] ?: true,
                 mistakeLimitEnabled = preferences[MISTAKE_LIMIT_ENABLED] ?: false,
                 themeMode = ThemeMode.entries.firstOrNull {
@@ -100,6 +103,9 @@ class DataStorePlayerDataRepository(
         PlayerSettingsWriteOwner.submit {
             dataStore.edit { preferences ->
                 preferences[SOUND_ENABLED] = settings.soundEnabled
+                preferences[MUSIC_ENABLED] = settings.musicEnabled
+                preferences[MUSIC_VOLUME] = settings.musicVolume
+                preferences[EFFECTS_VOLUME] = settings.effectsVolume
                 preferences[HAPTICS_ENABLED] = settings.hapticsEnabled
                 preferences[MISTAKE_LIMIT_ENABLED] = settings.mistakeLimitEnabled
                 preferences[THEME_MODE] = settings.themeMode.storageId
@@ -306,6 +312,9 @@ class DataStorePlayerDataRepository(
 
     private companion object {
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
+        val MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
+        val MUSIC_VOLUME = intPreferencesKey("music_volume")
+        val EFFECTS_VOLUME = intPreferencesKey("effects_volume")
         val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
         val MISTAKE_LIMIT_ENABLED = booleanPreferencesKey("mistake_limit_enabled")
         val THEME_MODE = androidx.datastore.preferences.core.stringPreferencesKey("theme_mode")
