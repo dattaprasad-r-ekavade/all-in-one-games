@@ -81,7 +81,7 @@ Owner feedback: UI not optimal; check font sizes everywhere; do not group games 
 | UX5B | No "N of M cells filled" under boards; Result hides "Best" when the personal-best banner shows | Mistakes count alone when there is no puzzle status |
 
 Tests run on `main` after the last merges: the targeted package tests for each branch, then `:engine:test --tests "*engine.dotsboxes.*"` and `:app:testDebugUnitTest --tests "*games.*" --tests "*.play.*" --tests "*result*" --tests "*home*"`. All passed.
-**Not yet run on `main`:** the full `:app:testDebugUnitTest`, `:app:lintDebug`, and `./gradlew check`.
+**Gate passed on `main` at `9b3b8aa` (2 Dec):** full `:app:testDebugUnitTest` (639 tests, 0 failed) and `:app:lintDebug`, 6 min 46 s. **Not yet run:** `./gradlew check`.
 
 The owner installed `main` at `5c9441c` on the phone on 1 Dec evening (before UX5A and UX5B).
 
@@ -97,7 +97,7 @@ The owner installed `main` at `5c9441c` on the phone on 1 Dec evening (before UX
 
 ## 5. In progress / ready to start (in this order)
 
-1. **Gate `main`:** `./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug` (about 15–20 min). Fix anything that fails before building more.
+1. ~~**Gate `main`**~~ — done 2 Dec, passed (see section 3).
 2. **UX7A** (ready): Dots and Boxes still blinks too much, the computer move is not clear, and the layout overlaps (owner phone test 2). Notes on what to check are in `owner-feedback-1dec-phone2.md`. Capture the phone screen first (363 dp, font scale 1.15, dark).
 3. **UX7B** (ready): first start shows too much to read (Welcome pages and popups). Cut to the minimum.
 4. **UX6G** (ready): ownership marks for Four in a Row, Mancala, Dots and Boxes tap tolerance, Chain Burst. Codex brief: `docs/reports/ux6g-codex-notes.md`. Do UX7A first or together, because both touch Dots and Boxes.
