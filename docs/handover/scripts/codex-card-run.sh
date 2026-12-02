@@ -15,8 +15,8 @@ Read AGENTS.md first and obey it, then the whole UX pass section (owner feedback
 Change only the files your brief says you own.
 
 This PC has JDK 17 and the Android SDK. Gradle 9.9.1 and every dependency are in GRADLE_USER_HOME (already set in your environment). You may run ONLY these commands, one at a time, from the worktree root:
-  ./gradlew --offline --no-daemon -Pkotlin.compiler.execution.strategy=in-process :app:testDebugUnitTest --tests "$FILTER"
-  ./gradlew --offline --no-daemon -Pkotlin.compiler.execution.strategy=in-process :app:compileDebugKotlin
+  ./gradlew --offline --no-daemon "-Pkotlin.compiler.execution.strategy=in-process" :app:testDebugUnitTest --tests "$FILTER"
+  ./gradlew --offline --no-daemon "-Pkotlin.compiler.execution.strategy=in-process" :app:compileDebugKotlin
 Never download anything. If Gradle cannot start in your sandbox, do not retry more than twice; finish the code by careful reading and say so.
 The lead runs the full app tests and lint after you.
 Do NOT run git add or git commit (the sandbox cannot write git's lock file); the lead commits.
