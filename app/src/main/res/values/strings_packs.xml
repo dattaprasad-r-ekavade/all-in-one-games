@@ -4,8 +4,6 @@
     <string name="game_card_count_range">%1$d to %2$d cards</string>
     <string name="game_bolt_count">%1$d bolts</string>
     <string name="game_bolt_count_range">%1$d to %2$d bolts</string>
-    <string name="game_cell_count">%1$d cells</string>
-    <string name="game_cell_count_range">%1$d to %2$d cells</string>
     <string name="game_block_count">%1$d blocks</string>
     <string name="game_block_count_range">%1$d to %2$d blocks</string>
     <string name="game_dice_count">%1$d dice</string>
