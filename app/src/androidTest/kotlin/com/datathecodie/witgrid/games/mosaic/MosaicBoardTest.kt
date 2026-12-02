@@ -80,7 +80,6 @@ class MosaicBoardTest {
                             onUndo = {},
                             onRedo = {},
                             onRequestHint = {},
-                            onCheck = {},
                             onBack = {},
                         )
                     }

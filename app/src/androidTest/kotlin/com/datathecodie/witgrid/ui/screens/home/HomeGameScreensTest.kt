@@ -79,7 +79,8 @@ class HomeGameScreensTest {
         composeRule.setContent {
             WitgridTheme {
                 GameScreen(GameUiState("crowns", listOf(PackProgress(Pack.EASY, easy, 6..6),
-                    PackProgress(Pack.MEDIUM, medium, 7..7)), medium, false),
+                    PackProgress(Pack.MEDIUM, medium, 7..7)),
+                    continueLevelRef = medium, isLoading = false),
                     {}, { selected = it }, { dailyOpens++ }, dailyCompletedToday = true, hintCredits = 3, checkCredits = 1,
                     onEarnHintCredit = { hints++; com.datathecodie.witgrid.ads.AdShowResult.RewardGranted })
             }
@@ -138,7 +139,7 @@ class HomeGameScreensTest {
                                 GameScreen(GameUiState("crowns", Pack.entries.mapIndexed { index, pack ->
                                     val sizeRange = if (pack == Pack.EXPERT) 9..10 else (6 + index)..(6 + index)
                                     PackProgress(pack, level("crowns", if (index == 0) 14 else 1, pack), sizeRange)
-                                }, continueRef, false, continueProgress = continueProgress,
+                                }, continueLevelRef = continueRef, isLoading = false, continueProgress = continueProgress,
                                     continueState = boardState), {}, {}, {}, dailyCompletedToday = true,
                                     hintCredits = 3, checkCredits = 1)
                             } else {
