@@ -39,8 +39,8 @@ class PlayerDataRepositoryTest {
             })
         } finally {
             scope.cancel()
-            Files.deleteIfExists(file.toPath())
-            Files.deleteIfExists(directory)
+            // DataStore can still hold a temp file on Windows; cleanup must never fail a test.
+            directory.toFile().deleteRecursively()
         }
     }
 
@@ -59,8 +59,8 @@ class PlayerDataRepositoryTest {
             assertTrue(withTimeout(2_000) { reopened.playerData.first() }.settings.crownsShowRegionAids)
         } finally {
             scope.cancel()
-            Files.deleteIfExists(file.toPath())
-            Files.deleteIfExists(directory)
+            // DataStore can still hold a temp file on Windows; cleanup must never fail a test.
+            directory.toFile().deleteRecursively()
         }
     }
 
@@ -80,8 +80,8 @@ class PlayerDataRepositoryTest {
             })
         } finally {
             scope.cancel()
-            Files.deleteIfExists(file.toPath())
-            Files.deleteIfExists(directory)
+            // DataStore can still hold a temp file on Windows; cleanup must never fail a test.
+            directory.toFile().deleteRecursively()
         }
     }
 
@@ -113,8 +113,8 @@ class PlayerDataRepositoryTest {
             assertEquals(laterSettings, persistedPlayerData.settings)
         } finally {
             dataStoreScope.cancel()
-            Files.deleteIfExists(file.toPath())
-            Files.deleteIfExists(directory)
+            // DataStore can still hold a temp file on Windows; cleanup must never fail a test.
+            directory.toFile().deleteRecursively()
         }
     }
 
@@ -147,8 +147,8 @@ class PlayerDataRepositoryTest {
             assertEquals(requestedSettings, persistedPlayerData.settings)
         } finally {
             dataStoreScope.cancel()
-            Files.deleteIfExists(file.toPath())
-            Files.deleteIfExists(directory)
+            // DataStore can still hold a temp file on Windows; cleanup must never fail a test.
+            directory.toFile().deleteRecursively()
         }
     }
 
@@ -257,8 +257,8 @@ class PlayerDataRepositoryTest {
             assertEquals(expected, recreated.playerData.first())
         } finally {
             scope.cancel()
-            Files.deleteIfExists(file.toPath())
-            Files.deleteIfExists(directory)
+            // DataStore can still hold a temp file on Windows; cleanup must never fail a test.
+            directory.toFile().deleteRecursively()
         }
     }
 
@@ -309,8 +309,8 @@ class PlayerDataRepositoryTest {
             assertEquals(0, repository.playerData.first().rewardBalances[RewardType.STREAK_REPAIR])
         } finally {
             scope.cancel()
-            Files.deleteIfExists(file.toPath())
-            Files.deleteIfExists(directory)
+            // DataStore can still hold a temp file on Windows; cleanup must never fail a test.
+            directory.toFile().deleteRecursively()
         }
     }
 
@@ -345,8 +345,8 @@ class PlayerDataRepositoryTest {
             assertEquals(1, persisted.rewardBalances[RewardType.STREAK_REPAIR])
         } finally {
             scope.cancel()
-            Files.deleteIfExists(file.toPath())
-            Files.deleteIfExists(directory)
+            // DataStore can still hold a temp file on Windows; cleanup must never fail a test.
+            directory.toFile().deleteRecursively()
         }
     }
 
@@ -395,8 +395,8 @@ class PlayerDataRepositoryTest {
             assertEquals(1, persisted.rewardBalances[RewardType.STREAK_REPAIR])
         } finally {
             scope.cancel()
-            Files.deleteIfExists(file.toPath())
-            Files.deleteIfExists(directory)
+            // DataStore can still hold a temp file on Windows; cleanup must never fail a test.
+            directory.toFile().deleteRecursively()
         }
     }
 }
