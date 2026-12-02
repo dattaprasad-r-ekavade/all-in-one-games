@@ -17,6 +17,32 @@ import org.junit.jupiter.api.Test
 
 class MinesweeperBoardPlayTest {
     @Test
+    fun tapActionFollowsSelectedModeAndLongPressStillFlags() {
+        val puzzle = MinesweeperGenerator.generate(SplitMix64(1L), Pack.EASY)
+        var state = MinesweeperEngine.initialState(puzzle)
+        val hiddenCell = state.revealed.indices.first { !state.revealed[it] && !state.flagged[it] }
+
+        assertTrue(MinesweeperBoardInput.actionForTap(state, hiddenCell, MinesweeperInputMode.DIG) is MinesweeperAction.Reveal)
+        assertTrue(MinesweeperBoardInput.actionForTap(state, hiddenCell, MinesweeperInputMode.FLAG) is MinesweeperAction.Flag)
+        assertTrue(MinesweeperBoardInput.actionForCell(state, hiddenCell, flag = true) is MinesweeperAction.Flag)
+
+        state = MinesweeperEngine.applyAction(state, requireNotNull(
+            MinesweeperBoardInput.actionForTap(state, hiddenCell, MinesweeperInputMode.FLAG),
+        ))
+        assertTrue(MinesweeperBoardInput.actionForTap(state, hiddenCell, MinesweeperInputMode.FLAG) is MinesweeperAction.Flag)
+    }
+
+    @Test
+    fun minesLeftIsMineCountMinusEveryFlag() {
+        val puzzle = MinesweeperGenerator.generate(SplitMix64(1L), Pack.EASY)
+        val state = MinesweeperEngine.initialState(puzzle)
+        val hiddenCell = state.revealed.indices.first { !state.revealed[it] && !state.flagged[it] }
+        val flaggedState = MinesweeperEngine.applyAction(state, MinesweeperAction.Flag(com.datathecodie.witgrid.engine.core.Cell(hiddenCell)))
+
+        assertEquals(puzzle.mineCount - 1, MinesweeperBoardInput.minesLeft(flaggedState))
+    }
+
+    @Test
     fun cellsHaveFortyEightDpTargetsAndCoveredCellsContrastWithRevealedCells() {
         assertTrue(MINESWEEPER_CELL_TARGET_SIZE_DP >= 48)
         listOf(false, true).forEach { darkTheme ->
