@@ -34,6 +34,19 @@ class AppNavigatorTest {
     }
 
     @Test
+    fun backFromPlayReturnsHomeAndClearsTheStack() {
+        val navigator = AppNavigator()
+        val levelRef = LevelRef("binary", "BI-EASY-001", Pack.EASY)
+        navigator.navigate(AppDestination.Game(levelRef.gameId))
+        navigator.navigate(AppDestination.Play(levelRef))
+
+        navigator.returnHome()
+
+        assertEquals(AppDestination.Home, navigator.destination.value)
+        assertFalse(navigator.canGoBack)
+    }
+
+    @Test
     fun homeIsTheLastBackDestinationAndUtilitiesCanReturnHome() {
         val navigator = AppNavigator()
         navigator.navigate(AppDestination.Settings)

@@ -720,7 +720,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                                     navigator.navigate(AppDestination.LevelFailed(levelRef))
                                 }
                             },
-                            onBack = { navigator.goBack() },
+                            onBack = { navigator.returnHome() },
                             onSkipIntro = {
                                 val next = module.nextLevelRef(levelRef, bankSource)
                                 if (next != null) {
@@ -759,7 +759,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                                     navigator.navigate(AppDestination.LevelFailed(levelRef))
                                 }
                             },
-                            onBack = { navigator.goBack() },
+                            onBack = { navigator.returnHome() },
                             onSkipIntro = {
                                 val next = playModule?.nextLevelRef(levelRef, bankSource)
                                 if (next != null) {
