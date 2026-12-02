@@ -1,9 +1,36 @@
 # Session handoff: start here
 
-Last update: 2 Dec 2026, ~17:50, PC 1, handing over to the other PC. Read section 5 first: it has the live state, open owner questions and the PC 2 tasks.
+Last update: 3 Dec 2026, ~03:15, PC 2 (`D:\cash-grabsll-in-one games`). Read section 0 first (the PC 2 session of 3 Dec), then section 5 for the open owner questions.
 
 A new Claude Code session starts by reading, in this order: `AGENTS.md`, `CLAUDE.md`, this file, then `docs/TASKS.md` (the "UX pass" section).
 This file replaces the chat history of the 1 Dec 2026 session. The older `docs/handover/HANDOVER.md` describes the state before 1 Dec and is out of date for the branch table.
+
+---
+
+## 0. PC 2 session, 3 Dec 2026 (00:50 to 03:15)
+
+**Gate passed on `main` at the end of this session:** full `./gradlew check` plus `:app:compileDebugAndroidTestKotlin`, 33 min: engine 1803 tests (9 skipped by design), bankgen 70, app 704, lint, bank validation 26,082 puzzles in 162 files. No failures.
+
+Agents on PC 2: Codex (`codex` on PATH), Gemini (`agy`, model `gemini-4-hydrogen-*`), Grok CLI (`grok`, one at a time, never bypassPermissions). Runner: `../witgrid-wt/_logs/run-card.sh <agent> <ID> <tier> "<TASKS.md section>"` (file edits only; the lead compiles, tests and commits). Reviews: `scripts/review-task.ps1` (its Gemini model name was out of date; fixed). The JDK and SDK are on PATH; no `export` prefix is needed here.
+
+| Card | Agent | Result |
+|---|---|---|
+| FIX10A, FIX10B | Codex | Text overflow fixes on app pages, play screen and boards. Review (Gemini) found a missing readable floor in the new `FittedBoardText` (text could shrink to 5 dp); fixed: 11 sp floor, wrap to 2 lines, more room. Two compile errors at merge (size read in a nested scope) fixed by the lead. **Not yet checked on a phone.** |
+| UX5D | Gemini | Last UX5 items: pack "N cells" lines removed (Minesweeper, Maze Paint, Word Search), unused strings removed. Items 1 and 8 were already done by UX7B and UX8B. UX5 is now complete. |
+| WSC + HMC | Gemini | Word Search and Secret Word registered everywhere (41 games). Intro levels `WS-INTRO-01`, `HM-INTRO-01`. Hints: Word Search marks the two ends, Secret Word marks the key. Interstitial 2 (lead value). |
+| VB1 | Cursor (1 Dec) + lead | Bank validation in parallel. The lead changed it to split by line, not by file (one Mosaic file held the run): 18 min instead of about 1 h. |
+| DT1 | Cursor (1 Dec) | Device smoke tests for the expansion games. Compiles; **not yet run on an emulator or phone.** |
+| TRK1 | Codex | New card. UX6I (PC 1) kept the finished trick in the current-trick field; that broke 6 Hearts and Spades rule tests (PC 1 ran only app tests) and misled the AI. Now `lastTrick` is a separate display field; codecs read the old saves. Hearts 75, 67, 68 of 100 (slowest 49 ms); Spades 100, 76, 65 (14 ms). |
+| AID | Grok | Rewrite with rule policies was fast but too weak (53, 50, 57): reverted. Branch `task/AID` keeps it. |
+| AID2 | Gemini | Same Dominoes search on a bit-mask state: the same moves (200-position test), 74, 63, 61 of 100, slowest Expert move **10 ms** (was 810 ms). |
+
+Lesson: run `./gradlew check` (or at least `:engine:test`) after a card that touches `engine/`, even when the card is a UX card.
+
+**Not done / next:**
+- Phone check of FIX10 at 363 dp, font scale 1.15, dark theme (owner's phone). A debug APK was not built or installed this session.
+- Section 5.3 and 5.4 still wait for the owner: art source, sound, scope of the showcase game, banner ads (AGENTS.md rule 1).
+- Human cards H0.1, H1, H4 to H7, H9 to H11. M6, M7, S3 wait for H4.
+- Old branches `task/AIC`, `AIL`, `AIS`, `WSA` (merged long ago) and `task/AID` (reverted) can be deleted by the owner.
 
 ---
 
@@ -145,10 +172,10 @@ Fixed flaky test: the settings DataStore tests now clean their temp folders best
 
 | Card | State |
 |---|---|
-| WSC, HMC | Register Word Search and Secret Word (marked "review" in TASKS, but no branch exists: check before starting). Checklist in `docs/handover/HANDOVER.md`, step 3. |
-| VB1 | Faster bank validation. Branch `origin/task/VB1`, not merged; compile, time and test. |
-| DT1 | Device smoke tests. Branch `origin/task/DT1`, not merged; compile with `:app:compileDebugAndroidTestKotlin`. |
-| AID | Dominoes Expert AI speed. No code yet. |
+| WSC, HMC | Done 3 Dec (section 0). |
+| VB1 | Done 3 Dec (section 0). |
+| DT1 | Merged 3 Dec; compiles; run it on an emulator. |
+| AID | Done 3 Dec as AID2 (section 0). |
 | audit-expansion | `docs/reports/audit-expansion.md` findings: most are now covered by UX6 batches. |
 | Human cards | H0.1, H1, H4, H5, H6, H7, H9, H10, H11 (accounts, hand tests, release) wait for the owner. M6, M7, S3 wait for H4. |
 
