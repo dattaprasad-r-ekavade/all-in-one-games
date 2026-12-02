@@ -21,6 +21,9 @@ data class HomeUiState(
     internal val dailyGames: List<HomeGameProgress> = games.filter { MatchRegistry.find(it.gameId) == null }
 }
 
+internal fun isHomeStartupReady(dataReady: Boolean, timeoutElapsed: Boolean): Boolean =
+    dataReady || timeoutElapsed
+
 class HomeViewModel(
     private val gameIds: List<String>,
     private val levelRefsByGame: Map<String, List<LevelRef>>,
