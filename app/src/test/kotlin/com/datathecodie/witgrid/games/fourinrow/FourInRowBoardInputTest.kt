@@ -11,6 +11,23 @@ import org.junit.jupiter.api.Test
 
 class FourInRowBoardInputTest {
     @Test
+    fun columnAccessibilityListsDiscsAndFullState() {
+        val initial = FourInRowEngine.initialState(FourInRowEngine.newMatch(1L, Pack.EASY))
+        val partialCells = initial.cells.toMutableList().apply {
+            this[0] = 0
+            this[FourInRowEngine.COLUMNS] = 1
+        }
+        val partial = fourInRowColumnAccessibility(initial.copy(cells = partialCells), column = 0)
+
+        assertEquals(listOf(0, 1), partial.players)
+        assertEquals(false, partial.isFull)
+        val fullCells = initial.cells.toMutableList()
+        repeat(FourInRowEngine.ROWS) { row -> fullCells[row * FourInRowEngine.COLUMNS] = row % 2 }
+        val full = fourInRowColumnAccessibility(initial.copy(cells = fullCells), column = 0)
+        assertEquals(true, full.isFull)
+    }
+
+    @Test
     fun columnActionsPlayAWinningFixtureToTheEnd() {
         var state = FourInRowEngine.initialState(FourInRowEngine.newMatch(1L, Pack.EASY))
         val fixtureColumns = listOf(0, 1, 0, 1, 0, 1, 0)

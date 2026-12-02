@@ -39,4 +39,21 @@ class DotsBoxesBoardInputTest {
         assertNull(DotsBoxesBoardInput.nearestAction(state, x = -0.01f, y = 0.5f))
         assertNull(DotsBoxesBoardInput.nearestAction(state, x = 0.5f, y = 1.01f))
     }
+
+    @Test
+    fun tapAtAnAmbiguousJunctionIsIgnored() {
+        val state = DotsBoxesEngine.initialState(DotsBoxesEngine.newMatch(2L, Pack.EASY))
+
+        assertNull(DotsBoxesBoardInput.nearestAction(state, x = 0.0625f, y = 0.0625f))
+    }
+
+    @Test
+    fun tapWithOneClearlyNearestLineSelectsIt() {
+        val state = DotsBoxesEngine.initialState(DotsBoxesEngine.newMatch(2L, Pack.EASY))
+
+        assertEquals(
+            DotsBoxesEdge(DotsBoxesEdgeOrientation.HORIZONTAL, row = 0, column = 0),
+            DotsBoxesBoardInput.nearestAction(state, x = 0.125f, y = 0f)?.edge,
+        )
+    }
 }

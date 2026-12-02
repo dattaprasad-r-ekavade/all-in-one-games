@@ -11,4 +11,10 @@
         A loss fails the level, and you can restart for free or use Continue with a saved credit, a rewarded ad, or Premium to return to your last choice.
     </string>
     <string name="fourinrow_hint_drop">Drop a disc in column %1$d.</string>
+    <string name="fourinrow_owner_you">You</string>
+    <string name="fourinrow_owner_computer">Computer</string>
+    <string name="fourinrow_column_empty">empty</string>
+    <string name="fourinrow_column_full">full</string>
+    <string name="fourinrow_column_has_space">has space</string>
+    <string name="fourinrow_column_accessibility">Column %1$d. Bottom to top: %2$s. %3$s.</string>
 </resources>
