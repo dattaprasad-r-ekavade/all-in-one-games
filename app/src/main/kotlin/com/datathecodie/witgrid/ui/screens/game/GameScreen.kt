@@ -122,6 +122,7 @@ fun GameScreen(
     }
     AdaptiveScreen {
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val pageWidth = maxWidth
             Column(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight).padding(16.dp),
@@ -141,7 +142,7 @@ fun GameScreen(
                         val widestLabel = packNames.maxOf { textMeasurer.measure(it, chipStyle).size.width }
                         val columns = with(LocalDensity.current) {
                             packChipColumnCount(
-                                availableWidth = (maxWidth - 32.dp).roundToPx(),
+                                availableWidth = (pageWidth - 32.dp).roundToPx(),
                                 chipWidth = widestLabel + 24.dp.roundToPx(),
                                 spacing = 4.dp.roundToPx(),
                                 packCount = availablePacks.size,

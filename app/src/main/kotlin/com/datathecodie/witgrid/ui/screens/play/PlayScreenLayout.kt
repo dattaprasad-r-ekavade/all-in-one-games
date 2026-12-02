@@ -94,6 +94,7 @@ internal fun PlayScreenLayout(
     val gameName = stringResource(matchModule?.nameResourceId ?: gameNameResource(levelRef.gameId))
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = isLandscapeLayout(maxWidth, maxHeight)
+        val screenHeight = maxHeight
         Scaffold(
             containerColor = colors.paper,
             contentColor = colors.ink,
@@ -174,7 +175,7 @@ internal fun PlayScreenLayout(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         introCoachLine?.let { message ->
-                            HintMessage(message, Modifier.fillMaxWidth(), maxHeight = maxHeight / 4)
+                            HintMessage(message, Modifier.fillMaxWidth(), maxHeight = screenHeight / 4)
                         }
                         Column(
                             Modifier.weight(1f).fillMaxWidth(),
