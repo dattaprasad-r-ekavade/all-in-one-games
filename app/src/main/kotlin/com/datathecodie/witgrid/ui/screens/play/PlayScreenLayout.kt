@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
@@ -18,10 +19,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -35,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -50,9 +50,9 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.MatchGameModule
-import com.datathecodie.witgrid.ui.components.Chip
 import com.datathecodie.witgrid.ui.components.IconActionButton
-import com.datathecodie.witgrid.ui.components.ToolBarItem
+import com.datathecodie.witgrid.games.GameRegistry
+import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,7 +80,6 @@ internal fun PlayScreenLayout(
     onSkipIntro: (() -> Unit)? = {},
     matchModule: MatchGameModule<*, *, *>? = null,
 ) {
-    var timerVisible by remember(levelRef) { mutableStateOf(true) }
     var rulesVisible by remember(levelRef) { mutableStateOf(false) }
     var restartVisible by remember(levelRef) { mutableStateOf(false) }
     val colors = WitgridTheme.colors
@@ -91,8 +90,9 @@ internal fun PlayScreenLayout(
             containerColor = colors.paper,
             contentColor = colors.ink,
             topBar = {
-                PlayHeader(levelRef, gameName, elapsedTimeMillis, timerVisible, enlargedBoardMode, matchModule == null,
-                    onBack, { timerVisible = !timerVisible }, onToggleEnlargedBoard, { rulesVisible = true })
+                PlayHeader(levelRef, gameName, elapsedTimeMillis, gameShowsTimer(levelRef.gameId), enlargedBoardMode,
+                    onBack, onRestart = { restartVisible = true }, onZoom = onToggleEnlargedBoard,
+                    onRules = { rulesVisible = true })
             },
             bottomBar = {
                 if (!landscape) {
@@ -104,7 +104,6 @@ internal fun PlayScreenLayout(
                             showHistory = matchModule == null,
                             onUndo = onUndo,
                             onRedo = onRedo,
-                            onRestart = { restartVisible = true },
                             onRequestHint = onRequestHint,
                             hintCredits = hintCredits,
                             hintOperationPending = hintOperationPending,
@@ -160,7 +159,6 @@ internal fun PlayScreenLayout(
                                 showHistory = matchModule == null,
                                 onUndo = onUndo,
                                 onRedo = onRedo,
-                                onRestart = { restartVisible = true },
                                 onRequestHint = onRequestHint,
                                 hintCredits = hintCredits,
                                 hintOperationPending = hintOperationPending,
@@ -230,35 +228,6 @@ internal fun PlayScreenLayout(
     }
 }
 
-/** Compact assist actions leave room for the board and preserve the action icons. */
-@Composable
-private fun RowScope.LargeTextAction(
-    icon: Painter,
-    label: Int,
-    onClick: () -> Unit,
-    enabled: Boolean = true,
-    badge: String? = null,
-) {
-    TextButton(
-        onClick = onClick,
-        enabled = enabled,
-        colors = ButtonDefaults.textButtonColors(
-            contentColor = WitgridTheme.colors.ink,
-            disabledContentColor = WitgridTheme.colors.mutedInk.copy(alpha = 0.38f),
-        ),
-        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp, vertical = 8.dp),
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(24.dp))
-        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, softWrap = false, maxLines = 1)
-        badge?.let {
-            Text(it, Modifier.padding(start = 4.dp).background(WitgridTheme.colors.accent, CircleShape)
-                .padding(horizontal = 5.dp, vertical = 1.dp),
-                style = MaterialTheme.typography.labelSmall, color = WitgridTheme.colors.onAccent)
-        }
-    }
-}
-
 @Composable
 private fun PlayToolbar(
     canUndo: Boolean,
@@ -266,7 +235,6 @@ private fun PlayToolbar(
     showHistory: Boolean,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    onRestart: () -> Unit,
     onRequestHint: () -> Unit,
     hintCredits: String?,
     hintOperationPending: Boolean,
@@ -274,43 +242,58 @@ private fun PlayToolbar(
     modifier: Modifier = Modifier,
 ) {
     val hintBadge = visibleHintBadge(hintCredits)
-    MaterialTheme {
-        if (LocalDensity.current.fontScale > 1.1f) {
-            Column(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp).testTag("play-toolbar")) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    if (showHistory) {
-                        ToolBarItem(playIcon(PlayIcon.UNDO), stringResource(R.string.button_undo), onUndo,
-                            Modifier.weight(1f), enabled = canUndo)
-                        ToolBarItem(playIcon(PlayIcon.REDO), stringResource(R.string.button_redo), onRedo,
-                            Modifier.weight(1f), enabled = canRedo)
-                    }
-                    ToolBarItem(playIcon(PlayIcon.RESTART), stringResource(R.string.button_restart),
-                        onRestart, Modifier.weight(1f))
-                    if (modeTools != null) Row(Modifier.weight(2f)) { modeTools() }
-                }
-                Row(Modifier.fillMaxWidth()) {
-                    LargeTextAction(playIcon(PlayIcon.HINT), R.string.button_hint,
-                        onRequestHint, !hintOperationPending, hintBadge)
-                }
-            }
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).testTag("play-toolbar"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showHistory) {
+            PlayCornerAction(PlayIcon.UNDO, R.string.button_undo, onUndo, enabled = canUndo,
+                modifier = Modifier.alpha(if (canUndo) 1f else 0.38f))
+            if (canRedo) SmallRedoAction(onRedo)
         } else {
-            Row(
-                modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp).testTag("play-toolbar"),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                if (showHistory) {
-                    ToolBarItem(playIcon(PlayIcon.UNDO), stringResource(R.string.button_undo), onUndo,
-                        Modifier.weight(1f), enabled = canUndo)
-                    ToolBarItem(playIcon(PlayIcon.REDO), stringResource(R.string.button_redo), onRedo,
-                        Modifier.weight(1f), enabled = canRedo)
-                }
-                ToolBarItem(playIcon(PlayIcon.RESTART), stringResource(R.string.button_restart),
-                    onRestart, Modifier.weight(1f))
-                if (modeTools != null) Row(Modifier.weight(2f)) { modeTools() }
-                ToolBarItem(playIcon(PlayIcon.HINT), stringResource(R.string.button_hint), onRequestHint,
-                    Modifier.weight(1.1f), badge = hintBadge, enabled = !hintOperationPending)
+            Spacer(Modifier.size(60.dp))
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            modeTools?.invoke()
+        }
+        PlayCornerAction(PlayIcon.HINT, R.string.button_hint, onRequestHint,
+            enabled = !hintOperationPending, badge = hintBadge)
+    }
+}
+
+@Composable
+private fun PlayCornerAction(
+    icon: PlayIcon,
+    label: Int,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    badge: String? = null,
+    modifier: Modifier = Modifier,
+) {
+    val fontScale = LocalDensity.current.fontScale
+    val labelText = stringResource(label)
+    Column(modifier.widthIn(min = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(contentAlignment = Alignment.TopEnd) {
+            IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(56.dp)) {
+                Icon(playIcon(icon), contentDescription = labelText, modifier = Modifier.size(28.dp))
+            }
+            if (badge != null) {
+                Text(badge, Modifier.background(WitgridTheme.colors.accent, CircleShape)
+                    .padding(horizontal = 5.dp, vertical = 1.dp),
+                    style = MaterialTheme.typography.labelSmall, color = WitgridTheme.colors.onAccent)
             }
         }
+        if (fontScale <= 1.5f) {
+            Text(labelText, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+        }
+    }
+}
+
+@Composable
+private fun SmallRedoAction(onRedo: () -> Unit) {
+    IconButton(onClick = onRedo, modifier = Modifier.size(40.dp)) {
+        Icon(playIcon(PlayIcon.REDO), contentDescription = stringResource(R.string.button_redo),
+            modifier = Modifier.size(20.dp))
     }
 }
 
@@ -336,52 +319,52 @@ private fun PlayBoard(
 private fun PlayMessages(coach: String?, status: String?, saveFailed: Boolean, enlarged: Boolean) {
     val colors = WitgridTheme.colors
     coach?.let { Text(it, Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium) }
-    status?.let {
-        Text(it, Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("play-status"),
-            style = MaterialTheme.typography.bodySmall, color = colors.mutedInk)
+    Column(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalArrangement = Arrangement.Center) {
+        status?.let {
+            Text(it, Modifier.fillMaxWidth().testTag("play-status"),
+                style = MaterialTheme.typography.bodySmall, color = colors.mutedInk)
+        }
+        if (saveFailed) Text(stringResource(R.string.play_save_failed), color = MaterialTheme.colorScheme.error)
+        if (enlarged) Text(stringResource(R.string.board_enlarged_gesture_help), style = MaterialTheme.typography.bodySmall)
     }
-    if (saveFailed) Text(stringResource(R.string.play_save_failed), color = MaterialTheme.colorScheme.error)
-    if (enlarged) Text(stringResource(R.string.board_enlarged_gesture_help), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
 private fun PlayHeader(
-    levelRef: LevelRef, gameName: String, elapsed: Long, timerVisible: Boolean, enlarged: Boolean,
-    showIntroSubtitle: Boolean,
-    onBack: () -> Unit, onTimer: () -> Unit, onZoom: () -> Unit, onRules: () -> Unit,
+    levelRef: LevelRef,
+    gameName: String,
+    elapsed: Long,
+    showsTimer: Boolean,
+    enlarged: Boolean,
+    onBack: () -> Unit,
+    onRestart: () -> Unit,
+    onZoom: () -> Unit,
+    onRules: () -> Unit,
 ) {
-    val subtitle = when {
-        levelRef.daily -> stringResource(R.string.play_daily_subtitle, stringResource(packNameResource(levelRef.pack)))
-        levelRef.isIntro && showIntroSubtitle ->
-            stringResource(R.string.play_intro_subtitle, stringResource(packNameResource(levelRef.pack)))
-        else -> stringResource(R.string.play_level_subtitle, stringResource(packNameResource(levelRef.pack)),
-            levelRef.levelNumber ?: ((levelRef.bankIndex ?: 0) + 1L))
+    val packName = stringResource(packNameResource(levelRef.pack))
+    val contextLine = stringResource(R.string.play_header_context, gameName, packName)
+    val levelTitle = when (val label = playHeaderLevelLabel(levelRef)) {
+        is PlayHeaderLevelLabel.Numbered -> stringResource(R.string.play_header_level, label.number)
+        PlayHeaderLevelLabel.Daily -> stringResource(R.string.play_daily_subtitle, packName)
+        PlayHeaderLevelLabel.Intro -> stringResource(R.string.play_intro_subtitle, packName)
     }
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
-        val compact = isPlayHeaderCompact(maxWidth, LocalDensity.current.fontScale)
-        Column {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                IconActionButton(painterResource(R.drawable.ic_back), stringResource(R.string.button_back), onBack)
-                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                    Text(gameName, Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    if (!compact) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = WitgridTheme.colors.mutedInk)
-                }
-                if (!compact) {
-                    if (supportsBoardZoom(levelRef.gameId)) ZoomAction(enlarged, onZoom)
-                    TimerChip(elapsed, timerVisible, onTimer)
-                }
-                IconActionButton(painterResource(R.drawable.ic_info), stringResource(R.string.play_rules), onRules)
-            }
-            if (compact) {
-                // End padding keeps the timer chip off the screen edge (it was clipped on a 363 dp phone).
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(subtitle, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = WitgridTheme.colors.mutedInk)
-                    TimerChip(elapsed, timerVisible, onTimer)
-                    if (supportsBoardZoom(levelRef.gameId)) ZoomAction(enlarged, onZoom)
-                }
-            }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconActionButton(painterResource(R.drawable.ic_back), stringResource(R.string.button_back), onBack)
+        Column(Modifier.weight(1f).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(contextLine, style = MaterialTheme.typography.labelMedium, color = WitgridTheme.colors.mutedInk,
+                maxLines = 1, softWrap = false)
+            Text(levelTitle, Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                maxLines = 1, softWrap = false)
+            if (showsTimer) Text(formatDuration(elapsed), style = MaterialTheme.typography.labelSmall,
+                color = WitgridTheme.colors.mutedInk)
         }
+        if (supportsBoardZoom(levelRef.gameId)) ZoomAction(enlarged, onZoom)
+        IconActionButton(playIcon(PlayIcon.RESTART), stringResource(R.string.button_restart), onRestart)
+        IconActionButton(painterResource(R.drawable.ic_info), stringResource(R.string.play_rules), onRules)
     }
 }
 
@@ -392,11 +375,23 @@ private fun ZoomAction(enlarged: Boolean, onZoom: () -> Unit) {
 }
 
 @Composable
-private fun TimerChip(elapsed: Long, visible: Boolean, onTimer: () -> Unit) {
-    val description = stringResource(if (visible) R.string.button_hide_timer else R.string.button_show_timer)
-    Chip(if (visible) formatDuration(elapsed) else stringResource(R.string.play_timer_hidden),
-        Modifier.semantics { contentDescription = description }, onClick = onTimer)
+internal sealed interface PlayHeaderLevelLabel {
+    data class Numbered(val number: Long) : PlayHeaderLevelLabel
+    data object Daily : PlayHeaderLevelLabel
+    data object Intro : PlayHeaderLevelLabel
 }
+
+internal fun playHeaderLevelLabel(levelRef: LevelRef): PlayHeaderLevelLabel = when {
+    levelRef.daily -> PlayHeaderLevelLabel.Daily
+    levelRef.isIntro -> PlayHeaderLevelLabel.Intro
+    else -> PlayHeaderLevelLabel.Numbered(levelRef.levelNumber ?: ((levelRef.bankIndex ?: 0) + 1L))
+}
+
+internal fun gameShowsTimer(gameId: String): Boolean =
+    GameRegistry.find(gameId)?.showsTimer
+        ?: PlayRegistry.find(gameId)?.showsTimer
+        ?: com.datathecodie.witgrid.games.MatchRegistry.find(gameId)?.showsTimer
+        ?: false
 
 // The side column needs room for the keypad and toolbar; near-square windows keep the stacked layout.
 internal fun isLandscapeLayout(maxWidth: Dp, maxHeight: Dp): Boolean = maxWidth - maxHeight >= LANDSCAPE_SIDE_COLUMN_MIN
