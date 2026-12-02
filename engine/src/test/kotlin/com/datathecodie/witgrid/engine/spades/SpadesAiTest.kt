@@ -14,6 +14,43 @@ import org.junit.jupiter.api.Test
 
 class SpadesAiTest {
     @Test
+    fun nextLeadIgnoresTheDisplayedTrick() {
+        val aceOfClubs = Card(1, Suit.CLUBS, true)
+        val beforeCompletion = SpadesState(
+            match = SpadesMatch(89L, Pack.EXPERT),
+            hands = listOf(
+                listOf(Card(3, Suit.CLUBS, true), Card(3, Suit.HEARTS, true)),
+                listOf(Card(4, Suit.DIAMONDS, true), Card(4, Suit.SPADES, true)),
+                listOf(Card(5, Suit.CLUBS, true), Card(5, Suit.HEARTS, true)),
+                listOf(aceOfClubs, Card(6, Suit.DIAMONDS, true), Card(6, Suit.HEARTS, true)),
+            ),
+            bids = listOf(2, 2, 2, 2),
+            tricksWon = listOf(3, 3, 2, 2),
+            currentTrick = listOf(
+                SpadesPlay(0, Card(2, Suit.CLUBS, true)),
+                SpadesPlay(1, Card(2, Suit.DIAMONDS, true)),
+                SpadesPlay(2, Card(4, Suit.CLUBS, true)),
+            ),
+            turn = 3,
+            completedTricks = 10,
+            spadesBroken = true,
+            voidSuits = listOf(emptySet(), setOf(Suit.CLUBS), emptySet(), emptySet()),
+        )
+        val lead = SpadesEngine.applyAction(beforeCompletion, SpadesAction.Play(aceOfClubs))
+        assertTrue(lead.currentTrick.isEmpty())
+        assertEquals(SpadesRules.SEAT_COUNT, lead.lastTrick.size)
+        val legal = SpadesEngine.legalActions(lead)
+        assertEquals(2, legal.size)
+        val withoutDisplay = lead.copy(lastTrick = emptyList())
+
+        for (strength in Pack.entries) {
+            val move = checkNotNull(SpadesEngine.computerAction(lead, strength))
+            assertTrue(move in legal)
+            assertEquals(SpadesEngine.computerAction(withoutDisplay, strength), move, strength.name)
+        }
+    }
+
+    @Test
     fun expertCandidateSetKeepsTheCheapestDiscardOutsideTheTopFive() {
         val cheapest = Card(2, Suit.DIAMONDS, true)
         val ranked = listOf(

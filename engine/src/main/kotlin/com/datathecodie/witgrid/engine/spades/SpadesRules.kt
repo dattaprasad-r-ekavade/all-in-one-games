@@ -50,14 +50,13 @@ object SpadesRules {
         if (state.completedTricks == TRICKS_PER_HAND) return emptyList()
         if (state.bids.any { it == null }) return (0..TRICKS_PER_HAND).map { SpadesAction.Bid(it) }
         val hand = state.hands[state.turn]
-        val currentTrick = state.currentTrick.takeIf { it.size < SEAT_COUNT }.orEmpty()
-        val ledSuit = currentTrick.firstOrNull()?.card?.suit
+        val ledSuit = state.currentTrick.firstOrNull()?.card?.suit
         var legalCards = if (ledSuit == null) {
             hand
         } else {
             hand.filter { it.suit == ledSuit }.ifEmpty { hand }
         }
-        if (ledSuit == null && state.completedTricks == 0 && currentTrick.isEmpty()) {
+        if (ledSuit == null && state.completedTricks == 0 && state.currentTrick.isEmpty()) {
             val openingCard = hand.filter { it.suit == Suit.CLUBS && it.rank == 2 }
             if (openingCard.isNotEmpty()) legalCards = openingCard
         }
@@ -183,8 +182,7 @@ object SpadesRules {
         hands[state.turn] = hand
 
         val updatedVoids = state.voidSuits.map { it.toMutableSet() }
-        val currentTrick = state.currentTrick.takeIf { it.size < SEAT_COUNT }.orEmpty()
-        val leadSuit = currentTrick.firstOrNull()?.card?.suit
+        val leadSuit = state.currentTrick.firstOrNull()?.card?.suit
         if (leadSuit != null && card.suit != leadSuit) {
             updatedVoids[state.turn].add(leadSuit)
         } else if (leadSuit == null && !state.spadesBroken && card.suit == Suit.SPADES) {
@@ -193,12 +191,13 @@ object SpadesRules {
         }
         val nextVoids = updatedVoids.map { it.toSet() }
 
-        val trick = currentTrick + SpadesPlay(state.turn, card)
+        val trick = state.currentTrick + SpadesPlay(state.turn, card)
         val nextSpadesBroken = state.spadesBroken || card.suit == Suit.SPADES
         if (trick.size < SEAT_COUNT) {
             return state.copy(
                 hands = hands,
                 currentTrick = trick,
+                lastTrick = emptyList(),
                 turn = (state.turn + 1) % SEAT_COUNT,
                 spadesBroken = nextSpadesBroken,
                 voidSuits = nextVoids,
@@ -208,32 +207,21 @@ object SpadesRules {
         val won = state.tricksWon.toMutableList()
         won[winner]++
         val completed = state.completedTricks + 1
-        if (completed < TRICKS_PER_HAND) {
-            return state.copy(
-                hands = hands,
-                tricksWon = won,
-                currentTrick = trick,
-                leader = winner,
-                turn = winner,
-                completedTricks = completed,
-                spadesBroken = nextSpadesBroken,
-                voidSuits = nextVoids,
-            )
-        }
+        val nextState = state.copy(
+            hands = hands,
+            tricksWon = won,
+            currentTrick = emptyList(),
+            lastTrick = trick,
+            leader = winner,
+            turn = winner,
+            completedTricks = completed,
+            spadesBroken = nextSpadesBroken,
+            voidSuits = nextVoids,
+        )
+        if (completed < TRICKS_PER_HAND) return nextState
         val result = applyHandScores(state.teamScores, state.teamBags, state.bids, won)
         if (isMatchOver(result.teamScores)) {
-            return state.copy(
-                hands = hands,
-                tricksWon = won,
-                currentTrick = trick,
-                leader = winner,
-                turn = winner,
-                completedTricks = completed,
-                teamScores = result.teamScores,
-                teamBags = result.teamBags,
-                spadesBroken = nextSpadesBroken,
-                voidSuits = nextVoids,
-            )
+            return nextState.copy(teamScores = result.teamScores, teamBags = result.teamBags)
         }
         return dealHand(
             match = state.match,
