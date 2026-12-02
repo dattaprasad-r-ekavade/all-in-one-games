@@ -13,7 +13,7 @@ class GameMotifTest {
         val gameIds = GameRegistry.games.map { it.id } + PlayRegistry.games.map { it.id } +
             MatchRegistry.games.map { it.id }
         assertEquals(gameIds.size, gameIds.toSet().size)
-        assertEquals(39, gameIds.size)
+        assertEquals(41, gameIds.size)
 
         val (ownPicture, sharedMotif) = gameIds.partition { it in gameMotifs }
         assertEquals(gameMotifs.keys, ownPicture.toSet())

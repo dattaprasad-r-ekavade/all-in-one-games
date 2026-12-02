@@ -12,4 +12,6 @@ Lead web search, 1 Dec 2026 (Google and Play Store results). This is not a trade
 | Sea Battle | Many store games have this name or extend it ("Sea Battle 2"). No mark found in the search. Crowded. |
 | Sliding Puzzle | Descriptive. Play lists at least one app with this name. No mark found in the search. |
 | Memory Pairs | Descriptive. An app named "Memory Pairs Game" was announced for Play. No mark found in the search. |
+| Word Search | Generic/descriptive genre name used by many Play Store apps (for example Word Search Explorer, Word Search Journey, Word Search). No exclusive standalone mark expected on the generic phrase. |
+| Secret Word | Descriptive phrase used by multiple Play Store word and party games (for example Secret Word, Impostor: The Secret Word). No single live mark identified; check USPTO Trademark Center before commercializing if needed. |
 | Other expansion names | Names of traditional games (Reversi, Checkers, Chess, Hearts, Spades, Dominoes, Ludo, Mancala and so on). Not searched one by one. |

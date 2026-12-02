@@ -64,6 +64,20 @@ class GameViewModelTest {
         assertNotEquals(com.datathecodie.witgrid.R.string.game_board_size, label.resourceId)
     }
 
+    @Test
+    fun wordSearchPackLabelUsesCellCount() {
+        val label = packLabel("wordsearch", 64..64)
+        assertEquals(com.datathecodie.witgrid.R.string.game_cell_count, label.resourceId)
+        assertEquals(listOf(64), label.arguments)
+    }
+
+    @Test
+    fun hangmanPackLabelUsesLetterCountRange() {
+        val label = packLabel("hangman", 3..4)
+        assertEquals(com.datathecodie.witgrid.R.string.game_letter_count_range, label.resourceId)
+        assertEquals(listOf(3, 4), label.arguments)
+    }
+
     private val intro = LevelRef("binary", "intro", Pack.EASY, introCoachLineResourceId = 1)
     private val easy = LevelRef("binary", "easy", Pack.EASY)
     private val easyTwo = LevelRef("binary", "easy-two", Pack.EASY)

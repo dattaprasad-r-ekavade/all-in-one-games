@@ -34,9 +34,8 @@ class HomeViewModelTest {
 
         viewModel.refresh()
 
-        // Every registered game has a place in the fixed order; ids listed ahead of registration are skipped.
         assertEquals(emptyList<String>(), registeredIds.filter { it !in HOME_GAME_IDS })
-        assertEquals(HOME_GAME_IDS.filter { it in registeredIds }, viewModel.state.value.games.map { it.gameId })
+        assertEquals(HOME_GAME_IDS, viewModel.state.value.games.map { it.gameId })
         assertEquals(registeredIds.size, viewModel.state.value.games.map { it.gameId }.toSet().size)
     }
 

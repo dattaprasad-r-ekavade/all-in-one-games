@@ -11,6 +11,7 @@ import com.datathecodie.witgrid.engine.cards.Rank
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.freecell.CardMove
 import com.datathecodie.witgrid.engine.freecell.FreeCellState
+import com.datathecodie.witgrid.engine.hangman.HangmanAction
 import com.datathecodie.witgrid.engine.mazepaint.MazePaintEngine
 import com.datathecodie.witgrid.engine.mazepaint.MazePaintState
 import com.datathecodie.witgrid.engine.mazepaint.Roll
@@ -25,6 +26,8 @@ import com.datathecodie.witgrid.engine.sliding.SlideTile
 import com.datathecodie.witgrid.engine.sliding.SlidingState
 import com.datathecodie.witgrid.engine.spider.SpiderAction
 import com.datathecodie.witgrid.engine.spider.SpiderState
+import com.datathecodie.witgrid.engine.wordsearch.Select
+import com.datathecodie.witgrid.engine.wordsearch.WordSearchState
 import com.datathecodie.witgrid.engine.yatzy.YatzyAction
 import com.datathecodie.witgrid.engine.yatzy.YatzyState
 import com.datathecodie.witgrid.games.mazepaint.mazePaintRollLabel
@@ -45,7 +48,14 @@ internal fun expansionHintCells(action: Any, state: Any): Set<Cell> = when (acti
     is Roll -> (state as? MazePaintState)?.let {
         setOf(Cell(it.ballCell), Cell(MazePaintEngine.applyAction(it, action).ballCell))
     }.orEmpty()
+    is Select -> setOf(Cell(action.start), Cell(action.end))
+    is HangmanAction -> hangmanHintCells(action)
     else -> emptySet()
+}
+
+private fun hangmanHintCells(action: HangmanAction): Set<Cell> {
+    val upper = action.letter.uppercaseChar()
+    return if (upper in 'A'..'Z') setOf(Cell(upper - 'A')) else emptySet()
 }
 
 private fun freeCellHintCells(action: CardMove, state: FreeCellState?): Set<Cell> = when (action) {
@@ -93,6 +103,8 @@ internal fun expansionHintText(action: Any, state: Any): String? = when (action)
     is NumberMergeAction -> stringResource(R.string.hint_sentence, stringResource(numberMergeSwipeLabel(action)))
     is YatzyAction.Score -> stringResource(R.string.hint_yatzy_score, stringResource(action.category.labelResource()))
     is YatzyAction.Roll -> yatzyRollText(action, state as? YatzyState)
+    is Select -> wordSearchHintText(action, state as? WordSearchState)
+    is HangmanAction -> stringResource(R.string.hint_hangman, action.letter.uppercaseChar().toString())
     else -> null
 }
 
@@ -142,4 +154,32 @@ private fun yatzyRollText(action: YatzyAction.Roll, state: YatzyState?): String?
     } else {
         stringResource(R.string.hint_yatzy_keep, kept.sorted().joinToString())
     }
+}
+
+@Composable
+private fun wordSearchHintText(action: Select, state: WordSearchState?): String? {
+    val puzzle = state?.puzzle ?: return null
+    if (action.start !in 0 until puzzle.cellCount || action.end !in 0 until puzzle.cellCount) return null
+    val width = puzzle.width
+    val startRow = action.start / width
+    val startColumn = action.start % width
+    val endRow = action.end / width
+    val endColumn = action.end % width
+    val rowDistance = endRow - startRow
+    val columnDistance = endColumn - startColumn
+    if (rowDistance != 0 && columnDistance != 0 &&
+        kotlin.math.abs(rowDistance) != kotlin.math.abs(columnDistance)
+    ) {
+        return null
+    }
+    val rowStep = rowDistance.compareTo(0)
+    val columnStep = columnDistance.compareTo(0)
+    val steps = maxOf(kotlin.math.abs(rowDistance), kotlin.math.abs(columnDistance))
+    val letters = buildString(steps + 1) {
+        repeat(steps + 1) { offset ->
+            append(puzzle.rows[startRow + rowStep * offset][startColumn + columnStep * offset])
+        }
+    }
+    val word = puzzle.words.firstOrNull { it == letters || it == letters.reversed() } ?: return null
+    return stringResource(R.string.hint_wordsearch, word, startRow + 1, startColumn + 1, endRow + 1, endColumn + 1)
 }

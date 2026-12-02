@@ -416,12 +416,13 @@ internal fun isPlayHeaderCompact(maxWidth: Dp, fontScale: Float): Boolean =
 /** Boards that do not read the viewport mode have no zoom action. */
 private val gamesWithoutZoom = setOf(
     "coloursort", "klondike", "spider", "freecell", "nutsbolts", "yatzy", "memory", "minesweeper", "numbermerge", "mazepaint",
-    "blockescape", "sliding", "shikaku", "fourinrow", "mancala", "reversi", "dotsboxes", "seabattle", "checkers", "chainburst",
+    "blockescape", "sliding", "shikaku", "hangman", "fourinrow", "mancala", "reversi", "dotsboxes", "seabattle", "checkers", "chainburst",
     "hearts", "spades", "crazyeights", "dominoes", "ludo", "chess",
 )
 
 private val gamesWithTallBoard = setOf(
     "coloursort", "klondike", "spider", "freecell", "nutsbolts", "yatzy", "memory", "minesweeper", "shikaku",
+    "wordsearch", "hangman",
 )
 
 internal fun supportsBoardZoom(gameId: String): Boolean = gameId !in gamesWithoutZoom
@@ -464,5 +465,7 @@ internal fun playRulesResource(gameId: String): Int = when (gameId) {
     "sliding" -> R.string.play_rules_sliding
     "memory" -> R.string.play_rules_memory
     "shikaku" -> R.string.play_rules_shikaku
+    "wordsearch" -> R.string.play_rules_wordsearch
+    "hangman" -> R.string.play_rules_hangman
     else -> R.string.play_rules_minisudoku
 }

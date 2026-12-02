@@ -45,6 +45,8 @@ class PlayScreenLayoutTest {
         assertFalse(supportsBoardZoom("klondike"))
         assertFalse(supportsBoardZoom("ludo"))
         assertFalse(supportsBoardZoom("sliding"))
+        assertFalse(supportsBoardZoom("hangman"))
+        assertTrue(supportsBoardZoom("wordsearch"))
         assertTrue(supportsBoardZoom("tictactoe"))
         assertTrue(supportsBoardZoom("crowns"))
         assertTrue(supportsBoardZoom("tactics"))
@@ -54,6 +56,8 @@ class PlayScreenLayoutTest {
     fun tallPlayBoardsAreUsedForKlondikeAndColourSort() {
         assertFalse(playBoardForcesSquare("klondike"))
         assertFalse(playBoardForcesSquare("coloursort"))
+        assertFalse(playBoardForcesSquare("wordsearch"))
+        assertFalse(playBoardForcesSquare("hangman"))
         assertTrue(playBoardForcesSquare("crowns"))
     }
 
@@ -139,6 +143,10 @@ class PlayScreenLayoutTest {
         assertEquals(R.string.play_rules_klondike, playRulesResource("klondike"))
         assertEquals(R.string.game_tactics, gameNameResource("tactics"))
         assertEquals(R.string.play_rules_tactics, playRulesResource("tactics"))
+        assertEquals(R.string.game_wordsearch, gameNameResource("wordsearch"))
+        assertEquals(R.string.play_rules_wordsearch, playRulesResource("wordsearch"))
+        assertEquals(R.string.game_hangman, gameNameResource("hangman"))
+        assertEquals(R.string.play_rules_hangman, playRulesResource("hangman"))
         assertEquals(R.string.play_rules_minisudoku, playRulesResource("unknown"))
     }
 }
