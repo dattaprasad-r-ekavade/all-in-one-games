@@ -115,7 +115,10 @@ fun CrazyEightsBoard(
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.weight(1f, fill = false),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 PileCard(
                     card = null,
                     label = if (CrazyEightsRules.stockWillPass(state)) {

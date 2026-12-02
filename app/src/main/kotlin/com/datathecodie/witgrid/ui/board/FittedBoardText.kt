@@ -3,6 +3,7 @@ package com.datathecodie.witgrid.ui.board
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -16,8 +17,15 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 
-/** Fits a single label to its slot while keeping it available as Compose text. */
+internal val MinimumBoardTextSize = 11.sp
+
+internal fun boardTextFontSize(fontSize: TextUnit): TextUnit =
+    if (fontSize.isSp && fontSize.value >= MinimumBoardTextSize.value) fontSize else MinimumBoardTextSize
+
+/** Fits a label on one line when possible and wraps at the readable minimum. */
 @Composable
 internal fun FittedBoardText(
     text: String,
@@ -29,31 +37,48 @@ internal fun FittedBoardText(
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    BoxWithConstraints(modifier) {
-        val fittedStyle = with(density) {
-            var candidate = style
+    BoxWithConstraints(
+        modifier = modifier,
+        contentAlignment = if (textAlign == TextAlign.Center) Alignment.TopCenter else Alignment.TopStart,
+    ) {
+        val (fittedStyle, wrap) = with(density) {
+            val originalFontSize = style.fontSize
+            fun styleAt(fontSize: TextUnit): TextStyle = style.copy(
+                fontSize = fontSize,
+                lineHeight = if (
+                    style.lineHeight.isSp && originalFontSize.isSp && originalFontSize.value > 0f
+                ) {
+                    (style.lineHeight.toPx() * fontSize.toPx() / originalFontSize.toPx()).toSp()
+                } else {
+                    style.lineHeight
+                },
+            )
+
+            var fontSize = boardTextFontSize(originalFontSize)
+            var candidate = styleAt(fontSize)
+            var wrap: Boolean
             while (true) {
                 val measured = measurer.measure(text, candidate, softWrap = false, maxLines = 1)
                 val fraction = boardTextScale(
                     constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat(),
                     measured.size.width, measured.size.height,
                 )
-                val fontPx = candidate.fontSize.toPx()
-                if (fraction >= 1f || fraction <= 0f || fontPx <= 1f) break
-                val nextFontPx = (fontPx * fraction * 0.98f).coerceAtLeast(1f)
-                candidate = style.copy(
-                    fontSize = nextFontPx.toSp(),
-                    lineHeight = if (style.lineHeight.isSp) {
-                        (style.lineHeight.toPx() * nextFontPx / style.fontSize.toPx()).toSp()
-                    } else {
-                        style.lineHeight
-                    },
-                )
+                wrap = fraction < 1f || measured.hasVisualOverflow
+                if (fraction >= 1f || fontSize == MinimumBoardTextSize) break
+                fontSize = boardTextFontSize((fontSize.toPx() * fraction * 0.98f).toSp())
+                candidate = styleAt(fontSize)
             }
-            candidate
+            candidate to wrap
         }
-        Text(text, style = fittedStyle, color = color, textAlign = textAlign,
-            textDecoration = textDecoration, maxLines = 1, softWrap = false)
+        Text(
+            text = text,
+            style = fittedStyle,
+            color = color,
+            textAlign = textAlign,
+            textDecoration = textDecoration,
+            maxLines = if (wrap) 2 else 1,
+            softWrap = wrap,
+        )
     }
 }
 

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -157,24 +158,26 @@ fun SpadesBoard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 state.bids.forEachIndexed { seat, bid ->
-                        val seatLabel = stringResource(SpadesBoardInput.seat(seat).stringResourceId)
-                        val seatDescription = stringResource(R.string.spades_seat_accessibility, seat + 1)
+                    val seatLabel = stringResource(SpadesBoardInput.seat(seat).stringResourceId)
+                    val seatDescription = stringResource(R.string.spades_seat_accessibility, seat + 1)
                     val bidDescription = stringResource(R.string.spades_bid_accessibility, bid?.toString() ?: "-")
                     val tricksDescription = stringResource(R.string.spades_tricks_accessibility, state.tricksWon[seat])
                     Box(
                         modifier = Modifier
-                            .size(width = metrics.seatWidthDp.dp, height = metrics.seatHeightDp.dp)
+                            .width(metrics.seatWidthDp.dp)
+                            .heightIn(min = metrics.seatHeightDp.dp)
                             .testTag("spades-seat-$seat")
                             .semantics {
                                 contentDescription = listOf(seatDescription, bidDescription, tricksDescription)
                                     .joinToString(", ")
                             },
+                        contentAlignment = Alignment.Center,
                     ) {
                         Canvas(modifier = Modifier.matchParentSize()) {
                             drawEmptySlot(colors, suit = null, legalDest = seat == state.turn)
                         }
                         Column(
-                            modifier = Modifier.matchParentSize(),
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
@@ -182,13 +185,11 @@ fun SpadesBoard(
                                 text = seatLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.ink,
-                                modifier = Modifier.weight(1f, fill = false),
                             )
                             FittedBoardText(
                                 text = "${bid?.toString() ?: "-"} / ${state.tricksWon[seat]}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.ink,
-                                modifier = Modifier.weight(1f, fill = false),
                             )
                         }
                     }
@@ -199,17 +200,21 @@ fun SpadesBoard(
                 Row(
                     modifier = Modifier.fillMaxWidth().testTag("spades-trick"),
                     horizontalArrangement = Arrangement.spacedBy(metrics.trickGapDp.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.Bottom,
                 ) {
                     (0 until SpadesRules.SEAT_COUNT).forEach { seat ->
                         val card = state.currentTrick.firstOrNull { it.seat == seat }?.card
                         val seatLabel = stringResource(SpadesBoardInput.seat(seat).stringResourceId)
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .widthIn(min = metrics.trickCardWidthDp.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
                             FittedBoardText(
                                 text = seatLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.ink,
-                                modifier = Modifier.width(metrics.trickCardWidthDp.dp),
                             )
                             if (card == null) {
                                 Canvas(
