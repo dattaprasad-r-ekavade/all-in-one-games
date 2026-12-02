@@ -125,6 +125,17 @@ PC 1 ran `git diff --check`. Gradle and device verification are pending. On PC 2
 
 During the next phone pass, check a small portrait screen with enlarged text and zoom active, then rotate a tall board. Verify that zoom instructions and save notices leave the board visible and that hint notices expire. When the audio assets are available, check accepted moves, Number Merge swipes with and without a merge, undo, and focus loss while adjusting volume. Sample both the API 24–25 and API 26+ paths if devices are available.
 
+### 5.2b Open findings from the static review
+
+1. **Spades save restore.** Save and reload after a nonfinal trick won by a seat other than the original leader. `SpadesStateCodec.stateTurnIsConsistent` checks the retained trick against the next leader and rejects a valid save. Cover the same state when it appears in a Continue checkpoint.
+2. **Hearts Expert passing.** Start the next passing round after a final trick in which all three other seats discarded off-suit. Exercise Expert sampling with the old lead suit present among the newly dealt hidden cards. `HeartsAi.determinise` applies the previous round's suit constraints to the new deal and can throw on the computer's pass.
+3. **Match save during backgrounding.** Cancel the computer-turn coroutine after the database writes the new position but before `MatchController` updates its in-memory state. Check that `pause()` preserves the committed position instead of overwriting it with the previous one.
+4. **Continue during Activity recreation.** Recreate the Activity after Continue navigates back to play and before the transaction ID is persisted. The destination survives, but the composition-local ID is lost and the match returns to the failure screen.
+5. **Match completion counting.** Recreate the Activity while the final human move is saving. The restored result can skip `recordLevelCompleted` because the in-memory completion flag starts false. Check that completion tracking records the attempt exactly once.
+6. **Enlarge mode.** The owner approved zoom and pan for Reversi, Sea Battle and Hard/Expert Shikaku. All three game IDs are still excluded by `supportsBoardZoom`. Check the board implementations as well as the header button when adding it.
+
+These findings are open. They were traced in source and await reproduction or regression tests on PC 2.
+
 ### 5.3 Owner phone feedback still open (2 Dec, 15:30)
 | # | Owner item | Plan |
 |---|---|---|
