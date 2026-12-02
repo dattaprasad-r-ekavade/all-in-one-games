@@ -53,7 +53,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | done |
 | VB1 | Faster bank validation | M | Cursor | Codex | — | review |
 | DT1 | Device smoke tests for the expansion games | M | Cursor | Codex | — | review |
-| AID | Dominoes AI: faster Expert move | H | Cursor | Codex | R9 | ready |
+| AID | Dominoes AI: faster Expert move | H | Grok | Codex | R9 | active |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 done |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | done |
@@ -153,13 +153,13 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | WS1–WS3 | Word Search engine | see wave lane table | | | F5 | done |
 | WSA | Word Search board | M | Cursor | Codex | WS1 | done |
 | WSB | Word Search bank | L | Codex | Claude | WS2 | done |
-| WSC | Word Search intro, config | L | Cursor | Codex | WSA, WSB, F4 | review |
+| WSC | Word Search intro, config | L | Gemini (WSC) | Codex | WSA, WSB, F4 | active |
 | HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | done |
 | WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | done |
 | HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | done |
 | HMA | Secret Word board | M | Cursor | Codex | HM1 | done |
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | done |
-| HMC | Secret Word intro, continue, config | L | Cursor | Codex | HMA, HMB, F4 | review |
+| HMC | Secret Word intro, continue, config | L | Gemini (WSC) | Codex | HMA, HMB, F4 | active |
 | H11 | Hand-test Wave 3 games | Human | — | — | Wave 3 xC cards | todo |
 | **UX pass — owner feedback (1 Dec 2026)** |||||||
 | UX0 | UI and UX audit of every page | M | Codex | Owner | — | done |
@@ -189,7 +189,10 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | FIX7 | Press feedback (scale + haptic) on every shared button, chip, card and icon | M | Codex | Claude | — | done |
 | FIX8 | Slim play bottom bar (≤64 dp); messages overlay the board edge | M | Codex | Claude | UX8C | done |
 | FIX9 | Sound and music settings + audio service (no files yet; silent until the owner supplies audio) | M | Codex | Claude | — | done |
-| FIX10 | Text overflow review on every screen (owner: "overflows are still present everywhere") | M | Codex | Claude | FIX6, FIX8 | ready |
+| FIX10 | Text overflow review on every screen (owner: "overflows are still present everywhere") | M | Codex | Claude | FIX6, FIX8 | active (FIX10A, FIX10B) |
+| FIX10A | Text overflow: app pages (Welcome, Home, Game page, packs, Result, Level failed, Calendar, Statistics, Settings, dialogs, sheets) | M | Codex | Claude | FIX6, FIX8 | active |
+| FIX10B | Text overflow: play screen and every board (header, bottom bar, overlays, pills, chips, labels, hand and pile text) | M | Codex | Claude | FIX6, FIX8 | active |
+| UX5D | UX5 leftovers: Welcome page 1 line, pack "cells" lines, "Next: level N" | L | Gemini | Claude | UX5 | active |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
 | UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | done |
 | UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | done |
@@ -247,6 +250,31 @@ Tier M. **Needs:** UX0 and the owner's approved list (H12).
 **List:** `docs/reports/ux5-removal-list.md` (prepared 1 Dec 2026; the owner ticks Remove or Keep).
 **Do:** Remove or hide each item ticked Remove on that list. Do not remove anything the owner did not approve. Update tests.
 **Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass.
+
+### FIX10A, FIX10B — Text overflow on every screen (3 Dec 2026)
+Tier M. Owner (2 Dec phone pass): "overflows are still present everywhere". The owner's phone is 363 dp wide, font scale 1.15, dark theme.
+**FIX10A owns:** `app/src/main/kotlin/com/datathecodie/witgrid/ui/**` except `ui/screens/play/**` and `ui/board/**`; `app/src/main/res/values/strings*.xml` only to shorten a text (keep the meaning; no new claims); tests beside the changed code.
+**FIX10B owns:** `app/src/main/kotlin/com/datathecodie/witgrid/ui/screens/play/**`, `ui/board/**`, `games/**` (Compose files only: no rules, no engine), the same strings rule, tests beside the changed code.
+**Do:**
+1. Read every Composable in your area. List each `Text` (and drawn text) that can overflow, clip, overlap or be cut with an ellipsis that hides the meaning, at widths 320, 363 and 411 dp and font scales 1.0, 1.15, 1.3 and 2.0, in both themes, with the longest real value (12-letter words, 4-digit scores, "Level 9999", the longest game name and pack name, the longest translation-free string we have).
+2. Fix each one with the smallest change that keeps the design: let text wrap (`maxLines` 2 where a label can grow), `Modifier.weight` instead of a fixed width, `heightIn(min = …)` instead of a fixed height for anything that holds text, `FlowRow` for chip rows, scroll for a long page, a shorter string. Text drawn on a Canvas is sized from its box (measure it; never a fixed sp in a fixed dp box). Single-line labels that must stay on one line use `autoSize`-like fitting through the shared helper if one exists (search `ui/theme` and `ui/components` first); do not add a library.
+3. Touch targets stay at least 48 dp (44 dp where a card already allows it). Do not change layout structure, colours or behaviour beyond the fix.
+4. Write the list from step 1 in your handoff: file:line, what overflowed, the fix. Mark anything you did not fix and why.
+5. Add or extend JVM tests where logic decides a layout (for example a column count or a label choice). Do not add screenshot libraries.
+**Done when:** the lead's `:app:testDebugUnitTest :app:lintDebug :app:compileDebugAndroidTestKotlin` pass and the lead's check on the phone sizes finds no overflow.
+
+### UX5D — UX5 leftovers (3 Dec 2026)
+Tier L. **Owns:** `ui/screens/welcome/**` (or wherever `welcome_offline_body` is used), `ui/screens/game/**`, `ui/screens/match/**` or the Match packs screen, `app/src/main/res/values/strings.xml`, `strings_packs.xml`, their tests. Owner approved items 1, 7 and 8 of `docs/reports/ux5-removal-list.md` as written:
+1. Welcome page 1: replace `welcome_offline_body` with one short line, for example "Over 40 games. Play anywhere, no connection needed." If the string or page is already gone, say so.
+7. Game page packs: replace "N cells" / "N to M cells" with the board size ("8 × 8", "8 × 8 to 12 × 12") where the pack has a fixed grid, otherwise remove the line. Remove strings that are no longer used.
+8. Game page and Match packs: "Next: level N" becomes "Level N"; a pack not started yet shows nothing.
+**Done when:** the lead's `:app:testDebugUnitTest :app:lintDebug` pass.
+
+### WSC + HMC — Register Word Search and Secret Word (3 Dec 2026)
+Tier M. One agent, task name WSC. The boards and game files are merged (WSA, HMA). Use the merge of `task/XC2` as the pattern (`git show --stat` of that merge, then read its files) and `docs/handover/HANDOVER.md` step 3.
+**Owns:** the shared registration files: `games/GameRegistry.kt` or `PlayRegistry`, `games/GameNames.kt`, `ui/preview/GameArt.kt`, `ui/screens/failed/ContinueCopy.kt`, `ui/screens/play/ActionHints.kt`, `ConfigKeys` and its defaults, `INTERSTITIAL_GAME_IDS`, the tall-board and zoom sets in `ui/screens/play/**`, pack labels in `strings_packs.xml`, `Local*BoardOptions` providers, `app/src/main/assets/bank/wordsearch-intro.txt` and `hangman-intro.txt`, `RegisteredGamesTest` and other registry tests, `docs/reports/name-check-expansion.md`.
+**Do:** register both games everywhere the other 39 games are registered (search for `"yatzy"` and `YatzyGameModule` to find every place). Hints: Word Search `Select` marks its first and last cell; Secret Word `Guess` marks key index A = 0 to Z = 25 (the board reads `LocalBoardHighlightCells`). Both boards need the tall board slot. Interstitial interval 2 (lead value, as the agents used; plan 17.5 has none). Intro levels `WS-INTRO-01` and `HM-INTRO-01`: hand-made easy levels that are not in the bank, in the bank line format, valid for the validator (Word Search: only words of the playable list, no blocked word in the filler; Secret Word: a common 4-letter word). Home order: they are already in `HOME_GAME_IDS`; remove the test skip for them.
+**Done when:** the lead's `:app:testDebugUnitTest :app:lintDebug` and `:bankgen:run --args="validate --all"` pass.
 
 ### UX6 — Page fixes from the audits
 Tier H. Split into ten batches UX6A to UX6J (1 Dec 2026): the findings, owned files and order are in `docs/reports/ux6-batches.md`. Each batch is one card; findings marked "Decision? yes" wait for the owner (H12).
