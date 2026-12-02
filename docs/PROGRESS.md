@@ -2,13 +2,13 @@
 
 Updated 03 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**216 of 238 task cards are done, 10 are in progress or review, and 39 of 41 games are playable.**
+**216 of 239 task cards are done, 11 are in progress or review, and 39 of 41 games are playable.**
 
 ```mermaid
 pie showData
-    title Task cards (238)
+    title Task cards (239)
     "Done" : 216
-    "In progress or review" : 10
+    "In progress or review" : 11
     "Not started" : 12
 ```
 
@@ -17,14 +17,14 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████████████████▒░  91 %  (216 of 238 done, 10 in progress)
+All tasks                         ██████████████████▒░  90 %  (216 of 239 done, 11 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ██████████████████▒▒  89 %  (24 of 27 done, 3 in progress)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ████████████████▒▒▒░  80 %  (12 of 15 done, 2 in progress)
-UX pass — owner feedback          ██████████████████▒▒  88 %  (36 of 41 done, 5 in progress)
+UX pass — owner feedback          █████████████████▒▒▒  86 %  (36 of 42 done, 6 in progress)
 
 Games playable                    ███████████████████░  95 %  (39 of 41 ready)
 ```
@@ -93,6 +93,7 @@ Every index row in `docs/TASKS.md` that is not done.
 | UX pass — owner feedback | FIX10A | Text overflow: app pages (Welcome, Home, Game page, packs, Result, Level failed, Calendar, Statistics, Settings, dialogs, sheets) | Codex | FIX6, FIX8 | active |
 | UX pass — owner feedback | FIX10B | Text overflow: play screen and every board (header, bottom bar, overlays, pills, chips, labels, hand and pile text) | Codex | FIX6, FIX8 | active |
 | UX pass — owner feedback | UX5D | UX5 leftovers: Welcome page 1 line, pack "cells" lines, "Next: level N" | Gemini | UX5 | active |
+| UX pass — owner feedback | TRK1 | Hearts and Spades: last trick in its own field (UX6I engine fix) | Codex | UX6I | active |
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11.
 
@@ -106,12 +107,10 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 | `task/CSC` | 1 | 26 Nov 21:41 CSC: Register Colour Sort with intro and extra-tube Continue | this PC |
 | `task/CTB` | 1 | 27 Nov 12:27 CTB: Tactics bank 4x150+365 and TacticsEngine registry | this PC |
 | `task/CTC` | 1 | 27 Nov 12:32 CTC: Register Tactics with intro, strings, and Home | this PC |
-| `task/DT1` | 1 | 01 Dec 09:52 DT1: device smoke tests for the expansion games | GitHub and this PC |
 | `task/KLB` | 1 | 27 Nov 04:07 KLB: Klondike winnable-deal bank 4x150+365 | this PC |
 | `task/KLC` | 1 | 27 Nov 11:28 KLC: Register Klondike with intro and extra-undo Continue | this PC |
 | `task/MOB` | 1 | 27 Nov 03:16 MOB: Mosaic bank 4x150+365 and MosaicEngine registry | this PC |
 | `task/MOC` | 1 | 27 Nov 11:24 MOC: Register Mosaic with intro, strings, and Home | this PC |
-| `task/VB1` | 2 | 01 Dec 10:04 VB1: report every failure with its file name in a fixed sequence | GitHub and this PC |
 
 ## Computer opponents: strength runs
 

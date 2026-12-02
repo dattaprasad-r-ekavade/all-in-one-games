@@ -193,6 +193,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | FIX10A | Text overflow: app pages (Welcome, Home, Game page, packs, Result, Level failed, Calendar, Statistics, Settings, dialogs, sheets) | M | Codex | Claude | FIX6, FIX8 | active |
 | FIX10B | Text overflow: play screen and every board (header, bottom bar, overlays, pills, chips, labels, hand and pile text) | M | Codex | Claude | FIX6, FIX8 | active |
 | UX5D | UX5 leftovers: Welcome page 1 line, pack "cells" lines, "Next: level N" | L | Gemini | Claude | UX5 | active |
+| TRK1 | Hearts and Spades: last trick in its own field (UX6I engine fix) | H | Codex | Claude | UX6I | active |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
 | UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | done |
 | UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | done |
@@ -275,6 +276,17 @@ Tier M. One agent, task name WSC. The boards and game files are merged (WSA, HMA
 **Owns:** the shared registration files: `games/GameRegistry.kt` or `PlayRegistry`, `games/GameNames.kt`, `ui/preview/GameArt.kt`, `ui/screens/failed/ContinueCopy.kt`, `ui/screens/play/ActionHints.kt`, `ConfigKeys` and its defaults, `INTERSTITIAL_GAME_IDS`, the tall-board and zoom sets in `ui/screens/play/**`, pack labels in `strings_packs.xml`, `Local*BoardOptions` providers, `app/src/main/assets/bank/wordsearch-intro.txt` and `hangman-intro.txt`, `RegisteredGamesTest` and other registry tests, `docs/reports/name-check-expansion.md`.
 **Do:** register both games everywhere the other 39 games are registered (search for `"yatzy"` and `YatzyGameModule` to find every place). Hints: Word Search `Select` marks its first and last cell; Secret Word `Guess` marks key index A = 0 to Z = 25 (the board reads `LocalBoardHighlightCells`). Both boards need the tall board slot. Interstitial interval 2 (lead value, as the agents used; plan 17.5 has none). Intro levels `WS-INTRO-01` and `HM-INTRO-01`: hand-made easy levels that are not in the bank, in the bank line format, valid for the validator (Word Search: only words of the playable list, no blocked word in the filler; Secret Word: a common 4-letter word). Home order: they are already in `HOME_GAME_IDS`; remove the test skip for them.
 **Done when:** the lead's `:app:testDebugUnitTest :app:lintDebug` and `:bankgen:run --args="validate --all"` pass.
+
+### TRK1 — Hearts and Spades: last trick in its own field (3 Dec 2026)
+Tier H. **Owns:** `engine/…/hearts/**`, `engine/…/spades/**` (main and test), `app/…/games/hearts/**`, `app/…/games/spades/**` and their tests.
+UX6I kept the finished four-card trick in the current-trick field (`HeartsState.trick`, `SpadesState.currentTrick`) so the board can show the winning card. That broke 6 rule tests (`HeartsMatchSpecTest`, `SpadesEngineTest`, `SpadesBiddingAndPlaySpecTest`; the full gate of 3 Dec shows them) and it misleads the AI: at a new lead the AI reads the old trick (Hearts `PlayPolicy.leadSuit`, Hearts `estimate` adds the old trick's points a second time, `determinise` void seats; Spades `TrickPolicy`, `effectiveVoidSuits`).
+**Do:**
+1. Restore the rule meaning: the current-trick field holds only the cards of the trick in play (0 to 3 cards; empty at a lead), as before UX6I (`git show cb2f98da -- engine` shows the change).
+2. Add a separate field for display, `lastTrick` (the four cards of the last completed trick, empty before the first one and after a new deal starts, or kept until the next card is played: keep what UX6I showed on the board). The engine sets it when a trick completes. Rules, legal actions, scoring and the AI never read it.
+3. State codecs: new version that writes `lastTrick`; decode the previous versions too (a saved state of the UX6I version with a four-card trick becomes `lastTrick` with an empty current trick). Keep every validation from before UX6I for the current trick, and validate `lastTrick` (4 cards, one per seat, in seat order from its leader, no card also in a hand or in the current trick).
+4. Boards: show `lastTrick` where UX6I showed the full trick, with the same look. Board input tests update.
+5. Tests: the failing rule tests pass unchanged (do not edit the spec tests in `spec/`); add codec tests for both versions; add an AI test that a lead after a completed trick gives the same move as the same position with `lastTrick` empty.
+**Done when:** the lead's `:engine:test --tests "*hearts*" --tests "*spades*"`, the Hearts and Spades strength harnesses and `:app:testDebugUnitTest --tests "*games.hearts*" --tests "*games.spades*"` pass.
 
 ### UX6 — Page fixes from the audits
 Tier H. Split into ten batches UX6A to UX6J (1 Dec 2026): the findings, owned files and order are in `docs/reports/ux6-batches.md`. Each batch is one card; findings marked "Decision? yes" wait for the owner (H12).
