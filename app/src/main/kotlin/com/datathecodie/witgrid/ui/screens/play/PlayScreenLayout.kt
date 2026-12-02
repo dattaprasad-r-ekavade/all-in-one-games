@@ -374,7 +374,6 @@ private fun ZoomAction(enlarged: Boolean, onZoom: () -> Unit) {
         stringResource(if (enlarged) R.string.button_board_fit else R.string.button_board_enlarge), onZoom)
 }
 
-@Composable
 internal sealed interface PlayHeaderLevelLabel {
     data class Numbered(val number: Long) : PlayHeaderLevelLabel
     data object Daily : PlayHeaderLevelLabel
