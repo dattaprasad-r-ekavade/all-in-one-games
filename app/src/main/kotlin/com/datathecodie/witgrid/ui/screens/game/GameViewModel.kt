@@ -59,9 +59,9 @@ data class GameUiState(
     val continueState: Any? = null,
 )
 
-internal fun defaultGamePack(availablePacks: List<Pack>, mostRecentPack: Pack?): Pack {
+internal fun defaultGamePack(availablePacks: List<Pack>, continueLevelRef: LevelRef?): Pack {
     require(availablePacks.isNotEmpty()) { "At least one pack must be available" }
-    return mostRecentPack?.takeIf { it in availablePacks }
+    return continueLevelRef?.pack?.takeIf { it in availablePacks }
         ?: Pack.EASY.takeIf { it in availablePacks }
         ?: availablePacks.first()
 }
@@ -81,10 +81,6 @@ class GameViewModel(
         val continueLevelRef = nextGameLevel(orderedRefs, progress)
         val availablePacks = Pack.entries.filter { levelRefsByPack[it].orEmpty().any { ref -> !ref.isIntro } }
             .ifEmpty { Pack.entries.filter { levelRefsByPack[it].orEmpty().isNotEmpty() } }
-        val mostRecentPack = progress.asSequence()
-            .filter { it.gameId == gameId && it.attemptNumber > 0 }
-            .maxByOrNull(LevelProgress::attemptNumber)
-            ?.let { saved -> orderedRefs.firstOrNull { it.levelId == saved.levelId }?.pack }
         val coachLineResourceId = orderedRefs.firstNotNullOfOrNull(LevelRef::introCoachLineResourceId)
         val saved = continueLevelRef?.let { ref ->
             progress.firstOrNull { saved ->
@@ -110,7 +106,7 @@ class GameViewModel(
         mutableState.value = GameUiState(
             gameId = gameId,
             packs = packs,
-            defaultPack = defaultGamePack(availablePacks, mostRecentPack),
+            defaultPack = defaultGamePack(availablePacks, continueLevelRef),
             coachLineResourceId = coachLineResourceId,
             continueLevelRef = continueLevelRef,
             isLoading = false,

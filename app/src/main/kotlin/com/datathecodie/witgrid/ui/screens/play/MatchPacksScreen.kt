@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -30,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -81,13 +83,8 @@ internal fun MatchPacksScreenRoute(
     val scope = rememberCoroutineScope()
     val colors = WitgridTheme.colors
     val availablePacks = Pack.entries
-    val mostRecentPack = progress?.asSequence()
-        ?.filter { it.gameId == module.id && it.attemptNumber > 0 }
-        ?.maxByOrNull(LevelProgress::attemptNumber)
-        ?.let { saved -> availablePacks.firstOrNull { pack ->
-            module.levelRef(pack, saved.attemptNumber).levelId == saved.levelId
-        } }
-    val defaultPack = defaultGamePack(availablePacks, mostRecentPack)
+    val continueLevel = progress?.let(module::nextGameLevel)
+    val defaultPack = defaultGamePack(availablePacks, continueLevel)
     val selectedPack = availablePacks.firstOrNull { it.name == selectedPackName } ?: defaultPack
     val selectedLevel = progress?.let { module.nextPackLevel(selectedPack, it) }
     if (showPremiumOffer) {
@@ -112,8 +109,14 @@ internal fun MatchPacksScreenRoute(
             }
         }
         AdaptiveScreen {
+            val largeFontScale = LocalDensity.current.fontScale >= 1.3f
+            val pageModifier = if (largeFontScale) {
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
+            } else {
+                Modifier.fillMaxSize().padding(16.dp)
+            }
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                pageModifier,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val saved = progress
@@ -123,6 +126,7 @@ internal fun MatchPacksScreenRoute(
                     module.introCoachLineResourceId?.let { coachLine ->
                         Text(stringResource(coachLine), color = colors.mutedInk, style = MaterialTheme.typography.bodyMedium)
                     }
+                    if (!largeFontScale) Spacer(Modifier.weight(1f))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         availablePacks.forEach { pack ->
                             val isSelected = selectedPack == pack
@@ -139,15 +143,29 @@ internal fun MatchPacksScreenRoute(
                         }
                     }
                     selectedLevel?.let { level ->
+                        val levelLabel = if (level.levelNumber == null) {
+                            stringResource(R.string.game_guided_intro)
+                        } else {
+                            stringResource(R.string.gamepage_level, level.levelNumber)
+                        }
+                        val playDescription = stringResource(
+                            R.string.gamepage_play_content_description,
+                            stringResource(R.string.gamepage_play),
+                            levelLabel,
+                            stringResource(packNameResource(level.pack)),
+                        )
                         Button(
                             onClick = { onPlay(level) },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                                .semantics { contentDescription = playDescription },
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
                             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
                         ) {
-                            Text(stringResource(R.string.gamepage_play_level, level.levelNumber ?: 1L),
-                                style = MaterialTheme.typography.titleMedium)
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(stringResource(R.string.gamepage_play), style = MaterialTheme.typography.titleLarge)
+                                Text(levelLabel, style = MaterialTheme.typography.bodyMedium)
+                            }
                         }
                     }
                     if (!premiumEnabled) {

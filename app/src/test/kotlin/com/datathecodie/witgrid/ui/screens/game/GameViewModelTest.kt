@@ -14,10 +14,38 @@ import org.junit.jupiter.api.Test
 
 class GameViewModelTest {
     @Test
-    fun defaultPackUsesMostRecentAvailablePackAndFallsBackToEasy() {
-        assertEquals(Pack.HARD, defaultGamePack(Pack.entries, Pack.HARD))
+    fun defaultPackUsesContinuePackAndFallsBackToEasy() {
+        assertEquals(Pack.HARD, defaultGamePack(Pack.entries, LevelRef("binary", "hard", Pack.HARD)))
         assertEquals(Pack.EASY, defaultGamePack(Pack.entries, null))
-        assertEquals(Pack.MEDIUM, defaultGamePack(listOf(Pack.MEDIUM, Pack.EXPERT), Pack.EASY))
+        assertEquals(Pack.MEDIUM, defaultGamePack(
+            listOf(Pack.MEDIUM, Pack.EXPERT), LevelRef("binary", "easy", Pack.EASY),
+        ))
+    }
+
+    @Test
+    fun defaultPackFollowsInProgressLevelAfterHigherEasyLevelWasCompleted() = runBlocking {
+        val easyForty = LevelRef("binary", "easy-forty", Pack.EASY)
+        val hardOne = LevelRef("binary", "hard-one", Pack.HARD)
+        val hardTwo = LevelRef("binary", "hard-two", Pack.HARD)
+        val refsByPack = mapOf(Pack.EASY to listOf(easyForty), Pack.HARD to listOf(hardOne, hardTwo))
+        val state = refresh(
+            listOf(
+                progress(easyForty, completed = true, number = 40),
+                progress(hardTwo, completed = false, number = 2),
+            ),
+            refsByPack,
+        )
+
+        assertEquals(Pack.HARD, state.continueLevelRef?.pack)
+        assertEquals(2L, state.continueLevelRef?.levelNumber)
+        assertEquals(Pack.HARD, state.defaultPack)
+    }
+
+    @Test
+    fun playDecisionResumesWhenSelectedLevelIsTheContinueLevel() {
+        assertEquals(true, shouldResumeLevel(medium, medium))
+        assertEquals(false, shouldResumeLevel(easy, medium))
+        assertEquals(false, shouldResumeLevel(easy, null))
     }
 
     @Test
@@ -123,8 +151,11 @@ class GameViewModelTest {
         assertEquals(7..7, viewModel.state.value.packs[1].boardSizes)
     }
 
-    private suspend fun refresh(progress: List<LevelProgress>): GameUiState {
-        val viewModel = GameViewModel("binary", catalog, object : GameProgressSummaryRepository {
+    private suspend fun refresh(
+        progress: List<LevelProgress>,
+        refsByPack: Map<Pack, List<LevelRef>> = catalog,
+    ): GameUiState {
+        val viewModel = GameViewModel("binary", refsByPack, object : GameProgressSummaryRepository {
             override suspend fun getProgressForGame(gameId: String) = progress
         })
         viewModel.refresh()

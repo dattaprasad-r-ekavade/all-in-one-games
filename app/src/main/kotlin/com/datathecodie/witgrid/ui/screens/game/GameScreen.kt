@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -54,6 +55,9 @@ import com.datathecodie.witgrid.ui.screens.play.playRulesResource
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+
+internal fun shouldResumeLevel(selectedLevel: LevelRef, continueLevelRef: LevelRef?): Boolean =
+    selectedLevel == continueLevelRef
 
 @Composable
 fun GameScreenRoute(
@@ -111,11 +115,17 @@ fun GameScreen(
     var showRewardPremium by rememberSaveable { mutableStateOf(false) }
     val colors = WitgridTheme.colors
     val context = LocalContext.current
+    val largeFontScale = LocalDensity.current.fontScale >= 1.3f
     if (showPremiumOffer) {
         PremiumOfferDialog(premiumEnabled, billingState, onPurchasePremium, { showPremiumOffer = false })
     }
     AdaptiveScreen {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        val pageModifier = if (largeFontScale) {
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
+        } else {
+            Modifier.fillMaxSize().padding(16.dp)
+        }
+        Column(pageModifier,
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (state.isLoading) {
                 CircularProgressIndicator()
@@ -123,6 +133,7 @@ fun GameScreen(
                 (gameDescriptorResource(state.gameId) ?: state.coachLineResourceId)?.let { ruleLine ->
                     Text(stringResource(ruleLine), color = colors.mutedInk, style = MaterialTheme.typography.bodyMedium)
                 }
+                if (!largeFontScale && !state.isLoading) Spacer(Modifier.weight(1f))
                 if (availablePacks.isNotEmpty() && selectedPack != null && selectedLevel != null) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         availablePacks.forEach { packProgress ->
@@ -143,15 +154,33 @@ fun GameScreen(
                             )
                         }
                     }
+                    val level = selectedLevel
+                    val levelLabel = if (level.levelNumber == null) {
+                        stringResource(R.string.game_guided_intro)
+                    } else {
+                        stringResource(R.string.gamepage_level, level.levelNumber)
+                    }
+                    val playDescription = stringResource(
+                        R.string.gamepage_play_content_description,
+                        stringResource(R.string.gamepage_play),
+                        levelLabel,
+                        stringResource(packNameResource(level.pack)),
+                    )
                     Button(
-                        onClick = { onSelectPack(selectedLevel) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        onClick = {
+                            if (shouldResumeLevel(level, state.continueLevelRef)) onContinue(level)
+                            else onSelectPack(level)
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                            .semantics { contentDescription = playDescription },
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
                     ) {
-                        Text(stringResource(R.string.gamepage_play_level, selectedLevel.levelNumber ?: 1L),
-                            style = MaterialTheme.typography.titleMedium)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(stringResource(R.string.gamepage_play), style = MaterialTheme.typography.titleLarge)
+                            Text(levelLabel, style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
                 if (!premiumEnabled) {
