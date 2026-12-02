@@ -62,8 +62,10 @@ internal fun BoardThumbnail(state: Any?, modifier: Modifier = Modifier) {
             color = android.graphics.Color.rgb((colors.ink.red * 255).toInt(), (colors.ink.green * 255).toInt(), (colors.ink.blue * 255).toInt())
             textAlign = Paint.Align.CENTER
         }
-        fun label(value: String, center: Offset, fontSize: Float = cell * .55f) {
+        fun label(value: String, center: Offset, fontSize: Float = cell * .55f, width: Float = cell * .8f) {
             textPaint.textSize = fontSize
+            val measuredWidth = textPaint.measureText(value)
+            if (measuredWidth > width) textPaint.textSize *= width / measuredWidth
             drawContext.canvas.nativeCanvas.drawText(value, center.x, center.y - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
         }
         drawRoundRect(colors.card, cornerRadius = CornerRadius(cell / 3))
@@ -102,7 +104,7 @@ internal fun BoardThumbnail(state: Any?, modifier: Modifier = Modifier) {
                     val cage = state.puzzle.cages.firstOrNull { it.cells.firstOrNull()?.index == index }
                     if (cage != null) {
                         drawCircle(colors.accent, cell * .055f, position + Offset(cell * .17f, cell * .17f))
-                        label(cage.sum.toString(), position + Offset(cell * .36f, cell * .2f), cell * .2f)
+                        label(cage.sum.toString(), position + Offset(cell * .36f, cell * .2f), cell * .2f, width = cell * .25f)
                     }
                     drawRect(colors.cardEdge, position, Size(cell, cell), style = Stroke(1f))
                 }

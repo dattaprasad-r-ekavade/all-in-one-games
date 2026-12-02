@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -37,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
@@ -55,6 +57,7 @@ import com.datathecodie.witgrid.ui.components.SectionHeader
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.theme.fitSingleLine
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -235,6 +238,7 @@ fun CalendarScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val previousMonthLabel = stringResource(R.string.calendar_previous_month)
                     IconButton(
@@ -246,7 +250,7 @@ fun CalendarScreen(
                     Text(
                         SimpleDateFormat("LLLL yyyy", locale).apply { this.timeZone = timeZone }
                             .format(visibleMonth.time),
-                        modifier = Modifier.weight(1f).padding(top = 12.dp),
+                        modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.titleMedium,
                     )
@@ -318,7 +322,14 @@ private fun MonthGrid(
     }
     val monthDays = monthDates(firstDayOfMonth, timeZone)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val useNarrowWeekdays = LocalDensity.current.fontScale >= 1.8f && maxWidth / DAYS_PER_WEEK < 52.dp
+        val weekdayStyle = MaterialTheme.typography.labelMedium
+        val weekdayAutoSize = weekdayStyle.fitSingleLine()
+        val dayStyle = MaterialTheme.typography.bodyLarge
+        val dayAutoSize = dayStyle.fitSingleLine()
+        val textMeasurer = rememberTextMeasurer()
+        val cellWidth = with(LocalDensity.current) { maxWidth.roundToPx() / DAYS_PER_WEEK }
+        val widestAbbreviation = weekdays.maxOf { textMeasurer.measure(abbreviatedWeekdays[it], weekdayStyle).size.width }
+        val useNarrowWeekdays = shouldUseNarrowWeekdays(widestAbbreviation, cellWidth)
         Column {
             Row(modifier = Modifier.fillMaxWidth()) {
                 weekdays.forEach { weekday ->
@@ -328,7 +339,9 @@ private fun MonthGrid(
                             contentDescription = fullWeekdays[weekday]
                         },
                         textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = weekdayStyle,
+                        maxLines = 1,
+                        autoSize = weekdayAutoSize,
                     )
                 }
             }
@@ -337,7 +350,7 @@ private fun MonthGrid(
                 Row(modifier = Modifier.fillMaxWidth()) {
                     week.forEach { epochDay ->
                         if (epochDay == null) {
-                            Text("", modifier = Modifier.weight(1f).heightIn(min = DAY_CELL_MIN_HEIGHT))
+                            Spacer(Modifier.weight(1f).heightIn(min = DAY_CELL_MIN_HEIGHT))
                         } else {
                             val completedCount = completedByDay[epochDay].orEmpty().size
                             val canSelect = epochDay <= todayEpochDay
@@ -364,7 +377,13 @@ private fun MonthGrid(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center,
                             ) {
-                                Text(dayNumber.toString(), color = if (canSelect) colors.ink else colors.mutedInk.copy(alpha = 0.5f))
+                                Text(
+                                    dayNumber.toString(),
+                                    style = dayStyle,
+                                    color = if (canSelect) colors.ink else colors.mutedInk.copy(alpha = 0.5f),
+                                    maxLines = 1,
+                                    autoSize = dayAutoSize,
+                                )
                                 Text(stringResource(when {
                                     completedCount > 0 -> R.string.calendar_done_mark
                                     epochDay < todayEpochDay -> R.string.calendar_missed_mark
@@ -379,6 +398,9 @@ private fun MonthGrid(
         }
     }
 }
+
+internal fun shouldUseNarrowWeekdays(widestAbbreviationPx: Int, cellWidthPx: Int): Boolean =
+    widestAbbreviationPx > cellWidthPx
 
 private fun monthDates(firstDayOfMonth: Calendar, timeZone: TimeZone): List<Long?> {
     val firstEpochDay = DailyLocalDate.epochDayAt(firstDayOfMonth.timeInMillis, timeZone)

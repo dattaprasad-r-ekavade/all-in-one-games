@@ -4,7 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -43,8 +45,8 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -242,36 +244,46 @@ private fun DailyPuzzleRow(
         onClick = onOpenList,
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Row(
+        BoxWithConstraints(
             Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            contentAlignment = Alignment.CenterStart,
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(label, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    pluralStringResource(R.plurals.home_daily_progress, summary.total, summary.done, summary.total),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = WitgridTheme.colors.mutedInk,
-                )
-            }
-            if (shouldShowHomeStreak(streak.currentDays)) {
-                Chip(pluralStringResource(R.plurals.home_streak_days, streak.currentDays, streak.currentDays), highlighted = true)
-            }
-            if (summary.firstUnfinished != null) {
-                Surface(
-                    onClick = { onPlayDaily(summary.firstUnfinished) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = WitgridTheme.colors.accent,
-                    contentColor = WitgridTheme.colors.onAccent,
+            val stack = shouldStackDailySummary(maxWidth.value, LocalDensity.current.fontScale)
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    if (stack) Modifier.fillMaxWidth() else Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Text(stringResource(R.string.home_play), Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                        style = MaterialTheme.typography.labelLarge)
+                    Text(label, style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        pluralStringResource(R.plurals.home_daily_progress, summary.total, summary.done, summary.total),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = WitgridTheme.colors.mutedInk,
+                    )
                 }
-            } else {
-                Text(stringResource(R.string.home_daily_all_done), style = MaterialTheme.typography.labelMedium,
-                    color = WitgridTheme.colors.accent)
+                if (shouldShowHomeStreak(streak.currentDays)) {
+                    Chip(pluralStringResource(R.plurals.home_streak_days, streak.currentDays, streak.currentDays), highlighted = true)
+                }
+                if (summary.firstUnfinished != null) {
+                    Surface(
+                        onClick = { onPlayDaily(summary.firstUnfinished) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = WitgridTheme.colors.accent,
+                        contentColor = WitgridTheme.colors.onAccent,
+                    ) {
+                        Text(stringResource(R.string.home_play), Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            style = MaterialTheme.typography.labelLarge)
+                    }
+                } else {
+                    Text(stringResource(R.string.home_daily_all_done), style = MaterialTheme.typography.labelMedium,
+                        color = WitgridTheme.colors.accent)
+                }
             }
         }
     }
@@ -317,13 +329,14 @@ private fun GameTile(game: HomeGameProgress, modifier: Modifier, onSelectGame: (
                 name,
                 modifier = Modifier.padding(start = 9.dp, top = 8.dp, end = 9.dp, bottom = 8.dp),
                 style = MaterialTheme.typography.titleSmall,
-                maxLines = 2,
                 minLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
+
+internal fun shouldStackDailySummary(availableWidthDp: Float, fontScale: Float): Boolean =
+    availableWidthDp / fontScale < 260f
 
 @Composable
 private fun PremiumCrownIcon() {

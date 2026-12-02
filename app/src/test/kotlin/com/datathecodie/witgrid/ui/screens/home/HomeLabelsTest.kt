@@ -7,6 +7,14 @@ import org.junit.jupiter.api.Test
 
 class HomeLabelsTest {
     @Test
+    fun dailySummaryStacksWhenWidthIsTightForTheFontScale() {
+        assertFalse(shouldStackDailySummary(264f, 1f))
+        assertTrue(shouldStackDailySummary(264f, 1.15f))
+        assertFalse(shouldStackDailySummary(307f, 1.15f))
+        assertTrue(shouldStackDailySummary(355f, 2f))
+    }
+
+    @Test
     fun streakChipIsHiddenOnlyWhenThereAreNoStreakDays() {
         assertFalse(shouldShowHomeStreak(0))
         assertTrue(shouldShowHomeStreak(1))
