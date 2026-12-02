@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="result_solved">Solved</string>
+    <string name="result_won">You won</string>
+    <string name="result_lost">Computer won</string>
+    <string name="result_draw">Draw</string>
+    <string name="result_time_label">Time</string>
+    <string name="result_unavailable">—</string>
+    <string name="result_next">Next</string>
+    <string name="result_back_to_packs">Back</string>
+    <string name="result_details">Details</string>
+    <string name="result_hide_details">Hide details</string>
+    <string name="result_level_label">%1$s · %2$s · Level %3$d</string>
+    <string name="result_daily_label">%1$s · %2$s · Daily puzzle</string>
+    <string name="result_intro_label">%1$s · Guided intro</string>
+    <plurals name="result_hints_label">
+        <item quantity="one">Hint used</item>
+        <item quantity="other">Hints used</item>
+    </plurals>
+    <plurals name="result_mistakes_label">
+        <item quantity="one">Mistake</item>
+        <item quantity="other">Mistakes</item>
+    </plurals>
+</resources>

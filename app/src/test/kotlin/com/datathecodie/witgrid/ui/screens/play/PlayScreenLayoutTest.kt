@@ -3,6 +3,7 @@ package com.datathecodie.witgrid.ui.screens.play
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.games.LevelRef
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -55,6 +56,30 @@ class PlayScreenLayoutTest {
         assertEquals("2", visibleHintBadge("2"))
         assertEquals(null, visibleHintBadge(null))
         assertEquals(null, visibleHintBadge(""))
+    }
+
+    @Test
+    fun headerUsesNumberedDailyAndIntroLabels() {
+        assertEquals(
+            PlayHeaderLevelLabel.Numbered(7L),
+            playHeaderLevelLabel(LevelRef("binary", "BI-MEDIUM-007", Pack.MEDIUM, levelNumber = 7L)),
+        )
+        assertEquals(
+            PlayHeaderLevelLabel.Daily,
+            playHeaderLevelLabel(LevelRef("binary", "BI-DAILY-001", Pack.EASY, daily = true)),
+        )
+        assertEquals(
+            PlayHeaderLevelLabel.Intro,
+            playHeaderLevelLabel(LevelRef("binary", "BI-INTRO-001", Pack.EASY, introCoachLineResourceId = 1)),
+        )
+    }
+
+    @Test
+    fun timerIsOffForEveryGameByDefault() {
+        assertFalse(gameShowsTimer("crowns"))
+        assertFalse(gameShowsTimer("coloursort"))
+        assertFalse(gameShowsTimer("dotsboxes"))
+        assertFalse(gameShowsTimer("unknown-game"))
     }
 
     @Test
