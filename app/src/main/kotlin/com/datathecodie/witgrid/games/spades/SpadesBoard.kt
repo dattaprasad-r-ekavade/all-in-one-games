@@ -197,13 +197,14 @@ fun SpadesBoard(
             }
 
             if (metrics.showTrickArea) {
+                val displayedTrick = SpadesBoardInput.displayedTrick(state)
                 Row(
                     modifier = Modifier.fillMaxWidth().testTag("spades-trick"),
                     horizontalArrangement = Arrangement.spacedBy(metrics.trickGapDp.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     (0 until SpadesRules.SEAT_COUNT).forEach { seat ->
-                        val card = state.currentTrick.firstOrNull { it.seat == seat }?.card
+                        val card = displayedTrick.firstOrNull { it.seat == seat }?.card
                         val seatLabel = stringResource(SpadesBoardInput.seat(seat).stringResourceId)
                         Column(
                             modifier = Modifier
@@ -345,7 +346,7 @@ internal fun SpadesThumbnail(state: SpadesState, modifier: Modifier = Modifier) 
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
     val previewCard = (
-        state.currentTrick.lastOrNull()?.card
+        SpadesBoardInput.displayedTrick(state).lastOrNull()?.card
             ?: state.hands.firstOrNull()?.firstOrNull()
             ?: Card(1, Suit.SPADES, true)
         ).withFaceUp(true)

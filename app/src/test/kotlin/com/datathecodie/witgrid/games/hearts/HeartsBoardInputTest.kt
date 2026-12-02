@@ -4,8 +4,10 @@ import com.datathecodie.witgrid.engine.cards.Card
 import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.hearts.HeartsAction
+import com.datathecodie.witgrid.engine.hearts.HeartsEngine
 import com.datathecodie.witgrid.engine.hearts.HeartsMatch
 import com.datathecodie.witgrid.engine.hearts.HeartsPhase
+import com.datathecodie.witgrid.engine.hearts.HeartsPlayedCard
 import com.datathecodie.witgrid.engine.hearts.HeartsRules
 import com.datathecodie.witgrid.engine.hearts.HeartsState
 import org.junit.Assert.assertEquals
@@ -83,6 +85,28 @@ class HeartsBoardInputTest {
         val passAction = checkNotNull(action)
         assertEquals(HeartsAction.Pass(listOf(hand[0], hand[1], hand[2])), passAction)
         assertTrue(passAction in HeartsRules.legalActions(state))
+    }
+
+    @Test
+    fun displaysTheCompletedTrickUntilTheNextLead() {
+        var state = HeartsEngine.initialState(HeartsMatch(247L, Pack.EASY))
+        while (state.phase == HeartsPhase.PASSING) {
+            state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
+        }
+        assertTrue(HeartsBoardInput.displayedTrick(state).isEmpty())
+        val plays = List(HeartsRules.PLAYER_COUNT) {
+            val action = HeartsEngine.legalActions(state).first() as HeartsAction.Play
+            val play = HeartsPlayedCard(state.turn, action.card)
+            state = HeartsEngine.applyAction(state, action)
+            play
+        }
+        assertTrue(state.trick.isEmpty())
+        assertEquals(plays, HeartsBoardInput.displayedTrick(state))
+
+        val lead = HeartsEngine.legalActions(state).first() as HeartsAction.Play
+        val newTrick = listOf(HeartsPlayedCard(state.turn, lead.card))
+        state = HeartsEngine.applyAction(state, lead)
+        assertEquals(newTrick, HeartsBoardInput.displayedTrick(state))
     }
 
     @Test

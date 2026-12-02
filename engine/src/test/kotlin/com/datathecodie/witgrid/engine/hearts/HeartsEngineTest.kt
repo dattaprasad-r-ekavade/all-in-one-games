@@ -5,7 +5,6 @@ import com.datathecodie.witgrid.engine.cards.Suit
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.VersionedStateCodec
-import java.io.DataOutputStream
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -52,43 +51,74 @@ class HeartsEngineTest {
 
     @Test
     fun completedTrickRemainsUntilTheNextLeadAndRoundTrips() {
-        var state = HeartsEngine.initialState(HeartsEngine.newMatch(247L, Pack.EASY))
-        while (state.phase == HeartsPhase.PASSING) {
-            state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
-        }
-        repeat(4) {
-            state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
-        }
-
-        assertEquals(HeartsRules.PLAYER_COUNT, state.trick.size)
+        val opening = startPlay(247L)
+        assertTrue(opening.lastTrick.isEmpty())
+        val state = playFirstTrick(opening)
+        assertTrue(state.trick.isEmpty())
+        assertEquals(HeartsRules.PLAYER_COUNT, state.lastTrick.size)
         assertEquals(1, state.tricksPlayed)
-        assertEquals(state, HeartsEngine.decodeState(HeartsEngine.encodeState(state)))
+        val bytes = HeartsEngine.encodeState(state)
+        assertEquals(2.toByte(), bytes[4])
+        assertEquals(state, HeartsEngine.decodeState(bytes))
 
-        val nextLead = HeartsEngine.legalActions(state).first()
-        val afterLead = HeartsEngine.applyAction(state, nextLead)
+        val afterLead = playFirstAction(state)
         assertEquals(1, afterLead.trick.size)
+        assertTrue(afterLead.lastTrick.isEmpty())
     }
 
     @Test
-    fun lastTrickStaysVisibleThroughTheNextRoundPass() {
-        var state = HeartsEngine.initialState(HeartsEngine.newMatch(312L, Pack.EASY))
-        while (state.phase == HeartsPhase.PASSING) {
-            state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
-        }
-        while (state.round == 0) {
-            state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
-        }
+    fun legacySavesPreservePartialTricksAndMoveCompletedTricksIntoTheDisplayField() {
+        val opening = startPlay(247L)
+        val afterLead = playFirstAction(opening)
+        val completedTrick = playFirstTrick(opening)
+        val oldLead = completedTrick.copy(lastTrick = emptyList())
 
+        assertEquals(afterLead, HeartsEngine.decodeState(encodeLegacyState(afterLead)))
+        assertEquals(oldLead, HeartsEngine.decodeState(encodeLegacyState(oldLead)))
+        assertEquals(completedTrick, HeartsEngine.decodeState(encodeLegacyState(completedTrick, completedTrick.lastTrick)))
+        val terminal = completed(opening.match, listOf(20, 35, 45, 100))
+        assertEquals(terminal, HeartsEngine.decodeState(encodeLegacyState(terminal, terminal.lastTrick)))
+        assertEquals(terminal.copy(lastTrick = emptyList()), HeartsEngine.decodeState(encodeLegacyState(terminal)))
+    }
+
+    @Test
+    fun newDealClearsLastTrickAndLegacyRolloverDiscardsPreviousDeckCards() {
+        var beforeLastPlay = startPlay(312L)
+        repeat(HeartsRules.PLAYER_COUNT * HeartsRules.CARDS_PER_HAND - 1) {
+            beforeLastPlay = playFirstAction(beforeLastPlay)
+        }
+        val lastPlay = HeartsEngine.legalActions(beforeLastPlay).single() as HeartsAction.Play
+        val oldTrick = beforeLastPlay.trick + HeartsPlayedCard(beforeLastPlay.turn, lastPlay.card)
+        val state = HeartsEngine.applyAction(beforeLastPlay, lastPlay)
         assertEquals(1, state.round)
-        assertEquals(HeartsRules.PLAYER_COUNT, state.trick.size)
+        assertEquals(HeartsPhase.PASSING, state.phase)
+        assertTrue(state.trick.isEmpty())
+        assertTrue(state.lastTrick.isEmpty())
+        assertTrue(oldTrick.all { it.card in state.hands.flatten() })
         assertEquals(state, HeartsEngine.decodeState(HeartsEngine.encodeState(state)))
-        while (state.phase == HeartsPhase.PASSING) {
-            state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
-        }
-        assertEquals(HeartsRules.PLAYER_COUNT, state.trick.size)
+        assertEquals(state, HeartsEngine.decodeState(encodeLegacyState(state, oldTrick)))
+    }
 
-        state = HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
-        assertEquals(1, state.trick.size)
+    @Test
+    fun codecRejectsInvalidLastTricksAndFourCardCurrentTricks() {
+        val state = playFirstTrick(startPlay(247L))
+        val lastTrick = state.lastTrick
+        val first = lastTrick.first()
+        val afterLead = playFirstAction(state).copy(lastTrick = lastTrick)
+        val invalidStates = listOf(
+            state.copy(trick = lastTrick, lastTrick = emptyList()),
+            state.copy(lastTrick = lastTrick.dropLast(1)),
+            state.copy(lastTrick = lastTrick.reversed()),
+            state.copy(lastTrick = lastTrick.dropLast(1) + first),
+            state.copy(lastTrick = lastTrick.dropLast(1) + lastTrick.last().copy(card = first.card)),
+            state.copy(lastTrick = listOf(first.copy(card = state.hands[state.turn].first())) + lastTrick.drop(1)),
+            afterLead.copy(lastTrick = listOf(first.copy(card = afterLead.trick.single().card)) + lastTrick.drop(1)),
+        )
+        for (invalid in invalidStates) {
+            assertThrows(IllegalArgumentException::class.java) {
+                HeartsEngine.decodeState(HeartsEngine.encodeState(invalid))
+            }
+        }
     }
 
     @Test
@@ -164,16 +194,16 @@ class HeartsEngineTest {
     fun codecRejectsInvalidPhasesAndMismatchedPerSeatHandSizes() {
         val start = HeartsEngine.initialState(HeartsEngine.newMatch(9L, Pack.EASY))
 
-        val liveAtTrickThirteen = encodeCustomState(
-            seed = start.match.seed,
+        val liveAtTrickThirteen = start.copy(
             hands = List(HeartsRules.PLAYER_COUNT) { emptyList() },
             phase = HeartsPhase.PLAYING,
             tricksPlayed = HeartsRules.CARDS_PER_HAND,
         )
-        assertThrows(IllegalArgumentException::class.java) { HeartsEngine.decodeState(liveAtTrickThirteen) }
+        assertThrows(IllegalArgumentException::class.java) {
+            HeartsEngine.decodeState(HeartsEngine.encodeState(liveAtTrickThirteen))
+        }
 
-        val unevenPlayingHands = encodeCustomState(
-            seed = start.match.seed,
+        val unevenPlayingHands = start.copy(
             hands = listOf(
                 start.hands[0].drop(1),
                 start.hands[1] + start.hands[0].first(),
@@ -183,51 +213,67 @@ class HeartsEngineTest {
             phase = HeartsPhase.PLAYING,
             tricksPlayed = 0,
         )
-        assertThrows(IllegalArgumentException::class.java) { HeartsEngine.decodeState(unevenPlayingHands) }
+        assertThrows(IllegalArgumentException::class.java) {
+            HeartsEngine.decodeState(HeartsEngine.encodeState(unevenPlayingHands))
+        }
 
-        val unevenPassingHands = encodeCustomState(
-            seed = start.match.seed,
-            hands = listOf(
-                start.hands[0].drop(1),
-                start.hands[1] + start.hands[0].first(),
-                start.hands[2],
-                start.hands[3],
-            ),
-            phase = HeartsPhase.PASSING,
-            tricksPlayed = 0,
-        )
-        assertThrows(IllegalArgumentException::class.java) { HeartsEngine.decodeState(unevenPassingHands) }
+        val unevenPassingHands = unevenPlayingHands.copy(phase = HeartsPhase.PASSING)
+        assertThrows(IllegalArgumentException::class.java) {
+            HeartsEngine.decodeState(HeartsEngine.encodeState(unevenPassingHands))
+        }
     }
 
-    private fun encodeCustomState(
-        seed: Long,
-        hands: List<List<Card>>,
-        phase: HeartsPhase,
-        tricksPlayed: Int,
-    ): ByteArray = VersionedStateCodec.encode(0x57485453) { output: DataOutputStream ->
-        output.writeLong(seed)
-        output.writeByte(Pack.EASY.ordinal)
-        output.writeInt(hands.size)
-        hands.forEach { hand ->
-            output.writeInt(hand.size)
-            hand.forEach { card ->
-                output.writeByte(card.rank)
-                output.writeByte(card.suit.ordinal)
-                output.writeBoolean(card.faceUp)
-            }
+    private fun startPlay(seed: Long): HeartsState {
+        var state = HeartsEngine.initialState(HeartsEngine.newMatch(seed, Pack.EASY))
+        while (state.phase == HeartsPhase.PASSING) state = playFirstAction(state)
+        return state
+    }
+
+    private fun playFirstTrick(opening: HeartsState): HeartsState {
+        var state = opening
+        repeat(HeartsRules.PLAYER_COUNT) { state = playFirstAction(state) }
+        return state
+    }
+
+    private fun playFirstAction(state: HeartsState): HeartsState =
+        HeartsEngine.applyAction(state, HeartsEngine.legalActions(state).first())
+
+    private fun encodeLegacyState(
+        state: HeartsState,
+        trick: List<HeartsPlayedCard> = state.trick,
+    ): ByteArray = VersionedStateCodec.encode(0x57485453) { output ->
+        fun writeCard(card: Card) {
+            output.writeByte(card.rank)
+            output.writeByte(card.suit.ordinal)
+            output.writeBoolean(card.faceUp)
         }
-        output.writeInt(HeartsRules.PLAYER_COUNT)
-        repeat(HeartsRules.PLAYER_COUNT) { output.writeInt(0) }
-        output.writeInt(HeartsRules.PLAYER_COUNT)
-        repeat(HeartsRules.PLAYER_COUNT) { output.writeInt(0) }
-        output.writeByte(phase.ordinal)
-        output.writeInt(0)
-        output.writeInt(0)
-        output.writeInt(HeartsRules.PLAYER_COUNT)
-        repeat(HeartsRules.PLAYER_COUNT) { output.writeBoolean(false) }
-        output.writeInt(0)
-        output.writeInt(tricksPlayed)
-        output.writeBoolean(false)
+        fun writeCards(cards: List<Card>) {
+            output.writeInt(cards.size)
+            cards.forEach(::writeCard)
+        }
+        output.writeLong(state.match.seed)
+        output.writeByte(state.match.strength.ordinal)
+        output.writeInt(state.hands.size)
+        state.hands.forEach(::writeCards)
+        output.writeInt(state.scores.size)
+        state.scores.forEach(output::writeInt)
+        output.writeInt(state.roundStartScores.size)
+        state.roundStartScores.forEach(output::writeInt)
+        output.writeByte(state.phase.ordinal)
+        output.writeInt(state.round)
+        output.writeInt(state.turn)
+        output.writeInt(state.passSelections.size)
+        state.passSelections.forEach { selection ->
+            output.writeBoolean(selection != null)
+            if (selection != null) writeCards(selection)
+        }
+        output.writeInt(trick.size)
+        trick.forEach { played ->
+            output.writeInt(played.playerId)
+            writeCard(played.card)
+        }
+        output.writeInt(state.tricksPlayed)
+        output.writeBoolean(state.heartsBroken)
     }
 
     private fun completed(match: HeartsMatch, scores: List<Int>) = HeartsState(
@@ -239,13 +285,14 @@ class HeartsEngineTest {
         round = 4,
         turn = 0,
         passSelections = List(HeartsRules.PLAYER_COUNT) { null },
-        trick = listOf(
-            HeartsPlayedCard(0, Card(2, Suit.CLUBS)),
+        trick = emptyList(),
+        tricksPlayed = HeartsRules.CARDS_PER_HAND,
+        heartsBroken = true,
+        lastTrick = listOf(
+            HeartsPlayedCard(0, Card(1, Suit.CLUBS)),
             HeartsPlayedCard(1, Card(3, Suit.CLUBS)),
             HeartsPlayedCard(2, Card(4, Suit.CLUBS)),
             HeartsPlayedCard(3, Card(5, Suit.CLUBS)),
         ),
-        tricksPlayed = HeartsRules.CARDS_PER_HAND,
-        heartsBroken = true,
     )
 }

@@ -42,8 +42,7 @@ object HeartsRules {
             return combinations(hand.sortedWith(cardOrder), PASS_COUNT).map(HeartsAction::Pass)
         }
 
-        val currentTrick = state.trick.takeIf { it.size < PLAYER_COUNT }.orEmpty()
-        val leadSuit = currentTrick.firstOrNull()?.card?.suit
+        val leadSuit = state.trick.firstOrNull()?.card?.suit
         var playable = if (leadSuit == null) {
             if (state.tricksPlayed == 0 && twoOfClubs in hand) {
                 listOf(twoOfClubs)
@@ -56,7 +55,7 @@ object HeartsRules {
             val following = hand.filter { it.suit == leadSuit }
             if (following.isNotEmpty()) following else hand
         }
-        if (state.tricksPlayed == 0 && currentTrick.isNotEmpty()) {
+        if (state.tricksPlayed == 0 && state.trick.isNotEmpty()) {
             val nonPoints = playable.filterNot(::isPointCard)
             if (nonPoints.isNotEmpty()) playable = nonPoints
         }

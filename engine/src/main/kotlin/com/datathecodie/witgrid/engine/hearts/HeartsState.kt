@@ -25,6 +25,8 @@ data class HeartsState(
     val trick: List<HeartsPlayedCard>,
     val tricksPlayed: Int,
     val heartsBroken: Boolean,
+    // Retained for the board until a new lead or deal.
+    val lastTrick: List<HeartsPlayedCard> = emptyList(),
 )
 
 sealed interface HeartsAction {

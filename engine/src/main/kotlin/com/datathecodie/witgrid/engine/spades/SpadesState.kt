@@ -19,4 +19,6 @@ data class SpadesState(
     val teamBags: List<Int> = listOf(0, 0),
     val handNumber: Int = 0,
     val voidSuits: List<Set<Suit>> = List(SpadesRules.SEAT_COUNT) { emptySet() },
+    // Retained for the board until a new lead or deal.
+    val lastTrick: List<SpadesPlay> = emptyList(),
 )

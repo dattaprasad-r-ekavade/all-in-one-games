@@ -14,6 +14,40 @@ import org.junit.jupiter.api.Test
 
 class HeartsAiTest {
     @Test
+    fun nextLeadIgnoresTheDisplayedTrickAndItsSettledPoints() {
+        val aceOfClubs = Card(1, Suit.CLUBS)
+        val beforeCompletion = lateHand(
+            hands = listOf(
+                listOf(Card(3, Suit.CLUBS), Card(3, Suit.HEARTS)),
+                listOf(Card(4, Suit.DIAMONDS), Card(4, Suit.SPADES)),
+                listOf(Card(5, Suit.CLUBS), Card(5, Suit.HEARTS)),
+                listOf(aceOfClubs, Card(6, Suit.DIAMONDS), Card(6, Suit.HEARTS)),
+            ),
+            scores = List(HeartsRules.PLAYER_COUNT) { 0 },
+            trick = listOf(
+                HeartsPlayedCard(0, Card(2, Suit.CLUBS)),
+                HeartsPlayedCard(1, Card(12, Suit.SPADES)),
+                HeartsPlayedCard(2, Card(4, Suit.CLUBS)),
+            ),
+        ).copy(tricksPlayed = 10)
+        val lead = HeartsEngine.applyAction(beforeCompletion, HeartsAction.Play(aceOfClubs))
+        assertTrue(lead.trick.isEmpty())
+        assertEquals(13, HeartsRules.points(lead.lastTrick.map { it.card }))
+        assertEquals(13, lead.scores[lead.turn])
+        val legal = HeartsEngine.legalActions(lead)
+        assertEquals(2, legal.size)
+        val withoutDisplay = lead.copy(lastTrick = emptyList())
+        val leader = checkNotNull(HeartsEngine.sideToMove(lead))
+        assertEquals(HeartsAi.estimate(withoutDisplay, leader), HeartsAi.estimate(lead, leader))
+
+        for (strength in Pack.entries) {
+            val move = checkNotNull(HeartsEngine.computerAction(lead, strength))
+            assertTrue(move in legal)
+            assertEquals(HeartsEngine.computerAction(withoutDisplay, strength), move, strength.name)
+        }
+    }
+
+    @Test
     fun eachStrengthReturnsALegalActionAndTheHintMatchesTheExpertMove() {
         val state = HeartsEngine.initialState(HeartsEngine.newMatch(73, Pack.EASY))
         val legal = HeartsEngine.legalActions(state)
