@@ -84,6 +84,30 @@ class DominoesAiTest {
     }
 
     @Test
+    fun swappingHiddenTilesDoesNotChangeTheMove() {
+        val state = DominoesEngine.initialState(DominoesEngine.newMatch(44L, Pack.EXPERT))
+        val seat = checkNotNull(DominoesEngine.sideToMove(state)).id
+        val hiddenSeat = 1 - seat
+        val hiddenHand = state.hands[hiddenSeat]
+        val boneyard = state.boneyard
+        check(hiddenHand.isNotEmpty() && boneyard.isNotEmpty())
+        val hands = state.hands.toMutableList()
+        hands[hiddenSeat] = listOf(boneyard.first()) + hiddenHand.drop(1)
+        val swapped = state.copy(
+            hands = hands,
+            boneyard = listOf(hiddenHand.first()) + boneyard.drop(1),
+        )
+
+        for (strength in Pack.entries) {
+            assertEquals(
+                DominoesEngine.computerAction(state, strength),
+                DominoesEngine.computerAction(swapped, strength),
+                strength.name,
+            )
+        }
+    }
+
+    @Test
     fun unfinishedMatchFailsTheHarness() {
         val error = assertThrows(IllegalStateException::class.java) {
             requireFinished(MatchOutcome.ONGOING)
@@ -100,22 +124,29 @@ class DominoesAiTest {
     fun fullStrengthLadderBeatsThePreviousStrengthInOneHundredHarnessGames() {
         assumeTrue(System.getenv("WITGRID_SLOW_TESTS") != null)
 
-        for ((index, pair) in Pack.entries.zipWithNext().withIndex()) {
-            val (weaker, stronger) = pair
-            assertStrengthPair(stronger, weaker, index)
+        val pairs = Pack.entries.zipWithNext().mapIndexed { index, (weaker, stronger) ->
+            Triple(stronger, weaker, compareDominoStrengths(stronger, weaker, HARNESS_SEED + index.toLong()))
+        }
+        val lines = pairs.map { (stronger, weaker, result) -> harnessLine(stronger, weaker, result) }
+        lines.forEach(::println)
+        pairs.forEachIndexed { index, (stronger, weaker, result) ->
+            val line = lines[index]
+            assertEquals(100, result.firstWins + result.secondWins + result.draws)
+            assertTrue(result.firstWins > 60) { line }
+            if (stronger == Pack.EXPERT || weaker == Pack.EXPERT) {
+                assertTrue(result.slowestNanos[Pack.EXPERT.ordinal] > 0L) { line }
+            }
         }
     }
 
     private fun assertStrengthPair(stronger: Pack, weaker: Pack, index: Int) {
         val result = compareDominoStrengths(stronger, weaker, HARNESS_SEED + index.toLong())
-        val line = "${stronger.name} vs ${weaker.name} (100 games) — " +
-            "first wins ${result.firstWins}, second wins ${result.secondWins}, draws ${result.draws}, " +
-            "slowest Expert move ${result.slowestExpertNanos} ns"
+        val line = harnessLine(stronger, weaker, result)
         println(line)
         assertEquals(100, result.firstWins + result.secondWins + result.draws)
         assertTrue(result.firstWins > 60) { line }
         if (stronger == Pack.EXPERT || weaker == Pack.EXPERT) {
-            assertTrue(result.slowestExpertNanos > 0L) { line }
+            assertTrue(result.slowestNanos[Pack.EXPERT.ordinal] > 0L) { line }
         }
     }
 
@@ -131,8 +162,16 @@ private data class DominoHarnessResult(
     val firstWins: Int,
     val secondWins: Int,
     val draws: Int,
-    val slowestExpertNanos: Long,
+    val slowestNanos: LongArray,
 )
+
+private fun harnessLine(stronger: Pack, weaker: Pack, result: DominoHarnessResult): String {
+    val times = Pack.entries.joinToString(", ") { pack ->
+        "slowest ${pack.name} ${result.slowestNanos[pack.ordinal]} ns"
+    }
+    return "${stronger.name} vs ${weaker.name} (100 games) — " +
+        "first wins ${result.firstWins}, second wins ${result.secondWins}, draws ${result.draws}, $times"
+}
 
 private fun requireFinished(outcome: MatchOutcome): MatchOutcome {
     if (outcome == MatchOutcome.ONGOING) error("Unfinished match")
@@ -144,7 +183,7 @@ private fun compareDominoStrengths(first: Pack, second: Pack, seed: Long): Domin
     var firstWins = 0
     var secondWins = 0
     var draws = 0
-    var slowestExpertNanos = 0L
+    val slowestNanos = LongArray(Pack.entries.size)
     var match = DominoesEngine.newMatch(rng.nextLong(), first)
     repeat(HARNESS_GAMES) { game ->
         val firstIsHuman = game % 2 == 0
@@ -160,7 +199,7 @@ private fun compareDominoStrengths(first: Pack, second: Pack, seed: Long): Domin
             val started = System.nanoTime()
             val action = checkNotNull(DominoesEngine.computerAction(state, strength))
             val elapsed = System.nanoTime() - started
-            if (strength == Pack.EXPERT && elapsed > slowestExpertNanos) slowestExpertNanos = elapsed
+            if (elapsed > slowestNanos[strength.ordinal]) slowestNanos[strength.ordinal] = elapsed
             check(action in DominoesEngine.legalActions(state))
             state = DominoesEngine.applyAction(state, action)
             steps++
@@ -173,7 +212,7 @@ private fun compareDominoStrengths(first: Pack, second: Pack, seed: Long): Domin
             MatchOutcome.ONGOING -> error("Unfinished match")
         }
     }
-    return DominoHarnessResult(firstWins, secondWins, draws, slowestExpertNanos)
+    return DominoHarnessResult(firstWins, secondWins, draws, slowestNanos)
 }
 
 private const val HARNESS_GAMES = 100
