@@ -42,6 +42,12 @@ class DotsBoxesGameModuleTest {
     }
 
     @Test
+    fun scoreCountsBoxesOwnedByEachSide() {
+        val state = DotsBoxesEngine.initialState(DotsBoxesGameModule.matchFor(DotsBoxesGameModule.levelRef(Pack.EASY, 1L)))
+        assertEquals(0 to 0, DotsBoxesGameModule.scores(state))
+    }
+
+    @Test
     fun playerAndComputerLinesHaveDifferentColoursInEveryColourway() {
         for (colourway in Colourway.entries) {
             for (dark in listOf(false, true)) {

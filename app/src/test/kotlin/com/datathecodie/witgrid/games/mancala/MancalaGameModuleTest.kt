@@ -11,6 +11,12 @@ import org.junit.jupiter.api.Test
 
 class MancalaGameModuleTest {
     @Test
+    fun scoreUsesTheTwoStores() {
+        val state = MancalaEngine.initialState(MancalaEngine.newMatch(1L, Pack.EASY))
+        assertEquals(0 to 0, MancalaGameModule.scores(state))
+    }
+
+    @Test
     fun exposesBoardCategoryAndMatchResources() {
         val module = MancalaGameModule
 

@@ -108,7 +108,8 @@ fun DotsBoxesBoard(
                 for (column in 0 until rows) {
                     val owner = state.boxOwners[row * rows + column]
                     if (owner != 0) {
-                        val ownerColor = if (owner == 1) colors.accentSoft else colors.cardEdge
+                        val ownerColor = (if (owner == 1) lineColors.human else lineColors.computer)
+                            .copy(alpha = CLAIMED_BOX_ALPHA)
                         val boxLeft = (column + 1) * spacing + lineWidth
                         val boxTop = (row + 1) * spacing + lineWidth
                         val boxSize = spacing - lineWidth * 2
@@ -214,17 +215,24 @@ private fun DrawScope.drawEdge(
         2 -> computerLineColor
         else -> neutralLineColor
     }
-    val color = when {
-        edge == hinted -> accent
-        drawn -> lineColor
-        else -> neutralLineColor.copy(alpha = EMPTY_EDGE_ALPHA)
+    if (!drawn) {
+        drawLine(
+            color = neutralLineColor.copy(alpha = EMPTY_TRACK_ALPHA),
+            start = start,
+            end = end,
+            strokeWidth = lineWidth * EMPTY_TRACK_WIDTH_MULTIPLIER,
+            cap = StrokeCap.Round,
+        )
     }
-    val width = when {
-        edge == hinted -> lineWidth * HINT_LINE_MULTIPLIER
-        edge == highlighted -> lineWidth * LAST_MOVE_LINE_MULTIPLIER
-        else -> lineWidth
+    if (drawn || edge == hinted) {
+        val color = if (edge == hinted) accent else lineColor
+        val width = when {
+            edge == hinted -> lineWidth * HINT_LINE_MULTIPLIER
+            edge == highlighted -> lineWidth * LAST_MOVE_LINE_MULTIPLIER
+            else -> lineWidth
+        }
+        drawLine(color = color, start = start, end = end, strokeWidth = width, cap = StrokeCap.Round)
     }
-    drawLine(color = color, start = start, end = end, strokeWidth = width, cap = StrokeCap.Round)
     // A steady ring on the computer's last line marks it until the player moves, without flashing.
     // It is hollow so it does not read as another grid dot.
     if (edge == highlighted) {
@@ -283,7 +291,9 @@ internal fun DotsBoxesThumbnail(state: DotsBoxesState, modifier: Modifier = Modi
 private const val DOT_RADIUS_FRACTION = 0.075f
 private const val LINE_WIDTH_FRACTION = 0.065f
 private const val HINT_LINE_MULTIPLIER = 1.8f
-private const val EMPTY_EDGE_ALPHA = 0.16f
+private const val EMPTY_TRACK_ALPHA = 0.10f
+private const val EMPTY_TRACK_WIDTH_MULTIPLIER = 1.6f
+private const val CLAIMED_BOX_ALPHA = 0.25f
 private const val LAST_MOVE_LINE_MULTIPLIER = 1.4f
 private const val LAST_MOVE_RING_MULTIPLIER = 1.7f
 private const val LAST_MOVE_RING_HOLE_FRACTION = 0.5f

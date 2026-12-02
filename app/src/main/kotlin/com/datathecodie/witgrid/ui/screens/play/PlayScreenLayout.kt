@@ -79,6 +79,7 @@ internal fun PlayScreenLayout(
     modeTools: (@Composable () -> Unit)? = null,
     onSkipIntro: (() -> Unit)? = {},
     matchModule: MatchGameModule<*, *, *>? = null,
+    matchHeaderContent: (@Composable () -> Unit)? = null,
 ) {
     var rulesVisible by remember(levelRef) { mutableStateOf(false) }
     var restartVisible by remember(levelRef) { mutableStateOf(false) }
@@ -90,9 +91,12 @@ internal fun PlayScreenLayout(
             containerColor = colors.paper,
             contentColor = colors.ink,
             topBar = {
-                PlayHeader(levelRef, gameName, elapsedTimeMillis, gameShowsTimer(levelRef.gameId), enlargedBoardMode,
-                    onBack, onRestart = { restartVisible = true }, onZoom = onToggleEnlargedBoard,
-                    onRules = { rulesVisible = true })
+                Column {
+                    PlayHeader(levelRef, gameName, elapsedTimeMillis, gameShowsTimer(levelRef.gameId), enlargedBoardMode,
+                        onBack, onRestart = { restartVisible = true }, onZoom = onToggleEnlargedBoard,
+                        onRules = { rulesVisible = true })
+                    matchHeaderContent?.invoke()
+                }
             },
             bottomBar = {
                 if (!landscape) {

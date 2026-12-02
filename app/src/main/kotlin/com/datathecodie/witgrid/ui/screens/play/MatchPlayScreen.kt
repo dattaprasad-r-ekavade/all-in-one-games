@@ -1,8 +1,14 @@
 package com.datathecodie.witgrid.ui.screens.play
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -27,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.repeatOnLifecycle
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.data.progress.ProgressRepository
@@ -220,36 +229,33 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
                     }
                 }
                 if (snapshot.outcome == MatchOutcome.ONGOING) {
-                    val turnLabel = stringResource(matchTurnStatusResource(snapshot.humanTurn))
-                    val thinkingLabel = stringResource(R.string.match_computer_thinking)
-                    val statusLabel = if (!snapshot.humanTurn && !computerTurnFailed) thinkingLabel else turnLabel
                     val movedLabel = snapshot.lastComputerAction?.let { action ->
                         stringResource(R.string.match_computer_moved, module.HintDescription(state, action))
                     }
-                    if (module.keepsComputerMoveMark) {
-                        // The board mark shows the move; the words are kept for screen readers only.
-                        val spokenStatus = listOfNotNull(movedLabel, statusLabel).joinToString(". ")
-                        Text(
-                            text = statusLabel,
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            modifier = Modifier.semantics {
+                    module.TurnDetails(state)
+                    movedLabel?.let {
+                        if (module.keepsComputerMoveMark) {
+                            // The board mark shows the move; the words stay for screen readers only.
+                            Box(Modifier.semantics {
                                 liveRegion = LiveRegionMode.Polite
-                                contentDescription = spokenStatus
-                            },
-                        )
-                        module.TurnDetails(state)
-                    } else {
-                        Text(
-                            text = statusLabel,
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        )
-                        module.TurnDetails(state)
-                        movedLabel?.let {
+                                contentDescription = it
+                            })
+                        } else {
                             Text(text = it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                         }
                     }
                 }
+            }
+        },
+        matchHeaderContent = {
+            if (snapshot.outcome == MatchOutcome.ONGOING) {
+                val colors = com.datathecodie.witgrid.ui.theme.WitgridTheme.colors
+                MatchScorePill(
+                    humanTurn = snapshot.humanTurn,
+                    scores = module.scores(state),
+                    humanColor = module.humanSideColor(colors),
+                    computerColor = module.computerSideColor(colors),
+                )
             }
         },
         onUndo = {},
@@ -289,5 +295,78 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
 
 internal fun matchTurnStatusResource(humanTurn: Boolean): Int =
     if (humanTurn) R.string.match_your_turn else R.string.match_computers_turn
+
+internal fun matchScorePillContentDescription(
+    humanTurn: Boolean,
+    yourTurnLabel: String,
+    computersTurnLabel: String,
+): String = if (humanTurn) yourTurnLabel else computersTurnLabel
+
+internal fun matchScorePillSideLabel(name: String, score: Int?): String =
+    if (score == null) name else "$name $score"
+
+@Composable
+private fun MatchScorePill(
+    humanTurn: Boolean,
+    scores: Pair<Int, Int>?,
+    humanColor: Color,
+    computerColor: Color,
+) {
+    val yourTurnLabel = stringResource(R.string.match_your_turn)
+    val computersTurnLabel = stringResource(R.string.match_computers_turn)
+    val yourLabel = stringResource(R.string.match_pill_you)
+    val computerLabel = stringResource(R.string.match_pill_computer)
+    val vsLabel = stringResource(R.string.match_pill_vs)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 3.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = matchScorePillContentDescription(
+                    humanTurn,
+                    yourTurnLabel,
+                    computersTurnLabel,
+                )
+                liveRegion = LiveRegionMode.Polite
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MatchScoreSide(
+            Modifier.weight(1f),
+            matchScorePillSideLabel(yourLabel, scores?.first),
+            humanColor,
+            humanTurn,
+            Alignment.Start,
+        )
+        Text(vsLabel, Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelMedium)
+        MatchScoreSide(
+            Modifier.weight(1f),
+            matchScorePillSideLabel(computerLabel, scores?.second),
+            computerColor,
+            !humanTurn,
+            Alignment.End,
+        )
+    }
+}
+
+@Composable
+private fun MatchScoreSide(
+    modifier: Modifier,
+    label: String,
+    color: Color,
+    active: Boolean,
+    alignment: Alignment.Horizontal,
+) {
+    // Each side keeps its place; only the underline moves with the turn.
+    Column(modifier, horizontalAlignment = alignment) {
+        Text(
+            label,
+            color = color,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
+        Spacer(Modifier.height(2.dp))
+        Box(Modifier.fillMaxWidth().height(2.dp).background(if (active) color else Color.Transparent))
+    }
+}
 
 private const val COMPUTER_MOVE_HIGHLIGHT_MILLIS = 1_000L

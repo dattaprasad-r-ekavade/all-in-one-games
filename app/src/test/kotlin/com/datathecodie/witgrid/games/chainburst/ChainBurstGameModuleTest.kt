@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.games.chainburst
 
+import com.datathecodie.witgrid.engine.chainburst.ChainBurstEngine
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
@@ -11,6 +12,12 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class ChainBurstGameModuleTest {
+    @Test
+    fun scoreCountsOwnedCells() {
+        val state = ChainBurstEngine.initialState(ChainBurstEngine.newMatch(1L, Pack.EASY))
+        assertEquals(0 to 0, ChainBurstGameModule.scores(state))
+    }
+
     @Test
     fun exposesBoardMatchResourcesAndTheHomeMotif() {
         assertEquals(GameCategory.BOARD, ChainBurstGameModule.category)

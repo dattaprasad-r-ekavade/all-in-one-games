@@ -9,12 +9,12 @@
     <string name="match_stats_draws">Draws</string>
     <string name="match_your_turn">Your turn</string>
     <string name="match_computers_turn">Computer\'s turn</string>
+    <string name="match_pill_you">You</string>
+    <string name="match_pill_computer">Computer</string>
+    <string name="match_pill_vs">vs</string>
     <string name="match_computer_thinking">Computer is thinking…</string>
     <string name="match_computer_moved">Computer played: %1$s</string>
     <string name="match_dots_scores">You: %1$d    Computer: %2$d</string>
-    <string name="match_dots_score_you">You: %1$d</string>
-    <string name="match_dots_score_computer">Computer: %1$d</string>
-    <string name="match_dots_box_legend">Your boxes have dots; computer boxes have a stripe.</string>
     <string name="match_restart_message">Start this match again?</string>
     <string name="match_failed_explanation">Return to your last choice, or restart the match.</string>
     <string name="match_continue_rewarded">Watch an ad to return to your last choice</string>

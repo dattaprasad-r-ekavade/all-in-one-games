@@ -5,12 +5,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.data.progress.LevelProgress
 import com.datathecodie.witgrid.engine.core.MatchEngine
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
+import com.datathecodie.witgrid.ui.theme.WitgridColors
 
 /** A Family C module generates a match directly from its strength and increasing level number. */
 interface MatchGameModule<P : Any, S : Any, A : Any> {
@@ -22,6 +24,10 @@ interface MatchGameModule<P : Any, S : Any, A : Any> {
     @get:StringRes val nameResourceId: Int
     @get:StringRes val rulesResourceId: Int
     @get:StringRes val introCoachLineResourceId: Int? get() = null
+    /** Scores are ordered as human, computer. */
+    fun scores(state: S): Pair<Int, Int>? = null
+    fun humanSideColor(colors: WitgridColors): Color = colors.accent
+    fun computerSideColor(colors: WitgridColors): Color = colors.ink
     /**
      * Games where the computer often plays several moves in a row keep its last move marked on the board
      * until the player moves. A mark that vanishes after a second read as a flicker on Dots and Boxes.
