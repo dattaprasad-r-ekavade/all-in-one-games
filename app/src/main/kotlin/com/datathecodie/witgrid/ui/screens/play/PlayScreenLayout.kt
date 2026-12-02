@@ -12,15 +12,15 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
@@ -100,20 +101,17 @@ internal fun PlayScreenLayout(
             },
             bottomBar = {
                 if (!landscape) {
-                    Column {
-                        HorizontalDivider(color = colors.cardEdge)
-                        PlayToolbar(
-                            canUndo = canUndo,
-                            canRedo = canRedo,
-                            showHistory = matchModule == null,
-                            onUndo = onUndo,
-                            onRedo = onRedo,
-                            onRequestHint = onRequestHint,
-                            hintCredits = hintCredits,
-                            hintOperationPending = hintOperationPending,
-                            modeTools = modeTools,
-                        )
-                    }
+                    PlayToolbar(
+                        canUndo = canUndo,
+                        canRedo = canRedo,
+                        showHistory = matchModule == null,
+                        onUndo = onUndo,
+                        onRedo = onRedo,
+                        onRequestHint = onRequestHint,
+                        hintCredits = hintCredits,
+                        hintOperationPending = hintOperationPending,
+                        modeTools = modeTools,
+                    )
                 }
             },
         ) { padding ->
@@ -125,13 +123,19 @@ internal fun PlayScreenLayout(
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        PlayBoard(
-                            board = board,
+                        Box(
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .aspectRatio(1f),
-                            verticalPadding = 4.dp,
-                        )
+                        ) {
+                            PlayBoard(
+                                board = board,
+                                modifier = Modifier.fillMaxSize(),
+                                verticalPadding = 4.dp,
+                            )
+                            PlayMessages(statusMessage, saveFailed, enlargedBoardMode,
+                                Modifier.align(Alignment.BottomCenter).fillMaxWidth())
+                        }
                         Column(
                             modifier = Modifier
                                 .weight(1f)
@@ -142,11 +146,9 @@ internal fun PlayScreenLayout(
                             verticalArrangement = Arrangement.Center,
                         ) {
                             introCoachLine?.let { HintMessage(it, Modifier.fillMaxWidth()) }
-                            PlayMessages(null, statusMessage, saveFailed, enlargedBoardMode)
                             Box(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                 gameControls()
                             }
-                            HorizontalDivider(color = colors.cardEdge, modifier = Modifier.padding(vertical = 4.dp))
                             PlayToolbar(
                                 canUndo = canUndo,
                                 canRedo = canRedo,
@@ -175,9 +177,16 @@ internal fun PlayScreenLayout(
                                 Arrangement.Center
                             },
                         ) {
-                            PlayBoard(board, Modifier.weight(1f, fill = false).fillMaxWidth(), verticalPadding = 16.dp,
-                                forceSquare = playBoardForcesSquare(levelRef.gameId))
-                            PlayMessages(null, statusMessage, saveFailed, enlargedBoardMode)
+                            Box(Modifier.weight(1f, fill = false).fillMaxWidth()) {
+                                PlayBoard(
+                                    board,
+                                    Modifier.fillMaxSize(),
+                                    verticalPadding = 16.dp,
+                                    forceSquare = playBoardForcesSquare(levelRef.gameId),
+                                )
+                                PlayMessages(statusMessage, saveFailed, enlargedBoardMode,
+                                    Modifier.align(Alignment.BottomCenter).fillMaxWidth())
+                            }
                             Box(Modifier.fillMaxWidth().padding(bottom = 12.dp)) { gameControls() }
                         }
                     }
@@ -231,8 +240,10 @@ private fun PlayToolbar(
     modifier: Modifier = Modifier,
 ) {
     val hintBadge = visibleHintBadge(hintCredits)
+    val fontScale = LocalDensity.current.fontScale
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).testTag("play-toolbar"),
+        modifier.fillMaxWidth().height(playToolbarHeight(fontScale)).padding(horizontal = 8.dp)
+            .testTag("play-toolbar"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showHistory) {
@@ -263,8 +274,8 @@ private fun PlayCornerAction(
     val labelText = stringResource(label)
     Column(modifier.widthIn(min = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(contentAlignment = Alignment.TopEnd) {
-            IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(56.dp)) {
-                Icon(playIcon(icon), contentDescription = labelText, modifier = Modifier.size(28.dp))
+            IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(48.dp)) {
+                Icon(playIcon(icon), contentDescription = labelText, modifier = Modifier.size(24.dp))
             }
             if (badge != null) {
                 Text(badge, Modifier.background(WitgridTheme.colors.accent, CircleShape)
@@ -272,8 +283,8 @@ private fun PlayCornerAction(
                     style = MaterialTheme.typography.labelSmall, color = WitgridTheme.colors.onAccent)
             }
         }
-        if (fontScale <= 1.5f) {
-            Text(labelText, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+        if (fontScale <= 1.3f) {
+            Text(labelText, fontSize = 11.sp, lineHeight = 11.sp, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -308,16 +319,22 @@ internal fun HintMessage(message: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PlayMessages(coach: String?, status: String?, saveFailed: Boolean, enlarged: Boolean) {
+private fun PlayMessages(status: String?, saveFailed: Boolean, enlarged: Boolean, modifier: Modifier = Modifier) {
     val colors = WitgridTheme.colors
-    coach?.let { HintMessage(it, Modifier.fillMaxWidth()) }
-    Column(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalArrangement = Arrangement.Center) {
-        status?.let {
-            Text(it, Modifier.fillMaxWidth().testTag("play-status"),
-                style = MaterialTheme.typography.bodySmall, color = colors.mutedInk)
+    if (status != null || saveFailed || enlarged) {
+        Column(
+            modifier
+                .background(colors.card.copy(alpha = 0.9f), RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            status?.let {
+                Text(it, Modifier.fillMaxWidth().testTag("play-status"),
+                    style = MaterialTheme.typography.bodySmall, color = colors.mutedInk)
+            }
+            if (saveFailed) Text(stringResource(R.string.play_save_failed), color = MaterialTheme.colorScheme.error)
+            if (enlarged) Text(stringResource(R.string.board_enlarged_gesture_help), style = MaterialTheme.typography.bodySmall)
         }
-        if (saveFailed) Text(stringResource(R.string.play_save_failed), color = MaterialTheme.colorScheme.error)
-        if (enlarged) Text(stringResource(R.string.board_enlarged_gesture_help), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -412,6 +429,8 @@ internal fun supportsBoardZoom(gameId: String): Boolean = gameId !in gamesWithou
 internal fun playBoardForcesSquare(gameId: String): Boolean = gameId !in gamesWithTallBoard
 
 internal fun visibleHintBadge(credits: String?): String? = credits?.takeIf { it.isNotBlank() && it != "0" }
+
+internal fun playToolbarHeight(fontScale: Float): Dp = if (fontScale <= 1.3f) 64.dp else 48.dp
 
 internal fun packNameResource(pack: Pack): Int = when (pack) {
     Pack.EASY -> R.string.pack_easy
