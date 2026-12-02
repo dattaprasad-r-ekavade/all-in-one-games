@@ -28,12 +28,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.audio.SoundCue
 import com.datathecodie.witgrid.data.progress.LevelProgress
 import com.datathecodie.witgrid.data.progress.ProgressRepository
 import com.datathecodie.witgrid.engine.core.MatchOutcome
@@ -107,6 +110,12 @@ fun ResultScreen(
     matchOutcome: MatchOutcome? = null,
     matchThumbnail: (@Composable (Modifier) -> Unit)? = null,
 ) {
+    val gameAudio = (LocalContext.current.applicationContext as WitgridApp).gameAudio
+    LaunchedEffect(levelRef, elapsedTimeMillis, matchOutcome) {
+        if (elapsedTimeMillis != null && matchOutcome != MatchOutcome.LOSS) {
+            gameAudio.playCue(SoundCue.WIN)
+        }
+    }
     var advancing by remember(levelRef) { mutableStateOf(false) }
     var detailsState by remember(levelRef) { mutableStateOf(ResultDetailsState()) }
     AdaptiveScreen {
