@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -34,10 +36,12 @@ fun WitgridCard(
             content = body,
         )
     } else {
+        val interactionSource = remember { MutableInteractionSource() }
         Surface(
             onClick = onClick,
             enabled = enabled,
-            modifier = modifier,
+            modifier = modifier.pressFeedback(interactionSource, enabled, colors.isDark),
+            interactionSource = interactionSource,
             shape = RoundedCornerShape(18.dp),
             color = colors.card,
             contentColor = colors.ink,

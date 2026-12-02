@@ -3,11 +3,13 @@ package com.datathecodie.witgrid.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -29,10 +31,12 @@ fun Chip(
     if (onClick == null) {
         Surface(modifier, RoundedCornerShape(50), background, foreground, border = BorderStroke(1.dp, colors.cardEdge), content = body)
     } else {
+        val interactionSource = remember { MutableInteractionSource() }
         Surface(
             onClick = onClick,
-            modifier = modifier.heightIn(min = 48.dp),
+            modifier = modifier.heightIn(min = 48.dp).pressFeedback(interactionSource, enabled, colors.isDark),
             enabled = enabled,
+            interactionSource = interactionSource,
             shape = RoundedCornerShape(50),
             color = background,
             contentColor = foreground,
