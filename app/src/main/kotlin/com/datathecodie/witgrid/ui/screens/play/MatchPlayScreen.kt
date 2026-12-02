@@ -1,7 +1,11 @@
 package com.datathecodie.witgrid.ui.screens.play
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,12 +18,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.repeatOnLifecycle
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.data.progress.ProgressRepository
@@ -95,7 +102,7 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
     val latestOnBack by rememberUpdatedState(onBack)
     val snapshot by opened.snapshot.collectAsState()
     LaunchedEffect(opened, snapshot.revision, snapshot.lastComputerAction) {
-        if (snapshot.lastComputerAction != null) {
+        if (snapshot.lastComputerAction != null && !module.keepsComputerMoveMark) {
             delay(COMPUTER_MOVE_HIGHLIGHT_MILLIS)
             opened.clearComputerMove(snapshot.revision)
         }
@@ -194,7 +201,8 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
             MatchHint.NotAllowed -> stringResource(R.string.hint_allowance_unavailable)
             else -> null
         },
-        hintOperationPending = hintPending || !canPlay,
+        // Hint ignores taps on the computer's turn; dimming it there made the toolbar blink on every move.
+        hintOperationPending = hintPending,
         hintCredits = hintCredits,
         enlargedBoardMode = enlarged,
         onToggleEnlargedBoard = { enlarged = !enlarged },
@@ -204,25 +212,43 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
             }
         },
         gameControls = {
-            if (computerTurnFailed) {
-                TextButton(onClick = { computerTurnFailed = false; retry++ }) {
-                    Text(stringResource(R.string.match_retry))
+            // The layout slot is a Box; without this Column the status lines were drawn on top of each other.
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (computerTurnFailed) {
+                    TextButton(onClick = { computerTurnFailed = false; retry++ }) {
+                        Text(stringResource(R.string.match_retry))
+                    }
                 }
-            }
-            if (snapshot.outcome == MatchOutcome.ONGOING) {
-                val turnLabel = stringResource(matchTurnStatusResource(snapshot.humanTurn))
-                val thinkingLabel = stringResource(R.string.match_computer_thinking)
-                Text(
-                    text = if (!snapshot.humanTurn && !computerTurnFailed) thinkingLabel else turnLabel,
-                    modifier = androidx.compose.ui.Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
-                module.TurnDetails(state)
-                snapshot.lastComputerAction?.let { action ->
-                    val moveDescription = module.HintDescription(state, action)
-                    Text(
-                        text = stringResource(R.string.match_computer_moved, moveDescription),
-                        modifier = androidx.compose.ui.Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
+                if (snapshot.outcome == MatchOutcome.ONGOING) {
+                    val turnLabel = stringResource(matchTurnStatusResource(snapshot.humanTurn))
+                    val thinkingLabel = stringResource(R.string.match_computer_thinking)
+                    val statusLabel = if (!snapshot.humanTurn && !computerTurnFailed) thinkingLabel else turnLabel
+                    val movedLabel = snapshot.lastComputerAction?.let { action ->
+                        stringResource(R.string.match_computer_moved, module.HintDescription(state, action))
+                    }
+                    if (module.keepsComputerMoveMark) {
+                        // The board mark shows the move; the words are kept for screen readers only.
+                        val spokenStatus = listOfNotNull(movedLabel, statusLabel).joinToString(". ")
+                        Text(
+                            text = statusLabel,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            modifier = Modifier.semantics {
+                                liveRegion = LiveRegionMode.Polite
+                                contentDescription = spokenStatus
+                            },
+                        )
+                        module.TurnDetails(state)
+                    } else {
+                        Text(
+                            text = statusLabel,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                        module.TurnDetails(state)
+                        movedLabel?.let {
+                            Text(text = it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        }
+                    }
                 }
             }
         },
