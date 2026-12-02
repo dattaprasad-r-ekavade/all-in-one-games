@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.audio
 
 import android.app.Activity
 import android.app.Application
+import android.os.Build
 import android.os.Bundle
 import android.content.Context
 import android.media.AudioAttributes
@@ -47,10 +48,18 @@ class AndroidGameAudio(
     private var focusHeld = false
     private var startedActivities = 0
     private var player: MediaPlayer? = null
-    private val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-        .setAudioAttributes(attributes)
-        .setOnAudioFocusChangeListener(::onAudioFocusChange)
-        .build()
+    private val focusListener = AudioManager.OnAudioFocusChangeListener(::onAudioFocusChange)
+
+    // AudioFocusRequest exists only from API 26; minSdk is 24, so older phones use the stream-based call.
+    private val focusRequest: AudioFocusRequest? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(attributes)
+                .setOnAudioFocusChangeListener(focusListener)
+                .build()
+        } else {
+            null
+        }
 
     private val activityCallbacks = object : Application.ActivityLifecycleCallbacks {
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
@@ -129,12 +138,25 @@ class AndroidGameAudio(
 
     private fun requestFocus(): Boolean {
         if (focusHeld) return true
-        focusHeld = audioManager.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && focusRequest != null) {
+            audioManager.requestAudioFocus(focusRequest)
+        } else {
+            @Suppress("DEPRECATION")
+            audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+        }
+        focusHeld = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         return focusHeld
     }
 
     private fun abandonFocus() {
-        if (focusHeld) audioManager.abandonAudioFocusRequest(focusRequest)
+        if (focusHeld) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && focusRequest != null) {
+                audioManager.abandonAudioFocusRequest(focusRequest)
+            } else {
+                @Suppress("DEPRECATION")
+                audioManager.abandonAudioFocus(focusListener)
+            }
+        }
         focusHeld = false
     }
 

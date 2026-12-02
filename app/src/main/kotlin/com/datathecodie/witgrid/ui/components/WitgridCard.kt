@@ -40,7 +40,7 @@ fun WitgridCard(
         Surface(
             onClick = onClick,
             enabled = enabled,
-            modifier = modifier.pressFeedback(interactionSource, enabled, colors.isDark),
+            modifier = modifier.pressFeedback(interactionSource, enabled, colors.isDark, tint = false),
             interactionSource = interactionSource,
             shape = RoundedCornerShape(18.dp),
             color = colors.card,

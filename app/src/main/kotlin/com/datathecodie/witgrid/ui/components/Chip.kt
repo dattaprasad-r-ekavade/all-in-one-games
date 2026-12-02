@@ -34,7 +34,7 @@ fun Chip(
         val interactionSource = remember { MutableInteractionSource() }
         Surface(
             onClick = onClick,
-            modifier = modifier.heightIn(min = 48.dp).pressFeedback(interactionSource, enabled, colors.isDark),
+            modifier = modifier.heightIn(min = 48.dp).pressFeedback(interactionSource, enabled, colors.isDark, tint = false),
             enabled = enabled,
             interactionSource = interactionSource,
             shape = RoundedCornerShape(50),

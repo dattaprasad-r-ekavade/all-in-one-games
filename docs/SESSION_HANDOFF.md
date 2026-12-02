@@ -1,6 +1,6 @@
 # Session handoff: start here
 
-Last update: 2 Dec 2026, ~17:05, PC 1, handing over to the other PC. Read section 5 first: it has the live state, open owner questions and the PC 2 tasks.
+Last update: 2 Dec 2026, ~17:50, PC 1, handing over to the other PC. Read section 5 first: it has the live state, open owner questions and the PC 2 tasks.
 
 A new Claude Code session starts by reading, in this order: `AGENTS.md`, `CLAUDE.md`, this file, then `docs/TASKS.md` (the "UX pass" section).
 This file replaces the chat history of the 1 Dec 2026 session. The older `docs/handover/HANDOVER.md` describes the state before 1 Dec and is out of date for the branch table.
@@ -104,10 +104,11 @@ The owner installed `main` at `5c9441c` on the phone on 1 Dec evening (before UX
 - A debug APK of that state was built on PC 1 (16:51) but **not installed**. Install only when the owner asks.
 - Worktrees FIX1-5 removed. Old branches task/AIC, AIL, AIS, WSA remain (owner to decide).
 
-### 5.2 Running on PC 1 at handoff (Codex, started 16:52, not merged)
-FIX6 Home tiles even, art fills the tile, "New" badge on the art; FIX7 press feedback (scale + haptic) in shared components; FIX8 play bottom bar at most 64 dp, messages overlay the board edge; FIX9 sound and music settings plus an audio service (silent until audio files exist).
-Briefs: `docs/handover/briefs/FIX6.extra.md` to `FIX9.extra.md`. The work lives only on PC 1 branches `task/FIX6` to `task/FIX9` until reviewed and merged. If those branches are not on the remote when you start, re-run the cards from the briefs (they are self-contained).
-Then **FIX10**: text-overflow review of every screen (owner: "overflows are still present everywhere"). Write its brief after FIX6 and FIX8 merge, since it touches the same screens.
+### 5.2 FIX6-FIX9 merged (2 Dec, ~17:45). First gate: unit tests and androidTest compile passed, lint failed (audio API 26); fixed. Re-run `:app:testDebugUnitTest :app:lintDebug :app:compileDebugAndroidTestKotlin` on PC 2 first to confirm.
+FIX6 Home tiles even, art fills the tile, "New" badge on the art. FIX7 press feedback (0.96 scale + light haptic) in shared components. FIX8 play bottom bar at most 64 dp (48 dp above 1.3x font scale), messages overlay the board edge. FIX9 sound and music settings plus an audio service (effects on, music off by default; silent until `res/raw` files exist).
+Lead fixes at merge: press feedback now follows the Haptics and Reduce motion settings (provided in `MainActivity`); no square tint on rounded Material buttons, cards and chips (they keep their own ripple); audio lookup is a safe cast; audio focus has an API 24-25 fallback (lint NewApi).
+No phone build since 16:51. The next build should wait for FIX10.
+Next: **FIX10** text-overflow review of every screen (owner: "overflows are still present everywhere"). Its brief is not written yet; write it on PC 2 against current `main`.
 
 ### 5.3 Owner phone feedback still open (2 Dec, 15:30)
 | # | Owner item | Plan |

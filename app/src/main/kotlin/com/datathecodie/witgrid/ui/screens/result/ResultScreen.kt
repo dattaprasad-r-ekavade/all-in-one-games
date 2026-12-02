@@ -110,10 +110,10 @@ fun ResultScreen(
     matchOutcome: MatchOutcome? = null,
     matchThumbnail: (@Composable (Modifier) -> Unit)? = null,
 ) {
-    val gameAudio = (LocalContext.current.applicationContext as WitgridApp).gameAudio
+    val gameAudio = (LocalContext.current.applicationContext as? WitgridApp)?.gameAudio
     LaunchedEffect(levelRef, elapsedTimeMillis, matchOutcome) {
         if (elapsedTimeMillis != null && matchOutcome != MatchOutcome.LOSS) {
-            gameAudio.playCue(SoundCue.WIN)
+            gameAudio?.playCue(SoundCue.WIN)
         }
     }
     var advancing by remember(levelRef) { mutableStateOf(false) }

@@ -185,10 +185,10 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | FIX3 | Spider (and Klondike/FreeCell): dragged cards leave their pile | M | Codex | Claude | — | done |
 | FIX4 | Block Escape swipe slides all the way; Arrows slide animation without flicker | M | Codex | Claude | — | done |
 | FIX5 | Solitaire crash | M | Claude | Claude | — | done |
-| FIX6 | Home tiles: even rows, art fills the tile, "New" badge on the art | M | Codex | Claude | UX8A | ready |
-| FIX7 | Press feedback (scale + haptic) on every shared button, chip, card and icon | M | Codex | Claude | — | ready |
-| FIX8 | Slim play bottom bar (≤64 dp); messages overlay the board edge | M | Codex | Claude | UX8C | ready |
-| FIX9 | Sound and music settings + audio service (no files yet; silent until the owner supplies audio) | M | Codex | Claude | — | ready |
+| FIX6 | Home tiles: even rows, art fills the tile, "New" badge on the art | M | Codex | Claude | UX8A | done |
+| FIX7 | Press feedback (scale + haptic) on every shared button, chip, card and icon | M | Codex | Claude | — | done |
+| FIX8 | Slim play bottom bar (≤64 dp); messages overlay the board edge | M | Codex | Claude | UX8C | done |
+| FIX9 | Sound and music settings + audio service (no files yet; silent until the owner supplies audio) | M | Codex | Claude | — | done |
 | FIX10 | Text overflow review on every screen (owner: "overflows are still present everywhere") | M | Codex | Claude | FIX6, FIX8 | ready |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
 | UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | done |

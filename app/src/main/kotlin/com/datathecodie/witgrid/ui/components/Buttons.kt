@@ -31,7 +31,7 @@ fun PrimaryButton(
     val interactionSource = androidx.compose.runtime.remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 54.dp).pressFeedback(interactionSource, enabled, colors.isDark),
+        modifier = modifier.heightIn(min = 54.dp).pressFeedback(interactionSource, enabled, colors.isDark, tint = false),
         enabled = enabled,
         interactionSource = interactionSource,
         shape = RoundedCornerShape(14.dp),
@@ -51,7 +51,7 @@ fun SecondaryButton(
     val interactionSource = androidx.compose.runtime.remember { MutableInteractionSource() }
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp).pressFeedback(interactionSource, enabled, colors.isDark),
+        modifier = modifier.heightIn(min = 48.dp).pressFeedback(interactionSource, enabled, colors.isDark, tint = false),
         enabled = enabled,
         interactionSource = interactionSource,
         shape = RoundedCornerShape(14.dp),
@@ -73,7 +73,7 @@ fun IconActionButton(
     val interactionSource = androidx.compose.runtime.remember { MutableInteractionSource() }
     IconButton(
         onClick = onClick,
-        modifier = modifier.size(48.dp).pressFeedback(interactionSource, enabled, WitgridTheme.colors.isDark),
+        modifier = modifier.size(48.dp).pressFeedback(interactionSource, enabled, WitgridTheme.colors.isDark, tint = false),
         enabled = enabled,
         interactionSource = interactionSource,
         colors = IconButtonDefaults.iconButtonColors(contentColor = WitgridTheme.colors.ink),

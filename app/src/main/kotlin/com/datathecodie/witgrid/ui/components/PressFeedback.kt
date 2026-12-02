@@ -29,6 +29,7 @@ fun Modifier.pressFeedback(
     isDark: Boolean = false,
     hapticsEnabled: Boolean = LocalPressHapticsEnabled.current,
     reduceMotion: Boolean = LocalPressReduceMotion.current,
+    tint: Boolean = true,
 ): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()
     val view = LocalView.current
@@ -57,7 +58,7 @@ fun Modifier.pressFeedback(
         }
         .drawWithContent {
             drawContent()
-            if (pressed && enabled) {
+            if (tint && pressed && enabled) {
                 drawRect(if (isDark) Color.White.copy(alpha = 0.07f) else Color.Black.copy(alpha = 0.07f))
             }
         }
