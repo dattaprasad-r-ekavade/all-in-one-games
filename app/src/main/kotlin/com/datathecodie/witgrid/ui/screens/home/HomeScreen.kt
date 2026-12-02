@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -61,7 +62,6 @@ import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 
 internal data class DailySummary(val done: Int, val total: Int, val firstUnfinished: String?)
 
@@ -95,25 +95,20 @@ fun HomeScreenRoute(
     }
     val state by viewModel.state.collectAsState()
     LaunchedEffect(viewModel) { viewModel.refresh() }
-    var firstFrameState by remember(viewModel) { mutableStateOf<HomeUiState?>(null) }
-    LaunchedEffect(viewModel, startupDataReady) {
-        if (startupDataReady) {
-            val loadedState = viewModel.state.first { !it.isLoading }
-            if (firstFrameState == null) firstFrameState = loadedState
-        }
-    }
-    LaunchedEffect(viewModel) {
+    val timedOut by produceState(false, viewModel) {
         delay(HOME_STARTUP_TIMEOUT_MILLIS)
-        if (firstFrameState == null) {
-            firstFrameState = viewModel.state.value.takeUnless { it.isLoading }
-                ?: HomeUiState(games = gameIds.distinct().map { HomeGameProgress(it, null) })
-        }
+        value = true
     }
-    val ready = isHomeStartupReady(
-        dataReady = startupDataReady && !state.isLoading,
-        timeoutElapsed = firstFrameState != null,
-    )
-    val homeState = firstFrameState.takeIf { ready }
+    val liveState = state.takeUnless { it.isLoading }
+    LaunchedEffect(liveState) { liveState?.let { LastShownHomeState.value = it } }
+    // Ready is decided in composition (no effect), so returning to Home never shows a blank frame;
+    // while a fresh view model reloads, the last Home the player saw stays on screen.
+    val homeState = when {
+        isHomeStartupReady(dataReady = startupDataReady && liveState != null, timeoutElapsed = false) -> liveState
+        LastShownHomeState.value != null -> LastShownHomeState.value
+        timedOut -> liveState ?: HomeUiState(games = gameIds.distinct().map { HomeGameProgress(it, null) })
+        else -> null
+    }
     if (homeState == null) {
         Box(
             Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
@@ -125,6 +120,11 @@ fun HomeScreenRoute(
 }
 
 private const val HOME_STARTUP_TIMEOUT_MILLIS = 1_500L
+
+/** Last loaded Home, kept for the process so a return to Home draws at once (FIX2). */
+private object LastShownHomeState {
+    var value: HomeUiState? = null
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
