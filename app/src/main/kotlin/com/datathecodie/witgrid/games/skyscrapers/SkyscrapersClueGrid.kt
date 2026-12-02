@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -29,6 +28,7 @@ import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersPuzzle
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersRules
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersState
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
+import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
 import com.datathecodie.witgrid.ui.board.MIN_BOARD_CELL_SIZE
 import com.datathecodie.witgrid.ui.board.PannableBoardViewport
@@ -182,7 +182,7 @@ private fun ClueLabel(
     // Clue text follows its band size so large font scales cannot clip it.
     val maximumFontSize = with(LocalDensity.current) { (bandSize * 0.65f).toSp() }
             val fontSize = minOf(NumberStyles.clue.fontSize.value, maximumFontSize.value).sp
-            Text(
+            FittedBoardText(
                 text = clue.toString(),
                 modifier = Modifier.clearAndSetSemantics { contentDescription = description },
                 style = NumberStyles.clue.copy(
@@ -191,8 +191,6 @@ private fun ClueLabel(
                     lineHeight = fontSize * 1.1f,
                     platformStyle = PlatformTextStyle(includeFontPadding = false),
                 ),
-                maxLines = 1,
-                softWrap = false,
             )
         }
     }

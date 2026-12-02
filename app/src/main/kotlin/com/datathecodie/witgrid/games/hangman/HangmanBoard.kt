@@ -32,11 +32,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.hangman.HangmanAction
 import com.datathecodie.witgrid.engine.hangman.HangmanState
+import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.Spacing
@@ -250,14 +250,11 @@ private fun LetterKey(
 private fun FittedLetter(letter: Char, boxDp: Float) {
     // toSp() divides by font scale, so a scale of 2.0 keeps the glyph at this dp size inside the box.
     val fontSize = with(LocalDensity.current) { HangmanBoardLayout.letterSizeDp(boxDp).dp.toSp() }
-    Text(
+    FittedBoardText(
         text = letter.toString(),
         modifier = Modifier.clearAndSetSemantics { },
         color = WitgridTheme.colors.ink,
         textAlign = TextAlign.Center,
-        maxLines = 1,
-        softWrap = false,
-        overflow = TextOverflow.Clip,
         style = MaterialTheme.typography.titleMedium.copy(
             fontSize = fontSize,
             lineHeight = fontSize,

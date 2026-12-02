@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -34,6 +33,7 @@ import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.board.drawFittedBoardText
 import com.datathecodie.witgrid.ui.theme.boardGlyphStyle
 
 @Composable
@@ -182,7 +182,11 @@ private fun DrawScope.drawChainBurstCell(
             )
         }
     }
-    drawText(textMeasurer.measure(orbCount.toString(), countStyle), topLeft = Offset(bounds.left + 2f, bounds.top + 2f))
+    drawFittedBoardText(
+        textMeasurer.measure(orbCount.toString(), countStyle),
+        Rect(bounds.left + 2f, bounds.top + 2f, bounds.left + bounds.width * 0.4f, bounds.top + bounds.height * 0.4f),
+        horizontalBias = 0f, verticalBias = 0f,
+    )
 }
 
 internal fun chainBurstDisplayedOrbCount(cell: Int, orbCount: Int): Int =

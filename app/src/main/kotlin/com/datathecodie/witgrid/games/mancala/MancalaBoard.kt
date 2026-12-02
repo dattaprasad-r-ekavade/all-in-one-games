@@ -11,9 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.mancala.MancalaAction
 import com.datathecodie.witgrid.engine.mancala.MancalaRules
 import com.datathecodie.witgrid.engine.mancala.MancalaState
+import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.Spacing
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -51,81 +53,68 @@ fun MancalaBoard(
     }
     val computerBoardIndex = mancalaComputerPitBoardIndex(computerAction)
 
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .background(colors.paper)
+            .verticalScroll(rememberScrollState())
             .padding(Spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        StoreCell(
-            count = state.seeds[MancalaRules.NORTH_STORE],
-            owner = mancalaStoreOwner(MancalaRules.NORTH_STORE),
-            description = stringResource(
-                R.string.mancala_store_accessibility,
-                stringResource(mancalaStoreOwnerResource(mancalaStoreOwner(MancalaRules.NORTH_STORE))),
-                state.seeds[MancalaRules.NORTH_STORE],
-            ),
-            modifier = Modifier.weight(0.8f),
-        )
-        Column(
-            modifier = Modifier.weight(6f),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
-                topPits.forEach { boardIndex ->
-                    PitCell(
-                        count = state.seeds[boardIndex],
-                        label = stringResource(
-                            R.string.mancala_north_pit_accessibility,
-                            13 - boardIndex,
-                            state.seeds[boardIndex],
-                        ),
-                        highlighted = suggestedBoardIndex == boardIndex || computerBoardIndex == boardIndex,
-                        enabled = enabled && MancalaBoardInput.actionForPit(state, boardIndex, true) != null,
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            MancalaBoardInput.actionForPit(state, boardIndex, enabled)?.let { action ->
-                                haptics.placement()
-                                onAction(action)
-                            }
-                        },
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
-                bottomPits.forEach { boardIndex ->
-                    PitCell(
-                        count = state.seeds[boardIndex],
-                        label = stringResource(
-                            R.string.mancala_south_pit_accessibility,
-                            boardIndex + 1,
-                            state.seeds[boardIndex],
-                        ),
-                        highlighted = suggestedBoardIndex == boardIndex || computerBoardIndex == boardIndex,
-                        enabled = enabled && MancalaBoardInput.actionForPit(state, boardIndex, true) != null,
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            MancalaBoardInput.actionForPit(state, boardIndex, enabled)?.let { action ->
-                                haptics.placement()
-                                onAction(action)
-                            }
-                        },
-                    )
-                }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            for (store in listOf(MancalaRules.NORTH_STORE, MancalaRules.SOUTH_STORE)) {
+                val label = stringResource(mancalaStoreOwnerResource(mancalaStoreOwner(store)))
+                val count = state.seeds[store]
+                StoreCell(
+                    count = count,
+                    label = label,
+                    description = stringResource(R.string.mancala_store_accessibility, label, count),
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
-        StoreCell(
-            count = state.seeds[MancalaRules.SOUTH_STORE],
-            owner = mancalaStoreOwner(MancalaRules.SOUTH_STORE),
-            description = stringResource(
-                R.string.mancala_store_accessibility,
-                stringResource(mancalaStoreOwnerResource(mancalaStoreOwner(MancalaRules.SOUTH_STORE))),
-                state.seeds[MancalaRules.SOUTH_STORE],
-            ),
-            modifier = Modifier.weight(0.8f),
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+            topPits.forEach { boardIndex ->
+                PitCell(
+                    count = state.seeds[boardIndex],
+                    label = stringResource(
+                        R.string.mancala_north_pit_accessibility,
+                        13 - boardIndex,
+                        state.seeds[boardIndex],
+                    ),
+                    highlighted = suggestedBoardIndex == boardIndex || computerBoardIndex == boardIndex,
+                    enabled = enabled && MancalaBoardInput.actionForPit(state, boardIndex, true) != null,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        MancalaBoardInput.actionForPit(state, boardIndex, enabled)?.let { action ->
+                            haptics.placement()
+                            onAction(action)
+                        }
+                    },
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+            bottomPits.forEach { boardIndex ->
+                PitCell(
+                    count = state.seeds[boardIndex],
+                    label = stringResource(
+                        R.string.mancala_south_pit_accessibility,
+                        boardIndex + 1,
+                        state.seeds[boardIndex],
+                    ),
+                    highlighted = suggestedBoardIndex == boardIndex || computerBoardIndex == boardIndex,
+                    enabled = enabled && MancalaBoardInput.actionForPit(state, boardIndex, true) != null,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        MancalaBoardInput.actionForPit(state, boardIndex, enabled)?.let { action ->
+                            haptics.placement()
+                            onAction(action)
+                        }
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -167,21 +156,20 @@ private fun PitCell(
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        FittedBoardText(
             text = count.toString(),
             color = colors.ink,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         )
     }
 }
 
 @Composable
-private fun StoreCell(count: Int, owner: MancalaStoreOwner, description: String, modifier: Modifier) {
+private fun StoreCell(count: Int, label: String, description: String, modifier: Modifier) {
     val colors = WitgridTheme.colors
     Column(
         modifier = modifier
-            .heightIn(min = Spacing.minTouchTarget * 2 + Spacing.xs)
+            .heightIn(min = Spacing.minTouchTarget)
             .background(colors.card, RoundedCornerShape(Spacing.sm))
             .border(BorderStroke(1.dp, colors.ink), RoundedCornerShape(Spacing.sm))
             .semantics { contentDescription = description }
@@ -189,16 +177,15 @@ private fun StoreCell(count: Int, owner: MancalaStoreOwner, description: String,
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = stringResource(mancalaStoreOwnerResource(owner)),
+        FittedBoardText(
+            text = label,
             color = colors.ink,
             style = MaterialTheme.typography.labelMedium,
         )
-        Text(
+        FittedBoardText(
             text = count.toString(),
             color = colors.ink,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
         )
     }
 }

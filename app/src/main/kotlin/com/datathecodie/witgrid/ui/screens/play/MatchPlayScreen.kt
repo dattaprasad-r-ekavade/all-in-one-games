@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +38,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.repeatOnLifecycle
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.data.progress.ProgressRepository
@@ -281,7 +284,7 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
         AlertDialog(
             onDismissRequest = { hint = null },
             title = { Text(stringResource(R.string.hint_action_title)) },
-            text = { Text(description) },
+            text = { Text(description, Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 Button(onClick = { playAction(hintedAction) }) { Text(stringResource(R.string.button_apply_hint)) }
             },
@@ -361,7 +364,7 @@ private fun MatchScoreSide(
             color = color,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
+            textAlign = if (alignment == Alignment.End) TextAlign.End else TextAlign.Start,
         )
         Spacer(Modifier.height(2.dp))
         Box(Modifier.fillMaxWidth().height(2.dp).background(if (active) color else Color.Transparent))

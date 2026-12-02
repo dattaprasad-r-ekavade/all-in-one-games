@@ -351,7 +351,12 @@ private fun DrawScope.drawHexNut(rect: androidx.compose.ui.geometry.Rect, fill: 
             textSize = rect.height * 0.58f
             typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
         }
-        canvas.nativeCanvas.drawText(mark.toString(), rect.center.x, rect.center.y - paint.ascent() / 2f, paint)
+        val label = mark.toString()
+        val width = paint.measureText(label).coerceAtLeast(1f)
+        val height = (paint.descent() - paint.ascent()).coerceAtLeast(1f)
+        paint.textSize *= minOf(1f, rect.width * 0.8f / width, rect.height * 0.8f / height)
+        val baseline = rect.center.y - (paint.ascent() + paint.descent()) / 2f
+        canvas.nativeCanvas.drawText(label, rect.center.x, baseline, paint)
     }
 }
 

@@ -1,12 +1,12 @@
 package com.datathecodie.witgrid.games.minisudoku
 
+import com.datathecodie.witgrid.ui.board.FittedBoardText
+import com.datathecodie.witgrid.ui.board.SudokuKeypadRows
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -128,23 +128,21 @@ fun MiniSudokuBoard(
 
     }
     val controlsContent: @Composable () -> Unit = {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenMargin),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
         ) {
             FilterChip(
                 selected = !notesMode,
                 onClick = { notesMode = false },
                 label = { Text(stringResource(R.string.minisudoku_mode_digits)) },
             )
-            Spacer(Modifier.width(Spacing.xs))
             FilterChip(
                 selected = notesMode,
                 onClick = { notesMode = true },
                 label = { Text(stringResource(R.string.minisudoku_mode_notes)) },
             )
-            Spacer(Modifier.width(Spacing.sm))
             TextButton(
                 enabled = selectedCellIsEditable,
                 onClick = {
@@ -158,42 +156,36 @@ fun MiniSudokuBoard(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenMargin),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            (1..MINI_SUDOKU_SIZE).forEach { digit ->
-                val buttonDescription = stringResource(
-                    if (notesMode) {
-                        R.string.minisudoku_note_button_accessibility
-                    } else {
-                        R.string.minisudoku_digit_button_accessibility
-                    },
-                    digit,
-                )
-                IconButton(
-                    modifier = Modifier.weight(1f),
-                    enabled = selectedCellIsEditable,
-                    onClick = {
-                        selectedCell?.let { cell ->
-                            val moves = if (notesMode) {
-                                MiniSudokuBoardInput.noteMoves(state, cell, digit)
-                            } else {
-                                MiniSudokuBoardInput.digitMoves(state, cell, digit, options.autoNotesEnabled)
-                            }
-                            moves.takeIf { it.isNotEmpty() }?.let(onMoves)
+        SudokuKeypadRows(MINI_SUDOKU_SIZE, Modifier.padding(horizontal = Spacing.screenMargin), gap = Spacing.xs) { digit ->
+            val buttonDescription = stringResource(
+                if (notesMode) {
+                    R.string.minisudoku_note_button_accessibility
+                } else {
+                    R.string.minisudoku_digit_button_accessibility
+                },
+                digit,
+            )
+            IconButton(
+                modifier = Modifier.weight(1f),
+                enabled = selectedCellIsEditable,
+                onClick = {
+                    selectedCell?.let { cell ->
+                        val moves = if (notesMode) {
+                            MiniSudokuBoardInput.noteMoves(state, cell, digit)
+                        } else {
+                            MiniSudokuBoardInput.digitMoves(state, cell, digit, options.autoNotesEnabled)
                         }
+                        moves.takeIf { it.isNotEmpty() }?.let(onMoves)
+                    }
+                },
+            ) {
+                FittedBoardText(
+                    text = digit.toString(),
+                    style = NumberStyles.cell,
+                    modifier = Modifier.semantics {
+                        contentDescription = buttonDescription
                     },
-                ) {
-                    Text(
-                        text = digit.toString(),
-                        style = NumberStyles.cell,
-                        modifier = Modifier.semantics {
-                            contentDescription = buttonDescription
-                        },
-                    )
-                }
+                )
             }
         }
     }
