@@ -1,5 +1,6 @@
 package com.datathecodie.witgrid.nav
 
+import com.datathecodie.witgrid.data.settings.PlayerData
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -8,6 +9,15 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class AppNavigatorTest {
+    @Test
+    fun freshPlayerStartsOnHomeWithoutWelcomeBeingSeen() {
+        val playerData = PlayerData()
+        val navigator = AppNavigator()
+
+        assertFalse(playerData.settings.welcomeSeen)
+        assertEquals(AppDestination.Home, navigator.destination.value)
+    }
+
     @Test
     fun gamePlayResultFlowSupportsBackNavigation() {
         val navigator = AppNavigator()
