@@ -24,4 +24,11 @@ class CardPileLayoutTest {
             CardPileLayout.calculate(360f, 520f, tallestPile = 6, columnCount = 0)
         }
     }
+
+    @Test
+    fun dragLeavesOnlyCardsBelowTheDraggedRunVisible() {
+        assertEquals(0 until 5, cardIndicesDrawnDuringDrag(cardCount = 8, draggedFromIndex = 5))
+        assertEquals(0 until 8, cardIndicesDrawnDuringDrag(cardCount = 8, draggedFromIndex = null))
+        assertEquals(0 until 8, cardIndicesDrawnDuringDrag(cardCount = 8, draggedFromIndex = 8))
+    }
 }

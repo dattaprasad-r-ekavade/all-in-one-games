@@ -57,10 +57,13 @@ import com.datathecodie.witgrid.engine.klondike.KlondikePuzzle
 import com.datathecodie.witgrid.engine.klondike.KlondikeRules
 import com.datathecodie.witgrid.engine.klondike.KlondikeState
 import com.datathecodie.witgrid.games.cards.cardMoveDurationMillis
+import com.datathecodie.witgrid.games.cards.cardIndicesDrawnDuringDrag
 import com.datathecodie.witgrid.games.cards.CardPileLayout
 import com.datathecodie.witgrid.games.cards.CardPileMetrics
+import com.datathecodie.witgrid.games.cards.CardRunFlight
 import com.datathecodie.witgrid.games.cards.cardRunDrag
 import com.datathecodie.witgrid.games.cards.CardRunOverlay
+import com.datathecodie.witgrid.games.cards.FlyCardRunToPile
 import com.datathecodie.witgrid.games.cards.drawCardFace
 import com.datathecodie.witgrid.games.cards.drawEmptySlot
 import com.datathecodie.witgrid.R
@@ -83,10 +86,15 @@ fun KlondikeBoard(
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
     var dragPosition by remember { mutableStateOf<Offset?>(null) }
+    var dragOrigin by remember { mutableStateOf<Offset?>(null) }
+    var returnFlight by remember { mutableStateOf<CardRunFlight?>(null) }
+    var dragAccepted by remember { mutableStateOf(false) }
+    var hiddenRun by remember { mutableStateOf<KlondikeSelection?>(null) }
 
     // Undo, restart, and Continue replace the piles under the selection.
     LaunchedEffect(state.tableau, state.waste, state.foundations, state.stock, state.moveCount) {
         selection = KlondikeBoardInput.activeSelection(state, selection)
+        hiddenRun = null
     }
     LaunchedEffect(state.tableau, state.waste, state.foundations, state.stock, state.moveCount, options.reduceMotion) {
         if (!KlondikeRules.isWon(state)) KlondikeBoardInput.autoCompleteMove(state)?.let(onAction)
@@ -132,7 +140,12 @@ fun KlondikeBoard(
                     sourceAt = { hit -> KlondikeBoardInput.selectionAt(state, hit) },
                     onTap = onHit,
                     onDrag = { source, position ->
+                        if (dragPosition == null) {
+                            dragOrigin = position
+                            dragAccepted = false
+                        }
                         selection = source
+                    hiddenRun = source
                         dragPosition = position
                     },
                     onDrop = { source, destination ->
@@ -140,15 +153,26 @@ fun KlondikeBoard(
                             haptics.placement()
                             onAction(move)
                             selection = null
+                            dragAccepted = true
                         }
                     },
-                    onDragEnd = { dragPosition = null },
+                    onDragEnd = {
+                        val source = selection
+                        if (!dragAccepted && source != null && dragPosition != null) {
+                            val cards = KlondikeBoardInput.cardsForSelection(state, source)
+                            val origin = dragOrigin ?: dragPosition!!
+                            returnFlight = CardRunFlight(cards, dragPosition!! - dragAnchor, origin - dragAnchor)
+                        }
+                        dragPosition = null
+                        dragOrigin = null
+                    },
                 ),
                 verticalArrangement = Arrangement.spacedBy(metrics.rowGapDp.dp),
             ) {
                 TopRow(
                     state = state,
                     selection = selection,
+                    hiddenRun = hiddenRun,
                     metrics = metrics,
                     colors = colors,
                     textMeasurer = textMeasurer,
@@ -157,6 +181,7 @@ fun KlondikeBoard(
                 TableauRow(
                     state = state,
                     selection = selection,
+                    hiddenRun = hiddenRun,
                     metrics = metrics,
                     colors = colors,
                     textMeasurer = textMeasurer,
@@ -173,6 +198,12 @@ fun KlondikeBoard(
                     selected = true,
                 )
             }
+            returnFlight?.let { flight ->
+                FlyCardRunToPile(flight, metrics, colors, textMeasurer, options.reduceMotion, durationMillis = 150) {
+                    returnFlight = null
+                    hiddenRun = null
+                }
+            }
         }
     }
 }
@@ -181,6 +212,7 @@ fun KlondikeBoard(
 private fun TopRow(
     state: KlondikeState,
     selection: KlondikeSelection?,
+    hiddenRun: KlondikeSelection?,
     metrics: CardPileMetrics,
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
@@ -219,7 +251,7 @@ private fun TopRow(
             if (top == null) {
                 drawEmptySlot(colors, suit = null, legalDest = legalDest)
             } else {
-                drawCardFace(top, selectedWaste, legalDest, colors, textMeasurer)
+                if (hiddenRun != KlondikeSelection.Waste) drawCardFace(top, selectedWaste, legalDest, colors, textMeasurer)
             }
         }
         Spacer(modifier = Modifier.size(width = metrics.cardWidthDp.dp, height = metrics.cardHeightDp.dp))
@@ -250,6 +282,7 @@ private fun TopRow(
 private fun TableauRow(
     state: KlondikeState,
     selection: KlondikeSelection?,
+    hiddenRun: KlondikeSelection?,
     metrics: CardPileMetrics,
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
@@ -264,6 +297,7 @@ private fun TableauRow(
                 column = column,
                 state = state,
                 selection = selection,
+                hiddenRun = hiddenRun,
                 metrics = metrics,
                 colors = colors,
                 textMeasurer = textMeasurer,
@@ -324,6 +358,7 @@ private fun TableauColumn(
     column: Int,
     state: KlondikeState,
     selection: KlondikeSelection?,
+    hiddenRun: KlondikeSelection?,
     metrics: CardPileMetrics,
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
@@ -363,7 +398,11 @@ private fun TableauColumn(
                 if (isHinted) drawRoundRect(colors.accent, style = Stroke(width = 3.dp.toPx()), cornerRadius = CornerRadius(6.dp.toPx()))
             }
         } else {
+            val hiddenTableauRun = hiddenRun as? KlondikeSelection.Tableau
+            val draggedFrom = hiddenTableauRun?.takeIf { it.column == column }?.cardIndex
+            val drawnIndices = cardIndicesDrawnDuringDrag(pile.size, draggedFrom)
             pile.forEachIndexed { index, card ->
+                if (index !in drawnIndices) return@forEachIndexed
                 val inRun = run != null && run.column == column && index >= run.cardIndex
                 val showDest = legalDest && index == pile.lastIndex
                 Canvas(

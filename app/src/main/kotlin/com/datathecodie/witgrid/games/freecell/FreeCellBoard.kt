@@ -59,8 +59,11 @@ import com.datathecodie.witgrid.engine.freecell.FreeCellPuzzle
 import com.datathecodie.witgrid.engine.freecell.FreeCellState
 import com.datathecodie.witgrid.games.cards.CardPileLayout
 import com.datathecodie.witgrid.games.cards.CardPileMetrics
+import com.datathecodie.witgrid.games.cards.CardRunFlight
 import com.datathecodie.witgrid.games.cards.CardRunOverlay
+import com.datathecodie.witgrid.games.cards.FlyCardRunToPile
 import com.datathecodie.witgrid.games.cards.cardMoveDurationMillis
+import com.datathecodie.witgrid.games.cards.cardIndicesDrawnDuringDrag
 import com.datathecodie.witgrid.games.cards.cardRunDrag
 import com.datathecodie.witgrid.games.cards.drawCardFace
 import com.datathecodie.witgrid.games.cards.drawEmptySlot
@@ -84,12 +87,17 @@ fun FreeCellBoard(
 ) {
     var selection by remember(state.puzzle.bankId, state.puzzle.seed) { mutableStateOf<FreeCellSelection?>(null) }
     var dragPosition by remember { mutableStateOf<Offset?>(null) }
+    var dragOrigin by remember { mutableStateOf<Offset?>(null) }
+    var returnFlight by remember { mutableStateOf<CardRunFlight?>(null) }
+    var dragAccepted by remember { mutableStateOf(false) }
+    var hiddenRun by remember { mutableStateOf<FreeCellSelection?>(null) }
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
 
     LaunchedEffect(state.tableau, state.freeCells, state.foundations, state.moveCount) {
         selection = FreeCellBoardInput.activeSelection(state, selection)
+        hiddenRun = null
     }
 
     val onHit: (FreeCellHit) -> Unit = { hit ->
@@ -125,7 +133,12 @@ fun FreeCellBoard(
                     sourceAt = { hit -> FreeCellBoardInput.selectionAt(state, hit) },
                     onTap = onHit,
                     onDrag = { source, position ->
+                        if (dragPosition == null) {
+                            dragOrigin = position
+                            dragAccepted = false
+                        }
                         selection = source
+                        hiddenRun = source
                         dragPosition = position
                     },
                     onDrop = { source, destination ->
@@ -133,14 +146,24 @@ fun FreeCellBoard(
                             haptics.placement()
                             onAction(action)
                             selection = null
+                            dragAccepted = true
                         }
                     },
-                    onDragEnd = { dragPosition = null },
+                    onDragEnd = {
+                        val source = selection
+                        if (!dragAccepted && source != null && dragPosition != null) {
+                            val cards = FreeCellBoardInput.cardsForSelection(state, source)
+                            val origin = dragOrigin ?: dragPosition!!
+                            returnFlight = CardRunFlight(cards, dragPosition!! - dragAnchor, origin - dragAnchor)
+                        }
+                        dragPosition = null
+                        dragOrigin = null
+                    },
                 ),
                 verticalArrangement = Arrangement.spacedBy(metrics.rowGapDp.dp),
             ) {
-                TopRow(state, selection, metrics, colors, textMeasurer, onHit, options.reduceMotion)
-                TableauRow(state, selection, metrics, colors, textMeasurer, onHit, { selection = it }, options.reduceMotion)
+                TopRow(state, selection, hiddenRun, metrics, colors, textMeasurer, onHit, options.reduceMotion)
+                TableauRow(state, selection, hiddenRun, metrics, colors, textMeasurer, onHit, { selection = it }, options.reduceMotion)
             }
             if (dragPosition != null) {
                 CardRunOverlay(
@@ -152,6 +175,12 @@ fun FreeCellBoard(
                     selected = true,
                 )
             }
+            returnFlight?.let { flight ->
+                FlyCardRunToPile(flight, metrics, colors, textMeasurer, options.reduceMotion, durationMillis = 150) {
+                    returnFlight = null
+                    hiddenRun = null
+                }
+            }
         }
     }
 }
@@ -160,6 +189,7 @@ fun FreeCellBoard(
 private fun TopRow(
     state: FreeCellState,
     selection: FreeCellSelection?,
+    hiddenRun: FreeCellSelection?,
     metrics: CardPileMetrics,
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
@@ -172,6 +202,7 @@ private fun TopRow(
             TopSlot(state, pile, selection, metrics, colors, textMeasurer, "freecell-cell-$index", onHit, reduceMotion) { legal ->
                 val card = state.freeCells[index]
                 if (card == null) drawEmptySlot(colors, null, legal)
+                else if (hiddenRun == FreeCellSelection.FreeCell(index)) Unit
                 else drawCardFace(card, selection == FreeCellSelection.FreeCell(index), legal, colors, textMeasurer)
             }
         }
@@ -234,6 +265,7 @@ private fun TopSlot(
 private fun TableauRow(
     state: FreeCellState,
     selection: FreeCellSelection?,
+    hiddenRun: FreeCellSelection?,
     metrics: CardPileMetrics,
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
@@ -290,7 +322,11 @@ private fun TableauRow(
                         if (hinted) drawRoundRect(colors.accent, style = Stroke(3.dp.toPx()), cornerRadius = CornerRadius(6.dp.toPx()))
                     }
                 } else {
+                    val hiddenTableauRun = hiddenRun as? FreeCellSelection.Tableau
+                    val draggedFrom = hiddenTableauRun?.takeIf { it.column == column }?.cardIndex
+                    val drawnIndices = cardIndicesDrawnDuringDrag(pile.size, draggedFrom)
                     pile.forEachIndexed { index, card ->
+                        if (index !in drawnIndices) return@forEachIndexed
                         val selected = run != null && run.column == column && index >= run.cardIndex
                         val isLegalCard = legal && index == pile.lastIndex
                         Canvas(

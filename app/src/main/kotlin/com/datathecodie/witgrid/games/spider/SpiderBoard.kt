@@ -53,8 +53,11 @@ import com.datathecodie.witgrid.engine.spider.SpiderAction
 import com.datathecodie.witgrid.engine.spider.SpiderState
 import com.datathecodie.witgrid.games.cards.CardPileLayout
 import com.datathecodie.witgrid.games.cards.CardPileMetrics
+import com.datathecodie.witgrid.games.cards.CardRunFlight
 import com.datathecodie.witgrid.games.cards.CardRunOverlay
+import com.datathecodie.witgrid.games.cards.FlyCardRunToPile
 import com.datathecodie.witgrid.games.cards.cardMoveDurationMillis
+import com.datathecodie.witgrid.games.cards.cardIndicesDrawnDuringDrag
 import com.datathecodie.witgrid.games.cards.cardRunDrag
 import com.datathecodie.witgrid.games.cards.drawCardFace
 import com.datathecodie.witgrid.games.cards.drawEmptySlot
@@ -76,12 +79,17 @@ fun SpiderBoard(
 ) {
     var selection by remember(state.puzzle.bankId, state.puzzle.seed) { mutableStateOf<SpiderSelection?>(null) }
     var dragPosition by remember { mutableStateOf<Offset?>(null) }
+    var dragOrigin by remember { mutableStateOf<Offset?>(null) }
+    var returnFlight by remember { mutableStateOf<CardRunFlight?>(null) }
+    var dragAccepted by remember { mutableStateOf(false) }
+    var hiddenRun by remember { mutableStateOf<SpiderSelection?>(null) }
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
 
     LaunchedEffect(state.tableau, state.stock, state.completedRuns, state.moveCount) {
         selection = SpiderBoardInput.activeSelection(state, selection)
+        hiddenRun = null
     }
 
     val handleHit: (SpiderHit) -> Unit = { hit ->
@@ -119,7 +127,12 @@ fun SpiderBoard(
                     sourceAt = { hit -> SpiderBoardInput.selectionAt(state, hit) },
                     onTap = handleHit,
                     onDrag = { source, position ->
+                        if (dragPosition == null) {
+                            dragOrigin = position
+                            dragAccepted = false
+                        }
                         selection = source
+                        hiddenRun = source
                         dragPosition = position
                     },
                     onDrop = { source, destination ->
@@ -127,9 +140,19 @@ fun SpiderBoard(
                             haptics.placement()
                             onAction(action)
                             selection = null
+                            dragAccepted = true
                         }
                     },
-                    onDragEnd = { dragPosition = null },
+                    onDragEnd = {
+                        val source = selection
+                        if (!dragAccepted && source != null && dragPosition != null) {
+                            val cards = SpiderBoardInput.cardsForSelection(state, source)
+                            val origin = dragOrigin ?: dragPosition!!
+                            returnFlight = CardRunFlight(cards, dragPosition!! - dragAnchor, origin - dragAnchor)
+                        }
+                        dragPosition = null
+                        dragOrigin = null
+                    },
                 ),
                 verticalArrangement = Arrangement.spacedBy(metrics.rowGapDp.dp),
             ) {
@@ -140,6 +163,7 @@ fun SpiderBoard(
                             column = column,
                             state = state,
                             selection = selection,
+                            dragging = hiddenRun != null,
                             metrics = metrics,
                             colors = colors,
                             textMeasurer = textMeasurer,
@@ -158,6 +182,12 @@ fun SpiderBoard(
                     textMeasurer = textMeasurer,
                     selected = true,
                 )
+            }
+            returnFlight?.let { flight ->
+                FlyCardRunToPile(flight, metrics, colors, textMeasurer, options.reduceMotion, durationMillis = 150) {
+                    returnFlight = null
+                    hiddenRun = null
+                }
             }
         }
     }
@@ -232,6 +262,7 @@ private fun SpiderTableauColumn(
     column: Int,
     state: SpiderState,
     selection: SpiderSelection?,
+    dragging: Boolean,
     metrics: CardPileMetrics,
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
@@ -290,7 +321,10 @@ private fun SpiderTableauColumn(
                 if (hinted) drawRoundRect(colors.accent, style = Stroke(width = 3.dp.toPx()), cornerRadius = CornerRadius(6.dp.toPx()))
             }
         } else {
+            val draggedFrom = run?.takeIf { dragging && it.column == column }?.cardIndex
+            val drawnIndices = cardIndicesDrawnDuringDrag(pile.size, draggedFrom)
             pile.forEachIndexed { index, card ->
+                if (index !in drawnIndices) return@forEachIndexed
                 val selected = run?.column == column && index >= run.cardIndex
                 Canvas(
                     modifier = Modifier
