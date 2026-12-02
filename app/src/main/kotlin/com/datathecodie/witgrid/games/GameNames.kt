@@ -45,5 +45,7 @@ internal fun gameNameResourceId(gameId: String): Int = when (gameId) {
     "dominoes" -> R.string.game_dominoes
     "ludo" -> R.string.game_ludo
     "chess" -> R.string.game_chess
+    "wordsearch" -> R.string.game_wordsearch
+    "hangman" -> R.string.game_hangman
     else -> R.string.game_unknown
 }

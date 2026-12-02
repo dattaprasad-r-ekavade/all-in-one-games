@@ -3,6 +3,7 @@ package com.datathecodie.witgrid.ui.preview
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.datathecodie.witgrid.engine.blockescape.BlockEscapeState
 import com.datathecodie.witgrid.engine.freecell.FreeCellState
+import com.datathecodie.witgrid.engine.hangman.HangmanState
 import com.datathecodie.witgrid.engine.mazepaint.MazePaintState
 import com.datathecodie.witgrid.engine.memory.MemoryState
 import com.datathecodie.witgrid.engine.minesweeper.MinesweeperState
@@ -11,6 +12,7 @@ import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsState
 import com.datathecodie.witgrid.engine.shikaku.ShikakuState
 import com.datathecodie.witgrid.engine.sliding.SlidingState
 import com.datathecodie.witgrid.engine.spider.SpiderState
+import com.datathecodie.witgrid.engine.wordsearch.WordSearchState
 import com.datathecodie.witgrid.engine.yatzy.YatzyState
 import com.datathecodie.witgrid.games.blockescape.drawBlockEscapeMotif
 import com.datathecodie.witgrid.games.blockescape.drawBlockEscapeThumbnail
@@ -23,6 +25,8 @@ import com.datathecodie.witgrid.games.dotsboxes.drawDotsBoxesMotif
 import com.datathecodie.witgrid.games.fourinrow.drawFourInRowMotif
 import com.datathecodie.witgrid.games.freecell.drawFreeCellMotif
 import com.datathecodie.witgrid.games.freecell.drawFreeCellThumbnail
+import com.datathecodie.witgrid.games.hangman.drawHangmanMotif
+import com.datathecodie.witgrid.games.hangman.drawHangmanThumbnail
 import com.datathecodie.witgrid.games.hearts.drawHeartsMotif
 import com.datathecodie.witgrid.games.ludo.drawLudoMotif
 import com.datathecodie.witgrid.games.mancala.drawMancalaMotif
@@ -46,6 +50,8 @@ import com.datathecodie.witgrid.games.spades.drawSpadesMotif
 import com.datathecodie.witgrid.games.spider.drawSpiderMotif
 import com.datathecodie.witgrid.games.spider.drawSpiderThumbnail
 import com.datathecodie.witgrid.games.tictactoe.drawTicTacToeMotif
+import com.datathecodie.witgrid.games.wordsearch.drawWordSearchMotif
+import com.datathecodie.witgrid.games.wordsearch.drawWordSearchThumbnail
 import com.datathecodie.witgrid.games.yatzy.drawYatzyMotif
 import com.datathecodie.witgrid.games.yatzy.drawYatzyThumbnail
 import com.datathecodie.witgrid.ui.theme.WitgridColors
@@ -77,6 +83,8 @@ internal val gameMotifs: Map<String, DrawScope.(WitgridColors) -> Unit> = mapOf(
     "dominoes" to { colors -> drawDominoesMotif(colors) },
     "ludo" to { colors -> drawLudoMotif(colors) },
     "chess" to { colors -> drawChessMotif(colors) },
+    "wordsearch" to { colors -> drawWordSearchMotif(colors) },
+    "hangman" to { colors -> drawHangmanMotif(colors) },
 )
 
 /** Draws a saved state with the picture of its own game; false when the game has none. */
@@ -93,6 +101,8 @@ internal fun DrawScope.drawGameThumbnail(state: Any, colors: WitgridColors): Boo
         is SlidingState -> drawSlidingThumbnail(state, colors)
         is MemoryState -> drawMemoryThumbnail(state, colors)
         is ShikakuState -> drawShikakuThumbnail(state, colors)
+        is WordSearchState -> drawWordSearchThumbnail(state, colors)
+        is HangmanState -> drawHangmanThumbnail(state, colors)
         else -> return false
     }
     return true

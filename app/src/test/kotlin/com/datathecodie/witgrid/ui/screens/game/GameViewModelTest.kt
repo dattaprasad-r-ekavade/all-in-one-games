@@ -69,6 +69,14 @@ class GameViewModelTest {
     fun minesweeperAndMazePaintPackLabelsAreRemoved() {
         assertNull(packLabel("minesweeper", 64..64))
         assertNull(packLabel("mazepaint", 20..25))
+        assertNull(packLabel("wordsearch", 64..64))
+    }
+
+    @Test
+    fun hangmanPackLabelUsesLetterCountRange() {
+        val label = requireNotNull(packLabel("hangman", 3..4))
+        assertEquals(com.datathecodie.witgrid.R.string.game_letter_count_range, label.resourceId)
+        assertEquals(listOf(3, 4), label.arguments)
     }
 
     private val intro = LevelRef("binary", "intro", Pack.EASY, introCoachLineResourceId = 1)

@@ -352,7 +352,7 @@ class DataStorePlayerDataRepository(
             "numbermerge", "yatzy", "sliding", "memory", "shikaku", "tictactoe",
             "fourinrow", "mancala", "reversi", "dotsboxes", "seabattle", "checkers",
             "chainburst", "hearts", "spades", "crazyeights", "dominoes", "ludo",
-            "chess",
+            "chess", "wordsearch", "hangman",
         )
     }
 }

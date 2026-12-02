@@ -8,4 +8,6 @@
     <string name="game_block_count_range">%1$d to %2$d blocks</string>
     <string name="game_dice_count">%1$d dice</string>
     <string name="game_dice_count_range">%1$d to %2$d dice</string>
+    <string name="game_letter_count">%1$d letters</string>
+    <string name="game_letter_count_range">%1$d to %2$d letters</string>
 </resources>

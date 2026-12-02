@@ -35,9 +35,10 @@ internal fun packLabel(gameId: String, sizes: IntRange): PackLabel? = when (game
     "klondike" -> PackLabel(R.string.game_klondike_deal)
     "spider", "freecell", "memory" -> countLabel(R.string.game_card_count, R.string.game_card_count_range, sizes)
     "nutsbolts" -> countLabel(R.string.game_bolt_count, R.string.game_bolt_count_range, sizes)
-    "minesweeper", "mazepaint" -> null
+    "minesweeper", "mazepaint", "wordsearch" -> null
     "blockescape" -> countLabel(R.string.game_block_count, R.string.game_block_count_range, sizes)
     "yatzy" -> countLabel(R.string.game_dice_count, R.string.game_dice_count_range, sizes)
+    "hangman" -> countLabel(R.string.game_letter_count, R.string.game_letter_count_range, sizes)
     else -> if (sizes.first == sizes.last) {
         PackLabel(R.string.game_board_size, listOf(sizes.first))
     } else {

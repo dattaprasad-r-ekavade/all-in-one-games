@@ -270,7 +270,7 @@ class AllowanceLedgerTest {
         assertEquals(2, DefaultConfig.int(ConfigKeys.interstitialLevelsKey("nonogram", 5)))
         assertEquals(1, DefaultConfig.int(ConfigKeys.interstitialLevelsKey("nonogram", 10)))
         assertEquals(2, DefaultConfig.int(ConfigKeys.interstitialLevelsKey("minisudoku", 6)))
-        assertEquals(49, ConfigKeys.allDefaults().size)
+        assertEquals(51, ConfigKeys.allDefaults().size)
     }
 
     @Test
@@ -284,6 +284,8 @@ class AllowanceLedgerTest {
         assertEquals(1, DefaultConfig.int(ConfigKeys.interstitialLevelsKey("sudoku", 9)))
         assertEquals(2, DefaultConfig.int(ConfigKeys.interstitialLevelsKey("arrows", 5)))
         assertEquals(1, DefaultConfig.int(ConfigKeys.interstitialLevelsKey("klondike", 7)))
+        assertEquals(2, DefaultConfig.int(ConfigKeys.interstitialLevelsKey("wordsearch", 8)))
+        assertEquals(2, DefaultConfig.int(ConfigKeys.interstitialLevelsKey("hangman", 4)))
     }
 
     @Test

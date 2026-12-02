@@ -68,6 +68,12 @@ internal fun continueCopy(gameId: String?, isMatch: Boolean): ContinueCopy = whe
             R.string.continue_credit_memory,
             R.string.continue_explanation_memory,
         )
+        "hangman" -> ContinueCopy(
+            R.string.continue_rewarded_hangman,
+            R.string.continue_premium_hangman,
+            R.string.continue_credit_hangman,
+            R.string.continue_explanation_hangman,
+        )
         else -> ContinueCopy(
             R.string.ads_continue_rewarded,
             R.string.failed_continue_premium,

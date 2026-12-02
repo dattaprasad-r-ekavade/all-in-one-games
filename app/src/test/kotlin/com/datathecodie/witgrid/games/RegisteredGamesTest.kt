@@ -34,6 +34,8 @@ class RegisteredGamesTest {
         assertEquals(R.string.play_rules_yatzy, playRulesResource("yatzy"))
         assertEquals(R.string.play_rules_shikaku, playRulesResource("shikaku"))
         assertEquals(R.string.play_rules_memory, playRulesResource("memory"))
+        assertEquals(R.string.play_rules_wordsearch, playRulesResource("wordsearch"))
+        assertEquals(R.string.play_rules_hangman, playRulesResource("hangman"))
     }
 
     @Test
