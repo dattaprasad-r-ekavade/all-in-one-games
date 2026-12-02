@@ -23,3 +23,14 @@ Each line: decision, why, where. The owner can reverse any of them.
 | 17 | Back from a game vs the computer also goes Home (UX8C wired only grid and play games). System Back follows, because each play screen routes it through the same `onBack`. | Owner decision 9 covers every level. | lead fix |
 | 18 | Fixed a lint error that UX8B had put on `main` (game page read pack names through `LocalContext`). | Lint is part of the gate. | lead fix |
 | 19 | Started a Claude builder on UX9A (make the instrumented UI tests compile and match UX8) instead of deleting them. | They are the only on-device layout checks (32 screenshot sizes); needed before the next phone pass. | UX9A |
+
+## After 14:00 (owner back)
+
+| # | Decision | Why | Card |
+|---|---|---|---|
+| 20 | Score pill: "You n vs Computer n" in each side's colour under the play header, a short underline under whoever's turn it is; each side stays in place. Four in a Row shows names only (no count makes sense). The pill hides once the match ends. | Plan section 7; one place to read who is winning. | UX8E |
+| 21 | The words "Your turn" / "Computer is thinking" are gone from the screen; the pill underline shows the turn and screen readers hear it. Dots and Boxes keeps "computer moved …" spoken-only (as UX7A). | Less reading; no moving text. | UX8E (lead fix) |
+| 22 | Reversi's own disc-count line above the board removed (the pill shows it). Player = black discs. | No duplicate numbers. | UX8E (lead fix) |
+| 23 | Minesweeper: Dig/Flag toggle in the bottom bar; long press still flags; mines-left pill (moves above the board under 440 dp width). Mode resets per puzzle. | Plan section 8; reference pattern. | UX8F |
+| 24 | Settings tests now clean their temp folder best-effort; on Windows DataStore can still hold a temp file, which failed the suite at random. | Flaky gate. | lead fix |
+| 25 | Phone build only after the whole batch is merged and green (owner rule). | Owner: no half-baked builds. | — |

@@ -172,14 +172,14 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX6A | Page fixes: Welcome and Home | H | Codex | Claude | H12 | done |
 | UX7A | Dots and Boxes: stop blinking, clear computer move, fix overlap (phone test 2) | H | Codex | Claude | UX3B | done |
 | UX7B | First start: cut the Welcome pages and first-run popups to the minimum | M | Codex | Claude | — | done |
-| UX8A | Home: 2-column game tile grid; daily puzzles as one compact row (plan `docs/reports/ux8-simplify-plan.md`) | H | Codex | Claude | UX7B | active |
+| UX8A | Home: 2-column game tile grid; daily puzzles as one compact row (plan `docs/reports/ux8-simplify-plan.md`) | H | Codex | Claude | UX7B | done |
 | UX8B | Game page: difficulty selector and one "Play · Level N" button | H | Codex | Claude | — | done |
 | UX8C | Play screen: calm header, timer hidden by default (per-game flag), icon-only toolbar | H | Codex | Claude | UX7A | done |
 | UX8D | Result screen: one big Next button, details behind "Details" | M | Codex | Claude | — | done |
 | UX5C | UX5 leftovers: Calendar repair line and day count, Statistics empty time tiles | L | Codex | Claude | UX5 | done |
-| UX8E | Games vs the computer: score pill "You · Computer" in side colours replaces status, score and legend lines; Dots and Boxes empty lines as pale tracks | H | Codex | Claude | UX8C | active |
-| UX8F | Minesweeper: Dig/Flag toggle beside the board and a mines-left pill (plan section 8) | M | Codex | Claude | UX8C | active |
-| UX9A | Instrumented UI tests (androidTest) compile again on main (`onCheck`, `layout` refs in PlayLayoutMatrixTest, BoardVisualsTest) and match the UX8 screens | M | Claude | Claude | UX8C | ready |
+| UX8E | Games vs the computer: score pill "You · Computer" in side colours replaces status, score and legend lines; Dots and Boxes empty lines as pale tracks | H | Codex | Claude | UX8C | done |
+| UX8F | Minesweeper: Dig/Flag toggle beside the board and a mines-left pill (plan section 8) | M | Codex | Claude | UX8C | done |
+| UX9A | Instrumented UI tests (androidTest) compile again on main (`onCheck`, `layout` refs in PlayLayoutMatrixTest, BoardVisualsTest) and match the UX8 screens | M | Claude | Claude | UX8C | done |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
 | UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | done |
 | UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | done |

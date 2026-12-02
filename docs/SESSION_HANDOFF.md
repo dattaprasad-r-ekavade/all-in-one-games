@@ -97,18 +97,16 @@ The owner installed `main` at `5c9441c` on the phone on 1 Dec evening (before UX
 
 ## 5. In progress / ready to start (in this order)
 
-Done 2 Dec (merged on `main`): UX7B (no Welcome), UX7A (calm Dots and Boxes), UX6G (ownership marks), UX8B (game page: chips + one Play), UX8A (Home tile grid + one daily row + bottom sheet), UX8C (play header "Game · Difficulty / Level N", Restart in header, Undo bottom-left, Hint bottom-right, timer hidden via `showsTimer`, Back goes Home for every game), UX8D (result: one Next, Details collapsed), UX5C (Calendar/Statistics hide empty details).
-Every lead decision made while the owner was away: `docs/reports/decisions-2dec-afternoon.md` (owner can reverse any).
-None of this is seen on the phone yet. Install when the owner asks.
+UX8 batch is COMPLETE on `main` (2 Dec, ~14:40): UX7B, UX7A, UX6G, UX8A (Home grid + daily row), UX8B (game page), UX8C (play header/corners, timer hidden, Back goes Home everywhere), UX8D (result: one Next), UX8E (score pill vs computer, pale Dots and Boxes tracks), UX8F (Minesweeper Dig/Flag), UX5C (Calendar/Stats), UX9A (instrumented tests compile). Full app tests + lint + androidTest compile pass.
+Decisions taken while the owner was away and after: `docs/reports/decisions-2dec-afternoon.md`.
+Worktrees all removed; only `main` is checked out. Old branches task/AIC, AIL, AIS, WSA remain (merged, but differ from their remote copies; owner to decide).
 
-Running / next:
-1. **UX8E** (Codex, started 13:28): score pill for games vs the computer, pale Dots and Boxes tracks. Review, full tests + lint, merge.
-2. **UX8F** (Codex, started 13:26): Minesweeper Dig/Flag toggle + mines-left pill. Review, merge.
-3. **UX9A** (Claude builder): instrumented UI tests compile again. Review, merge.
-4. Phone pass of all UX8 screens when the owner asks (then fix what looks wrong).
-5. UX6 decision follow-up; reference captures still missing (plan section 8).
+Next:
+1. **Phone pass of the whole batch** when the owner asks (owner rule: build only when a batch is complete and green). Then fix what looks wrong.
+2. UX6 decision follow-up (`ux6-batches.md` + `owner-decisions-1dec.md`).
+3. Reference captures still missing (plan section 8).
 
-Codex runner: `docs/handover/scripts/codex-card-run.sh ID "test filter"` with the brief in `../witgrid-wt/_logs/ID.extra.md`. The Kotlin flag must stay quoted (`"-Pkotlin.compiler.execution.strategy=in-process"`), or PowerShell splits it. Do not pass the repo `.git` as `--add-dir`. Three or four runs in parallel work. Codex output still needs a lead review: this hour it left one compile error (UX8C), one too-strict rule (UX5C) and one missed screen (Back for games vs the computer).
+Codex runner: `docs/handover/scripts/codex-card-run.sh ID "test filter"` with the brief in `../witgrid-wt/_logs/ID.extra.md`. Keep the Kotlin flag quoted (`"-Pkotlin.compiler.execution.strategy=in-process"`). Do not pass the repo `.git` as `--add-dir`. Three or four runs in parallel work. Codex output still needs a lead review; this batch needed lead fixes in UX5C, UX8C, UX8E (see the decision log).
 
 ---
 
