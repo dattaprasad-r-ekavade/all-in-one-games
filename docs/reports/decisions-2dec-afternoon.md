@@ -34,3 +34,14 @@ Each line: decision, why, where. The owner can reverse any of them.
 | 23 | Minesweeper: Dig/Flag toggle in the bottom bar; long press still flags; mines-left pill (moves above the board under 440 dp width). Mode resets per puzzle. | Plan section 8; reference pattern. | UX8F |
 | 24 | Settings tests now clean their temp folder best-effort; on Windows DataStore can still hold a temp file, which failed the suite at random. | Flaky gate. | lead fix |
 | 25 | Phone build only after the whole batch is merged and green (owner rule). | Owner: no half-baked builds. | — |
+
+## Phone pass 2 Dec 15:25 (bug batch)
+
+| # | Decision | Why | Card |
+|---|---|---|---|
+| 26 | Intro levels: no name at all; the Play button says "Play"; the header shows only "<Game> · <Difficulty>"; coach text shows in the same card as a hint; Skip button and dimmed spotlight removed. | Owner: "never use guided intro with name, just show hints". | FIX1 |
+| 27 | Startup: Home waits on its paper background (no spinner) until its data is ready, at most 1.5 s; after that it always shows live data. No splash library added (not a dependency). | Owner: "load exactly when it opens"; no new libraries. | FIX2 |
+| 28 | Block Escape: a flick at or above 1000 px/s slides to the end; a slow drag moves by the dragged distance. One slide is one undo step. | Owner: one swipe moving one cell is bad UX. | FIX4 |
+| 29 | Card drags: dragged cards are hidden in the source pile; illegal or cancelled drops fly back in 150 ms. Applied to Spider, Klondike and FreeCell. | Owner: the dragged card was copied, not moved. | FIX3 |
+| 30 | FIX8 slims the play bar but adds no ad slot: AGENTS.md hard rule 1 (no ad during a puzzle) stands until the owner says otherwise. | Owner mentioned a future banner; the rule conflict is raised with the owner. | FIX8 |
+| 31 | Fidelity: recommend no engine and no rewrite; rebuild the presentation in Compose with Colour Sort as the showcase. Waiting for owner decisions (art source, sound budget, libraries). | Research report. | research |

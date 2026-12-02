@@ -1,6 +1,6 @@
 # Session handoff: start here
 
-Last update: 2 Dec 2026, PC 1. `main` at `9aec6ee` plus this file. Repo paths updated after the move to `C:\Backup-Admin`.
+Last update: 2 Dec 2026, ~17:05, PC 1, handing over to the other PC. Read section 5 first: it has the live state, open owner questions and the PC 2 tasks.
 
 A new Claude Code session starts by reading, in this order: `AGENTS.md`, `CLAUDE.md`, this file, then `docs/TASKS.md` (the "UX pass" section).
 This file replaces the chat history of the 1 Dec 2026 session. The older `docs/handover/HANDOVER.md` describes the state before 1 Dec and is out of date for the branch table.
@@ -97,16 +97,46 @@ The owner installed `main` at `5c9441c` on the phone on 1 Dec evening (before UX
 
 ## 5. In progress / ready to start (in this order)
 
-UX8 batch is COMPLETE on `main` (2 Dec, ~14:40): UX7B, UX7A, UX6G, UX8A (Home grid + daily row), UX8B (game page), UX8C (play header/corners, timer hidden, Back goes Home everywhere), UX8D (result: one Next), UX8E (score pill vs computer, pale Dots and Boxes tracks), UX8F (Minesweeper Dig/Flag), UX5C (Calendar/Stats), UX9A (instrumented tests compile). Full app tests + lint + androidTest compile pass.
-Decisions taken while the owner was away and after: `docs/reports/decisions-2dec-afternoon.md`.
-Worktrees all removed; only `main` is checked out. Old branches task/AIC, AIL, AIS, WSA remain (merged, but differ from their remote copies; owner to decide).
+### 5.1 State on `main` (2 Dec, ~17:00)
+- UX8 batch merged (see `docs/reports/decisions-2dec-afternoon.md` for every lead decision; the owner can reverse any).
+- Owner phone pass at 15:25 gave 16 items. Bug fixes merged and green (full app tests + lint + androidTest compile, 16:45):
+  **FIX1** no "Guided intro" name, intro guidance shown as a hint card, no Skip button. **FIX2** Home opens fully drawn (no spinner or flicker; 1.5 s safety timeout; last Home kept while a return reloads). **FIX3** dragged cards leave their pile (Spider, Klondike, FreeCell) and fly back on an illegal drop. **FIX4** Block Escape flick slides the block to the end (one undo step); Arrows slide flicker fixed. **FIX5** Solitaire crash (`Cell(-1)` for the stock pile's hint index).
+- A debug APK of that state was built on PC 1 (16:51) but **not installed**. Install only when the owner asks.
+- Worktrees FIX1-5 removed. Old branches task/AIC, AIL, AIS, WSA remain (owner to decide).
 
-Next:
-1. **Phone pass of the whole batch** when the owner asks (owner rule: build only when a batch is complete and green). Then fix what looks wrong.
-2. UX6 decision follow-up (`ux6-batches.md` + `owner-decisions-1dec.md`).
-3. Reference captures still missing (plan section 8).
+### 5.2 Running on PC 1 at handoff (Codex, started 16:52, not merged)
+FIX6 Home tiles even, art fills the tile, "New" badge on the art; FIX7 press feedback (scale + haptic) in shared components; FIX8 play bottom bar at most 64 dp, messages overlay the board edge; FIX9 sound and music settings plus an audio service (silent until audio files exist).
+Briefs: `docs/handover/briefs/FIX6.extra.md` to `FIX9.extra.md`. The work lives only on PC 1 branches `task/FIX6` to `task/FIX9` until reviewed and merged. If those branches are not on the remote when you start, re-run the cards from the briefs (they are self-contained).
+Then **FIX10**: text-overflow review of every screen (owner: "overflows are still present everywhere"). Write its brief after FIX6 and FIX8 merge, since it touches the same screens.
 
-Codex runner: `docs/handover/scripts/codex-card-run.sh ID "test filter"` with the brief in `../witgrid-wt/_logs/ID.extra.md`. Keep the Kotlin flag quoted (`"-Pkotlin.compiler.execution.strategy=in-process"`). Do not pass the repo `.git` as `--add-dir`. Three or four runs in parallel work. Codex output still needs a lead review; this batch needed lead fixes in UX5C, UX8C, UX8E (see the decision log).
+### 5.3 Owner phone feedback still open (2 Dec, 15:30)
+| # | Owner item | Plan |
+|---|---|---|
+| 2 | Text overflows everywhere | FIX10 |
+| 3, 4, 6 | Home tile spacing, tap feedback, music settings | FIX6, FIX7, FIX9 |
+| 5 | Icons look like repurposed character glyphs; get real assets | Art decision (5.4) + PC 2 asset work (5.5) |
+| 7 | Chess: black vs white hard to tell apart, pieces look poor | New piece set: our own sticker style, or a permissive set (research section 3) |
+| 8 | Bottom bars too big; owner "thinking of adding a banner ad section" | FIX8 slims the bar. **Open question**: AGENTS.md hard rule 1 forbids ads during a puzzle. Ask the owner whether banners go only on Home and game pages, or the rule changes. Add no banner to the play screen without that answer. |
+| 10 | Colour Sort needs pour, drop and fill animation (others too) | Showcase game (research section 5, phase 2) |
+| 14 | Nuts and Bolts needs a 3D look and movement | Pseudo-3D (research 2.5) |
+| 16 | Number Merge looks like a 1996 handheld game | Sticker kit + motion |
+
+### 5.4 Fidelity research; owner decisions needed
+Report: `docs/reports/fidelity-parity-research.md`. Verdict: **no rewrite, no engine.** The reference app is flat 2D "sticker" art (thick outline, darker bottom lip, soft shadow, bright fills, heavy rounded font) and is static at rest. The gap is art direction, motion, feedback and sound. Plan: foundation (sticker drawing kit, press feedback, motion spec, audio, display font), then Colour Sort as the showcase, then per-game parity.
+Ask the owner (not answered yet):
+1. Art: draw our own sticker art in code, or start from CC0 packs (Kenney) and recolour? Are CC BY assets OK (they need a Credits screen)?
+2. Sound: effects on by default, music off by default, APK budget about +6 to 10 MB?
+3. Scope: Compose only, with Colour Sort as the gating showcase? Optional libraries Lottie and the baseline-profile plugin: yes or no?
+
+### 5.5 PC 2 tasks (downloads are allowed on PC 2, not on PC 1)
+After the owner answers 5.4:
+- Download candidates. Check each file's licence again on import and keep `docs/assets-licences.md` (source URL + licence per file): Kenney UI, board game, playing cards and particle packs, and Kenney audio packs (CC0); one display font from Google Fonts (Lilita One, Fredoka or Baloo 2; SIL OFL); chess pieces only from permissive sets (lichess `chessnut` Apache 2.0 or `rhosgfx` CC0, or draw our own; never the CC BY-NC-SA or GPL sets); icons from Material Symbols Rounded Filled (Apache 2.0) or Phosphor (MIT).
+- Put assets in `app/src/main/res`: vector drawables preferred, WebP for raster, audio as OGG in `res/raw` named to match `SoundCue` (`sfx_tap`, `sfx_place`, ..., `music_main`).
+- No new Gradle library without the owner's yes (AGENTS.md rule 5).
+- The PC 2 environment is not documented here: set up JDK 17, the Android SDK, the Codex path and the worktree and log folders, then adjust the paths in `docs/handover/scripts/codex-card-run.sh` (they are PC 1 paths).
+
+Codex runner: `docs/handover/scripts/codex-card-run.sh ID "test filter"` with the brief in `../witgrid-wt/_logs/ID.extra.md`. Keep the Kotlin flag quoted (`"-Pkotlin.compiler.execution.strategy=in-process"`). Do not pass the repo `.git` as `--add-dir`. Three or four runs in parallel work. Codex output always needs a lead review: on 2 Dec it left a compile error (UX8C), a too-strict rule (UX5C), a missed screen (Back for games vs the computer), a frozen Home snapshot (FIX2) and a lint error (UX8B).
+Fixed flaky test: the settings DataStore tests now clean their temp folders best-effort (Windows held temp files).
 
 ---
 
