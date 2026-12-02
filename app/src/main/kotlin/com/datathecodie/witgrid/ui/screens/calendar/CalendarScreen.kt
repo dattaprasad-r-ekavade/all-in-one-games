@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -204,16 +203,15 @@ fun CalendarScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                stringResource(R.string.calendar_streak_status, streak.currentDays, streak.freezesAvailable),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(
-                stringResource(
-                    if (repairAvailable) R.string.calendar_repair_available else R.string.calendar_repair_unavailable,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            if (shouldShowCalendarStreakStatus(streak.currentDays, streak.freezesAvailable)) {
+                Text(
+                    stringResource(R.string.calendar_streak_status, streak.currentDays, streak.freezesAvailable),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            if (repairAvailable) {
+                Text(stringResource(R.string.calendar_repair_available), style = MaterialTheme.typography.bodyMedium)
+            }
             if (repairAvailable) {
                 RewardedActionButton(
                     titleResource = when {
@@ -273,12 +271,6 @@ fun CalendarScreen(
                     .format(selectedDate.time),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(
-                pluralStringResource(R.plurals.calendar_completed_count, selectedGames.size, selectedGames.size),
-                style = MaterialTheme.typography.bodyMedium,
-                color = WitgridTheme.colors.mutedInk,
-            )
-
             if (isToday) {
                 SectionHeader(stringResource(R.string.calendar_today_puzzles))
                 WitgridCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
@@ -294,8 +286,6 @@ fun CalendarScreen(
                 selectedGames.sorted().forEach { gameId ->
                     Text(stringResource(gameNameResource(gameId)), style = MaterialTheme.typography.bodyMedium)
                 }
-            } else {
-                Text(stringResource(R.string.calendar_no_completions), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -354,7 +344,7 @@ private fun MonthGrid(
                                 else -> R.string.calendar_day_ready
                             }
                             val description = stringResource(R.string.calendar_day_accessibility, dayNumber,
-                                stringResource(status), completedCount)
+                                stringResource(status))
                             val colors = WitgridTheme.colors
                             Column(
                                 modifier = Modifier.weight(1f).heightIn(min = DAY_CELL_MIN_HEIGHT)
@@ -433,6 +423,9 @@ private fun calendarForEpochDay(epochDay: Long, timeZone: TimeZone, locale: Loca
 }
 
 private fun gameNameResource(gameId: String): Int = gameNameResourceId(gameId)
+
+internal fun shouldShowCalendarStreakStatus(currentDays: Int, freezesAvailable: Int): Boolean =
+    currentDays > 0 && freezesAvailable > 0
 
 private const val DAYS_PER_WEEK = 7
 private val DAY_CELL_MIN_HEIGHT = 52.dp
