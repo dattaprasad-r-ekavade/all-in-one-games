@@ -26,7 +26,7 @@ data class PackProgress(
 
 data class PackLabel(val resourceId: Int, val arguments: List<Int> = emptyList())
 
-internal fun packLabel(gameId: String, sizes: IntRange): PackLabel = when (gameId) {
+internal fun packLabel(gameId: String, sizes: IntRange): PackLabel? = when (gameId) {
     "coloursort" -> if (sizes.first == sizes.last) {
         PackLabel(R.string.game_tube_count, listOf(sizes.first))
     } else {
@@ -35,7 +35,7 @@ internal fun packLabel(gameId: String, sizes: IntRange): PackLabel = when (gameI
     "klondike" -> PackLabel(R.string.game_klondike_deal)
     "spider", "freecell", "memory" -> countLabel(R.string.game_card_count, R.string.game_card_count_range, sizes)
     "nutsbolts" -> countLabel(R.string.game_bolt_count, R.string.game_bolt_count_range, sizes)
-    "minesweeper", "mazepaint" -> countLabel(R.string.game_cell_count, R.string.game_cell_count_range, sizes)
+    "minesweeper", "mazepaint" -> null
     "blockescape" -> countLabel(R.string.game_block_count, R.string.game_block_count_range, sizes)
     "yatzy" -> countLabel(R.string.game_dice_count, R.string.game_dice_count_range, sizes)
     else -> if (sizes.first == sizes.last) {

@@ -139,7 +139,6 @@
     <string name="game_continue_status">%1$s · %2$s</string>
     <string name="game_elapsed">%1$d:%2$02d</string>
     <string name="home_guided_intro">New</string>
-    <string name="game_next_level">Next: level %1$d</string>
     <string name="game_daily_entry">Play daily puzzle</string>
     <string name="game_daily_entry_completed">Daily puzzle complete · play again</string>
     <string name="calendar_streak_days">%1$d-day streak</string>
