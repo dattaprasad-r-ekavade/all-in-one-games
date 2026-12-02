@@ -200,60 +200,61 @@ internal class BankgenService(
      * follow worker completion order.
      */
     private fun validateFiles(files: List<Path>, threadCount: Int): List<FileWork> {
-        if (threadCount == 1) {
-            return files.map(::validateFile)
-        }
-        val executor = Executors.newFixedThreadPool(minOf(threadCount, files.size))
-        return try {
-            val futures = executor.invokeAll(files.map { path -> Callable { validateFile(path) } })
-            futures.mapIndexed { index, future ->
-                try {
-                    future.get()
-                } catch (failure: ExecutionException) {
-                    val cause = failure.cause ?: failure
-                    val name = files[index].fileName.toString()
-                    FileWork.structural(
-                        name,
-                        withFileName(name, cause.message ?: cause.javaClass.simpleName),
-                    )
-                }
+        // Files are read on the caller; the pool checks single lines. One slow file (Mosaic
+        // Expert uniqueness) would otherwise hold the whole run on one thread.
+        val prepared = files.map { path ->
+            val name = path.fileName.toString()
+            try {
+                name to prepareFile(path)
+            } catch (failure: Exception) {
+                name to FileWork.structural(name, withFileName(name, failure.message ?: failure.javaClass.simpleName))
             }
-        } catch (failure: InterruptedException) {
-            Thread.currentThread().interrupt()
-            throw IllegalStateException("Validation was interrupted", failure)
-        } finally {
-            executor.shutdownNow()
+        }
+        val lineJobs = prepared.flatMap { (name, file) ->
+            if (file !is PreparedFile) emptyList() else file.lines.indices.map { index -> Triple(name, file, index) }
+        }
+        val outcomes: List<LineOutcome> = if (threadCount == 1) {
+            lineJobs.map { (name, file, index) -> validateLine(name, file, index) }
+        } else {
+            val executor = Executors.newFixedThreadPool(threadCount)
+            try {
+                val futures = executor.invokeAll(lineJobs.map { (name, file, index) -> Callable { validateLine(name, file, index) } })
+                futures.mapIndexed { jobIndex, future ->
+                    try {
+                        future.get()
+                    } catch (failure: ExecutionException) {
+                        val (name, _, index) = lineJobs[jobIndex]
+                        val cause = failure.cause ?: failure
+                        LineOutcome(null, "$name line ${index + 1}: ${cause.message ?: cause.javaClass.simpleName}")
+                    }
+                }
+            } catch (failure: InterruptedException) {
+                Thread.currentThread().interrupt()
+                throw IllegalStateException("Validation was interrupted", failure)
+            } finally {
+                executor.shutdownNow()
+            }
+        }
+        var next = 0
+        return prepared.map { (name, file) ->
+            if (file !is PreparedFile) return@map file as FileWork
+            val fileOutcomes = outcomes.subList(next, next + file.lines.size)
+            next += file.lines.size
+            FileWork(
+                name = name,
+                gameId = file.game.id,
+                pack = file.pack,
+                outcomes = fileOutcomes,
+                countFailure = file.countFailure?.let { withFileName(name, it) },
+                structuralFailure = null,
+            )
         }
     }
 
-    private fun validateFile(path: Path): FileWork {
-        val name = path.fileName.toString()
-        val prepared = try {
-            prepareFile(path)
-        } catch (failure: Exception) {
-            return FileWork.structural(
-                name,
-                withFileName(name, failure.message ?: failure.javaClass.simpleName),
-            )
-        }
-        val outcomes = prepared.lines.mapIndexed { index, line ->
-            try {
-                LineOutcome(prepared.game.validateLine(line, prepared.pack), null)
-            } catch (failure: Exception) {
-                LineOutcome(
-                    null,
-                    "$name line ${index + 1}: ${failure.message ?: failure.javaClass.simpleName}",
-                )
-            }
-        }
-        return FileWork(
-            name = name,
-            gameId = prepared.game.id,
-            pack = prepared.pack,
-            outcomes = outcomes,
-            countFailure = prepared.countFailure?.let { withFileName(name, it) },
-            structuralFailure = null,
-        )
+    private fun validateLine(name: String, file: PreparedFile, index: Int): LineOutcome = try {
+        LineOutcome(file.game.validateLine(file.lines[index], file.pack), null)
+    } catch (failure: Exception) {
+        LineOutcome(null, "$name line ${index + 1}: ${failure.message ?: failure.javaClass.simpleName}")
     }
 
     private fun prepareFile(path: Path): PreparedFile {
