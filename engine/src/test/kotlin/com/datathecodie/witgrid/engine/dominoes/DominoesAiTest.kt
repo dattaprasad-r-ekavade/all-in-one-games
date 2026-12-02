@@ -1,9 +1,13 @@
 package com.datathecodie.witgrid.engine.dominoes
 
+import com.datathecodie.witgrid.engine.ai.AiStrength
+import com.datathecodie.witgrid.engine.ai.DeterminisedMonteCarlo
 import com.datathecodie.witgrid.engine.core.MatchOutcome
+import com.datathecodie.witgrid.engine.core.MatchPlayer
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.SplitMix64
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
@@ -81,6 +85,91 @@ class DominoesAiTest {
             DominoesEngine.computerAction(state, Pack.EASY),
             DominoesEngine.computerAction(state, Pack.EASY),
         )
+    }
+
+    @Test
+    fun fastSearchMatchesLegacyChooserAcrossTwoHundredSeededPositions() {
+        val positions = collectSeededPositions(targetCount = 200)
+        assertEquals(200, positions.size)
+
+        for ((index, state) in positions.withIndex()) {
+            val strength = Pack.entries[index % Pack.entries.size]
+            val expected = legacyChooseAction(state, strength)
+            val actual = DominoesAi.chooseAction(state, strength)
+            assertEquals(
+                expected,
+                actual,
+                "Mismatch at position $index (seed=${state.match.seed}, actionCount=${state.actionCount}, strength=$strength)",
+            )
+        }
+    }
+
+    @Test
+    fun fastSearchMatchesLegacyChooserOnSpecialPositions() {
+        val chainTile = DominoTile(1, 2)
+        val humanTile = DominoTile(4, 4)
+        val computerTiles = DominoesRules.fullSet.filter { it != chainTile && it != humanTile }
+        val unsettledPass = DominoesState(
+            match = DominoesMatch(1L, Pack.EXPERT),
+            hands = listOf(listOf(humanTile), computerTiles),
+            chain = listOf(DominoPlacement(chainTile, 1, 2)),
+            boneyard = emptyList(),
+            turn = 0,
+        )
+        val opening = DominoesEngine.initialState(DominoesEngine.newMatch(271L, Pack.EXPERT))
+
+        val selectorRng = SplitMix64(42L)
+        var emptyBoneyardState: DominoesState? = null
+        var singleActionState: DominoesState? = null
+        var terminalState: DominoesState? = null
+        var seed = 100L
+        while ((emptyBoneyardState == null || singleActionState == null || terminalState == null) && seed < 1_000L) {
+            var state = DominoesEngine.initialState(DominoesEngine.newMatch(seed++, Pack.HARD))
+            var steps = 0
+            while (DominoesEngine.outcome(state) == MatchOutcome.ONGOING && steps < MOVE_LIMIT) {
+                val legal = DominoesEngine.legalActions(state)
+                if (state.boneyard.isEmpty() && legal.size > 1 && emptyBoneyardState == null) {
+                    emptyBoneyardState = state
+                }
+                if (legal.size == 1 && singleActionState == null) {
+                    singleActionState = state
+                }
+                state = DominoesEngine.applyAction(state, legal[selectorRng.nextInt(legal.size)])
+                steps++
+            }
+            if (DominoesEngine.outcome(state) != MatchOutcome.ONGOING && terminalState == null) {
+                terminalState = state
+            }
+        }
+
+        val verifiedEmptyBoneyard = checkNotNull(emptyBoneyardState)
+        val verifiedSingleAction = checkNotNull(singleActionState)
+        val verifiedTerminal = checkNotNull(terminalState)
+
+        for (strength in Pack.entries) {
+            assertEquals(
+                legacyChooseAction(unsettledPass, strength),
+                DominoesAi.chooseAction(unsettledPass, strength),
+                "Unsettled pass mismatch at $strength",
+            )
+            assertEquals(
+                legacyChooseAction(opening, strength),
+                DominoesAi.chooseAction(opening, strength),
+                "Opening mismatch at $strength",
+            )
+            assertEquals(
+                legacyChooseAction(verifiedEmptyBoneyard, strength),
+                DominoesAi.chooseAction(verifiedEmptyBoneyard, strength),
+                "Empty boneyard mismatch at $strength",
+            )
+            assertEquals(
+                legacyChooseAction(verifiedSingleAction, strength),
+                DominoesAi.chooseAction(verifiedSingleAction, strength),
+                "Single action mismatch at $strength",
+            )
+            assertNull(legacyChooseAction(verifiedTerminal, strength))
+            assertNull(DominoesAi.chooseAction(verifiedTerminal, strength))
+        }
     }
 
     @Test
@@ -178,3 +267,79 @@ private fun compareDominoStrengths(first: Pack, second: Pack, seed: Long): Domin
 
 private const val HARNESS_GAMES = 100
 private const val MOVE_LIMIT = 1_000
+private const val LEGACY_ACTION_SEED_MULTIPLIER = -7046029254386353131L
+
+private val legacySearch = DeterminisedMonteCarlo(
+    engine = DominoesEngine,
+    determinise = { state, player, rng -> DominoesAi.determinise(state, player, rng) },
+    terminalOutcome = ::legacyOutcomeFor,
+    stepCap = { state, _ ->
+        (state.hands.sumOf { hand -> hand.size } + 2 * state.boneyard.size).coerceAtLeast(1)
+    },
+    estimate = ::legacyEstimate,
+)
+
+private fun collectSeededPositions(targetCount: Int): List<DominoesState> {
+    val positions = ArrayList<DominoesState>(targetCount)
+    val moveRng = SplitMix64(9_001L)
+    var matchSeed = 1L
+    while (positions.size < targetCount) {
+        var state = DominoesEngine.initialState(DominoesEngine.newMatch(matchSeed, Pack.EXPERT))
+        matchSeed++
+        var steps = 0
+        while (DominoesEngine.outcome(state) == MatchOutcome.ONGOING &&
+            steps < MOVE_LIMIT &&
+            positions.size < targetCount
+        ) {
+            val legal = DominoesEngine.legalActions(state)
+            if (legal.size > 1) {
+                positions.add(state)
+            }
+            state = DominoesEngine.applyAction(state, legal[moveRng.nextInt(legal.size)])
+            steps++
+        }
+    }
+    return positions
+}
+
+private fun legacyChooseAction(state: DominoesState, strength: Pack): DominoesAction? =
+    legacySearch.chooseAction(state, AiStrength.forPack(strength), legacyAiSeed(state, strength))
+
+private fun legacyOutcomeFor(state: DominoesState, player: MatchPlayer): MatchOutcome {
+    if (state.winnerSeat != null) {
+        return if (state.winnerSeat == player.id) MatchOutcome.WIN else MatchOutcome.LOSS
+    }
+    if (!DominoesRules.isBlocked(state)) return MatchOutcome.ONGOING
+
+    val ownPips = state.hands[player.id].sumOf(DominoTile::pipCount)
+    val opponentPips = state.hands[1 - player.id].sumOf(DominoTile::pipCount)
+    return when {
+        ownPips < opponentPips -> MatchOutcome.WIN
+        ownPips > opponentPips -> MatchOutcome.LOSS
+        else -> MatchOutcome.DRAW
+    }
+}
+
+private fun legacyEstimate(state: DominoesState, player: MatchPlayer): Int {
+    val ownHand = state.hands[player.id]
+    val opponentHand = state.hands[1 - player.id]
+    val pipAdvantage = opponentHand.sumOf(DominoTile::pipCount) - ownHand.sumOf(DominoTile::pipCount)
+    val tileAdvantage = opponentHand.size - ownHand.size
+    val ownPlayable = DominoesRules.legalPlacements(state, player.id)
+        .map { action -> action.tile }
+        .toSet()
+        .size
+    val opponentPlayable = DominoesRules.legalPlacements(state, 1 - player.id)
+        .map { action -> action.tile }
+        .toSet()
+        .size
+    val mobilityAdvantage = ownPlayable - opponentPlayable
+
+    return (pipAdvantage * 2 + tileAdvantage * 5 + mobilityAdvantage * 3).coerceIn(-80, 80)
+}
+
+private fun legacyAiSeed(state: DominoesState, strength: Pack): Long =
+    state.match.seed xor
+        (state.actionCount.toLong() * LEGACY_ACTION_SEED_MULTIPLIER) xor
+        (state.turn.toLong() shl 32) xor
+        strength.ordinal.toLong()
