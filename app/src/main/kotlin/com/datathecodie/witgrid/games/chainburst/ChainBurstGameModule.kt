@@ -22,6 +22,9 @@ object ChainBurstGameModule : MatchGameModule<ChainBurstMatch, ChainBurstState, 
     override val nameResourceId = R.string.game_chainburst
     override val rulesResourceId = R.string.play_rules_chainburst
     override val introCoachLineResourceId = R.string.intro_coach_chainburst
+    override fun scores(state: ChainBurstState): Pair<Int, Int> =
+        state.owners.count { it == ChainBurstRules.HUMAN_PLAYER_ID } to
+            state.owners.count { it == ChainBurstRules.COMPUTER_PLAYER_ID }
 
     @Composable
     override fun Board(state: ChainBurstState, enabled: Boolean, suggestedAction: Place?, onAction: (Place) -> Unit) {

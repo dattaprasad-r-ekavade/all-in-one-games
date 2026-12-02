@@ -8,6 +8,7 @@ import com.datathecodie.witgrid.engine.checkers.CheckersEngine
 import com.datathecodie.witgrid.engine.checkers.CheckersMatch
 import com.datathecodie.witgrid.engine.checkers.CheckersMove
 import com.datathecodie.witgrid.engine.checkers.CheckersPosition
+import com.datathecodie.witgrid.engine.checkers.CheckersPiece
 import com.datathecodie.witgrid.games.GameCategory
 import com.datathecodie.witgrid.games.MatchGameModule
 
@@ -18,6 +19,9 @@ object CheckersGameModule : MatchGameModule<CheckersMatch, CheckersPosition, Che
     override val nameResourceId = R.string.game_checkers
     override val rulesResourceId = R.string.play_rules_checkers
     override val introCoachLineResourceId = R.string.intro_coach_checkers
+    override fun scores(state: CheckersPosition): Pair<Int, Int> =
+        state.board.count { it == CheckersPiece.HUMAN_MAN || it == CheckersPiece.HUMAN_KING } to
+            state.board.count { it == CheckersPiece.COMPUTER_MAN || it == CheckersPiece.COMPUTER_KING }
 
     @Composable
     override fun Board(

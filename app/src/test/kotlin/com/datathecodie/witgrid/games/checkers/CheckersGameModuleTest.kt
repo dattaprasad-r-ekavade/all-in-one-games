@@ -15,6 +15,12 @@ import org.junit.jupiter.api.Test
 
 class CheckersGameModuleTest {
     @Test
+    fun scoreCountsPiecesRemainingForEachSide() {
+        val state = CheckersEngine.initialState(CheckersEngine.newMatch(1L, Pack.EASY))
+        assertEquals(12 to 12, CheckersGameModule.scores(state))
+    }
+
+    @Test
     fun exposesTheCheckersMatchEngineAndBoardPresentation() {
         val module = CheckersGameModule
         val first = module.levelRef(Pack.EASY, 1L)
