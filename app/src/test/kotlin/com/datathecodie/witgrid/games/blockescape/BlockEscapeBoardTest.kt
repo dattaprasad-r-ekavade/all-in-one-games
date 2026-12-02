@@ -141,6 +141,19 @@ class BlockEscapeBoardTest {
     }
 
     @Test
+    fun quickSwipeSlidesUntilBlockWallOrExit() {
+        val start = BlockEscapeEngine.initialState(puzzle)
+        assertNull(BlockEscapeBoardInput.actionForSwipe(start, 0, 1f, 0f))
+        assertEquals(SlideBlock(1, -1), BlockEscapeBoardInput.actionForSwipe(start, 1, 0f, -1f))
+        assertEquals(SlideBlock(1, 3), BlockEscapeBoardInput.actionForSwipe(start, 1, 0f, 1f))
+
+        val cleared = BlockEscapeEngine.applyAction(start, SlideBlock(1, -1))
+        assertEquals(SlideBlock(0, 6), BlockEscapeBoardInput.actionForSwipe(cleared, 0, 1f, 0f))
+        val won = BlockEscapeEngine.applyAction(cleared, BlockEscapeBoardInput.actionForSwipe(cleared, 0, 1f, 0f)!!)
+        assertTrue(BlockEscapeEngine.isWon(puzzle, won))
+    }
+
+    @Test
     fun layoutFitsTheSmallerAvailableDimension() {
         val metrics = BlockEscapeBoardLayout.calculate(7, 328f, 440f)
         assertEquals(328f, metrics.boardSizeDp)

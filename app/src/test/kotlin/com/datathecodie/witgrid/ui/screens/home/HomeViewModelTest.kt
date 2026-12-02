@@ -13,6 +13,16 @@ import org.junit.jupiter.api.Test
 
 class HomeViewModelTest {
     @Test
+    fun startupIsReadyWhenHomeDataIsPresent() {
+        assertEquals(true, isHomeStartupReady(dataReady = true, timeoutElapsed = false))
+    }
+
+    @Test
+    fun startupIsReadyAfterSafetyTimeout() {
+        assertEquals(true, isHomeStartupReady(dataReady = false, timeoutElapsed = true))
+    }
+
+    @Test
     fun refreshListsEveryRegisteredGameOnceInFixedHomeOrder() = runBlocking {
         val registeredIds = GameRegistry.games.map { it.id } +
             PlayRegistry.games.map { it.id } + MatchRegistry.games.map { it.id }
