@@ -14,6 +14,13 @@ import org.junit.jupiter.api.Test
 
 class GameViewModelTest {
     @Test
+    fun defaultPackUsesMostRecentAvailablePackAndFallsBackToEasy() {
+        assertEquals(Pack.HARD, defaultGamePack(Pack.entries, Pack.HARD))
+        assertEquals(Pack.EASY, defaultGamePack(Pack.entries, null))
+        assertEquals(Pack.MEDIUM, defaultGamePack(listOf(Pack.MEDIUM, Pack.EXPERT), Pack.EASY))
+    }
+
+    @Test
     fun colourSortPackLabelUsesTubeCount() {
         val label = packLabel("coloursort", 4..4)
         assertEquals(com.datathecodie.witgrid.R.string.game_tube_count, label.resourceId)
