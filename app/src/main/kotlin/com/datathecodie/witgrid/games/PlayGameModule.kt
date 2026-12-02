@@ -31,6 +31,7 @@ interface PlayGameModule<P : Any, S : Any, A : Any> {
     val id: String
     val category: GameCategory
     val engine: PlayEngine<P, S, A>
+    val showsTimer: Boolean get() = false
 
     /** Finished levels between two interstitial ads for [level] (plan 8.1). */
     fun levelsPerInterstitial(level: GameLevel<P>): Int

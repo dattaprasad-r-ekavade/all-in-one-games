@@ -172,10 +172,12 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX6A | Page fixes: Welcome and Home | H | Codex | Claude | H12 | done |
 | UX7A | Dots and Boxes: stop blinking, clear computer move, fix overlap (phone test 2) | H | Codex | Claude | UX3B | done |
 | UX7B | First start: cut the Welcome pages and first-run popups to the minimum | M | Codex | Claude | — | done |
-| UX8A | Home: 2-column game tile grid; daily puzzles as one compact row (plan `docs/reports/ux8-simplify-plan.md`) | H | Codex | Claude | UX7B | ready |
+| UX8A | Home: 2-column game tile grid; daily puzzles as one compact row (plan `docs/reports/ux8-simplify-plan.md`) | H | Codex | Claude | UX7B | active |
 | UX8B | Game page: difficulty selector and one "Play · Level N" button | H | Codex | Claude | — | done |
-| UX8C | Play screen: calm header, timer hidden by default (per-game flag), icon-only toolbar | H | Codex | Claude | UX7A | ready |
-| UX8D | Result screen: one big Next button, details behind "Details" | M | Codex | Claude | — | ready |
+| UX8C | Play screen: calm header, timer hidden by default (per-game flag), icon-only toolbar | H | Codex | Claude | UX7A | active |
+| UX8D | Result screen: one big Next button, details behind "Details" | M | Codex | Claude | — | active |
+| UX5C | UX5 leftovers: Calendar repair line and day count, Statistics empty time tiles | L | Codex | Claude | UX5 | active |
+| UX8E | Games vs the computer: score pill "You · Computer" in side colours replaces status, score and legend lines; Dots and Boxes empty lines as pale tracks | H | Codex | Claude | UX8C | ready |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
 | UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | done |
 | UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | done |
