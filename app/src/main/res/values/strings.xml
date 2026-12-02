@@ -146,6 +146,7 @@
     <string name="game_guided_intro">Guided intro</string>
     <string name="game_daily_entry">Play daily puzzle</string>
     <string name="game_daily_entry_completed">Daily puzzle complete · play again</string>
+    <string name="calendar_streak_days">%1$d-day streak</string>
     <string name="calendar_streak_status">%1$d-day streak · %2$d weekly freeze available</string>
     <string name="calendar_repair_available">A streak repair is available for your latest missed day.</string>
     <string name="calendar_previous_month">Previous month</string>

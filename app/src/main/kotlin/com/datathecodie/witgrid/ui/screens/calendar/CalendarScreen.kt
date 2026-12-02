@@ -203,8 +203,13 @@ fun CalendarScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (shouldShowCalendarStreakStatus(streak.currentDays, streak.freezesAvailable)) {
-                Text(
+            when (calendarStreakLine(streak.currentDays, streak.freezesAvailable)) {
+                CalendarStreakLine.HIDDEN -> Unit
+                CalendarStreakLine.DAYS_ONLY -> Text(
+                    stringResource(R.string.calendar_streak_days, streak.currentDays),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                CalendarStreakLine.DAYS_AND_FREEZES -> Text(
                     stringResource(R.string.calendar_streak_status, streak.currentDays, streak.freezesAvailable),
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -424,8 +429,14 @@ private fun calendarForEpochDay(epochDay: Long, timeZone: TimeZone, locale: Loca
 
 private fun gameNameResource(gameId: String): Int = gameNameResourceId(gameId)
 
-internal fun shouldShowCalendarStreakStatus(currentDays: Int, freezesAvailable: Int): Boolean =
-    currentDays > 0 && freezesAvailable > 0
+internal enum class CalendarStreakLine { HIDDEN, DAYS_ONLY, DAYS_AND_FREEZES }
+
+// A streak with no freeze left is still worth showing; only the zero freeze count is noise.
+internal fun calendarStreakLine(currentDays: Int, freezesAvailable: Int): CalendarStreakLine = when {
+    currentDays <= 0 -> CalendarStreakLine.HIDDEN
+    freezesAvailable <= 0 -> CalendarStreakLine.DAYS_ONLY
+    else -> CalendarStreakLine.DAYS_AND_FREEZES
+}
 
 private const val DAYS_PER_WEEK = 7
 private val DAY_CELL_MIN_HEIGHT = 52.dp
