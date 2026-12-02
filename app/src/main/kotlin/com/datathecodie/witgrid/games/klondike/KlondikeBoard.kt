@@ -285,13 +285,7 @@ private fun PileSlot(
     onHit: (KlondikeHit) -> Unit,
     draw: DrawScope.(legalDest: Boolean) -> Unit,
 ) {
-    val highlightIndex = when (pile) {
-        KlondikePile.Waste -> 1
-        is KlondikePile.Foundation -> 3
-        is KlondikePile.Tableau -> 7 + pile.column
-        KlondikePile.Stock -> -1
-    }
-    val isHinted = Cell(highlightIndex) in LocalBoardHighlightCells.current
+    val isHinted = klondikePileHighlightIndex(pile)?.let { Cell(it) in LocalBoardHighlightCells.current } == true
     val description = describePile(state, pile, selection)
     val label = KlondikeBoardInput.pileLabel(state, pile, selection)
     val legalDest = KlondikeBoardInput.isLegalDestination(state, selection, KlondikeBoardInput.accessibilityHit(state, pile))
@@ -518,3 +512,11 @@ private fun previewState(): KlondikeState {
 }
 
 private const val PORTRAIT_HEIGHT_RATIO = 1.7f
+
+/** Hint-highlight cell for a pile; the stock is never hinted, and a negative Cell would crash (FIX5). */
+internal fun klondikePileHighlightIndex(pile: KlondikePile): Int? = when (pile) {
+    KlondikePile.Stock -> null
+    KlondikePile.Waste -> 1
+    is KlondikePile.Foundation -> 3
+    is KlondikePile.Tableau -> 7 + pile.column
+}
