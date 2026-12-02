@@ -10,9 +10,9 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 export PATH="$JAVA_HOME/bin:$PATH"
 export GRADLE_USER_HOME="C:/Users/Admin/.gradle"
 cat > "$LOG/$ID.prompt.md" <<P
-You are a build agent on the Witgrid project. Do task $ID from docs/TASKS.md (section "UX pass - owner feedback (1 Dec 2026)", card UX6 and its batch), and only that task.
+You are a build agent on the Witgrid project. Do task $ID from docs/TASKS.md (section "UX pass - owner feedback (1 Dec 2026)"), and only that task. Your brief is at the end of this prompt.
 Read AGENTS.md first and obey it, then the whole UX pass section (owner feedback, owner decisions, rules for every UX card) and your card.
-Read docs/reports/audit-ui.md for the findings that belong to your card. Change only the files your card owns.
+Change only the files your brief says you own.
 
 This PC has JDK 17 and the Android SDK. Gradle 9.9.1 and every dependency are in GRADLE_USER_HOME (already set in your environment). You may run ONLY these commands, one at a time, from the worktree root:
   ./gradlew --offline --no-daemon :app:testDebugUnitTest --tests "$FILTER"
@@ -26,7 +26,7 @@ $(cat "$LOG/$ID.extra.md")
 P
 echo "$(date '+%H:%M') start $ID" >> "$LOG/ux.progress"
 "$CODEX" exec -m gpt-6-luna -c "model_reasoning_effort=high" -s workspace-write \
-  -C "$(cygpath -w "$WT")" --add-dir "$(cygpath -w "$REPO/.git")" --add-dir "C:/Users/Admin/.gradle" \
+  -C "$(cygpath -w "$WT")" --add-dir "C:/Users/Admin/.gradle" \
   -o "$(cygpath -w "$LOG/$ID.md")" - < "$LOG/$ID.prompt.md" > "$LOG/$ID.log" 2>&1
 git -C "$WT" reset -q
 rm -rf "$WT"/*.GRADLE "$WT"/SERS* 2>/dev/null

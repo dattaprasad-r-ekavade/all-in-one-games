@@ -66,3 +66,36 @@ UX8A, UX8B and UX8C need no further owner decision.
 1. **Daily puzzles on Home:** one compact row that opens the daily list (recommended), or keep the chips but below the game grid?
 2. **Tile tap:** open the game page with one Play button (recommended; 2 taps), or start the last-played difficulty directly (1 tap, difficulty changed from the play screen)?
 3. **Timer:** hidden by default (recommended; the reference app shows none), or visible as small text?
+
+---
+
+## 6. Second look at the reference app (2 Dec, afternoon): grids and layouts
+
+Opened three grid games (a rectangle-division game, a picture-grid logic game and a number-pairs game) on the phone. Principles only; nothing copied.
+
+### Game page
+- **Same skeleton in every game:** back (left), game name (centre), settings (right); a 2–5 line rule paragraph on a dimmed picture of the game; a large difficulty word under a face icon whose mood changes with difficulty; a slider; one big **PLAY** button with "Level N" in small text inside it; a "?" for full rules.
+- **The difficulty colours the page:** the word, the slider and the Play button all take the difficulty's colour (green Easy … purple Extra Hard). The choice is visible without reading.
+- **Packs variant:** a game with themed packs shows the pack list (icon, name, stars, "14/20", lock) above, with the difficulty slider and the Play button **pinned at the bottom** in the thumb zone. Play always starts the next unfinished level; the list is optional browsing.
+- Their rule text is too long (up to five lines). We keep our one-line rule.
+
+### Play screen
+- **Header pattern, every game:** round back button top left, round restart button top right, centre: a small difficulty chip over a large "Level N", and sometimes the board size ("10x10"). Nothing else.
+- **The board takes the full width** (16 dp side margin), square cells with small gaps, numbers only where there is a clue. An 11×12 grid still fits on a 360 dp phone with large, readable numbers.
+- **Controls sit in the bottom corners:** two large round buttons (Undo bottom left, Hint bottom right with a count badge), short label under each. A mode toggle (fill / cross) sits between them only when the game needs one. **Undo is greyed out until there is a move to undo.**
+- **Board grouping:** thicker lines every 5 cells on large grids; the clue of the active row is highlighted.
+- **Feedback in place:** while dragging, the selected rectangle shows as a translucent colour block. When the board has a mistake, a dark card slides over the lower board: "There are mistakes on the board. A hint can fix them." with a hint icon. Tips come at the moment they help, not up front.
+- **Resume:** tapping Play on a game with a level in progress went straight back into it. One game instead asked "Continue your previous game?" (Restart / Continue), an extra tap.
+- **Back from a level goes straight to Home**, not to the game page.
+
+### Things not to copy
+- A banner ad under the board during play, and a full-screen ad when leaving a level. One of these opened the Play Store when a tap landed during the transition. Witgrid hard rule 1 stays: no ad during a puzzle.
+- Score tiles ("Easy mode 57", "All time 327") at the top of the play screen: numbers the player did not ask for.
+
+### What this changes in the cards
+| Card | Add |
+|---|---|
+| UX8B | Pin the difficulty selector and the Play button to the bottom of the page (thumb zone); "Level N" inside the button; give the selected difficulty its own colour on the chip and the button (from the existing theme, no new palette). Play resumes a level in progress with no "Continue?" dialog. |
+| UX8C | Header: back left, restart right, centre "Difficulty" chip over "Level N". Controls: Undo bottom left, Hint bottom right, both large round icon buttons with a short label and a count badge on Hint; Undo disabled when there is nothing to undo; a mode toggle only where a game needs it. Board full width. Thicker group lines on grids of 10+ cells where the game has a natural group. |
+| UX7B / UX6M | Tips in context: show a one-line card over the lower board when it helps (first move, first mistake), never as a page before play. |
+| New question | After a level, should Back go to Home (like the reference, saves a tap when switching games) or to the game page (today)? Recommended: Home. |
