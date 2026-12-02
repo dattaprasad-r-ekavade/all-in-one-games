@@ -5,16 +5,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -40,6 +43,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -180,11 +184,11 @@ fun HomeScreen(
             )
             state.games.chunked(2).forEach { rowGames ->
                 Row(
-                    Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     rowGames.forEach { game ->
-                        GameTile(game, Modifier.weight(1f), onSelectGame)
+                        GameTile(game, Modifier.weight(1f).fillMaxHeight(), onSelectGame)
                     }
                     if (rowGames.size == 1) Spacer(Modifier.weight(1f))
                 }
@@ -284,17 +288,39 @@ private fun GameTile(game: HomeGameProgress, modifier: Modifier, onSelectGame: (
     WitgridCard(
         modifier.semantics { contentDescription = accessibleName },
         onClick = { onSelectGame(game.gameId) },
-        contentPadding = PaddingValues(8.dp),
+        contentPadding = PaddingValues(0.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            GameBoardPreview(
-                game.gameId,
-                Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)),
-            )
-            Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 2, minLines = 2)
-            if (isNew) {
-                Chip(stringResource(R.string.home_game_new))
+        Column {
+            Box {
+                GameBoardPreview(
+                    game.gameId,
+                    Modifier.fillMaxWidth().aspectRatio(1f).clip(
+                        RoundedCornerShape(topStart = 17.dp, topEnd = 17.dp),
+                    ),
+                )
+                if (isNew) {
+                    Surface(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        color = WitgridTheme.colors.accent,
+                        contentColor = WitgridTheme.colors.onAccent,
+                    ) {
+                        Text(
+                            stringResource(R.string.home_game_new_badge),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).widthIn(min = 32.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
             }
+            Text(
+                name,
+                modifier = Modifier.padding(start = 9.dp, top = 8.dp, end = 9.dp, bottom = 8.dp),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 2,
+                minLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
