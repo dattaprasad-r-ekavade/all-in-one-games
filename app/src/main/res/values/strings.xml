@@ -138,9 +138,8 @@
     <string name="game_get_more">Get more</string>
     <string name="game_continue_status">%1$s · %2$s</string>
     <string name="game_elapsed">%1$d:%2$02d</string>
-    <string name="home_guided_intro">%1$s guided intro</string>
+    <string name="home_guided_intro">New</string>
     <string name="game_next_level">Next: level %1$d</string>
-    <string name="game_guided_intro">Guided intro</string>
     <string name="game_daily_entry">Play daily puzzle</string>
     <string name="game_daily_entry_completed">Daily puzzle complete · play again</string>
     <string name="calendar_streak_days">%1$d-day streak</string>
@@ -314,7 +313,6 @@
     <string name="action_settings">Settings</string>
     <string name="play_level_subtitle">%1$s \u00b7 Level %2$d</string>
     <string name="play_daily_subtitle">%1$s \u00b7 Daily puzzle</string>
-    <string name="play_intro_subtitle">%1$s \u00b7 Introduction</string>
     <string name="play_timer_hidden">Timer</string>
     <string name="play_rules">Rules</string>
     <string name="play_rules_title">How to play %1$s</string>

@@ -359,7 +359,6 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 onRedo = onRedo,
                 onRequestHint = hintSession::requestHint,
                 onBack = leave,
-                onSkipIntro = onSkipIntro,
             )
         }
         val flaggedCells = if (snapshot.mistakeLimitEnabled) snapshot.mistakes.toSet() else emptySet()
@@ -672,7 +671,6 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 onRedo = onRedo,
                 onRequestHint = hintSession::requestHint,
                 onBack = leave,
-                onSkipIntro = onSkipIntro,
             )
         }
         CompositionLocalProvider(

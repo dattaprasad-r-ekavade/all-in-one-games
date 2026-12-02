@@ -155,17 +155,20 @@ fun GameScreen(
                         }
                     }
                     val level = selectedLevel
-                    val levelLabel = if (level.levelNumber == null) {
-                        stringResource(R.string.game_guided_intro)
-                    } else {
-                        stringResource(R.string.gamepage_level, level.levelNumber)
+                    val playLabel = gamePagePlayLabel(level)
+                    val levelLabel = playLabel.levelNumber?.let {
+                        stringResource(R.string.gamepage_level, it)
                     }
-                    val playDescription = stringResource(
-                        R.string.gamepage_play_content_description,
-                        stringResource(R.string.gamepage_play),
-                        levelLabel,
-                        stringResource(packNameResource(level.pack)),
-                    )
+                    val playDescription = if (levelLabel == null) {
+                        stringResource(playLabel.buttonResourceId)
+                    } else {
+                        stringResource(
+                            R.string.gamepage_play_content_description,
+                            stringResource(playLabel.buttonResourceId),
+                            levelLabel,
+                            stringResource(packNameResource(level.pack)),
+                        )
+                    }
                     Button(
                         onClick = {
                             if (shouldResumeLevel(level, state.continueLevelRef)) onContinue(level)
@@ -178,8 +181,8 @@ fun GameScreen(
                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(stringResource(R.string.gamepage_play), style = MaterialTheme.typography.titleLarge)
-                            Text(levelLabel, style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(playLabel.buttonResourceId), style = MaterialTheme.typography.titleLarge)
+                            levelLabel?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                         }
                     }
                 }
@@ -255,3 +258,14 @@ fun GameRulesSheet(gameId: String, onDismiss: () -> Unit) {
         }
     }
 }
+
+
+internal data class GamePagePlayLabel(
+    val buttonResourceId: Int,
+    val levelNumber: Long?,
+)
+
+internal fun gamePagePlayLabel(levelRef: LevelRef): GamePagePlayLabel = GamePagePlayLabel(
+    buttonResourceId = R.string.gamepage_play,
+    levelNumber = levelRef.levelNumber.takeUnless { levelRef.isIntro || it == null },
+)

@@ -6,6 +6,7 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -59,7 +60,7 @@ class PlayScreenLayoutTest {
     }
 
     @Test
-    fun headerUsesNumberedDailyAndIntroLabels() {
+    fun headerUsesNumberedAndDailyLabelsAndOmitsIntroLabel() {
         assertEquals(
             PlayHeaderLevelLabel.Numbered(7L),
             playHeaderLevelLabel(LevelRef("binary", "BI-MEDIUM-007", Pack.MEDIUM, levelNumber = 7L)),
@@ -68,8 +69,7 @@ class PlayScreenLayoutTest {
             PlayHeaderLevelLabel.Daily,
             playHeaderLevelLabel(LevelRef("binary", "BI-DAILY-001", Pack.EASY, daily = true)),
         )
-        assertEquals(
-            PlayHeaderLevelLabel.Intro,
+        assertNull(
             playHeaderLevelLabel(LevelRef("binary", "BI-INTRO-001", Pack.EASY, introCoachLineResourceId = 1)),
         )
     }
