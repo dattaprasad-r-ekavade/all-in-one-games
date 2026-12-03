@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -30,9 +31,9 @@ import com.datathecodie.witgrid.engine.nonogram.NonogramState
 import com.datathecodie.witgrid.engine.path.PathState
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersState
 import com.datathecodie.witgrid.engine.sudoku.SudokuState
-import com.datathecodie.witgrid.engine.tactics.PieceColor
-import com.datathecodie.witgrid.engine.tactics.PieceType
 import com.datathecodie.witgrid.engine.tactics.TacticsState
+import com.datathecodie.witgrid.games.tactics.drawChessPiece
+import com.datathecodie.witgrid.games.tactics.rememberChessPiecePainters
 import com.datathecodie.witgrid.ui.preview.drawGameThumbnail
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
@@ -40,6 +41,7 @@ import com.datathecodie.witgrid.ui.theme.WitgridTheme
 @Composable
 internal fun BoardThumbnail(state: Any?, modifier: Modifier = Modifier) {
     val colors = WitgridTheme.colors
+    val chessPiecePainters = rememberChessPiecePainters()
     Canvas(modifier.clip(RoundedCornerShape(14.dp))) {
         if (state != null && drawGameThumbnail(state, colors)) return@Canvas
         val count = when (state) {
@@ -139,18 +141,7 @@ internal fun BoardThumbnail(state: Any?, modifier: Modifier = Modifier) {
                 }
                 is TacticsState -> {
                     drawRect(if ((row + column) % 2 == 0) colors.paper else colors.cardEdge, position, Size(cell, cell))
-                    state.currentBoard.pieceAt(row, column)?.let { piece ->
-                        val typeMark = when (piece.type) {
-                            PieceType.KING -> "♔"
-                            PieceType.QUEEN -> "♕"
-                            PieceType.ROOK -> "♖"
-                            PieceType.BISHOP -> "♗"
-                            PieceType.KNIGHT -> "♘"
-                            PieceType.PAWN -> "♙"
-                        }
-                        drawCircle(if (piece.color == PieceColor.WHITE) colors.ink else colors.card, cell * .34f, center)
-                        label(typeMark, center, cell * .45f)
-                    }
+                    drawChessPiece(state.currentBoard.pieceAt(row, column), Rect(position, Size(cell, cell)), chessPiecePainters)
                 }
                 is ColourSortState -> {
                     val tubeCount = state.tubes.size.coerceAtLeast(1)

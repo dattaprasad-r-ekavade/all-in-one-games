@@ -27,10 +27,16 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -68,6 +74,11 @@ fun CrazyEightsBoard(
         CrazyEightsBoardInput.presentation(state, enabled, suggestedAction)
     }
     val colors = WitgridTheme.colors
+    val actionPainters = mapOf(
+        ActionCard.COMET to rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_comet)),
+        ActionCard.MIRROR to rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_mirror)),
+        ActionCard.PRISM to rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_prism)),
+    )
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val textMeasurer = rememberTextMeasurer()
     val humanTurn = presentation.humanTurn
@@ -134,6 +145,7 @@ fun CrazyEightsBoard(
                         onAction(CrazyEightsAction.Draw)
                     },
                     textMeasurer = textMeasurer,
+                    actionPainters = actionPainters,
                 )
                 Text(
                     if (CrazyEightsRules.stockWillPass(state)) {
@@ -157,6 +169,7 @@ fun CrazyEightsBoard(
                 testTag = "crazyeights-discard",
                 onTap = {},
                 textMeasurer = textMeasurer,
+                actionPainters = actionPainters,
             )
             ActiveSuitMarker(activeSuitMarker)
         }
@@ -213,6 +226,7 @@ fun CrazyEightsBoard(
                         }
                     },
                     textMeasurer = textMeasurer,
+                    actionPainters = actionPainters,
                     modifier = Modifier.width(62.dp).height(90.dp),
                 )
             }
@@ -274,6 +288,7 @@ private fun PileCard(
     testTag: String,
     onTap: () -> Unit,
     textMeasurer: androidx.compose.ui.text.TextMeasurer,
+    actionPainters: Map<ActionCard, Painter>,
     modifier: Modifier = Modifier.size(width = 62.dp, height = 90.dp),
 ) {
     val colors = WitgridTheme.colors
@@ -297,7 +312,7 @@ private fun PileCard(
                 drawBack(colors.card, colors.mutedInk)
                 drawRoundRect(borderColor, style = Stroke(1.5.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx()))
             } else {
-                drawCrazyCard(card, selected, colors.card, colors.ink, colors.cardEdge, colors.accent, textMeasurer)
+                drawCrazyCard(card, selected, colors.card, colors.ink, colors.cardEdge, colors.accent, textMeasurer, actionPainters)
             }
         }
     }
@@ -342,13 +357,6 @@ internal fun CrazyEightsStringSpec.resolve(): String {
     return stringResource(template, *arguments)
 }
 
-private fun actionSymbol(action: ActionCard): String = when (action) {
-    ActionCard.COMET -> "✦"
-    ActionCard.MIRROR -> "↺"
-    ActionCard.TOLL -> "+2"
-    ActionCard.PRISM -> "◇"
-}
-
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCrazyCard(
     card: CrazyEightsCard,
     selected: Boolean,
@@ -357,20 +365,29 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCrazyCard(
     edge: Color,
     accent: Color,
     textMeasurer: androidx.compose.ui.text.TextMeasurer,
+    actionPainters: Map<ActionCard, Painter>,
 ) {
     drawRoundRect(paper, cornerRadius = CornerRadius(5.dp.toPx()))
     val cardInk = if (card.suit?.isRed == true) accent else ink
     card.suit?.let { drawSuitGlyph(it, Offset(size.width * 0.76f, size.height * 0.75f), size.minDimension * 0.15f, cardInk) }
-    val face = when (card.action) {
-        ActionCard.COMET, ActionCard.MIRROR, ActionCard.TOLL, ActionCard.PRISM -> actionSymbol(requireNotNull(card.action))
-        null -> requireNotNull(card.rank).let { if (it == 1) "A" else if (it == 11) "J" else if (it == 12) "Q" else if (it == 13) "K" else it.toString() }
+    val actionPainter = card.action?.let(actionPainters::get)
+    if (actionPainter != null) {
+        val side = size.minDimension * 0.39f
+        translate(size.width * 0.5f - side / 2f, size.height * 0.28f - side / 2f) {
+            with(actionPainter) { draw(Size(side, side), colorFilter = ColorFilter.tint(cardInk)) }
+        }
     }
-    val text = textMeasurer.measure(AnnotatedString(face), style = NumberStyles.cardFace.copy(color = cardInk), maxLines = 1)
-    drawFittedBoardText(
-        text,
-        Rect(5.dp.toPx(), 4.dp.toPx(), size.width - 5.dp.toPx(), size.height * 0.5f),
-        horizontalBias = 0f, verticalBias = 0f,
-    )
+    if (card.action == ActionCard.TOLL || card.action == null) {
+        val face = if (card.action == ActionCard.TOLL) "+2" else requireNotNull(card.rank).let {
+            if (it == 1) "A" else if (it == 11) "J" else if (it == 12) "Q" else if (it == 13) "K" else it.toString()
+        }
+        val text = textMeasurer.measure(AnnotatedString(face), style = NumberStyles.cardFace.copy(color = cardInk), maxLines = 1)
+        drawFittedBoardText(
+            text,
+            Rect(5.dp.toPx(), 4.dp.toPx(), size.width - 5.dp.toPx(), size.height * 0.5f),
+            horizontalBias = 0f, verticalBias = 0f,
+        )
+    }
     drawRoundRect(if (selected) accent else edge, style = Stroke(if (selected) 2.5.dp.toPx() else 1.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx()))
 }
 

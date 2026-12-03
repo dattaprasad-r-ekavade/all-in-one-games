@@ -107,8 +107,10 @@
         <item quantity="other">%d days</item>
     </plurals>
     <string name="home_game_new">New</string>
-    <string name="home_daily_done">✓ %1$s</string>
-    <string name="home_daily_ready">○ %1$s</string>
+    <string name="home_daily_done">%1$s</string>
+    <string name="home_daily_ready">%1$s</string>
+    <string name="home_daily_done_accessibility">%1$s, done</string>
+    <string name="home_daily_ready_accessibility">%1$s, not done</string>
     <string name="home_games">Games</string>
     <string name="game_packs">Packs</string>
     <string name="game_in_progress">In progress</string>
@@ -384,7 +386,6 @@
     <string name="calendar_day_done">done</string>
     <string name="calendar_day_missed">missed</string>
     <string name="calendar_day_ready">ready</string>
-    <string name="calendar_done_mark">✓</string>
     <string name="calendar_missed_mark">×</string>
     <string name="calendar_empty_mark"> </string>
     <string name="settings_theme">Theme</string>
