@@ -59,6 +59,11 @@ private val NumberMergePalette = listOf(
     Color(0xFF5ED6A6), Color(0xFF4ECDC4), Color(0xFF55B8F0), Color(0xFF7088F5),
     Color(0xFF9B7EF5), Color(0xFFD47CF0), Color(0xFFF47FAE), Color(0xFFB8C0CC),
 )
+private val NumberMergeTileStyles = listOf(
+    TextStyle(fontFamily = DisplayFamily, fontSize = 38.sp, lineHeight = 40.sp),
+    TextStyle(fontFamily = DisplayFamily, fontSize = 31.sp, lineHeight = 40.sp),
+    TextStyle(fontFamily = DisplayFamily, fontSize = 25.sp, lineHeight = 40.sp),
+)
 
 @Composable
 fun NumberMergeBoard(
@@ -194,7 +199,11 @@ fun NumberMergeBoard(
                                 FittedBoardText(
                                     text = tile.toString(),
                                     color = textColor,
-                                    style = TextStyle(fontFamily = DisplayFamily, fontSize = (if (count >= 4) 25 else if (count == 3) 31 else 38).sp, lineHeight = 40.sp),
+                                    style = NumberMergeTileStyles[when {
+                                        count >= 4 -> 2
+                                        count == 3 -> 1
+                                        else -> 0
+                                    }],
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.fillMaxWidth(0.84f),
                                 )

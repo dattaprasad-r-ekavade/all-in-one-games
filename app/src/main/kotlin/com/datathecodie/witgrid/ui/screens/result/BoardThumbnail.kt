@@ -4,6 +4,7 @@ import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
@@ -37,11 +38,27 @@ import com.datathecodie.witgrid.games.tactics.rememberChessPiecePainters
 import com.datathecodie.witgrid.ui.preview.drawGameThumbnail
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
+private val COLOUR_SORT_THUMBNAIL_PALETTE = listOf(
+    Color(0xFFC2622F),
+    Color(0xFF70A98B),
+    Color(0xFF698EB5),
+    Color(0xFF9A78B5),
+)
+
 /** Draws a compact, non-interactive picture of the saved game state. */
 @Composable
 internal fun BoardThumbnail(state: Any?, modifier: Modifier = Modifier) {
     val colors = WitgridTheme.colors
     val chessPiecePainters = rememberChessPiecePainters()
+    val regionColors = remember(colors.regions) { colors.regions.map { it.color } }
+    val crownPath = remember { Path() }
+    val arrowPath = remember { Path() }
+    val textPaint = remember(colors.ink) {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.rgb((colors.ink.red * 255).toInt(), (colors.ink.green * 255).toInt(), (colors.ink.blue * 255).toInt())
+            textAlign = Paint.Align.CENTER
+        }
+    }
     Canvas(modifier.clip(RoundedCornerShape(14.dp))) {
         if (state != null && drawGameThumbnail(state, colors)) return@Canvas
         val count = when (state) {
@@ -59,11 +76,6 @@ internal fun BoardThumbnail(state: Any?, modifier: Modifier = Modifier) {
             else -> 5
         }
         val cell = size.minDimension / count
-        val regions = colors.regions.map { it.color }
-        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.rgb((colors.ink.red * 255).toInt(), (colors.ink.green * 255).toInt(), (colors.ink.blue * 255).toInt())
-            textAlign = Paint.Align.CENTER
-        }
         fun label(value: String, center: Offset, fontSize: Float = cell * .55f, width: Float = cell * .8f) {
             textPaint.textSize = fontSize
             val measuredWidth = textPaint.measureText(value)
@@ -78,9 +90,10 @@ internal fun BoardThumbnail(state: Any?, modifier: Modifier = Modifier) {
             val center = position + Offset(cell / 2, cell / 2)
             when (state) {
                 is CrownsState -> {
-                    drawRect(regions[state.puzzle.regions[index] % regions.size], position, Size(cell, cell))
+                    drawRect(regionColors[state.puzzle.regions[index] % regionColors.size], position, Size(cell, cell))
                     if (state.marks[index] == Mark.FILLED) {
-                        val crown = Path().apply {
+                        crownPath.reset()
+                        crownPath.apply {
                             moveTo(position.x + cell * .2f, position.y + cell * .3f)
                             lineTo(position.x + cell * .38f, position.y + cell * .48f)
                             lineTo(center.x, position.y + cell * .2f)
@@ -90,7 +103,7 @@ internal fun BoardThumbnail(state: Any?, modifier: Modifier = Modifier) {
                             lineTo(position.x + cell * .3f, position.y + cell * .72f)
                             close()
                         }
-                        drawPath(crown, colors.ink)
+                        drawPath(crownPath, colors.ink)
                     }
                 }
                 is BinaryState -> when (state.symbols[index]) {
@@ -149,22 +162,24 @@ internal fun BoardThumbnail(state: Any?, modifier: Modifier = Modifier) {
                     val tubeHeight = cell * .86f
                     drawRoundRect(colors.cardEdge, Offset(center.x - tubeWidth / 2, center.y - tubeHeight / 2), Size(tubeWidth, tubeHeight), CornerRadius(tubeWidth / 3), style = Stroke(cell * .07f))
                     state.tubes.getOrNull(index)?.forEachIndexed { layer, colorIndex ->
-                        val palette = listOf(colors.accent, Color(0xFFC2622F), Color(0xFF70A98B), Color(0xFF698EB5), Color(0xFF9A78B5))
+                        val paletteIndex = colorIndex.mod(COLOUR_SORT_THUMBNAIL_PALETTE.size + 1)
+                        val paletteColor = if (paletteIndex == 0) colors.accent else COLOUR_SORT_THUMBNAIL_PALETTE[paletteIndex - 1]
                         val layerHeight = tubeHeight / 4
-                        drawRect(palette[colorIndex.mod(palette.size)], Offset(center.x - tubeWidth / 2, center.y + tubeHeight / 2 - (layer + 1) * layerHeight), Size(tubeWidth, layerHeight))
+                        drawRect(paletteColor, Offset(center.x - tubeWidth / 2, center.y + tubeHeight / 2 - (layer + 1) * layerHeight), Size(tubeWidth, layerHeight))
                     }
                 }
                 is ArrowsState -> {
                     drawRect(colors.cardEdge, position, Size(cell, cell), style = Stroke(1f))
                     state.arrows[index]?.let { arrow ->
-                        val path = Path().apply {
+                        arrowPath.reset()
+                        arrowPath.apply {
                             moveTo(center.x - arrow.columnDelta * cell * .25f, center.y - arrow.rowDelta * cell * .25f)
                             lineTo(center.x + arrow.columnDelta * cell * .22f, center.y + arrow.rowDelta * cell * .22f)
                             lineTo(center.x + arrow.columnDelta * cell * .06f - arrow.rowDelta * cell * .1f, center.y + arrow.rowDelta * cell * .06f + arrow.columnDelta * cell * .1f)
                             moveTo(center.x + arrow.columnDelta * cell * .22f, center.y + arrow.rowDelta * cell * .22f)
                             lineTo(center.x + arrow.columnDelta * cell * .06f + arrow.rowDelta * cell * .1f, center.y + arrow.rowDelta * cell * .06f - arrow.columnDelta * cell * .1f)
                         }
-                        drawPath(path, colors.ink, style = Stroke(cell * .08f))
+                        drawPath(arrowPath, colors.ink, style = Stroke(cell * .08f))
                     }
                 }
                 is KlondikeState -> {

@@ -13,16 +13,24 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import com.datathecodie.witgrid.ui.style.motionDuration
-import com.datathecodie.witgrid.ui.style.stickerColorsFor
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+
+private val BURST_COLORS = listOf(
+    Color(0xFFFFC857),
+    Color(0xFFFF6B6B),
+    Color(0xFF45C4B0),
+    Color(0xFF78A9FF),
+)
 
 /** Draws a brief, deterministic burst when a result changes to a win. */
 @Composable
 fun WinBurst(trigger: Any?, reduceMotion: Boolean, modifier: Modifier = Modifier) {
     val progress = remember { Animatable(1f) }
     val accent = WitgridTheme.colors.accent
+    val colors = remember(accent) { listOf(accent) + BURST_COLORS }
     LaunchedEffect(trigger, reduceMotion) {
         if (trigger != null && !reduceMotion) {
             progress.snapTo(0f)
@@ -31,15 +39,15 @@ fun WinBurst(trigger: Any?, reduceMotion: Boolean, modifier: Modifier = Modifier
             progress.snapTo(1f)
         }
     }
-    if (trigger == null || reduceMotion || progress.value >= 1f) return
+    if (trigger == null || reduceMotion) return
 
     Canvas(modifier.fillMaxSize()) {
-        drawBurst(progress.value, trigger.hashCode(), accent)
+        drawBurst(progress.value, trigger.hashCode(), colors)
     }
 }
 
-private fun DrawScope.drawBurst(progress: Float, seed: Int, accent: Color) {
-    val colors = arrayOf(accent, Color(0xFFFFC857), Color(0xFFFF6B6B), Color(0xFF45C4B0), Color(0xFF78A9FF))
+private fun DrawScope.drawBurst(progress: Float, seed: Int, colors: List<Color>) {
+    if (progress >= 1f) return
     val centerX = size.width / 2f
     val startY = size.height * 0.28f
     val travelScale = size.minDimension.coerceAtMost(500f)
@@ -67,11 +75,16 @@ private fun DrawScope.drawBurst(progress: Float, seed: Int, accent: Color) {
                     cornerRadius = CornerRadius(pieceSize * 0.2f),
                 )
                 drawRoundRect(
-                    color = stickerColorsFor(color).outline.copy(alpha = fade * 0.8f),
+                    color = color.copy(
+                        red = color.red * 0.2f,
+                        green = color.green * 0.2f,
+                        blue = color.blue * 0.2f,
+                        alpha = fade * 0.8f,
+                    ),
                     topLeft = Offset(x - pieceSize * 0.48f, y - pieceSize * 0.26f),
                     size = Size(pieceSize * 0.96f, pieceSize * 0.52f),
                     cornerRadius = CornerRadius(pieceSize * 0.2f),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = (pieceSize * 0.06f).coerceAtLeast(1f)),
+                    style = Stroke(width = (pieceSize * 0.06f).coerceAtLeast(1f)),
                 )
             }
         }
