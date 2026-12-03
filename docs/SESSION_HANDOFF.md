@@ -233,12 +233,13 @@ PC 1 ran `git diff --check`. Gradle and device checks are pending. Run the targe
 
 ### 5.4 Fidelity research; owner decisions needed
 Report: `docs/reports/fidelity-parity-research.md`. Verdict: **no rewrite, no engine.** The reference app is flat 2D "sticker" art (thick outline, darker bottom lip, soft shadow, bright fills, heavy rounded font) and is static at rest. The gap is art direction, motion, feedback and sound. Plan: foundation (sticker drawing kit, press feedback, motion spec, audio, display font), then Colour Sort as the showcase, then per-game parity.
-Ask the owner (not answered yet):
-1. Art: draw our own sticker art in code, or start from CC0 packs (Kenney) and recolour? Are CC BY assets OK (they need a Credits screen)?
-2. Sound. FIX9 defaults effects on and music off. [Plan section 4](../DEVELOPMENT_PLAN.md#4-design-principles-and-art-direction) specifies sound off by default. Confirm the intended default and the proposed 6–10 MB art and audio budget. There are no bundled clips yet.
-3. Scope: Compose only, with Colour Sort as the gating showcase? Optional libraries Lottie and the baseline-profile plugin: yes or no?
+Owner answers, 3 Dec 2026:
+1. Art: CC0 and CC BY sources are both OK. CC BY needs a Credits screen (title, author, licence, link).
+2. Sound: no APK size limit. Default not restated: keep FIX9 (effects on, music off) and update plan section 4 to match.
+3. Lottie and the baseline-profile plugin are allowed. Compose stays the UI layer; Colour Sort is the showcase.
+4. Banner ads: yes, at the bottom of Home and play, shown only after 90 s of app uptime. Plan 8.1a and AGENTS hard rule 1 updated. Card needed: BAN1.
 
-### 5.5 PC 2 tasks (downloads are allowed on PC 2, not on PC 1)
+### 5.5 Asset tasks (owner, 3 Dec: downloads allowed on PC 1 only from clean, well-known sources; skip anything SentinelOne might flag)
 After the owner answers 5.4:
 - Download candidates. Check each file's licence again on import and keep `docs/assets-licences.md` (source URL + licence per file): Kenney UI, board game, playing cards and particle packs, and Kenney audio packs (CC0); one display font from Google Fonts (Lilita One, Fredoka or Baloo 2; SIL OFL); chess pieces only from permissive sets (lichess `chessnut` Apache 2.0 or `rhosgfx` CC0, or draw our own; never the CC BY-NC-SA or GPL sets); icons from Material Symbols Rounded Filled (Apache 2.0) or Phosphor (MIT).
 - Put assets in `app/src/main/res`: vector drawables preferred, WebP for raster, audio as OGG in `res/raw` named to match `SoundCue` (`sfx_tap`, `sfx_place`, ..., `music_main`).

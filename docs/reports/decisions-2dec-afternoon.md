@@ -45,3 +45,14 @@ Each line: decision, why, where. The owner can reverse any of them.
 | 29 | Card drags: dragged cards are hidden in the source pile; illegal or cancelled drops fly back in 150 ms. Applied to Spider, Klondike and FreeCell. | Owner: the dragged card was copied, not moved. | FIX3 |
 | 30 | FIX8 slims the play bar but adds no ad slot: AGENTS.md hard rule 1 (no ad during a puzzle) stands until the owner says otherwise. | Owner mentioned a future banner; the rule conflict is raised with the owner. | FIX8 |
 | 31 | Fidelity: recommend no engine and no rewrite; rebuild the presentation in Compose with Colour Sort as the showcase. Waiting for owner decisions (art source, sound budget, libraries). | Research report. | research |
+
+## Owner answers, 3 Dec
+
+| # | Decision | Why | Card |
+|---|---|---|---|
+| 32 | Art from CC0 and CC BY sources is allowed; CC BY files are listed on a Credits screen and in `docs/assets-licences.md`. | Owner: "these are okay". | assets |
+| 33 | No APK size limit. Sound defaults stay effects on, music off. | Owner: "no limit on APK size". | FIX9 |
+| 34 | Lottie and the baseline-profile plugin may be added. | Owner: "are allowed". | assets, perf |
+| 35 | Bottom banner on Home and play after 90 s of app uptime; never over the board; none for Premium. Replaces decision 30. | Owner: "we can go for banner ads ... start them in 90 seconds of app uptime". | BAN1 |
+| 36 | Downloads on PC 1 only from clean, well-known sources (official sites, GitHub releases of known projects, Google Fonts); no executables or installers. | Owner: SentinelOne must not flag them. | assets |
+

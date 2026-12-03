@@ -44,7 +44,7 @@ Labels used in this plan:
 | Core loop | One daily set of five puzzles | Level packs for each game, plus one daily puzzle for each game |
 | Connection | Not stated | Offline first. No backend. |
 | Interstitials | Maximum 3 each day, after the daily set | At level finish (each level, or each 2 levels for short levels) |
-| Banner ads | Optional on the home screen | None |
+| Banner ads | Optional on the home screen | Adaptive banner at the bottom of Home and play screens, shown only after 90 s of app uptime (section 8.1a). Owner decision, 3 Dec 2026. |
 | Lives | Never | Split rule (section 8.4) |
 | Paid product | Remove Ads $3.99 + yearly Plus | One Premium purchase at $7.99. No subscription. |
 | Ad-free period | First 3 days | First session only |
@@ -93,7 +93,7 @@ Labels used in this plan:
 | Font | One sans family with tabular numerals (for example Inter, Open Font License). Clue text minimum 14 sp, scalable. |
 | Layout | The grid fills the width with 16 dp margins. Tools are in the bottom third. Nothing is tappable in the top 15 % during play. |
 | Gestures | Tap, drag to paint marks, long-press to clear, two-finger tap to undo |
-| Feedback | Light haptic tick on each mark, a stronger tick on a placement, sound off by default, a completion wave across the grid |
+| Feedback | Light haptic tick on each mark, a stronger tick on a placement, sound effects on and music off by default (owner, 3 Dec 2026), a completion wave across the grid |
 | Timer | Counts up. The player can hide it. It pauses when the app goes to the background. |
 | Accessibility | TalkBack label for each cell, font scaling, reduce-motion, haptics switch. Dense boards keep a fit-to-screen overview and offer an optional enlarged pannable mode with cell touch targets at least 48 dp. |
 
@@ -132,7 +132,7 @@ The owner approved the mockups in `docs/design/` (light and dark PNGs for Welcom
 - Analytics and Crashlytics collection start only after explicit opt-in in Settings and stop when the player opts out.
 
 **Not in the production launch**
-- Section 17 expansion games (they follow in updates), widget, leaderboards, share card, cloud save, accounts, subscription, banner ads, app-open ads, on-device puzzle generation, iOS, web.
+- Section 17 expansion games (they follow in updates), widget, leaderboards, share card, cloud save, accounts, subscription, app-open ads, on-device puzzle generation, iOS, web.
 
 **Closed test and launch.** Start the closed test (H5) with the current build as soon as S3 is done. The closed track is private, so it does not use up the public launch. Upload each new game to the closed track during the 14 days. The production release (H6) waits for the closed test (H5) and the launch hand test (H7). Expansion games do not block it.
 
@@ -297,6 +297,15 @@ Show an interstitial only when all these conditions are true:
 Default `levelsPerInterstitial`: the table in section 12 for launch games, and the tables in section 17 for expansion games. Every registered game must have a default in `ConfigKeys` (a test checks it).
 
 **Never:** an interstitial during a puzzle, at app start, at level start, or on a back action.
+
+### 8.1a Banner ads (owner decision, 3 Dec 2026)
+
+- One adaptive banner in a fixed slot at the bottom of Home and the play screen, below the play bar. It never overlaps the board, the play bar or a dialog.
+- No banner before **90 seconds of app uptime** (foreground time since the app process started; time in the background does not count). Until then the slot takes no space.
+- No banner for Premium players.
+- Offline or no ad loaded: the slot collapses to zero height, with no placeholder and no delay.
+- Test ad unit IDs only in the repository (hard rule 2).
+- The 90 s threshold goes in `ConfigKeys` (`banner_min_uptime_sec`, default 90) with a unit test, like the interstitial keys.
 
 ### 8.2 Rewarded ads
 

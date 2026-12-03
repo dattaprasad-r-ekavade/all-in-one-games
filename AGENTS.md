@@ -72,7 +72,7 @@ Package root: `com.datathecodie.witgrid`. Each game has its own package, for exa
 
 ## 5. Hard rules (never break)
 
-1. **No ad during a puzzle.** An interstitial shows only after "Next" on the result screen (plan 8.1).
+1. **No interstitial during a puzzle.** An interstitial shows only after "Next" on the result screen (plan 8.1). The only ad allowed while a puzzle is open is the bottom banner, under the plan 8.1a rules (never before 90 s of app uptime, never over the board, never for Premium).
 2. **Test ad units only.** Use Google's public test ad unit IDs. Never write a real AdMob app ID or ad unit ID into the repository.
 3. **No secrets.** Never create, read or commit a keystore, `keystore.properties`, signing passwords or service-account keys.
 4. **Name rules.** Never use these words in code strings, resources or store text: Queens, Tango, Zip, LinkedIn, NYT, Takuzu, Binairo, Picross, KenKen, Tetris, Block Blast, 2048, Flow Free, Rush Hour, Wordle, Meowdoku, Petdoku, UNO, Yahtzee, Connect Four, Connect 4, Battleship, Othello, Unblock Me, Amaze, Ludo King, Scrabble, Boggle. "Water Sort" may appear only as a keyword in store text, never as a game name. Use the display names in plan sections 12 and 17 (for example Pet Crowns, Colour Sort, Number Link, Solitaire, Chess Puzzles, Towers). Engine ids do not change with a display name: `crowns`, `path`, `klondike`, `tactics`, `skyscrapers` stay.
