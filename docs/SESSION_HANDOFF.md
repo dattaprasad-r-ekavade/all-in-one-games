@@ -1,17 +1,40 @@
 # Session handoff: start here
 
-Last update: 3 Dec 2026, ~03:15, PC 2 (`D:\cash-grabsll-in-one games`). Read section 0 first (the PC 2 session of 3 Dec), then section 5 for the open owner questions.
+Last update 3 Dec 2026 on PC 2 (`D:\cash-grabs\all-in-one games`), for resumption on PC 1. Start with section 0 for the tested checkpoint, transfer instructions, and next actions.
 
 A new Claude Code session starts by reading, in this order: `AGENTS.md`, `CLAUDE.md`, this file, then `docs/TASKS.md` (the "UX pass" section).
-This file replaces the chat history of the 1 Dec 2026 session. The older `docs/handover/HANDOVER.md` describes the state before 1 Dec and is out of date for the branch table.
+This file records the 1–3 Dec 2026 sessions. `docs/handover/HANDOVER.md` is the older branch inventory from before this work.
 
 ---
 
-## 0. PC 2 session, 3 Dec 2026 (00:50 to 03:15)
+## 0. Resume on PC 1
 
-**Gate passed on `main` at the end of this session:** full `./gradlew check` plus `:app:compileDebugAndroidTestKotlin`, 33 min: engine 1803 tests (9 skipped by design), bankgen 70, app 704, lint, bank validation 26,082 puzzles in 162 files. No failures.
+**Progress.** [The tracker](PROGRESS.md) records **226 of 239 cards done (95%)**, with 12 ready, blocked, or queued and one active entry. The 41 games are registered in `main`: 12 grid, 15 solo play, and 14 against the computer. Launch is **2 of 11 cards done**. The active entry is the UX5 parent card. The 3 Dec work completed its remaining items, so the lead can reconcile that row and regenerate the tracker.
 
-Agents on PC 2: Codex (`codex` on PATH), Gemini (`agy`, model `gemini-4-hydrogen-*`), Grok CLI (`grok`, one at a time, never bypassPermissions). Runner: `../witgrid-wt/_logs/run-card.sh <agent> <ID> <tier> "<TASKS.md section>"` (file edits only; the lead compiles, tests and commits). Reviews: `scripts/review-task.ps1` (its Gemini model name was out of date; fixed). The JDK and SDK are on PATH; no `export` prefix is needed here.
+**Verified checkpoint.** `3f06a85e` is the code and tracking checkpoint. The 3 Dec gate ran `./gradlew check :app:compileDebugAndroidTestKotlin` and passed in 32 min 49 s. The reports show 1,803 engine tests (9 skipped), 70 bankgen tests and 704 app tests, with zero failures. Lint passed and the validator checked 26,082 puzzles in 162 files. The PC 2 log is `../witgrid-wt/_logs/pc2-gate3.txt`. Android tests were compiled. Device execution and a current debug APK are still pending.
+
+### Bring the checkpoint across
+
+The transfer file `witgrid-pc2-handoff-2026-12-03.bundle` contains the commits on PC 2 `main` after `6642df57`, including this handoff. The receiving checkout needs that base commit. Copy the file to PC 1 and run these commands from the checkout, using the actual path to the copied file.
+
+```powershell
+git bundle verify 'C:\path\witgrid-pc2-handoff-2026-12-03.bundle'
+git fetch 'C:\path\witgrid-pc2-handoff-2026-12-03.bundle' main:refs/heads/pc2-handoff-2026-12-03
+git log --left-right --oneline main...pc2-handoff-2026-12-03
+```
+
+The lead can fast-forward `main` from that branch when it is a clean descendant. If PC 1 has commits of its own, review the divergence first. The bundle carries committed files and history. Use the receiving PC’s existing SDK, JDK, and local configuration. See section 2 for the PC 1 paths.
+
+### First actions on PC 1
+
+1. Build a fresh debug APK from the transferred checkpoint with `./gradlew --no-daemon --max-workers=1 --no-parallel :app:assembleDebug`. Install on the owner’s phone only when asked. For FIX10, check the 363 dp phone at font scale 1.15 in dark theme, then a narrow 320 dp layout at 2.0× text. Start with Home, pack chips, Play headers and overlays, and dense board controls. Exercise both word games from Home through their Easy intro and hint flow.
+2. Run the DT1 emulator smoke test on its own. With an emulator ready, use `./gradlew --no-daemon --max-workers=1 --no-parallel :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=com.datathecodie.witgrid.smoke.ExpansionSmokeTest'`. Record results for Easy and Expert boards at 320 and 411 dp, the two themes, and font scales 1.0 and 2.0. Use an idle window for the emulator run.
+3. Start the owner’s H0.1 account verification and H4 setup when available. Those unblock the M6 licence-tester purchase and restore check, then M7 and S3. H5 closed testing follows S3. H1 and H7 device hand tests can proceed once a suitable build is available. See [the launch plan](../DEVELOPMENT_PLAN.md#11-remaining-launch-work).
+4. Settle the choices in section 5.4 before taking on the wider art and audio pass. The current recommendation is a Colour Sort showcase in Compose, followed by the broader catalog.
+
+### Landed on 3 Dec
+
+PC 2 uses JDK 17 and the Android SDK through `JAVA_HOME` and `ANDROID_HOME`. `codex`, `agy`, and `grok` are available for the existing runner `../witgrid-wt/_logs/run-card.sh`. Reviews use `scripts/review-task.ps1`.
 
 | Card | Agent | Result |
 |---|---|---|
@@ -24,13 +47,7 @@ Agents on PC 2: Codex (`codex` on PATH), Gemini (`agy`, model `gemini-4-hydrogen
 | AID | Grok | Rewrite with rule policies was fast but too weak (53, 50, 57): reverted. Branch `task/AID` keeps it. |
 | AID2 | Gemini | Same Dominoes search on a bit-mask state: the same moves (200-position test), 74, 63, 61 of 100, slowest Expert move **10 ms** (was 810 ms). |
 
-Lesson: run `./gradlew check` (or at least `:engine:test`) after a card that touches `engine/`, even when the card is a UX card.
-
-**Not done / next:**
-- Phone check of FIX10 at 363 dp, font scale 1.15, dark theme (owner's phone). A debug APK was not built or installed this session.
-- Section 5.3 and 5.4 still wait for the owner: art source, sound, scope of the showcase game, banner ads (AGENTS.md rule 1).
-- Human cards H0.1, H1, H4 to H7, H9 to H11. M6, M7, S3 wait for H4.
-- Old branches `task/AIC`, `AIL`, `AIS`, `WSA` (merged long ago) and `task/AID` (reverted) can be deleted by the owner.
+Run `:engine:test` for any card that touches `engine/`, including UX cards. The recent task worktrees on PC 2 are clean. The reverted `task/AID` experiment remains available locally, and `main` already contains AID2.
 
 ---
 
@@ -42,7 +59,7 @@ These are standing instructions from the owner. Follow them without asking.
 |---|---|
 | Roles | The Claude session is the **lead**: it picks cards, starts Codex, reviews, fixes, tests and merges. Codex (gpt-6-luna) is the builder for UX and audit cards. |
 | Merge when green | Merge each reviewed branch into `main` as soon as its tests pass. Do not wait for the owner to look at visuals; the owner reviews everything at the end of the build. Explicit owner decisions still apply before merging. |
-| Testing amount | Per branch: targeted package tests and a code review. After a group of merges: one full `:app:testDebugUnitTest :app:lintDebug` on `main`. Full `./gradlew check` (about 1–2 h) only at the end of a pass. |
+| Testing amount | Use one Gradle job and one task at a time while the owner is working. Set `--max-workers=1 --no-parallel` and prefer targeted package tests. Run the combined app checks on `main` after a batch and the full `check` at the end of the pass in an idle window. If bank validation is needed during a low-load session, its worker count is separate from Gradle's. Use `:bankgen:run --args="validate --all --threads 1"`. |
 | Push | Never push and never mention push status. The owner pushes. |
 | Phone | Install on the phone only when the owner asks. Never drive the phone UI with the system Back key (it leaves the app). |
 | Artifacts | Do not publish web artifacts. Status and reports go in local `.md` files. |
@@ -63,7 +80,7 @@ These are standing instructions from the owner. Follow them without asking.
 - Always `./gradlew --no-daemon ...` (a Codex sandbox daemon once locked `.gradle`).
 - adb: `$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe`. Phone: CPH2767, 363 dp wide, font scale 1.15, dark theme. Debug APK: `:app:assembleDebug`, then `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 - Codex binary: `/c/Users/Admin/.cursor/extensions/openai.chatgpt-26.1120.50957-win32-x64/bin/windows-x86_64/codex.exe`.
-  Run: `codex exec -m gpt-6-luna -c model_reasoning_effort=medium -s workspace-write -C <worktree> --add-dir <repo>/.git --add-dir C:/Users/Admin/.gradle -o <log>/<ID>.md - < <prompt file>`.
+  Run: `codex exec -m gpt-6-luna -c model_reasoning_effort=medium -s workspace-write -C <worktree> --add-dir C:/Users/Admin/.gradle -o <log>/<ID>.md - < <prompt file>`.
   The runner script is saved at `docs/handover/scripts/codex-card-run.sh` (it adds `_logs/<ID>.extra.md` to the prompt).
 - Codex limits learned on 1 Dec:
   - Its sandbox cannot write git's lock file: the lead commits, using the `COMMIT:` line of the Codex answer.
@@ -80,7 +97,7 @@ These are standing instructions from the owner. Follow them without asking.
 
 ### Before the UX pass (1 Dec, morning)
 - AI cards merged after lead review and measurement: **AIH** (Hearts), **AIS** (Spades), **AIL** (Ludo), **AIC** (Crazy Eights). Owner lowered the bar for Ludo and Crazy Eights: a stronger level must beat a weaker one (results in `docs/reports/ai-*.md`).
-- Word game boards: **WSA** (Word Search), **HMA** (Secret Word). The games are not registered yet (WSC, HMC).
+- Word game boards: **WSA** (Word Search), **HMA** (Secret Word). WSC and HMC later registered both games on 3 Dec (section 0).
 - One progress page: `docs/PROGRESS.md` from `scripts/progress.py`; the old STATUS files were deleted.
 - Full `./gradlew check` passed on `main` at `45ff862` (engine 1784, bankgen 68, app 590 tests, lint).
 
@@ -108,7 +125,7 @@ Owner feedback: UI not optimal; check font sizes everywhere; do not group games 
 | UX5B | No "N of M cells filled" under boards; Result hides "Best" when the personal-best banner shows | Mistakes count alone when there is no puzzle status |
 
 Tests run on `main` after the last merges: the targeted package tests for each branch, then `:engine:test --tests "*engine.dotsboxes.*"` and `:app:testDebugUnitTest --tests "*games.*" --tests "*.play.*" --tests "*result*" --tests "*home*"`. All passed.
-**Gate passed on `main` at `9b3b8aa` (2 Dec):** full `:app:testDebugUnitTest` (639 tests, 0 failed) and `:app:lintDebug`, 6 min 46 s. **Not yet run:** `./gradlew check`.
+**Gate passed on `main` at `9b3b8aa` (2 Dec):** full `:app:testDebugUnitTest` (639 tests, 0 failed) and `:app:lintDebug`, 6 min 46 s. See section 0 for the newer full gate.
 
 The owner installed `main` at `5c9441c` on the phone on 1 Dec evening (before UX5A and UX5B).
 
@@ -122,7 +139,7 @@ The owner installed `main` at `5c9441c` on the phone on 1 Dec evening (before UX
 
 ---
 
-## 5. In progress / ready to start (in this order)
+## 5. Owner phone feedback and remaining decisions
 
 ### 5.1 State on `main` (2 Dec, ~17:00)
 - UX8 batch merged (see `docs/reports/decisions-2dec-afternoon.md` for every lead decision; the owner can reverse any).
@@ -131,20 +148,21 @@ The owner installed `main` at `5c9441c` on the phone on 1 Dec evening (before UX
 - A debug APK of that state was built on PC 1 (16:51) but **not installed**. Install only when the owner asks.
 - Worktrees FIX1-5 removed. Old branches task/AIC, AIL, AIS, WSA remain (owner to decide).
 
-### 5.2 FIX6-FIX9 merged (2 Dec, ~17:45). First gate: unit tests and androidTest compile passed, lint failed (audio API 26); fixed. Re-run `:app:testDebugUnitTest :app:lintDebug :app:compileDebugAndroidTestKotlin` on PC 2 first to confirm.
+### 5.2 FIX6–FIX9 and FIX10 verification
+
+FIX6–FIX9 merged on 2 Dec. The 3 Dec gate in section 0 passed with those changes and FIX10.
 FIX6 Home tiles even, art fills the tile, "New" badge on the art. FIX7 press feedback (0.96 scale + light haptic) in shared components. FIX8 play bottom bar at most 64 dp (48 dp above 1.3x font scale), messages overlay the board edge. FIX9 sound and music settings plus an audio service (effects on, music off by default; silent until `res/raw` files exist).
 Lead fixes at merge: press feedback now follows the Haptics and Reduce motion settings (provided in `MainActivity`); no square tint on rounded Material buttons, cards and chips (they keep their own ripple); audio lookup is a safe cast; audio focus has an API 24-25 fallback (lint NewApi).
-No phone build since 16:51. The next build should wait for FIX10.
-Next: **FIX10** text-overflow review of every screen (owner: "overflows are still present everywhere"). Its brief is not written yet; write it on PC 2 against current `main`.
+The 2 Dec phone build predates FIX10. Build from the 3 Dec checkpoint for device verification.
 
 ### 5.3 Owner phone feedback still open (2 Dec, 15:30)
 | # | Owner item | Plan |
 |---|---|---|
-| 2 | Text overflows everywhere | FIX10 |
-| 3, 4, 6 | Home tile spacing, tap feedback, music settings | FIX6, FIX7, FIX9 |
+| 2 | Text overflows everywhere | FIX10 merged. Phone check pending. |
+| 3, 4, 6 | Home tile spacing, tap feedback, music settings | FIX6, FIX7, FIX9 merged. Audio clips still pending. |
 | 5 | Icons look like repurposed character glyphs; get real assets | Art decision (5.4) + PC 2 asset work (5.5) |
 | 7 | Chess: black vs white hard to tell apart, pieces look poor | New piece set: our own sticker style, or a permissive set (research section 3) |
-| 8 | Bottom bars too big; owner "thinking of adding a banner ad section" | FIX8 slims the bar. **Open question**: AGENTS.md hard rule 1 forbids ads during a puzzle. Ask the owner whether banners go only on Home and game pages, or the rule changes. Add no banner to the play screen without that answer. |
+| 8 | Bottom bars too big; owner "thinking of adding a banner ad section" | FIX8 slims the bar. The product plan excludes banners from launch and AGENTS.md prohibits ads during a puzzle. Any banner proposal needs a plan decision. |
 | 10 | Colour Sort needs pour, drop and fill animation (others too) | Showcase game (research section 5, phase 2) |
 | 14 | Nuts and Bolts needs a 3D look and movement | Pseudo-3D (research 2.5) |
 | 16 | Number Merge looks like a 1996 handheld game | Sticker kit + motion |
@@ -153,7 +171,7 @@ Next: **FIX10** text-overflow review of every screen (owner: "overflows are stil
 Report: `docs/reports/fidelity-parity-research.md`. Verdict: **no rewrite, no engine.** The reference app is flat 2D "sticker" art (thick outline, darker bottom lip, soft shadow, bright fills, heavy rounded font) and is static at rest. The gap is art direction, motion, feedback and sound. Plan: foundation (sticker drawing kit, press feedback, motion spec, audio, display font), then Colour Sort as the showcase, then per-game parity.
 Ask the owner (not answered yet):
 1. Art: draw our own sticker art in code, or start from CC0 packs (Kenney) and recolour? Are CC BY assets OK (they need a Credits screen)?
-2. Sound: effects on by default, music off by default, APK budget about +6 to 10 MB?
+2. Sound. FIX9 defaults effects on and music off. [Plan section 4](../DEVELOPMENT_PLAN.md#4-design-principles-and-art-direction) specifies sound off by default. Confirm the intended default and the proposed 6–10 MB art and audio budget. There are no bundled clips yet.
 3. Scope: Compose only, with Colour Sort as the gating showcase? Optional libraries Lottie and the baseline-profile plugin: yes or no?
 
 ### 5.5 PC 2 tasks (downloads are allowed on PC 2, not on PC 1)
@@ -161,7 +179,7 @@ After the owner answers 5.4:
 - Download candidates. Check each file's licence again on import and keep `docs/assets-licences.md` (source URL + licence per file): Kenney UI, board game, playing cards and particle packs, and Kenney audio packs (CC0); one display font from Google Fonts (Lilita One, Fredoka or Baloo 2; SIL OFL); chess pieces only from permissive sets (lichess `chessnut` Apache 2.0 or `rhosgfx` CC0, or draw our own; never the CC BY-NC-SA or GPL sets); icons from Material Symbols Rounded Filled (Apache 2.0) or Phosphor (MIT).
 - Put assets in `app/src/main/res`: vector drawables preferred, WebP for raster, audio as OGG in `res/raw` named to match `SoundCue` (`sfx_tap`, `sfx_place`, ..., `music_main`).
 - No new Gradle library without the owner's yes (AGENTS.md rule 5).
-- The PC 2 environment is not documented here: set up JDK 17, the Android SDK, the Codex path and the worktree and log folders, then adjust the paths in `docs/handover/scripts/codex-card-run.sh` (they are PC 1 paths).
+- PC 2 already has JDK 17 and the Android SDK. See section 0 for the PC 2 runner and section 2 for PC 1.
 
 Codex runner: `docs/handover/scripts/codex-card-run.sh ID "test filter"` with the brief in `../witgrid-wt/_logs/ID.extra.md`. Keep the Kotlin flag quoted (`"-Pkotlin.compiler.execution.strategy=in-process"`). Do not pass the repo `.git` as `--add-dir`. Three or four runs in parallel work. Codex output always needs a lead review: on 2 Dec it left a compile error (UX8C), a too-strict rule (UX5C), a missed screen (Back for games vs the computer), a frozen Home snapshot (FIX2) and a lint error (UX8B).
 Fixed flaky test: the settings DataStore tests now clean their temp folders best-effort (Windows held temp files).
