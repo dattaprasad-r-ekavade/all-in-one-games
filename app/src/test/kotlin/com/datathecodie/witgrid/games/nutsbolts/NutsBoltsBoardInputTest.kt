@@ -108,8 +108,34 @@ class NutsBoltsBoardInputTest {
 
     @Test
     fun transferAnimationSnapsWhenMotionIsReduced() {
-        assertEquals(220, NutsBoltsMotion.transferDurationMillis(reduceMotion = false))
+        assertEquals(120, NutsBoltsMotion.selectionDurationMillis(reduceMotion = false))
+        assertEquals(360, NutsBoltsMotion.transferDurationMillis(reduceMotion = false))
         assertEquals(0, NutsBoltsMotion.transferDurationMillis(reduceMotion = true))
         assertEquals(0, NutsBoltsMotion.selectionDurationMillis(reduceMotion = true))
+        assertEquals(200, NutsBoltsMotion.shakeDurationMillis(reduceMotion = false))
+        assertEquals(220, NutsBoltsMotion.shineDurationMillis(reduceMotion = false))
+        assertEquals(0, NutsBoltsMotion.shineDurationMillis(reduceMotion = true))
+    }
+
+    @Test
+    fun flightArcStartsAndEndsAtTheRequestedPoints() {
+        val start = NutsBoltsPoint(4f, 18f)
+        val end = NutsBoltsPoint(24f, 10f)
+
+        assertEquals(start, NutsBoltsMotion.arcPosition(start, end, 0f, 12f))
+        assertEquals(end, NutsBoltsMotion.arcPosition(start, end, 1f, 12f))
+    }
+
+    @Test
+    fun flightArcRisesAboveBothBoltsAndMovesHorizontallyInOrder() {
+        val start = NutsBoltsPoint(3f, 20f)
+        val end = NutsBoltsPoint(27f, 8f)
+        val positions = (0..10).map { step ->
+            NutsBoltsMotion.arcPosition(start, end, step / 10f, liftHeight = 10f)
+        }
+
+        assertTrue(positions[5].y < start.y)
+        assertTrue(positions[5].y < end.y)
+        assertTrue(positions.zipWithNext().all { (left, right) -> left.x <= right.x })
     }
 }

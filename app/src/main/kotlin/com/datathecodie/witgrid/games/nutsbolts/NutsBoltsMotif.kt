@@ -4,9 +4,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import com.datathecodie.witgrid.ui.style.drawSticker
+import com.datathecodie.witgrid.ui.style.stickerColorsFor
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsRules
 import com.datathecodie.witgrid.engine.nutsbolts.NutsBoltsState
 import com.datathecodie.witgrid.ui.theme.WitgridColors
@@ -58,7 +61,7 @@ private fun DrawScope.drawBolts(
         val shaftWidth = columnWidth * 0.16f
         val shaftLeft = left + (columnWidth - shaftWidth) / 2f
         drawRoundRect(
-            colors.cardEdge,
+            brush = Brush.horizontalGradient(listOf(colors.ink.copy(alpha = 0.55f), Color.LightGray, Color.White, Color.LightGray, colors.ink.copy(alpha = 0.55f)), shaftLeft, shaftLeft + shaftWidth),
             topLeft = Offset(shaftLeft, bounds.y),
             size = Size(shaftWidth, boundsSize.height),
             cornerRadius = CornerRadius(shaftWidth / 2f),
@@ -67,9 +70,9 @@ private fun DrawScope.drawBolts(
         repeat(threads) { thread ->
             val y = bounds.y + boundsSize.height * (thread + 1) / (threads + 1)
             drawLine(
-                colors.ink,
-                Offset(shaftLeft, y),
-                Offset(shaftLeft + shaftWidth, y),
+                colors.ink.copy(alpha = 0.72f),
+                Offset(shaftLeft, y + shaftWidth * 0.24f),
+                Offset(shaftLeft + shaftWidth, y - shaftWidth * 0.24f),
                 strokeWidth = shaftWidth * 0.28f,
             )
         }
@@ -79,16 +82,39 @@ private fun DrawScope.drawBolts(
                 left + columnWidth / 2f,
                 bounds.y + boundsSize.height - (layer + 0.5f) * nutHeight,
             )
-            drawHexNut(center, nutHeight * 0.46f, nutColour(colour, colors), colors.ink)
+            drawHexNut(center, nutHeight * 0.5f, nutColour(colour, colors), colors.ink)
         }
+        drawSticker(
+            topLeft = Offset(left + columnWidth * 0.08f, bounds.y + boundsSize.height - 2f),
+            size = Size(columnWidth * 0.84f, (boundsSize.height * 0.035f).coerceAtLeast(2f)),
+            cornerRadius = columnWidth * 0.08f,
+            colors = stickerColorsFor(colors.cardEdge),
+            outlineWidth = (columnWidth * 0.035f).coerceAtLeast(1f),
+            lipHeight = (boundsSize.height * 0.012f).coerceAtLeast(1f),
+        )
     }
 }
 
 private fun DrawScope.drawHexNut(center: Offset, radius: Float, fill: Color, ink: Color) {
     val path = hexPath(center, radius)
     drawPath(path, fill)
+    val bevel = radius * 0.45f
+    val top = Path().apply {
+        moveTo(center.x - bevel, center.y - radius * 0.38f)
+        lineTo(center.x + bevel, center.y - radius * 0.38f)
+        lineTo(center.x + bevel * 0.72f, center.y - radius * 0.08f)
+        lineTo(center.x - bevel * 0.72f, center.y - radius * 0.08f)
+        close()
+    }
+    drawPath(top, Color.White.copy(alpha = 0.55f))
+    drawRoundRect(
+        Color.White.copy(alpha = 0.3f),
+        Offset(center.x - bevel * 0.8f, center.y - radius * 0.02f),
+        Size(bevel * 1.6f, radius * 0.2f),
+        CornerRadius(radius * 0.08f),
+    )
     drawPath(path, ink, style = Stroke(radius * 0.12f))
-    drawCircle(ink, radius * 0.28f, center, style = Stroke(radius * 0.1f))
+    drawCircle(ink.copy(alpha = 0.75f), radius * 0.22f, center, style = Stroke(radius * 0.1f))
 }
 
 private fun hexPath(center: Offset, radius: Float): Path {

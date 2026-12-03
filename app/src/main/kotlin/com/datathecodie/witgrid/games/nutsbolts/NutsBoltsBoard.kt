@@ -1,7 +1,8 @@
 package com.datathecodie.witgrid.games.nutsbolts
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -37,10 +37,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
@@ -61,6 +64,8 @@ import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.Spacing
 import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.style.drawSticker
+import com.datathecodie.witgrid.ui.style.stickerColorsFor
 
 @Composable
 fun NutsBoltsBoard(
@@ -73,6 +78,10 @@ fun NutsBoltsBoard(
     var selectedBolt by remember(state.puzzle.bankId) { mutableStateOf<Int?>(null) }
     var pendingMove by remember(state.puzzle.bankId) { mutableStateOf<PendingBoltMove?>(null) }
     val transferProgress = remember(state.puzzle.bankId) { Animatable(1f) }
+    val shakeProgress = remember(state.puzzle.bankId) { Animatable(0f) }
+    var shakeBolt by remember(state.puzzle.bankId) { mutableStateOf<Int?>(null) }
+    var shakeToken by remember(state.puzzle.bankId) { mutableStateOf(0) }
+    val shineProgress = remember(state.puzzle.bankId) { Animatable(1f) }
     val latestOnAction = rememberUpdatedState(onAction)
     val latestState = rememberUpdatedState(state)
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
@@ -94,7 +103,7 @@ fun NutsBoltsBoard(
         }
         if (!options.reduceMotion) {
             transferProgress.snapTo(0f)
-            transferProgress.animateTo(1f, tween(NutsBoltsMotion.transferDurationMillis(reduceMotion = false)))
+            transferProgress.animateTo(1f, tween(NutsBoltsMotion.transferDurationMillis(reduceMotion = false), easing = NutsBoltsMotion.landingEasing()))
         }
         if (!NutsBoltsBoardInput.transferStillValid(move.startBolts, latestState.value, move.action)) {
             pendingMove = null
@@ -102,6 +111,36 @@ fun NutsBoltsBoard(
         }
         latestOnAction.value(move.action)
         pendingMove = null
+    }
+    LaunchedEffect(shakeToken, options.reduceMotion) {
+        if (shakeToken == 0 || options.reduceMotion) return@LaunchedEffect
+        shakeProgress.snapTo(0f)
+        shakeProgress.animateTo(
+            1f,
+            keyframes {
+                durationMillis = NutsBoltsMotion.shakeDurationMillis(reduceMotion = false)
+                0f at 0
+                1f at 24
+                -1f at 48
+                1f at 72
+                -1f at 96
+                1f at 120
+                -1f at 144
+                0f at 200
+            },
+        )
+        shakeBolt = null
+    }
+    LaunchedEffect(state.bolts, options.reduceMotion) {
+        val hasCompletedBolt = state.bolts.any { bolt ->
+            bolt.size == NutsBoltsRules.capacityFor(state.puzzle.pack) && bolt.distinct().size == 1
+        }
+        if (hasCompletedBolt && !options.reduceMotion) {
+            shineProgress.snapTo(0f)
+            shineProgress.animateTo(1f, tween(NutsBoltsMotion.shineDurationMillis(reduceMotion = false)))
+        } else {
+            shineProgress.snapTo(1f)
+        }
     }
 
     BoxWithConstraints(
@@ -132,15 +171,23 @@ fun NutsBoltsBoard(
                                 bolt = bolt,
                                 capacity = NutsBoltsRules.capacityFor(state.puzzle.pack),
                                 isSelected = selectedBolt == boltIndex,
+                                selectionLiftDp = metrics.selectionLiftDp,
+                                shakeNutLift = shakeBolt == boltIndex && !options.reduceMotion,
+                                shakeOffset = if (shakeBolt == boltIndex && !options.reduceMotion) shakeProgress.value else 0f,
                                 isHinted = boltIndex in highlightedBolts,
                                 isLegalDestination = NutsBoltsBoardInput.isLegalDestination(state, selectedBolt, boltIndex),
                                 movingUnits = pendingMove?.takeIf { it.action.from == boltIndex }?.unitCount ?: 0,
+                                shineProgress = shineProgress.value,
                                 metrics = metrics,
                                 reduceMotion = options.reduceMotion,
                                 colors = colors,
                                 onClick = {
                                     if (pendingMove != null) return@BoltItem
                                     val result = NutsBoltsBoardInput.tapBolt(state, selectedBolt, boltIndex)
+                                    if (selectedBolt != null && result.feedback == BoltTapFeedback.SELECTED && result.selectedBolt != selectedBolt) {
+                                        shakeBolt = selectedBolt
+                                        shakeToken += 1
+                                    }
                                     selectedBolt = result.selectedBolt
                                     when (result.feedback) {
                                         BoltTapFeedback.SELECTED, BoltTapFeedback.DESELECTED -> haptics.mark()
@@ -180,6 +227,7 @@ fun NutsBoltsBoard(
                         horizontalGapDp = metrics.horizontalGapDp,
                         verticalGapDp = metrics.verticalGapDp,
                         progress = transferProgress.value,
+                        liftHeightDp = metrics.selectionLiftDp + metrics.boltHeightDp * 0.28f,
                         colors = colors,
                     )
                 }
@@ -194,18 +242,22 @@ private fun BoltItem(
     bolt: List<Int>,
     capacity: Int,
     isSelected: Boolean,
+    selectionLiftDp: Float,
+    shakeNutLift: Boolean,
+    shakeOffset: Float,
     isHinted: Boolean,
     isLegalDestination: Boolean,
     movingUnits: Int,
+    shineProgress: Float,
     metrics: BoltGridMetrics,
     reduceMotion: Boolean,
     colors: WitgridColors,
     onClick: () -> Unit,
 ) {
-    val lift by animateDpAsState(
-        targetValue = if (isSelected) -metrics.selectionLiftDp.dp else 0.dp,
-        animationSpec = tween(NutsBoltsMotion.selectionDurationMillis(reduceMotion)),
-        label = "bolt-lift",
+    val liftProgress by animateFloatAsState(
+        targetValue = if (isSelected || shakeNutLift) 1f else 0f,
+        animationSpec = tween(NutsBoltsMotion.selectionDurationMillis(reduceMotion), easing = NutsBoltsMotion.selectionEasing()),
+        label = "nut-lift",
     )
     val content = describeBolt(boltIndex, bolt, isSelected)
     Box(
@@ -214,7 +266,10 @@ private fun BoltItem(
             .width(metrics.boltWidthDp.dp)
             .height((metrics.boltHeightDp + metrics.selectionLiftDp).dp)
             .sizeIn(minWidth = Spacing.minTouchTarget, minHeight = Spacing.minTouchTarget)
-            .graphicsLayer { rotationZ = if (isSelected && !reduceMotion) -2f else 0f }
+            .graphicsLayer {
+                rotationZ = if (isSelected && !reduceMotion) -1.5f else 0f
+                translationX = shakeOffset * metrics.boltWidthDp.dp.toPx() * 0.12f
+            }
             .semantics {
                 selected = isSelected
                 contentDescription = content
@@ -229,11 +284,10 @@ private fun BoltItem(
     ) {
         Canvas(
             modifier = Modifier
-                .offset(y = lift)
                 .width(metrics.boltWidthDp.dp)
                 .height(metrics.boltHeightDp.dp),
         ) {
-            drawBolt(bolt, capacity, isSelected, isHinted, isLegalDestination, movingUnits, colors)
+            drawBolt(bolt, capacity, isSelected, isHinted, isLegalDestination, movingUnits, liftProgress, selectionLiftDp, shineProgress, colors)
         }
     }
 }
@@ -267,6 +321,9 @@ private fun DrawScope.drawBolt(
     isHinted: Boolean,
     isLegalDestination: Boolean,
     movingUnits: Int,
+    liftProgress: Float,
+    selectionLiftDp: Float,
+    shineProgress: Float,
     colors: WitgridColors,
 ) {
     val outline = when {
@@ -275,55 +332,51 @@ private fun DrawScope.drawBolt(
         else -> colors.ink.copy(alpha = 0.68f)
     }
     val widthPx = size.width
-    val stemWidth = widthPx * 0.62f
+    val stemWidth = widthPx * 0.34f
     val stemLeft = (widthPx - stemWidth) / 2f
-    val top = 7.dp.toPx()
-    val bottom = size.height - 4.dp.toPx()
+    val top = 12.dp.toPx()
+    val bottom = size.height - 7.dp.toPx()
     val unitHeight = (bottom - top) / capacity
-    val nutWidth = widthPx * 0.76f
+    val nutWidth = widthPx * 0.82f
 
-    // The threaded core stays visible between nuts to make the vertical bolt readable.
-    drawLine(
-        color = colors.mutedInk,
-        start = Offset(widthPx / 2f, top),
-        end = Offset(widthPx / 2f, bottom),
-        strokeWidth = 2.dp.toPx(),
+    drawRoundRect(
+        brush = Brush.horizontalGradient(listOf(colors.ink.copy(alpha = 0.55f), Color.LightGray, Color.White.copy(alpha = 0.9f), Color.LightGray, colors.ink.copy(alpha = 0.55f)), stemLeft, stemLeft + stemWidth),
+        topLeft = Offset(stemLeft, top),
+        size = Size(stemWidth, bottom - top),
+        cornerRadius = CornerRadius(stemWidth * 0.18f),
     )
-    drawLine(
-        color = outline,
-        start = Offset(stemLeft, top),
-        end = Offset(stemLeft, bottom),
-        strokeWidth = 1.dp.toPx(),
-    )
-    drawLine(
-        color = outline,
-        start = Offset(stemLeft + stemWidth, top),
-        end = Offset(stemLeft + stemWidth, bottom),
-        strokeWidth = 1.dp.toPx(),
-    )
+    clipRect(stemLeft, top, stemLeft + stemWidth, bottom) {
+        var threadY = top - stemWidth
+        while (threadY < bottom) {
+            drawLine(colors.ink.copy(alpha = 0.55f), Offset(stemLeft, threadY + stemWidth), Offset(stemLeft + stemWidth, threadY), strokeWidth = 1.dp.toPx())
+            threadY += stemWidth * 0.48f
+        }
+    }
+    drawRoundRect(colors.ink.copy(alpha = 0.55f), Offset(stemLeft - stemWidth * 0.13f, top - 3.dp.toPx()), Size(stemWidth * 1.26f, 8.dp.toPx()), CornerRadius(4.dp.toPx()))
+    drawRoundRect(Brush.horizontalGradient(listOf(colors.mutedInk, Color.LightGray, Color.White, Color.LightGray, colors.mutedInk), stemLeft, stemLeft + stemWidth * 1.26f), Offset(stemLeft - stemWidth * 0.13f, top - 4.dp.toPx()), Size(stemWidth * 1.26f, 7.dp.toPx()), CornerRadius(4.dp.toPx()))
     bolt.take((bolt.size - movingUnits).coerceAtLeast(0)).forEachIndexed { level, colour ->
         val nutBottom = bottom - level * unitHeight
+        val lift = if (level == bolt.lastIndex - movingUnits) selectionLiftDp.dp.toPx() * liftProgress else 0f
         val rect = androidx.compose.ui.geometry.Rect(
             left = (widthPx - nutWidth) / 2f,
-            top = nutBottom - unitHeight * 0.84f,
+            top = nutBottom - unitHeight * 0.84f - lift,
             right = (widthPx + nutWidth) / 2f,
-            bottom = nutBottom - unitHeight * 0.08f,
+            bottom = nutBottom - unitHeight * 0.08f - lift,
         )
         val nutColor = colors.regions.getOrNull(colour - 1)?.color ?: colors.accent
         drawHexNut(rect, nutColor, colors.ink, nutsBoltsRegionMark(colour))
-        drawLine(
-            color = colors.ink.copy(alpha = 0.35f),
-            start = Offset(rect.left + 2.dp.toPx(), rect.bottom - 1.dp.toPx()),
-            end = Offset(rect.right - 2.dp.toPx(), rect.bottom - 1.dp.toPx()),
-            strokeWidth = 1.dp.toPx(),
-        )
+        if (bolt.size == capacity && bolt.distinct().size == 1 && shineProgress < 1f) {
+            val sweepX = rect.left + rect.width * shineProgress
+            drawLine(Color.White.copy(alpha = 0.8f), Offset(sweepX, rect.top), Offset(sweepX + rect.height * 0.45f, rect.bottom), strokeWidth = rect.height * 0.14f)
+        }
     }
-    val foot = Size(widthPx * 0.82f, 4.dp.toPx())
-    drawRoundRect(
-        color = outline,
-        topLeft = Offset((widthPx - foot.width) / 2f, bottom - foot.height / 2f),
-        size = foot,
-        cornerRadius = CornerRadius(2.dp.toPx()),
+    drawSticker(
+        topLeft = Offset(widthPx * 0.04f, bottom - 2.dp.toPx()),
+        size = Size(widthPx * 0.92f, 10.dp.toPx()),
+        cornerRadius = 5.dp.toPx(),
+        colors = stickerColorsFor(colors.cardEdge),
+        outlineWidth = 1.dp.toPx(),
+        lipHeight = 2.dp.toPx(),
     )
     if (isLegalDestination) {
         drawCircle(outline, radius = 3.dp.toPx(), center = Offset(widthPx / 2f, 3.dp.toPx()))
@@ -331,19 +384,36 @@ private fun DrawScope.drawBolt(
 }
 
 private fun DrawScope.drawHexNut(rect: androidx.compose.ui.geometry.Rect, fill: Color, ink: Color, mark: Char) {
-    val bevel = rect.height * 0.22f
+    val bevel = rect.height * 0.28f
     val path = Path().apply {
         moveTo(rect.left + bevel, rect.top)
         lineTo(rect.right - bevel, rect.top)
-        lineTo(rect.right, rect.center.y)
+        lineTo(rect.right, rect.top + rect.height * 0.32f)
+        lineTo(rect.right - bevel * 0.55f, rect.bottom - rect.height * 0.12f)
         lineTo(rect.right - bevel, rect.bottom)
         lineTo(rect.left + bevel, rect.bottom)
-        lineTo(rect.left, rect.center.y)
+        lineTo(rect.left + bevel * 0.55f, rect.bottom - rect.height * 0.12f)
+        lineTo(rect.left, rect.top + rect.height * 0.32f)
         close()
     }
+    val lighter = Color(
+        red = (fill.red + (1f - fill.red) * 0.28f).coerceIn(0f, 1f),
+        green = (fill.green + (1f - fill.green) * 0.28f).coerceIn(0f, 1f),
+        blue = (fill.blue + (1f - fill.blue) * 0.28f).coerceIn(0f, 1f),
+        alpha = fill.alpha,
+    )
     drawPath(path, fill)
-    drawPath(path, ink.copy(alpha = 0.8f), style = Stroke(width = 1.4.dp.toPx()))
-    drawCircle(ink.copy(alpha = 0.55f), radius = rect.height * 0.12f, center = rect.center)
+    val topFace = Path().apply {
+        moveTo(rect.left + bevel, rect.top)
+        lineTo(rect.right - bevel, rect.top)
+        lineTo(rect.right - bevel * 0.32f, rect.top + rect.height * 0.28f)
+        lineTo(rect.left + bevel * 0.32f, rect.top + rect.height * 0.28f)
+        close()
+    }
+    drawPath(topFace, lighter)
+    drawRoundRect(lighter.copy(alpha = 0.48f), Offset(rect.left + bevel * 0.35f, rect.top + rect.height * 0.4f), Size(rect.width - bevel * 0.7f, rect.height * 0.2f), CornerRadius(rect.height * 0.08f))
+    drawRoundRect(ink.copy(alpha = 0.28f), Offset(rect.left + bevel * 0.55f, rect.bottom - rect.height * 0.16f), Size(rect.width - bevel * 1.1f, rect.height * 0.12f), CornerRadius(rect.height * 0.05f))
+    drawPath(path, ink.copy(alpha = 0.85f), style = Stroke(width = 1.5.dp.toPx()))
     drawIntoCanvas { canvas ->
         val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = ink.toArgb()
@@ -377,6 +447,7 @@ private fun DrawScope.drawMovingRun(
     horizontalGapDp: Float,
     verticalGapDp: Float,
     progress: Float,
+    liftHeightDp: Float,
     colors: WitgridColors,
 ) {
     val capacity = NutsBoltsRules.capacityFor(state.puzzle.pack)
@@ -402,10 +473,13 @@ private fun DrawScope.drawMovingRun(
 
     val from = boltPosition(move.action.from, move.unitCount / 2f)
     val to = boltPosition(move.action.to, -move.unitCount / 2f)
-    val center = Offset(
-        x = from.x + (to.x - from.x) * progress,
-        y = from.y + (to.y - from.y) * progress,
+    val arcPoint = NutsBoltsMotion.arcPosition(
+        NutsBoltsPoint(from.x, from.y),
+        NutsBoltsPoint(to.x, to.y),
+        progress,
+        liftHeightDp * density,
     )
+    val center = Offset(arcPoint.x, arcPoint.y)
     val fill = colors.regions.getOrNull(colour - 1)?.color ?: colors.accent
     for (unit in 0 until move.unitCount) {
         val unitCenter = Offset(
@@ -418,8 +492,12 @@ private fun DrawScope.drawMovingRun(
             right = unitCenter.x + nutWidth * density / 2f,
             bottom = unitCenter.y + nutHeight * density / 2f,
         )
-        rotate(360f * progress, pivot = unitCenter) {
-            drawHexNut(rect, fill, colors.ink, nutsBoltsRegionMark(colour))
+        val wobble = kotlin.math.sin(progress * Math.PI * 2.0).toFloat() * 8f
+        val landingBounce = if (progress > 0.84f) kotlin.math.sin(((progress - 0.84f) / 0.16f) * Math.PI).toFloat() * 0.08f else 0f
+        scale(1f + landingBounce, pivot = unitCenter) {
+            rotate(wobble, pivot = unitCenter) {
+                drawHexNut(rect, fill, colors.ink, nutsBoltsRegionMark(colour))
+            }
         }
     }
 }
