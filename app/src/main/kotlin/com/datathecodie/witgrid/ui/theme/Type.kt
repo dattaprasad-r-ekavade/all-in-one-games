@@ -24,7 +24,7 @@ val DisplayFamily = FontFamily(Font(R.font.lilita_one_regular, FontWeight.Normal
 
 private const val TABULAR_NUMERALS = "tnum"
 
-private fun display(size: Int, line: Int, tabular: Boolean = false) = TextStyle(
+private fun displayStyle(size: Int, line: Int, tabular: Boolean = false) = TextStyle(
     fontFamily = DisplayFamily,
     fontWeight = FontWeight.Normal,
     fontSize = size.sp,
@@ -45,8 +45,8 @@ object NumberStyles {
     val clue = style(FontWeight.Medium, 14, 18, tabular = true)
     val cell = style(FontWeight.SemiBold, 20, 24, tabular = true)
     val timer = style(FontWeight.Medium, 16, 20, tabular = true)
-    val display = display(40, 48, tabular = true)
-    val displayLong = display(22, 28, tabular = true)
+    val display = displayStyle(40, 48, tabular = true)
+    val displayLong = displayStyle(22, 28, tabular = true)
     val score = style(FontWeight.Medium, 14, 18, tabular = true)
     val compactClue = style(FontWeight.Medium, 11, 14, tabular = true)
     val coordinate = style(FontWeight.Medium, 10, 12, tabular = true)
@@ -81,13 +81,13 @@ fun Density.boardGlyphStyle(
 private const val AVERAGE_GLYPH_WIDTH_FRACTION = 0.58f
 
 val WitgridTypography = Typography(
-    displayLarge = display(40, 48),
-    displayMedium = display(34, 42),
-    displaySmall = display(30, 38),
-    headlineLarge = display(32, 40),
-    headlineMedium = display(28, 36),
-    headlineSmall = display(24, 32),
-    titleLarge = display(22, 28),
+    displayLarge = displayStyle(40, 48),
+    displayMedium = displayStyle(34, 42),
+    displaySmall = displayStyle(30, 38),
+    headlineLarge = displayStyle(32, 40),
+    headlineMedium = displayStyle(28, 36),
+    headlineSmall = displayStyle(24, 32),
+    titleLarge = displayStyle(22, 28),
     titleMedium = style(FontWeight.Medium, 16, 24),
     titleSmall = style(FontWeight.Medium, 14, 20),
     bodyLarge = style(FontWeight.Normal, 16, 24),
