@@ -9,11 +9,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.content.ContextCompat
 import com.datathecodie.witgrid.MainActivity
 import com.datathecodie.witgrid.R
 
 internal object ReminderNotification {
     fun show(context: Context) {
+        val notificationContext = ContextCompat.getContextForLanguage(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -21,9 +23,9 @@ internal object ReminderNotification {
             return
         }
 
-        val notificationManager = context.getSystemService(NotificationManager::class.java) ?: return
+        val notificationManager = notificationContext.getSystemService(NotificationManager::class.java) ?: return
         if (!notificationManager.areNotificationsEnabled()) return
-        createNotificationChannel(context, notificationManager)
+        createNotificationChannel(notificationContext, notificationManager)
 
         val contentIntent = PendingIntent.getActivity(
             context,
@@ -33,8 +35,8 @@ internal object ReminderNotification {
         )
         val notification = notificationBuilder(context)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(context.getString(R.string.reminder_notification_title))
-            .setContentText(context.getString(R.string.reminder_notification_body))
+            .setContentTitle(notificationContext.getString(R.string.reminder_notification_title))
+            .setContentText(notificationContext.getString(R.string.reminder_notification_body))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
