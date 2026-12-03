@@ -5,17 +5,18 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.text.format.DateFormat
-import android.content.res.Configuration
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -36,8 +37,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -49,10 +50,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.BuildConfig
+import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.ads.flow.PremiumOfferDialog
 import com.datathecodie.witgrid.billing.BillingNotice
 import com.datathecodie.witgrid.billing.BillingUiState
@@ -108,8 +108,8 @@ fun SettingsScreen(
     )
     val languageLabel = when (selectedLanguage) {
         "" -> stringResource(R.string.settings_language_system)
-        "en-XA" -> stringResource(R.string.settings_language_accented_english)
-        "ar-XB" -> stringResource(R.string.settings_language_rtl_english)
+        ACCENTED_ENGLISH_TAG -> stringResource(R.string.settings_language_accented_english)
+        RIGHT_TO_LEFT_ENGLISH_TAG -> stringResource(R.string.settings_language_rtl_english)
         else -> languageDisplayName(selectedLanguage)
     }
     val reminderTimeLabel = stringResource(R.string.settings_reminder_time)
@@ -235,8 +235,8 @@ fun SettingsScreen(
             add("" to systemLanguage)
             supportedLanguages.forEach { tag -> add(tag to languageDisplayName(tag)) }
             if (BuildConfig.DEBUG) {
-                add("en-XA" to accentedEnglish)
-                add("ar-XB" to rightToLeftEnglish)
+                add(ACCENTED_ENGLISH_TAG to accentedEnglish)
+                add(RIGHT_TO_LEFT_ENGLISH_TAG to rightToLeftEnglish)
             }
         }
         AlertDialog(
@@ -256,6 +256,7 @@ fun SettingsScreen(
                                         showLanguage = false
                                     },
                                 )
+                                .heightIn(min = 48.dp)
                                 .padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -367,13 +368,14 @@ fun SettingsScreen(
             }
             SectionHeader(stringResource(R.string.settings_more))
             WitgridCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
+                val stackValues = shouldStackSettingsValues(LocalDensity.current.fontScale)
                 ListRow(
                     title = stringResource(R.string.settings_language),
-                    trailingValue = languageLabel,
+                    subtitle = languageLabel.takeIf { stackValues },
+                    trailingValue = languageLabel.takeUnless { stackValues },
                     onClick = { showLanguage = true },
                 )
                 SettingsDivider()
-                val stackValues = shouldStackSettingsValues(LocalDensity.current.fontScale)
                 val reminderValue = if (reminder.enabled) formattedTime(context, reminder.hourOfDay, reminder.minute)
                     else stringResource(R.string.settings_off)
                 val premiumValue = if (premiumEnabled) stringResource(R.string.settings_premium_active)

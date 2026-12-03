@@ -237,8 +237,8 @@
     <string name="settings_appearance">Appearance</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>
-    <string name="settings_language_accented_english">Accented English (debug)</string>
-    <string name="settings_language_rtl_english">Right-to-left English (debug)</string>
+    <string name="settings_language_accented_english" translatable="false">Accented English (debug)</string>
+    <string name="settings_language_rtl_english" translatable="false">Right-to-left English (debug)</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>

@@ -22,8 +22,9 @@ class LanguageTagMatcherTest {
     }
 
     @Test
-    fun pseudolocaleIsPreserved() {
-        assertEquals("en-XA", matchSupportedLanguageTag("en-XA", supportedTags))
+    fun pseudolocalesUseCanonicalTagsInsteadOfFallingBackToEnglish() {
+        assertEquals("en-XA", matchSupportedLanguageTag("EN-xa", supportedTags))
+        assertEquals("ar-XB", matchSupportedLanguageTag("ar-xb", supportedTags))
     }
 
     @Test
