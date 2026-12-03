@@ -43,7 +43,7 @@ Merge decisions (5 conflicts):
 | PC 2 (3 Dec) | UX5D (UX5 complete), Word Search + Secret Word registered (41 games), VB1 faster bank check, DT1 device smoke tests written, TRK1, AID2 Dominoes 10 ms |
 
 **Pending, verification**
-1. Compile + tests on `main` (owner: later). Also covers ART1 and BAN1, written on 3 Dec without compiling (no Java on PC 1 by choice): `:engine:test`, `:app:testDebugUnitTest :app:lintDebug :app:compileDebugAndroidTestKotlin`. Nothing after `af7c8fad`'s merge has been compiled on PC 1.
+1. Done 3 Dec, `a9d29411`: app compile, unit tests (731, 0 failures), androidTest compile, lint (0 errors), engine Hearts, Spades and Dominoes tests all pass. One fix (a wrong import in `ResultScreen.kt`).
 2. Push `main` (repo now uses the `dattaprasad-r-ekavade` GitHub login).
 3. Debug APK, then the phone pass when the owner asks: FIX6-10 and 5.2a/5.2b checks.
 4. DT1 smoke test on an emulator.
