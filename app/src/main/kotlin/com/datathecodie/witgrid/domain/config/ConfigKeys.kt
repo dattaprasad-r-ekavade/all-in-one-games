@@ -10,16 +10,21 @@ object ConfigKeys {
     const val MISTAKE_LIMIT_COUNT = "mistake_limit_count"
     const val STREAK_FREE_FREEZES_PER_WEEK = "streak_free_freezes_per_week"
     const val PREMIUM_OFFER_ON_AD_FAIL = "premium_offer_on_ad_fail"
+    const val BANNER_ENABLED = "banner_enabled"
+    const val BANNER_MIN_UPTIME_SEC = "banner_min_uptime_sec"
 
     private val booleanDefaults = mapOf(
         INTERSTITIAL_ENABLED to true,
         INTERSTITIAL_SKIP_FIRST_SESSION to true,
         MISTAKE_LIMIT_DEFAULT to false,
         PREMIUM_OFFER_ON_AD_FAIL to true,
+        BANNER_ENABLED to true,
     )
 
     private val integerDefaults = mapOf(
         INTERSTITIAL_MIN_GAP_SEC to 90,
+        // Plan 8.1a: no banner before 90 s of foreground time in this process.
+        BANNER_MIN_UPTIME_SEC to 90,
         "interstitial_levels_crowns" to 1,
         "interstitial_levels_binary" to 2,
         "interstitial_levels_nonogram" to 1,
