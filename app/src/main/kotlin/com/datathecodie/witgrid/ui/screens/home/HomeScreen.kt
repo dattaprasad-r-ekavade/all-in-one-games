@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.ui.screens.home
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -157,16 +158,41 @@ fun HomeScreen(
             ) {
                 state.dailyGames.forEach { game ->
                     val completed = game.gameId in completedDailyGameIds
-                    Chip(
-                        stringResource(if (completed) R.string.home_daily_done else R.string.home_daily_ready,
-                            stringResource(gameNameResource(game.gameId))),
-                        modifier = Modifier.fillMaxWidth(),
-                        highlighted = completed,
+                    val gameName = stringResource(gameNameResource(game.gameId))
+                    val statusLabel = stringResource(
+                        if (completed) R.string.home_daily_done_accessibility else R.string.home_daily_ready_accessibility,
+                        gameName,
+                    )
+                    val colors = WitgridTheme.colors
+                    Surface(
                         onClick = {
                             showDailySheet = false
                             onPlayDaily(game.gameId)
                         },
-                    )
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .semantics(mergeDescendants = true) { contentDescription = statusLabel },
+                        shape = RoundedCornerShape(50),
+                        color = if (completed) colors.accentSoft else colors.card,
+                        contentColor = if (completed) colors.accent else colors.mutedInk,
+                        border = BorderStroke(1.dp, colors.cardEdge),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                painter = painterResource(if (completed) R.drawable.ic_done else R.drawable.ic_todo),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = if (completed) colors.accent else colors.mutedInk,
+                            )
+                            Text(
+                                stringResource(if (completed) R.string.home_daily_done else R.string.home_daily_ready, gameName),
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -281,8 +307,17 @@ private fun DailyPuzzleRow(
                             style = MaterialTheme.typography.labelLarge)
                     }
                 } else {
-                    Text(stringResource(R.string.home_daily_all_done), style = MaterialTheme.typography.labelMedium,
-                        color = WitgridTheme.colors.accent)
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_done),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = WitgridTheme.colors.accent,
+                        )
+                        Text(stringResource(R.string.home_daily_all_done), style = MaterialTheme.typography.labelMedium,
+                            color = WitgridTheme.colors.accent)
+                    }
                 }
             }
         }

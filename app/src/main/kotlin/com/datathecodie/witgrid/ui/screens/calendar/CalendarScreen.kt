@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -384,12 +387,20 @@ private fun MonthGrid(
                                     maxLines = 1,
                                     autoSize = dayAutoSize,
                                 )
-                                Text(stringResource(when {
-                                    completedCount > 0 -> R.string.calendar_done_mark
-                                    epochDay < todayEpochDay -> R.string.calendar_missed_mark
-                                    else -> R.string.calendar_empty_mark
-                                }), color = if (completedCount > 0) colors.accent else colors.mutedInk,
-                                    style = MaterialTheme.typography.labelSmall)
+                                if (completedCount > 0) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_check),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                        tint = colors.accent,
+                                    )
+                                } else {
+                                    Text(
+                                        stringResource(if (epochDay < todayEpochDay) R.string.calendar_missed_mark else R.string.calendar_empty_mark),
+                                        color = colors.mutedInk,
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                }
                             }
                         }
                     }

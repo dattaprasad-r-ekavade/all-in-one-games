@@ -28,12 +28,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -63,6 +68,8 @@ fun MinesweeperBoard(
     playLayout: (@Composable (@Composable () -> Unit, @Composable () -> Unit) -> Unit)? = null,
 ) {
     val colors = WitgridTheme.colors
+    val flagPainter = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_flag))
+    val minePainter = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_mine))
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val hintedCells = LocalBoardHighlightCells.current
     val board = state.puzzle.board
@@ -138,15 +145,17 @@ fun MinesweeperBoard(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     when {
-                                        flagged -> Text(
-                                            "⚑",
-                                            style = with(LocalDensity.current) {
-                                                boardGlyphStyle(MINESWEEPER_CELL_TARGET_SIZE_DP.dp, NumberStyles.boardMark, 0.62f)
-                                            },
-                                            color = colors.ink,
-                                            maxLines = 1,
-                                            softWrap = false,
-                                        )
+                                        flagged -> Canvas(Modifier.size(24.dp)) {
+                                            val side = size.minDimension * 0.78f
+                                            translate((size.width - side) / 2f, (size.height - side) / 2f) {
+                                                with(flagPainter) {
+                                                    draw(
+                                                        androidx.compose.ui.geometry.Size(side, side),
+                                                        colorFilter = ColorFilter.tint(colors.ink),
+                                                    )
+                                                }
+                                            }
+                                        }
                                         clue != null && clue > 0 -> Text(
                                             text = clue.toString(),
                                             style = with(LocalDensity.current) {
@@ -157,15 +166,17 @@ fun MinesweeperBoard(
                                             maxLines = 1,
                                             softWrap = false,
                                         )
-                                        wasHit -> Text(
-                                            "✹",
-                                            style = with(LocalDensity.current) {
-                                                boardGlyphStyle(MINESWEEPER_CELL_TARGET_SIZE_DP.dp, NumberStyles.boardMark, 0.62f)
-                                            },
-                                            color = colors.paper,
-                                            maxLines = 1,
-                                            softWrap = false,
-                                        )
+                                        wasHit -> Canvas(Modifier.size(24.dp)) {
+                                            val side = size.minDimension * 0.78f
+                                            translate((size.width - side) / 2f, (size.height - side) / 2f) {
+                                                with(minePainter) {
+                                                    draw(
+                                                        androidx.compose.ui.geometry.Size(side, side),
+                                                        colorFilter = ColorFilter.tint(colors.paper),
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
