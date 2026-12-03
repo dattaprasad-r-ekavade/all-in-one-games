@@ -13,3 +13,10 @@ Staging folder on PC 1 (outside the repo): `../witgrid-assets/`. Files there are
 | Kenney UI, audio and card packs | none yet | https://kenney.nl/assets | CC0 | No | **Not downloaded on PC 1**: the TLS certificate for kenney.nl is replaced in transit on this PC (`SEC_E_UNTRUSTED_ROOT`). Download on PC 2. Never bypass certificate checks. |
 
 All SVGs were checked for scripts and external links before use (none found).
+
+## Icons (3 Dec)
+
+| Asset | Files | Source | Licence | Credit needed | Status |
+|---|---|---|---|---|---|
+| Material Symbols Rounded, filled | 27 icons: arrow_back, calendar_month, close, info, settings, bar_chart, undo, redo, restart_alt, lightbulb, check, zoom_in, fit_screen, edit_note, ink_eraser, flag, auto_awesome, autorenew, diamond, check_circle, radio_button_unchecked, volume_up, music_note, emoji_events, star | https://raw.githubusercontent.com/google/material-design-icons/master/symbols/web/<name>/materialsymbolsrounded/<name>_fill1_24px.svg | Apache 2.0 (Google) | Licence notice | Imported as `res/drawable/ic_*.xml` (converter: `docs/handover/scripts/icons_to_vector.py`). |
+| Phosphor "bomb" (fill) | `ic_mine.xml` | https://raw.githubusercontent.com/phosphor-icons/core/main/assets/fill/bomb-fill.svg | MIT (Phosphor Icons) | Licence notice | Imported 3 Dec. |

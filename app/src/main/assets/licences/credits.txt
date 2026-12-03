@@ -5,3 +5,5 @@ Chess pieces: "rhosgfx" set by RhosGFX (https://rhosgfx.itch.io/), CC0 1.0. Dark
 Display font: Lilita One by Juan Montoreano, SIL Open Font License 1.1 (licence below).
 
 Text font: Inter by The Inter Project Authors, SIL Open Font License 1.1 (licence below).
+
+Icons: Material Symbols by Google, Apache License 2.0. Mine icon: Phosphor Icons, MIT License.
