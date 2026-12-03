@@ -1,0 +1,22 @@
+# ICN1: replace hand-drawn and character-glyph icons with the new icon drawables
+
+Owner: "UI elements look like repurposed character-set icons; find real assets". The new drawables are already in `app/src/main/res/drawable/` (Material Symbols Rounded filled, single colour black; tint with Compose `Icon` or `ColorFilter.tint`): ic_back, ic_calendar, ic_close, ic_info, ic_settings, ic_statistics (already used by name; nothing to change for those), plus new: ic_undo, ic_redo, ic_restart, ic_hint, ic_check, ic_zoom_in, ic_fit, ic_notes, ic_erase, ic_flag, ic_mine, ic_comet, ic_mirror, ic_prism, ic_done, ic_todo, ic_sound, ic_music, ic_trophy, ic_star.
+
+Owns: `ui/screens/play/PlayIcons.kt`, `games/minesweeper/MinesweeperBoard.kt`, `games/crazyeights/CrazyEightsBoard.kt`, `ui/screens/result/BoardThumbnail.kt` (chess glyph part only), the Home daily-row code in `ui/screens/home/HomeScreen.kt` (daily rows and "All done" only), the calendar screen code that shows `calendar_done_mark`, `ui/screens/settings/SettingsScreen.kt` (sound section row icons only), `res/values/strings*.xml` (only the strings named below), and tests.
+
+Do:
+1. `PlayIcons.kt`: `playIcon(icon: PlayIcon): Painter` returns `painterResource` of the matching drawable (UNDO ic_undo, REDO ic_redo, RESTART ic_restart, HINT ic_hint, CHECK ic_check, ZOOM ic_zoom_in, FIT ic_fit, NOTES ic_notes, ERASE ic_erase). Delete the hand-drawn `PlayToolPainter`. Keep the function name and signature so callers do not change (callers tint through `Icon`). Add `internal fun playIconDrawable(icon: PlayIcon): Int` and a unit test that every PlayIcon maps to a distinct drawable.
+2. Minesweeper: the flag "⚑" and mine "✹" text glyphs become ic_flag and ic_mine drawn as vector images in the cell (create the painters once outside the draw lambda with `rememberVectorPainter(ImageVector.vectorResource(...))`, draw with `translate` + `with(painter) { draw(size, colorFilter = ColorFilter.tint(...)) }`). Keep the current colours and content descriptions.
+3. Crazy Eights action cards: "✦" COMET -> ic_comet, "↺" MIRROR -> ic_mirror, "◇" PRISM -> ic_prism; check the other ActionCard entries in that `when` and give each a fitting drawable from the list, or keep its text label if none fits (say which in the handoff). Same painter pattern.
+4. Result thumbnails: the chess text glyphs (♔ etc.) in `BoardThumbnail.kt` are replaced by the sticker piece art. Use `rememberChessPiecePainters()` and `DrawScope.drawChessPiece(piece, bounds, painters)` from `games/tactics/ChessPieceArt.kt` (already in main; internal, same module).
+5. Home daily rows: strings `home_daily_done` ("✓ %1$s"), `home_daily_ready` ("○ %1$s"), `home_daily_all_done` ("✓ All done") drop the glyph from the text ("%1$s", "%1$s", "All done"). Show ic_done (done, accent tint) or ic_todo (ready, muted tint) as an 18 dp leading `Icon` with contentDescription null; make sure the row's semantics still say done or not done (add strings if needed). Calendar `calendar_done_mark` "✓": draw ic_check instead of the text where it is used; delete the string only if nothing else references it.
+6. Settings sound section: leading ic_sound on the sound effects row and ic_music on the music row, only if `ListRow` already supports a leading icon; otherwise skip and say so.
+
+## Rules for this card
+- Owner feedback (2 Dec phone pass): the app looks flat and dated next to top offline puzzle apps; tapping feels like "touching a rock"; it needs tactile and visual feedback and real motion. Target look: flat 2D "sticker" art (thick dark outline, darker bottom lip, soft shadow, bright fills, heavy rounded display font `DisplayFamily` from `ui/theme/Type.kt`). Static at rest; motion on interaction.
+- Respect reduce motion: every animation must use 0 ms (jump to the end state) when the board options say `reduceMotion` is true. Use `motionDuration(...)` from the kit.
+- Keep accessibility: content descriptions, colour-blind aids (hatch patterns, numbers, marks) and existing tests keep working. Do not remove existing semantics.
+- Dark theme must still look right: take base colours from `WitgridTheme.colors` or the existing game palette; check text contrast on every fill.
+- Do not change engine/ (rules, levels) or other games.
+- No new libraries. Compose BOM is 2026.09.00.
+- Sound cues already exist (`SoundCue` in `audio/GameAudio.kt`, played from the play screen); do not add a second playback.
