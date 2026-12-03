@@ -5,9 +5,11 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.text.format.DateFormat
+import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -35,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -46,7 +49,10 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.BuildConfig
 import com.datathecodie.witgrid.ads.flow.PremiumOfferDialog
 import com.datathecodie.witgrid.billing.BillingNotice
 import com.datathecodie.witgrid.billing.BillingUiState
@@ -92,8 +98,20 @@ fun SettingsScreen(
     var showPremium by remember { mutableStateOf(false) }
     var showReminder by remember { mutableStateOf(false) }
     var showLicences by remember { mutableStateOf(false) }
+    var showLanguage by remember { mutableStateOf(false) }
     var licenceText by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    val supportedLanguages = remember(context) { readSupportedLanguages(context) }
+    val selectedLanguage = matchSupportedLanguageTag(
+        AppCompatDelegate.getApplicationLocales().toLanguageTags(),
+        supportedLanguages,
+    )
+    val languageLabel = when (selectedLanguage) {
+        "" -> stringResource(R.string.settings_language_system)
+        "en-XA" -> stringResource(R.string.settings_language_accented_english)
+        "ar-XB" -> stringResource(R.string.settings_language_rtl_english)
+        else -> languageDisplayName(selectedLanguage)
+    }
     val reminderTimeLabel = stringResource(R.string.settings_reminder_time)
     val licenceUnavailable = stringResource(R.string.settings_licence_unavailable)
     val privacyPolicyUrl = stringResource(R.string.settings_privacy_policy_url).trim()
@@ -209,6 +227,47 @@ fun SettingsScreen(
     if (showPremium) {
         PremiumOfferDialog(premiumEnabled, billingState, onPurchasePremium, { showPremium = false })
     }
+    if (showLanguage) {
+        val systemLanguage = stringResource(R.string.settings_language_system)
+        val accentedEnglish = stringResource(R.string.settings_language_accented_english)
+        val rightToLeftEnglish = stringResource(R.string.settings_language_rtl_english)
+        val choices = buildList {
+            add("" to systemLanguage)
+            supportedLanguages.forEach { tag -> add(tag to languageDisplayName(tag)) }
+            if (BuildConfig.DEBUG) {
+                add("en-XA" to accentedEnglish)
+                add("ar-XB" to rightToLeftEnglish)
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { showLanguage = false },
+            title = { Text(stringResource(R.string.settings_language)) },
+            text = {
+                Column(Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
+                    choices.forEach { (tag, label) ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = selectedLanguage == tag,
+                                    role = Role.RadioButton,
+                                    onClick = {
+                                        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                                        showLanguage = false
+                                    },
+                                )
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = selectedLanguage == tag, onClick = null)
+                            Text(label, modifier = Modifier.padding(start = 12.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showLanguage = false }) { Text(stringResource(R.string.button_close)) } },
+        )
+    }
     if (showReminder) {
         val onReminderEnabledChange: (Boolean) -> Unit = { enabled ->
             if (enabled) enableReminder() else scope.launch {
@@ -308,6 +367,12 @@ fun SettingsScreen(
             }
             SectionHeader(stringResource(R.string.settings_more))
             WitgridCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
+                ListRow(
+                    title = stringResource(R.string.settings_language),
+                    trailingValue = languageLabel,
+                    onClick = { showLanguage = true },
+                )
+                SettingsDivider()
                 val stackValues = shouldStackSettingsValues(LocalDensity.current.fontScale)
                 val reminderValue = if (reminder.enabled) formattedTime(context, reminder.hourOfDay, reminder.minute)
                     else stringResource(R.string.settings_off)
@@ -428,6 +493,28 @@ private fun formattedTime(context: Context, hour: Int, minute: Int): String {
         set(Calendar.MINUTE, minute)
     }
     return DateFormat.getTimeFormat(context).format(time.time)
+}
+
+private fun readSupportedLanguages(context: Context): List<String> {
+    val parser = context.resources.getXml(R.xml.app_locales)
+    return try {
+        buildList {
+            while (parser.eventType != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                if (parser.eventType == org.xmlpull.v1.XmlPullParser.START_TAG && parser.name == "locale") {
+                    parser.getAttributeValue("http://schemas.android.com/apk/res/android", "name")
+                        ?.let(::add)
+                }
+                parser.next()
+            }
+        }
+    } finally {
+        parser.close()
+    }
+}
+
+private fun languageDisplayName(languageTag: String): String {
+    val language = java.util.Locale.forLanguageTag(languageTag)
+    return language.getDisplayName(language)
 }
 
 private fun readLicences(context: Context, unavailableText: String): String =
