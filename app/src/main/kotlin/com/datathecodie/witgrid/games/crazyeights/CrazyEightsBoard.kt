@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -37,7 +39,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
 import com.datathecodie.witgrid.R
@@ -49,6 +51,7 @@ import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsState
 import com.datathecodie.witgrid.engine.crazyeights.CrazyEightsRules
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.board.drawFittedBoardText
 import com.datathecodie.witgrid.ui.theme.NumberStyles
 
 @Composable
@@ -84,6 +87,7 @@ fun CrazyEightsBoard(
         modifier = modifier
             .fillMaxWidth()
             .background(colors.paper)
+            .verticalScroll(rememberScrollState())
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -111,7 +115,10 @@ fun CrazyEightsBoard(
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.weight(1f, fill = false),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 PileCard(
                     card = null,
                     label = if (CrazyEightsRules.stockWillPass(state)) {
@@ -135,6 +142,7 @@ fun CrazyEightsBoard(
                         stringResource(R.string.crazyeights_stock_action_draw, presentation.stockActionCount)
                     },
                     modifier = Modifier.testTag("crazyeights-stock-action"),
+                    textAlign = TextAlign.Center,
                 )
             }
             PileCard(
@@ -249,7 +257,11 @@ private fun OpponentHand(cardCount: Int, player: Int, modifier: Modifier = Modif
                 }
             }
         }
-        Text(visibleLabel, modifier = Modifier.testTag("crazyeights-opponent-count-$player"))
+        Text(
+            visibleLabel,
+            modifier = Modifier.testTag("crazyeights-opponent-count-$player"),
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -354,7 +366,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCrazyCard(
         null -> requireNotNull(card.rank).let { if (it == 1) "A" else if (it == 11) "J" else if (it == 12) "Q" else if (it == 13) "K" else it.toString() }
     }
     val text = textMeasurer.measure(AnnotatedString(face), style = NumberStyles.cardFace.copy(color = cardInk), maxLines = 1)
-    drawText(text, topLeft = Offset(5.dp.toPx(), 4.dp.toPx()))
+    drawFittedBoardText(
+        text,
+        Rect(5.dp.toPx(), 4.dp.toPx(), size.width - 5.dp.toPx(), size.height * 0.5f),
+        horizontalBias = 0f, verticalBias = 0f,
+    )
     drawRoundRect(if (selected) accent else edge, style = Stroke(if (selected) 2.5.dp.toPx() else 1.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx()))
 }
 

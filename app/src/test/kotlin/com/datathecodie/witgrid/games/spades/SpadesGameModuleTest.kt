@@ -5,6 +5,7 @@ import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.spades.SpadesAction
 import com.datathecodie.witgrid.engine.spades.SpadesEngine
+import com.datathecodie.witgrid.engine.spades.SpadesPlay
 import com.datathecodie.witgrid.engine.spades.SpadesRules
 import com.datathecodie.witgrid.games.GameCategory
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -61,6 +62,26 @@ class SpadesGameModuleTest {
         val legalCards = SpadesBoardInput.playableCards(humanTurn)
         assertTrue(legalCards.isNotEmpty())
         assertNotNull(SpadesBoardInput.actionForCard(humanTurn, legalCards.first()))
+    }
+
+    @Test
+    fun boardInputDisplaysTheCompletedTrickUntilTheNextLead() {
+        var state = SpadesEngine.initialState(SpadesEngine.newMatch(7L, Pack.EASY))
+        repeat(SpadesRules.SEAT_COUNT) { state = SpadesEngine.applyAction(state, SpadesAction.Bid(2)) }
+        assertTrue(SpadesBoardInput.displayedTrick(state).isEmpty())
+        val plays = List(SpadesRules.SEAT_COUNT) {
+            val action = SpadesEngine.legalActions(state).first() as SpadesAction.Play
+            val play = SpadesPlay(state.turn, action.card)
+            state = SpadesEngine.applyAction(state, action)
+            play
+        }
+        assertTrue(state.currentTrick.isEmpty())
+        assertEquals(plays, SpadesBoardInput.displayedTrick(state))
+
+        val lead = SpadesEngine.legalActions(state).first() as SpadesAction.Play
+        val newTrick = listOf(SpadesPlay(state.turn, lead.card))
+        state = SpadesEngine.applyAction(state, lead)
+        assertEquals(newTrick, SpadesBoardInput.displayedTrick(state))
     }
 
     @Test

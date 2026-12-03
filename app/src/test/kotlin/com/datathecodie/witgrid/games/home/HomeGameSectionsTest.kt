@@ -14,19 +14,18 @@ class HomeGameOrderTest {
     @Test
     fun fixedOrderListsEveryRegisteredGameOnce() {
         val launchPlayIds = setOf("coloursort", "arrows", "klondike")
+        val waveThreePlayIds = setOf("wordsearch", "hangman")
         val launchIds = GameRegistry.games.filter { it.id != "shikaku" }.map { it.id } +
             PlayRegistry.games.filter { it.id in launchPlayIds }.map { it.id }
         val waveOneIds = GameRegistry.games.filter { it.id == "shikaku" }.map { it.id } +
-            PlayRegistry.games.filter { it.id !in launchPlayIds }.map { it.id }
-        val expectedOrder = launchIds + waveOneIds + MatchRegistry.games.map { it.id }
+            PlayRegistry.games.filter { it.id !in launchPlayIds && it.id !in waveThreePlayIds }.map { it.id }
+        val waveThreeIds = PlayRegistry.games.filter { it.id in waveThreePlayIds }.map { it.id }
+        val expectedOrder = launchIds + waveOneIds + MatchRegistry.games.map { it.id } + waveThreeIds
         val registeredIds = GameRegistry.games.map { it.id } +
             PlayRegistry.games.map { it.id } + MatchRegistry.games.map { it.id }
 
-        // Word Search and Secret Word are listed before WSC and HMC register them; skip ids not registered yet.
-        val registeredOrder = HOME_GAME_IDS.filter { it in registeredIds }
-        assertEquals(expectedOrder, registeredOrder)
-        assertEquals(registeredIds.toSet(), registeredOrder.toSet())
-        assertEquals(listOf("wordsearch", "hangman"), HOME_GAME_IDS.filter { it !in registeredIds })
+        assertEquals(expectedOrder, HOME_GAME_IDS)
+        assertEquals(registeredIds.toSet(), HOME_GAME_IDS.toSet())
         assertEquals(HOME_GAME_IDS.size, HOME_GAME_IDS.toSet().size)
     }
 

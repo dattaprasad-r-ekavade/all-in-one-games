@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -29,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.ui.theme.NumberStyles
 import com.datathecodie.witgrid.ui.theme.boardGlyphStyle
+import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeAction
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeEngine
@@ -151,16 +151,16 @@ fun NumberMergeBoard(
                     ) {
                         if (tile != 0) {
                             BoxWithConstraints {
-                                Text(
+                                FittedBoardText(
                                     text = tile.toString(),
                                     color = colors.ink,
                                     style = with(LocalDensity.current) {
-                                        boardGlyphStyle(maxWidth, NumberStyles.cell, characterCount = tile.toString().length)
+                                        boardGlyphStyle(
+                                            maxWidth, NumberStyles.cell.copy(fontWeight = FontWeight.Bold),
+                                            characterCount = tile.toString().length,
+                                        )
                                     },
-                                    fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    softWrap = false,
                                 )
                             }
                             val repeatMarkCount = numberMergePaletteCycle(tile, colors.regions.size)

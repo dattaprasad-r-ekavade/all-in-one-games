@@ -1,15 +1,15 @@
 # Witgrid progress
 
-Updated 01 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
+Updated 03 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**196 of 217 task cards are done, 4 are in progress or review, and 39 of 41 games are playable.**
+**226 of 239 task cards are done, 1 are in progress or review, and 41 of 41 games are playable.**
 
 ```mermaid
 pie showData
-    title Task cards (217)
-    "Done" : 196
-    "In progress or review" : 4
-    "Not started" : 17
+    title Task cards (239)
+    "Done" : 226
+    "In progress or review" : 1
+    "Not started" : 12
 ```
 
 ## By area
@@ -17,16 +17,16 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████████████████░░  90 %  (196 of 217 done, 4 in progress)
+All tasks                         ███████████████████░  95 %  (226 of 239 done, 1 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
-Expansion foundations             ██████████████████▒░  89 %  (24 of 27 done, 2 in progress)
+Expansion foundations             ████████████████████ 100 %  (27 of 27 done)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
-Wave 3 — Word games               ████████████████▒▒▒░  80 %  (12 of 15 done, 2 in progress)
-UX pass — owner feedback          ████████████████░░░░  80 %  (16 of 20 done)
+Wave 3 — Word games               ███████████████████░  93 %  (14 of 15 done)
+UX pass — owner feedback          ████████████████████  98 %  (41 of 42 done, 1 in progress)
 
-Games playable                    ███████████████████░  95 %  (39 of 41 ready)
+Games playable                    ████████████████████ 100 %  (41 of 41 ready)
 ```
 
 A game is playable when its engine, board, bank (solo games) and registration cards are done.
@@ -61,8 +61,8 @@ Crazy Eights      CE1 ●  CE2 ●  CE3 ●  CEA ●  CEC ●
 Dominoes          DO1 ●  DO2 ●  DO3 ●  DOA ●  DOC ●
 Ludo              LU1 ●  LU2 ●  LU3 ●  LUA ●  LUC ●
 Chess             CC1 ●  CC2 ●  CC3 ●  CCA ●  CCC ●
-Word Search       WS1 ●  WS2 ●  WS3 ●  WSA ●  WSB ●  WSC ◐  WSF ●
-Secret Word       HM1 ●  HM2 ●  HM3 ●  HMF ●  HMA ●  HMB ●  HMC ◐
+Word Search       WS1 ●  WS2 ●  WS3 ●  WSA ●  WSB ●  WSC ●  WSF ●
+Secret Word       HM1 ●  HM2 ●  HM3 ●  HMF ●  HMA ●  HMB ●  HMC ●
 ```
 
 ## Open cards
@@ -80,18 +80,10 @@ Every index row in `docs/TASKS.md` that is not done.
 | Launch | H5 | Art, keystore, closed test, production access | Human | S3 | todo |
 | Launch | H7 | Hand-test the launch catalog | Human | — | ready |
 | Launch | H6 | Live ad units, staged rollout, weekly review | Human | H5, H7 | todo |
-| Expansion foundations | VB1 | Faster bank validation | Cursor | — | review |
-| Expansion foundations | DT1 | Device smoke tests for the expansion games | Cursor | — | review |
-| Expansion foundations | AID | Dominoes AI: faster Expert move | Cursor | R9 | ready |
 | Wave 1 — Solo games | H9 | Hand-test Wave 1 games | Human | Wave 1 xC cards | todo |
 | Wave 2 — Against the computer | H10 | Hand-test Wave 2 games | Human | Wave 2 xC cards | todo |
-| Wave 3 — Word games | WSC | Word Search intro, config | Cursor | WSA, WSB, F4 | review |
-| Wave 3 — Word games | HMC | Secret Word intro, continue, config | Cursor | HMA, HMB, F4 | review |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
-| UX pass — owner feedback | UX5 | Remove unnecessary details and data | Codex | UX0 (owner approves the list) | ready |
-| UX pass — owner feedback | UX7A | Dots and Boxes: stop blinking, clear computer move, fix overlap (phone test 2) | Codex | UX3B | ready |
-| UX pass — owner feedback | UX7B | First start: cut the Welcome pages and first-run popups to the minimum | Codex | — | ready |
-| UX pass — owner feedback | UX6G | Page fixes: Board games: marks and ownership | Codex | UX3B, H12 | ready |
+| UX pass — owner feedback | UX5 | Remove unnecessary details and data | Codex | UX0 (owner approves the list) | active (UX5A, UX5B merged; items 1, 4-8 left) |
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11.
 
@@ -101,8 +93,14 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
-| `task/DT1` | 1 | 01 Dec 09:52 DT1: device smoke tests for the expansion games | GitHub |
-| `task/VB1` | 2 | 01 Dec 10:04 VB1: report every failure with its file name in a fixed sequence | GitHub |
+| `task/CSB` | 1 | 26 Nov 17:49 CSB: Add Colour Sort bank and Family B validator | this PC |
+| `task/CSC` | 1 | 26 Nov 21:41 CSC: Register Colour Sort with intro and extra-tube Continue | this PC |
+| `task/CTB` | 1 | 27 Nov 12:27 CTB: Tactics bank 4x150+365 and TacticsEngine registry | this PC |
+| `task/CTC` | 1 | 27 Nov 12:32 CTC: Register Tactics with intro, strings, and Home | this PC |
+| `task/KLB` | 1 | 27 Nov 04:07 KLB: Klondike winnable-deal bank 4x150+365 | this PC |
+| `task/KLC` | 1 | 27 Nov 11:28 KLC: Register Klondike with intro and extra-undo Continue | this PC |
+| `task/MOB` | 1 | 27 Nov 03:16 MOB: Mosaic bank 4x150+365 and MosaicEngine registry | this PC |
+| `task/MOC` | 1 | 27 Nov 11:24 MOC: Register Mosaic with intro, strings, and Home | this PC |
 
 ## Computer opponents: strength runs
 
@@ -121,7 +119,7 @@ From `docs/reports/ai-<game>.md`. Limit: each strength wins more than 60 of 100 
 | Hearts | Pass. |
 | Spades | Pass. |
 | Crazy Eights | **Pass** (owner's lowered limit of 1 Dec 2026: the stronger side wins more games than the weaker side). |
-| Dominoes | Pass, with little margin: Expert against Hard is one win above the limit, and the slowest move is close to one second. Measure the move time on a phone. |
+| Dominoes | Pass, with little margin: Expert against Hard is one win above the limit. |
 | Ludo | Pass, with little margin: Expert against Hard is two wins ahead. |
 | Chess | Pass. |
 

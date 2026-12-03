@@ -61,11 +61,38 @@ internal class BankgenCommandLine(
     }
 
     private fun validate(arguments: List<String>): Int {
-        require(arguments == listOf("--all")) { "Use: validate --all" }
-        val report = service.validateAll()
+        val report = service.validateAll(parseValidateThreads(arguments))
         output.append("Validated ").append(report.puzzleCount.toString()).append(" puzzles in ")
             .append(report.files.size.toString()).append(" files\n")
         return 0
+    }
+
+    private fun parseValidateThreads(arguments: List<String>): Int {
+        var sawAll = false
+        var threadCount: Int? = null
+        var index = 0
+        while (index < arguments.size) {
+            when (val argument = arguments[index]) {
+                "--all" -> {
+                    require(!sawAll) { "Repeated option '--all'" }
+                    sawAll = true
+                    index++
+                }
+                "--threads" -> {
+                    require(threadCount == null) { "Repeated option '--threads'" }
+                    require(index + 1 < arguments.size && !arguments[index + 1].startsWith("--")) {
+                        "Option '--threads' needs a value"
+                    }
+                    val parsed = arguments[index + 1].toIntOrNull()
+                    require(parsed != null && parsed > 0) { "--threads must be a positive integer" }
+                    threadCount = parsed
+                    index += 2
+                }
+                else -> throw IllegalArgumentException("Use: validate --all [--threads <n>]")
+            }
+        }
+        require(sawAll) { "Use: validate --all [--threads <n>]" }
+        return threadCount ?: BankgenService.defaultValidationThreads()
     }
 
     private fun stats(arguments: List<String>): Int {
@@ -107,7 +134,7 @@ internal class BankgenCommandLine(
         private const val USAGE = """
             bankgen generate --game <id> --pack <easy|medium|hard|expert> --count <n> --seed <s>
             bankgen generate --game <id> --daily --seed <s>
-            bankgen validate --all
+            bankgen validate --all [--threads <n>]
             bankgen stats
             bankgen words <2of12.txt> <WORD.LST> [<output-file>]
             Bank files are written to app/src/main/assets/bank/.

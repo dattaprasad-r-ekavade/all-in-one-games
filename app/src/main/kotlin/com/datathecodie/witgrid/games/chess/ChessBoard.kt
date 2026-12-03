@@ -6,11 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.chess.ChessEngine
@@ -26,6 +24,7 @@ import com.datathecodie.witgrid.games.tactics.drawTacticsPiece
 import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.board.drawFittedBoardText
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 /** Tap-to-move chess board with legal-move markers and an optional AI hint. */
@@ -90,13 +89,18 @@ fun ChessBoard(
             val displayColumn = displayCell.index % BOARD_SIZE
             if (displayColumn == 0) {
                 val rank = 8 - row
-                drawText(textMeasurer.measure(rank.toString(), coordinateStyle), topLeft = bounds.topLeft + Offset(2f, 1f))
+                drawFittedBoardText(
+                    textMeasurer.measure(rank.toString(), coordinateStyle),
+                    Rect(bounds.left + 2f, bounds.top + 1f, bounds.left + bounds.width * 0.36f, bounds.top + bounds.height * 0.4f),
+                    horizontalBias = 0f, verticalBias = 0f,
+                )
             }
             if (displayRow == BOARD_SIZE - 1) {
                 val file = column
-                drawText(
+                drawFittedBoardText(
                     textMeasurer.measure(('a' + file).toString(), coordinateStyle),
-                    topLeft = bounds.topLeft + Offset(bounds.width - 10f, bounds.height - 13f),
+                    Rect(bounds.right - bounds.width * 0.36f, bounds.bottom - bounds.height * 0.4f, bounds.right - 2f, bounds.bottom - 1f),
+                    horizontalBias = 1f, verticalBias = 1f,
                 )
             }
             if (engineCell in legalTargets) {

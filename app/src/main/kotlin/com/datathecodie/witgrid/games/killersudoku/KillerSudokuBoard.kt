@@ -3,13 +3,12 @@ package com.datathecodie.witgrid.games.killersudoku
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +47,8 @@ import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuRules
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuState
 import com.datathecodie.witgrid.ui.board.BoardCanvas
+import com.datathecodie.witgrid.ui.board.FittedBoardText
+import com.datathecodie.witgrid.ui.board.SudokuKeypadRows
 import com.datathecodie.witgrid.ui.board.SudokuPlayActions
 import com.datathecodie.witgrid.ui.theme.NumberStyles
 import com.datathecodie.witgrid.ui.theme.Spacing
@@ -167,23 +168,21 @@ fun KillerSudokuBoard(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenMargin),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
             ) {
                 FilterChip(
                     selected = !notesMode,
                     onClick = { notesMode = false },
                     label = { Text(stringResource(R.string.killersudoku_mode_digits)) },
                 )
-                Spacer(Modifier.width(Spacing.xs))
                 FilterChip(
                     selected = notesMode,
                     onClick = { notesMode = true },
                     label = { Text(stringResource(R.string.killersudoku_mode_notes)) },
                 )
-                Spacer(Modifier.width(Spacing.sm))
                 TextButton(
                     enabled = selectedCellIsEditable,
                     onClick = {
@@ -199,65 +198,57 @@ fun KillerSudokuBoard(
 
             Spacer(Modifier.height(Spacing.xs))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                (1..KILLER_SUDOKU_SIZE).forEach { digit ->
-                    val remaining = (KILLER_SUDOKU_SIZE - state.digits.count { it == digit }).coerceAtLeast(0)
-                    val buttonDescription = stringResource(
-                        if (notesMode) {
-                            R.string.killersudoku_note_button_accessibility
-                        } else {
-                            R.string.killersudoku_digit_button_accessibility
-                        },
-                        digit,
-                    )
-                    Surface(
-                        onClick = {
-                            selectedCell?.let { cell ->
-                                val moves = if (notesMode) {
-                                    KillerSudokuBoardInput.noteMoves(state, cell, digit)
-                                } else {
-                                    KillerSudokuBoardInput.digitMoves(
-                                        state,
-                                        cell,
-                                        digit,
-                                        options.autoNotesEnabled,
-                                    )
-                                }
-                                moves.takeIf { it.isNotEmpty() }?.let(onMoves)
+            SudokuKeypadRows(KILLER_SUDOKU_SIZE, gap = 2.dp, preferredColumns = KILLER_SUDOKU_SIZE) { digit ->
+                val remaining = (KILLER_SUDOKU_SIZE - state.digits.count { it == digit }).coerceAtLeast(0)
+                val buttonDescription = stringResource(
+                    if (notesMode) {
+                        R.string.killersudoku_note_button_accessibility
+                    } else {
+                        R.string.killersudoku_digit_button_accessibility
+                    },
+                    digit,
+                )
+                Surface(
+                    onClick = {
+                        selectedCell?.let { cell ->
+                            val moves = if (notesMode) {
+                                KillerSudokuBoardInput.noteMoves(state, cell, digit)
+                            } else {
+                                KillerSudokuBoardInput.digitMoves(
+                                    state,
+                                    cell,
+                                    digit,
+                                    options.autoNotesEnabled,
+                                )
                             }
-                        },
-                        enabled = selectedCellIsEditable,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .semantics { contentDescription = buttonDescription },
-                        shape = RoundedCornerShape(10.dp),
-                        color = colors.card,
-                        contentColor = colors.accent,
-                        border = BorderStroke(1.dp, colors.cardEdge),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(vertical = 4.dp, horizontal = 1.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Text(
-                                text = digit.toString(),
-                                style = NumberStyles.keypadDigit,
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                            Text(
-                                text = stringResource(R.string.play_digit_left, remaining),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.mutedInk,
-                                textAlign = TextAlign.Center,
-                            )
+                            moves.takeIf { it.isNotEmpty() }?.let(onMoves)
                         }
+                    },
+                    enabled = selectedCellIsEditable,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .semantics { contentDescription = buttonDescription },
+                    shape = RoundedCornerShape(10.dp),
+                    color = colors.card,
+                    contentColor = colors.accent,
+                    border = BorderStroke(1.dp, colors.cardEdge),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 1.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        FittedBoardText(
+                            text = digit.toString(),
+                            style = NumberStyles.keypadDigit,
+                        )
+                        FittedBoardText(
+                            text = stringResource(R.string.play_digit_left, remaining),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.mutedInk,
+                            textAlign = TextAlign.Center,
+                        )
                     }
                 }
             }

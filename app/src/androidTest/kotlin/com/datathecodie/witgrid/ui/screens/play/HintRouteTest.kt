@@ -30,7 +30,7 @@ class HintRouteTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun checkAndMistakeHintFlagCellsThenLogicalHintApplies() {
+    fun mistakeHintFlagsCellsThenLogicalHintApplies() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val module = MiniSudokuGameModule
         val bank = AssetBankSource(context.assets)
@@ -65,10 +65,13 @@ class HintRouteTest {
         composeRule.onNodeWithContentDescription(
             context.getString(R.string.minisudoku_digit_button_accessibility, wrongDigit),
         ).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.button_check)).performScrollTo().performClick()
+        composeRule.onNodeWithText(context.getString(R.string.button_hint)).performScrollTo().performClick()
+        val mistakeTitle = context.getString(R.string.hint_mistake_title)
+        composeRule.waitUntil(20_000) {
+            runCatching { composeRule.onNodeWithText(mistakeTitle).assertExists() }.isSuccess
+        }
         composeRule.onNodeWithContentDescription("highlighted", substring = true).assertExists()
-        composeRule.onNodeWithText(context.getString(R.string.button_hint)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.hint_mistake_title)).assertExists()
+        composeRule.onNodeWithText(mistakeTitle).assertExists()
         composeRule.onNodeWithText(context.getString(R.string.button_dismiss_hint)).performClick()
         composeRule.runOnIdle { assertEquals(1, repository.savedProgress?.hintsUsed) }
         composeRule.onNodeWithText(context.getString(R.string.button_undo)).performClick()

@@ -80,6 +80,8 @@ import com.datathecodie.witgrid.games.freecell.FreeCellBoardOptions
 import com.datathecodie.witgrid.games.freecell.LocalFreeCellBoardOptions
 import com.datathecodie.witgrid.games.futoshiki.LocalFutoshikiBoardOptions
 import com.datathecodie.witgrid.games.gameNameResourceId
+import com.datathecodie.witgrid.games.hangman.HangmanBoardOptions
+import com.datathecodie.witgrid.games.hangman.LocalHangmanBoardOptions
 import com.datathecodie.witgrid.games.hearts.LocalHeartsBoardOptions
 import com.datathecodie.witgrid.games.killersudoku.LocalKillerSudokuBoardOptions
 import com.datathecodie.witgrid.games.klondike.LocalKlondikeBoardOptions
@@ -115,6 +117,8 @@ import com.datathecodie.witgrid.games.sudoku.LocalSudokuBoardOptions
 import com.datathecodie.witgrid.games.tactics.LocalTacticsBoardOptions
 import com.datathecodie.witgrid.games.tactics.TacticsBoardOptions
 import com.datathecodie.witgrid.games.tictactoe.LocalTicTacToeBoardOptions
+import com.datathecodie.witgrid.games.wordsearch.LocalWordSearchBoardOptions
+import com.datathecodie.witgrid.games.wordsearch.WordSearchBoardOptions
 import com.datathecodie.witgrid.games.yatzy.LocalYatzyBoardOptions
 import com.datathecodie.witgrid.games.yatzy.YatzyBoardOptions
 import com.datathecodie.witgrid.reminder.AndroidReminderAlarmScheduler
@@ -687,6 +691,14 @@ fun WitgridNavigation(navigator: AppNavigator) {
                         reduceMotion = playerData.settings.reduceMotion,
                     ),
                     LocalShikakuBoardOptions provides ShikakuBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalWordSearchBoardOptions provides WordSearchBoardOptions(
+                        hapticsEnabled = playerData.settings.hapticsEnabled,
+                        reduceMotion = playerData.settings.reduceMotion,
+                    ),
+                    LocalHangmanBoardOptions provides HangmanBoardOptions(
                         hapticsEnabled = playerData.settings.hapticsEnabled,
                         reduceMotion = playerData.settings.reduceMotion,
                     ),

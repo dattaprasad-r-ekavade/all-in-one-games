@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 
 /** Shows every theme token. Used by the two previews below. */
@@ -90,6 +91,8 @@ private fun TokensDarkPreview() {
 private fun SampleBoard(size: Int) {
     val colors = WitgridTheme.colors
     val columnGroups = 4
+    val labelStyle = NumberStyles.clue.copy(lineHeight = TextUnit.Unspecified)
+    val labelAutoSize = labelStyle.fitSingleLine()
     Column(Modifier.background(colors.paper).padding(Spacing.screenMargin)) {
         repeat(size) { row ->
             Row {
@@ -103,7 +106,13 @@ private fun SampleBoard(size: Int) {
                             .background(region.color),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(region.letter.toString(), style = NumberStyles.clue, color = colors.ink)
+                        Text(
+                            region.letter.toString(),
+                            style = labelStyle,
+                            color = colors.ink,
+                            maxLines = 1,
+                            autoSize = labelAutoSize,
+                        )
                     }
                 }
             }

@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
+import com.datathecodie.witgrid.ui.board.playDigitColumns
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -36,7 +37,32 @@ class PlayScreenLayoutTest {
     @Test
     fun toolbarHeightKeepsCornerLabelsOnlyAtReadableScales() {
         assertEquals(64.dp, playToolbarHeight(1.0f))
+        assertEquals(64.dp, playToolbarHeight(1.15f))
+        assertEquals(64.dp, playToolbarHeight(1.3f))
         assertEquals(48.dp, playToolbarHeight(1.5f))
+        assertEquals(48.dp, playToolbarHeight(2.0f))
+    }
+
+    @Test
+    fun sixDigitPadBalancesRowsWhenSixTouchTargetsDoNotFit() {
+        assertEquals(3, playDigitColumns(6, (320 - 32).dp))
+        assertEquals(6, playDigitColumns(6, (363 - 32).dp))
+        assertEquals(6, playDigitColumns(6, (411 - 32).dp))
+        assertEquals(3, playDigitColumns(6, 317.dp))
+        assertEquals(6, playDigitColumns(6, 318.dp))
+    }
+
+    @Test
+    fun nineDigitPadKeepsThreeColumnsWhenSpaceAllows() {
+        assertEquals(3, playDigitColumns(9, (320 - 32).dp))
+        assertEquals(3, playDigitColumns(9, 156.dp))
+        assertEquals(2, playDigitColumns(9, 155.dp))
+    }
+
+    @Test
+    fun fullWidthKeypadUsesOneRowOnlyWhenAllNineTargetsFit() {
+        assertEquals(5, playDigitColumns(9, 447.dp, gap = 2.dp, preferredColumns = 9))
+        assertEquals(9, playDigitColumns(9, 448.dp, gap = 2.dp, preferredColumns = 9))
     }
 
     @Test
@@ -45,6 +71,8 @@ class PlayScreenLayoutTest {
         assertFalse(supportsBoardZoom("klondike"))
         assertFalse(supportsBoardZoom("ludo"))
         assertFalse(supportsBoardZoom("sliding"))
+        assertFalse(supportsBoardZoom("hangman"))
+        assertTrue(supportsBoardZoom("wordsearch"))
         assertTrue(supportsBoardZoom("tictactoe"))
         assertTrue(supportsBoardZoom("crowns"))
         assertTrue(supportsBoardZoom("tactics"))
@@ -64,6 +92,8 @@ class PlayScreenLayoutTest {
     fun tallPlayBoardsAreUsedForKlondikeAndColourSort() {
         assertFalse(playBoardForcesSquare("klondike"))
         assertFalse(playBoardForcesSquare("coloursort"))
+        assertFalse(playBoardForcesSquare("wordsearch"))
+        assertFalse(playBoardForcesSquare("hangman"))
         assertTrue(playBoardForcesSquare("crowns"))
     }
 
@@ -149,6 +179,10 @@ class PlayScreenLayoutTest {
         assertEquals(R.string.play_rules_klondike, playRulesResource("klondike"))
         assertEquals(R.string.game_tactics, gameNameResource("tactics"))
         assertEquals(R.string.play_rules_tactics, playRulesResource("tactics"))
+        assertEquals(R.string.game_wordsearch, gameNameResource("wordsearch"))
+        assertEquals(R.string.play_rules_wordsearch, playRulesResource("wordsearch"))
+        assertEquals(R.string.game_hangman, gameNameResource("hangman"))
+        assertEquals(R.string.play_rules_hangman, playRulesResource("hangman"))
         assertEquals(R.string.play_rules_minisudoku, playRulesResource("unknown"))
     }
 }

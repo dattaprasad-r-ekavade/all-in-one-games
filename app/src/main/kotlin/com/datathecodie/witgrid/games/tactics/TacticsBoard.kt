@@ -8,7 +8,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Cell
@@ -24,6 +23,7 @@ import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.NumberStyles
 import com.datathecodie.witgrid.ui.theme.WitgridColors
+import com.datathecodie.witgrid.ui.board.drawFittedBoardText
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 @Composable
@@ -74,10 +74,18 @@ fun TacticsBoard(
                 colors = colors,
             )
             if (column == 0) {
-                drawText(textMeasurer.measure((rankFromWhite + 1).toString(), coordinateStyle), topLeft = bounds.topLeft + androidx.compose.ui.geometry.Offset(2f, 1f))
+                drawFittedBoardText(
+                    textMeasurer.measure((rankFromWhite + 1).toString(), coordinateStyle),
+                    Rect(bounds.left + 2f, bounds.top + 1f, bounds.left + bounds.width * 0.36f, bounds.top + bounds.height * 0.4f),
+                    horizontalBias = 0f, verticalBias = 0f,
+                )
             }
             if (displayRow == 7) {
-                drawText(textMeasurer.measure(('a' + column).toString(), coordinateStyle), topLeft = bounds.topLeft + androidx.compose.ui.geometry.Offset(bounds.width - 10f, bounds.height - 13f))
+                drawFittedBoardText(
+                    textMeasurer.measure(('a' + column).toString(), coordinateStyle),
+                    Rect(bounds.right - bounds.width * 0.36f, bounds.bottom - bounds.height * 0.4f, bounds.right - 2f, bounds.bottom - 1f),
+                    horizontalBias = 1f, verticalBias = 1f,
+                )
             }
             if (engineCell in legalTargets) {
                     drawCircle(colors.accent.copy(alpha = 0.72f), radius = bounds.width * if (board.pieceAt(engineCell) == null) 0.13f else 0.34f, center = bounds.center,

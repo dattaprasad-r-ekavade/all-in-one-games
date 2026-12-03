@@ -51,9 +51,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | R7 | Review fixes: Ludo, Reversi, Checkers, Chain Burst | M | Gemini | Codex | — | done |
 | R8 | Review fixes: Block Escape, Memory Pairs, Sea Battle, Tic-Tac-Toe, Chess | M | Gemini | Codex | — | done |
 | R9 | AI strength runs and reports | L | Claude (lead) | — | RF2, RF3, R7 | done |
-| VB1 | Faster bank validation | M | Cursor | Codex | — | review |
-| DT1 | Device smoke tests for the expansion games | M | Cursor | Codex | — | review |
-| AID | Dominoes AI: faster Expert move | H | Cursor | Codex | R9 | ready |
+| VB1 | Faster bank validation | M | Cursor | Codex | — | done |
+| DT1 | Device smoke tests for the expansion games | M | Cursor | Codex | — | done |
+| AID | Dominoes AI: faster Expert move | H | Gemini (AID2) | Codex | R9 | done |
 | **Wave 1 — Solo games** |||||||
 | NB1–NB3 | Nuts & Bolts engine | see wave lane table | | | — | NB1 done, NB2 done, NB3 done |
 | NBA | Nuts & Bolts board | M | Gemini | Codex | NB1 | done |
@@ -153,13 +153,13 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | WS1–WS3 | Word Search engine | see wave lane table | | | F5 | done |
 | WSA | Word Search board | M | Cursor | Codex | WS1 | done |
 | WSB | Word Search bank | L | Codex | Claude | WS2 | done |
-| WSC | Word Search intro, config | L | Cursor | Codex | WSA, WSB, F4 | review |
+| WSC | Word Search intro, config | L | Gemini (WSC) | Codex | WSA, WSB, F4 | done |
 | HM1–HM3 | Secret Word engine | see wave lane table | | | F5 | done |
 | WSF | Word Search: align spec fixtures with WS1 | M | Codex | Claude | WS1–WS3 | done |
 | HMF | Secret Word: add HangmanEngine, Continue, align spec fixtures | M | Codex | Claude | HM1–HM3 | done |
 | HMA | Secret Word board | M | Cursor | Codex | HM1 | done |
 | HMB | Secret Word bank | L | Codex | Claude | HM2 | done |
-| HMC | Secret Word intro, continue, config | L | Cursor | Codex | HMA, HMB, F4 | review |
+| HMC | Secret Word intro, continue, config | L | Gemini (WSC) | Codex | HMA, HMB, F4 | done |
 | H11 | Hand-test Wave 3 games | Human | — | — | Wave 3 xC cards | todo |
 | **UX pass — owner feedback (1 Dec 2026)** |||||||
 | UX0 | UI and UX audit of every page | M | Codex | Owner | — | done |
@@ -189,7 +189,11 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | FIX7 | Press feedback (scale + haptic) on every shared button, chip, card and icon | M | Codex | Claude | — | done |
 | FIX8 | Slim play bottom bar (≤64 dp); messages overlay the board edge | M | Codex | Claude | UX8C | done |
 | FIX9 | Sound and music settings + audio service (no files yet; silent until the owner supplies audio) | M | Codex | Claude | — | done |
-| FIX10 | Text overflow review on every screen (owner: "overflows are still present everywhere") | M | Codex | Claude | FIX6, FIX8 | ready |
+| FIX10 | Text overflow review on every screen (owner: "overflows are still present everywhere") | M | Codex | Claude | FIX6, FIX8 | done |
+| FIX10A | Text overflow: app pages (Welcome, Home, Game page, packs, Result, Level failed, Calendar, Statistics, Settings, dialogs, sheets) | M | Codex | Claude | FIX6, FIX8 | done |
+| FIX10B | Text overflow: play screen and every board (header, bottom bar, overlays, pills, chips, labels, hand and pile text) | M | Codex | Claude | FIX6, FIX8 | done |
+| UX5D | UX5 leftovers: Welcome page 1 line, pack "cells" lines, "Next: level N" | L | Gemini | Claude | UX5 | done |
+| TRK1 | Hearts and Spades: last trick in its own field (UX6I engine fix) | H | Codex | Claude | UX6I | done |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
 | UX6C | Page fixes: Game page, Result, and Level failed | H | Codex | Claude | H12 | done |
 | UX6D | Page fixes: Board sizing and navigation | H | Codex | Claude | UX4, H12 | done |
@@ -247,6 +251,48 @@ Tier M. **Needs:** UX0 and the owner's approved list (H12).
 **List:** `docs/reports/ux5-removal-list.md` (prepared 1 Dec 2026; the owner ticks Remove or Keep).
 **Do:** Remove or hide each item ticked Remove on that list. Do not remove anything the owner did not approve. Update tests.
 **Done when:** `./gradlew :app:testDebugUnitTest :app:lintDebug` pass.
+
+### FIX10A, FIX10B — Text overflow on every screen (3 Dec 2026)
+Tier M. Owner (2 Dec phone pass): "overflows are still present everywhere". The owner's phone is 363 dp wide, font scale 1.15, dark theme.
+**FIX10A owns:** `app/src/main/kotlin/com/datathecodie/witgrid/ui/**` except `ui/screens/play/**` and `ui/board/**`; `app/src/main/res/values/strings*.xml` only to shorten a text (keep the meaning; no new claims); tests beside the changed code.
+**FIX10B owns:** `app/src/main/kotlin/com/datathecodie/witgrid/ui/screens/play/**`, `ui/board/**`, `games/**` (Compose files only: no rules, no engine), the same strings rule, tests beside the changed code.
+**Do:**
+1. Read every Composable in your area. List each `Text` (and drawn text) that can overflow, clip, overlap or be cut with an ellipsis that hides the meaning, at widths 320, 363 and 411 dp and font scales 1.0, 1.15, 1.3 and 2.0, in both themes, with the longest real value (12-letter words, 4-digit scores, "Level 9999", the longest game name and pack name, the longest translation-free string we have).
+2. Fix each one with the smallest change that keeps the design: let text wrap (`maxLines` 2 where a label can grow), `Modifier.weight` instead of a fixed width, `heightIn(min = …)` instead of a fixed height for anything that holds text, `FlowRow` for chip rows, scroll for a long page, a shorter string. Text drawn on a Canvas is sized from its box (measure it; never a fixed sp in a fixed dp box). Single-line labels that must stay on one line use `autoSize`-like fitting through the shared helper if one exists (search `ui/theme` and `ui/components` first); do not add a library.
+3. Touch targets stay at least 48 dp (44 dp where a card already allows it). Do not change layout structure, colours or behaviour beyond the fix.
+4. Write the list from step 1 in your handoff: file:line, what overflowed, the fix. Mark anything you did not fix and why.
+5. Add or extend JVM tests where logic decides a layout (for example a column count or a label choice). Do not add screenshot libraries.
+**Done when:** the lead's `:app:testDebugUnitTest :app:lintDebug :app:compileDebugAndroidTestKotlin` pass and the lead's check on the phone sizes finds no overflow.
+
+### UX5D — UX5 leftovers (3 Dec 2026)
+Tier L. **Owns:** `ui/screens/welcome/**` (or wherever `welcome_offline_body` is used), `ui/screens/game/**`, `ui/screens/match/**` or the Match packs screen, `app/src/main/res/values/strings.xml`, `strings_packs.xml`, their tests. Owner approved items 1, 7 and 8 of `docs/reports/ux5-removal-list.md` as written:
+1. Welcome page 1: replace `welcome_offline_body` with one short line, for example "Over 40 games. Play anywhere, no connection needed." If the string or page is already gone, say so.
+7. Game page packs: replace "N cells" / "N to M cells" with the board size ("8 × 8", "8 × 8 to 12 × 12") where the pack has a fixed grid, otherwise remove the line. Remove strings that are no longer used.
+8. Game page and Match packs: "Next: level N" becomes "Level N"; a pack not started yet shows nothing.
+**Done when:** the lead's `:app:testDebugUnitTest :app:lintDebug` pass.
+
+### WSC + HMC — Register Word Search and Secret Word (3 Dec 2026)
+Tier M. One agent, task name WSC. The boards and game files are merged (WSA, HMA). Use the merge of `task/XC2` as the pattern (`git show --stat` of that merge, then read its files) and `docs/handover/HANDOVER.md` step 3.
+**Owns:** the shared registration files: `games/GameRegistry.kt` or `PlayRegistry`, `games/GameNames.kt`, `ui/preview/GameArt.kt`, `ui/screens/failed/ContinueCopy.kt`, `ui/screens/play/ActionHints.kt`, `ConfigKeys` and its defaults, `INTERSTITIAL_GAME_IDS`, the tall-board and zoom sets in `ui/screens/play/**`, pack labels in `strings_packs.xml`, `Local*BoardOptions` providers, `app/src/main/assets/bank/wordsearch-intro.txt` and `hangman-intro.txt`, `RegisteredGamesTest` and other registry tests, `docs/reports/name-check-expansion.md`.
+**Do:** register both games everywhere the other 39 games are registered (search for `"yatzy"` and `YatzyGameModule` to find every place). Hints: Word Search `Select` marks its first and last cell; Secret Word `Guess` marks key index A = 0 to Z = 25 (the board reads `LocalBoardHighlightCells`). Both boards need the tall board slot. Interstitial interval 2 (lead value, as the agents used; plan 17.5 has none). Intro levels `WS-INTRO-01` and `HM-INTRO-01`: hand-made easy levels that are not in the bank, in the bank line format, valid for the validator (Word Search: only words of the playable list, no blocked word in the filler; Secret Word: a common 4-letter word). Home order: they are already in `HOME_GAME_IDS`; remove the test skip for them.
+**Done when:** the lead's `:app:testDebugUnitTest :app:lintDebug` and `:bankgen:run --args="validate --all"` pass.
+
+### AID2 — Dominoes: same search, faster (3 Dec 2026)
+Tier H. **Owns:** `engine/…/dominoes/DominoesAi.kt`, new files in `engine/…/dominoes/`, tests in `engine/…/dominoes/`. Do not edit `engine/ai/**`.
+The first try (branch `task/AID`, rule policies and a new search) was fast but lost strength: 53, 50, 57 of 100 (limit: more than 60). The current AI on `main` passes (74, 63, 61) but its slowest Expert move is 810 ms on the PC; a phone is slower.
+**Do:** keep the same algorithm and the same strength. Write a Dominoes-only copy of the determinised Monte Carlo loop that `DominoesAi` uses now (`engine/ai/DeterminisedMonteCarlo.kt`), with the same budgets (`AiStrength.forPack`), the same weak-move rule, the same estimate and the same random-number use, but a cheap state: bit masks for hands and boneyard, two open-end pips, counts, no list copies and no `validate` call inside a playout. If you keep the random sequence exactly, the moves are the same as now: add a test that compares the new and the old chooser on 200 positions from seeded matches (the old chooser stays available in the test through the shared class). If an exact match is not possible, say why in the handoff.
+**Done when:** the lead's harness gives more than 60 for each pair and the slowest Expert move is under 200 ms on the PC.
+
+### TRK1 — Hearts and Spades: last trick in its own field (3 Dec 2026)
+Tier H. **Owns:** `engine/…/hearts/**`, `engine/…/spades/**` (main and test), `app/…/games/hearts/**`, `app/…/games/spades/**` and their tests.
+UX6I kept the finished four-card trick in the current-trick field (`HeartsState.trick`, `SpadesState.currentTrick`) so the board can show the winning card. That broke 6 rule tests (`HeartsMatchSpecTest`, `SpadesEngineTest`, `SpadesBiddingAndPlaySpecTest`; the full gate of 3 Dec shows them) and it misleads the AI: at a new lead the AI reads the old trick (Hearts `PlayPolicy.leadSuit`, Hearts `estimate` adds the old trick's points a second time, `determinise` void seats; Spades `TrickPolicy`, `effectiveVoidSuits`).
+**Do:**
+1. Restore the rule meaning: the current-trick field holds only the cards of the trick in play (0 to 3 cards; empty at a lead), as before UX6I (`git show cb2f98da -- engine` shows the change).
+2. Add a separate field for display, `lastTrick` (the four cards of the last completed trick, empty before the first one and after a new deal starts, or kept until the next card is played: keep what UX6I showed on the board). The engine sets it when a trick completes. Rules, legal actions, scoring and the AI never read it.
+3. State codecs: new version that writes `lastTrick`; decode the previous versions too (a saved state of the UX6I version with a four-card trick becomes `lastTrick` with an empty current trick). Keep every validation from before UX6I for the current trick, and validate `lastTrick` (4 cards, one per seat, in seat order from its leader, no card also in a hand or in the current trick).
+4. Boards: show `lastTrick` where UX6I showed the full trick, with the same look. Board input tests update.
+5. Tests: the failing rule tests pass unchanged (do not edit the spec tests in `spec/`); add codec tests for both versions; add an AI test that a lead after a completed trick gives the same move as the same position with `lastTrick` empty.
+**Done when:** the lead's `:engine:test --tests "*hearts*" --tests "*spades*"`, the Hearts and Spades strength harnesses and `:app:testDebugUnitTest --tests "*games.hearts*" --tests "*games.spades*"` pass.
 
 ### UX6 — Page fixes from the audits
 Tier H. Split into ten batches UX6A to UX6J (1 Dec 2026): the findings, owned files and order are in `docs/reports/ux6-batches.md`. Each batch is one card; findings marked "Decision? yes" wait for the owner (H12).

@@ -11,6 +11,7 @@ import com.datathecodie.witgrid.games.arrows.ArrowsGameModule
 import com.datathecodie.witgrid.games.blockescape.BlockEscapeGameModule
 import com.datathecodie.witgrid.games.coloursort.ColourSortGameModule
 import com.datathecodie.witgrid.games.freecell.FreeCellGameModule
+import com.datathecodie.witgrid.games.hangman.HangmanGameModule
 import com.datathecodie.witgrid.games.klondike.KlondikeGameModule
 import com.datathecodie.witgrid.games.mazepaint.MazePaintGameModule
 import com.datathecodie.witgrid.games.memory.MemoryGameModule
@@ -19,6 +20,7 @@ import com.datathecodie.witgrid.games.numbermerge.NumberMergeGameModule
 import com.datathecodie.witgrid.games.nutsbolts.NutsBoltsGameModule
 import com.datathecodie.witgrid.games.sliding.SlidingGameModule
 import com.datathecodie.witgrid.games.spider.SpiderGameModule
+import com.datathecodie.witgrid.games.wordsearch.WordSearchGameModule
 import com.datathecodie.witgrid.games.yatzy.YatzyGameModule
 import java.io.InputStream
 
@@ -91,6 +93,8 @@ object PlayRegistry {
         YatzyGameModule,
         SlidingGameModule,
         MemoryGameModule,
+        WordSearchGameModule,
+        HangmanGameModule,
     )
 
     private val gamesById = games.associateBy { it.id }

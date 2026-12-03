@@ -31,6 +31,7 @@ import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.games.gameNameResourceId
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
+import com.datathecodie.witgrid.ui.theme.fitSingleLine
 
 @Composable
 fun StatisticsScreenRoute(
@@ -132,7 +133,8 @@ private fun GameStatisticsCard(game: GameStatistics) {
 @Composable
 private fun CompactStatTile(value: String, label: String, modifier: Modifier = Modifier) {
     WitgridCard(modifier = modifier, contentPadding = androidx.compose.foundation.layout.PaddingValues(10.dp)) {
-        Text(value, style = MaterialTheme.typography.titleMedium)
+        val valueStyle = MaterialTheme.typography.titleMedium
+        Text(value, style = valueStyle, maxLines = 1, autoSize = valueStyle.fitSingleLine())
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -789,7 +791,7 @@ private fun ActionHintDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.hint_action_title)) },
-        text = { Text(body) },
+        text = { Text(body, Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = {
             Button(onClick = onApply, enabled = !applyPending) { Text(stringResource(R.string.button_apply_hint)) }
         },
@@ -877,7 +879,9 @@ private fun HintDialog(
         is HintUi.Mistake -> AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.hint_mistake_title)) },
-            text = { Text(stringResource(R.string.hint_mistake_body)) },
+            text = {
+                Text(stringResource(R.string.hint_mistake_body), Modifier.verticalScroll(rememberScrollState()))
+            },
             confirmButton = {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.button_dismiss_hint)) }
             },
@@ -886,7 +890,7 @@ private fun HintDialog(
         is HintUi.Step -> AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(hint.hintStep.technique.displayName) },
-            text = { Text(hint.hintStep.explanation) },
+            text = { Text(hint.hintStep.explanation, Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 Button(onClick = onApply, enabled = !applyPending) { Text(stringResource(R.string.button_apply_hint)) }
             },

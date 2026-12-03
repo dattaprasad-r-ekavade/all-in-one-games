@@ -1,5 +1,8 @@
 package com.datathecodie.witgrid.games.dominoes
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -64,19 +67,22 @@ fun DominoesBoard(
     )
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.screenMargin),
+        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.screenMargin),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 opponentLabel,
                 modifier = Modifier
+                    .weight(1f)
                     .testTag("dominoes-opponent-count")
                     .semantics { contentDescription = opponentLabel },
             )
             Text(
                 boneyardLabel,
+                textAlign = TextAlign.End,
                 modifier = Modifier
+                    .weight(1f)
                     .then(
                         if (computerAction == DominoesAction.Draw) {
                             Modifier.border(2.dp, highlightColor, RoundedCornerShape(4.dp))
@@ -135,7 +141,10 @@ fun DominoesBoard(
         }
         if (selectedTile != null) {
             val choices = placeActions.filter { it.tile == selectedTile }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 choices.distinctBy(DominoesAction.Place::end).forEach { action ->
                     val side = stringResource(dominoEndLabel(action.end))
                     Button(

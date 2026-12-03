@@ -51,6 +51,7 @@ import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 import com.datathecodie.witgrid.ui.screens.home.gameNameResource
 import com.datathecodie.witgrid.ui.screens.home.packNameResource
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.theme.fitSingleLine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -187,7 +188,14 @@ private fun ResultStats(elapsed: Long, best: Long?, hints: Int, mistakes: Int) {
                     row.forEach { (value, label) ->
                         WitgridCard(Modifier.weight(1f)) {
                             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(value, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                                val valueStyle = MaterialTheme.typography.headlineMedium
+                                Text(
+                                    value,
+                                    style = valueStyle,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    autoSize = valueStyle.fitSingleLine(),
+                                )
                                 Text(label, style = MaterialTheme.typography.bodyMedium, color = WitgridTheme.colors.mutedInk,
                                     textAlign = TextAlign.Center)
                             }

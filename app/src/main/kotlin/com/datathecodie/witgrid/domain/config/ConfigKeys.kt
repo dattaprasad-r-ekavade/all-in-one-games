@@ -62,6 +62,8 @@ object ConfigKeys {
         "interstitial_levels_dominoes" to 1,
         "interstitial_levels_ludo" to 1,
         "interstitial_levels_chess" to 1,
+        "interstitial_levels_wordsearch" to 2,
+        "interstitial_levels_hangman" to 2,
         FREE_HINTS_PER_DAY to 1,
         OFFLINE_FREE_HINTS_PER_DAY to 3,
         MISTAKE_LIMIT_COUNT to 3,

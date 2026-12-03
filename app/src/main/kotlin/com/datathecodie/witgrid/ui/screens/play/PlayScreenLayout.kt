@@ -1,22 +1,24 @@
 package com.datathecodie.witgrid.ui.screens.play
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -27,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,14 +38,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,8 +56,10 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.MatchGameModule
+import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.components.IconActionButton
 import com.datathecodie.witgrid.ui.components.WitgridCard
+import com.datathecodie.witgrid.ui.components.pressFeedback
 import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -100,6 +106,7 @@ internal fun PlayScreenLayout(
     val boardMessage = visibleTransientMessage ?: statusMessage
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = isLandscapeLayout(maxWidth, maxHeight)
+        val screenHeight = maxHeight
         Scaffold(
             containerColor = colors.paper,
             contentColor = colors.ink,
@@ -178,7 +185,9 @@ internal fun PlayScreenLayout(
                         Modifier.fillMaxSize().widthIn(max = 840.dp).padding(horizontal = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        introCoachLine?.let { HintMessage(it, Modifier.fillMaxWidth()) }
+                        introCoachLine?.let { message ->
+                            HintMessage(message, Modifier.fillMaxWidth(), maxHeight = screenHeight / 4)
+                        }
                         Column(
                             Modifier.weight(1f).fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -218,7 +227,10 @@ internal fun PlayScreenLayout(
             onDismissRequest = { restartVisible = false },
             title = { Text(stringResource(R.string.button_restart)) },
             text = {
-                Text(stringResource(if (matchModule == null) R.string.play_restart_message else R.string.match_restart_message))
+                Text(
+                    stringResource(if (matchModule == null) R.string.play_restart_message else R.string.match_restart_message),
+                    Modifier.verticalScroll(rememberScrollState()),
+                )
             },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = { restartVisible = false; onRestart() }) {
@@ -270,36 +282,68 @@ private fun PlayToolbar(
 }
 
 @Composable
-private fun PlayCornerAction(
+internal fun PlayCornerAction(
     icon: PlayIcon,
     label: Int,
     onClick: () -> Unit,
     enabled: Boolean = true,
     badge: String? = null,
     modifier: Modifier = Modifier,
+    selected: Boolean? = null,
 ) {
     val fontScale = LocalDensity.current.fontScale
     val labelText = stringResource(label)
-    Column(modifier.widthIn(min = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val colors = WitgridTheme.colors
+    val foreground = when {
+        selected == null -> Color.Unspecified
+        !enabled -> colors.mutedInk.copy(alpha = 0.38f)
+        selected -> colors.accent
+        else -> colors.ink
+    }
+    val modeModifier = if (selected != null) {
+        val interactionSource = remember { MutableInteractionSource() }
+        Modifier
+            .background(if (selected) colors.accentSoft else Color.Transparent, RoundedCornerShape(14.dp))
+            .pressFeedback(interactionSource, enabled, colors.isDark)
+            .selectable(selected = selected, interactionSource = interactionSource, indication = null, enabled = enabled,
+                role = Role.Button, onClick = onClick)
+            .semantics {
+                if (fontScale > 1.3f) contentDescription = labelText
+            }
+    } else {
+        Modifier
+    }
+    Column(
+        modifier.widthIn(min = if (selected == null) 60.dp else 48.dp).then(modeModifier),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Box(contentAlignment = Alignment.TopEnd) {
-            IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(48.dp)) {
-                Icon(playIcon(icon), contentDescription = labelText, modifier = Modifier.size(24.dp))
+            if (selected == null) {
+                IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(48.dp)) {
+                    Icon(playIcon(icon), contentDescription = labelText, modifier = Modifier.size(24.dp))
+                }
+            } else {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    Icon(playIcon(icon), contentDescription = null, modifier = Modifier.size(24.dp), tint = foreground)
+                }
             }
             if (badge != null) {
-                Text(badge, Modifier.background(WitgridTheme.colors.accent, CircleShape)
-                    .padding(horizontal = 5.dp, vertical = 1.dp),
-                    style = MaterialTheme.typography.labelSmall, color = WitgridTheme.colors.onAccent)
+                FittedBoardText(badge, style = MaterialTheme.typography.labelSmall, color = colors.onAccent,
+                    modifier = Modifier.widthIn(max = 36.dp).background(colors.accent, CircleShape)
+                        .padding(horizontal = 5.dp, vertical = 1.dp))
             }
         }
         if (fontScale <= 1.3f) {
-            Text(labelText, fontSize = 11.sp, lineHeight = 11.sp, maxLines = 1, softWrap = false)
+            FittedBoardText(labelText, style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 11.sp, lineHeight = 11.sp,
+            ), modifier = Modifier.widthIn(max = 60.dp).heightIn(max = 16.dp), color = foreground)
         }
     }
 }
 
 @Composable
 private fun SmallRedoAction(onRedo: () -> Unit) {
-    IconButton(onClick = onRedo, modifier = Modifier.size(40.dp)) {
+    IconButton(onClick = onRedo, modifier = Modifier.size(48.dp)) {
         Icon(playIcon(PlayIcon.REDO), contentDescription = stringResource(R.string.button_redo),
             modifier = Modifier.size(20.dp))
     }
@@ -319,10 +363,17 @@ private fun PlayBoard(
 }
 
 @Composable
-internal fun HintMessage(message: String, modifier: Modifier = Modifier) {
+internal fun HintMessage(message: String, modifier: Modifier = Modifier, maxHeight: Dp? = null) {
     WitgridCard(modifier, contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
-        Text(stringResource(R.string.hint_action_title), style = MaterialTheme.typography.labelLarge)
-        Text(message, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
+        val messageModifier = if (maxHeight == null) {
+            Modifier
+        } else {
+            Modifier.heightIn(max = maxHeight).verticalScroll(rememberScrollState())
+        }
+        Column(messageModifier) {
+            Text(stringResource(R.string.hint_action_title), style = MaterialTheme.typography.labelLarge)
+            Text(message, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 
@@ -330,18 +381,20 @@ internal fun HintMessage(message: String, modifier: Modifier = Modifier) {
 private fun PlayMessages(status: String?, saveFailed: Boolean, enlarged: Boolean, modifier: Modifier = Modifier) {
     val colors = WitgridTheme.colors
     if (status != null || saveFailed || enlarged) {
-        Column(
-            modifier
-                .background(colors.card.copy(alpha = 0.9f), RoundedCornerShape(12.dp))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            status?.let {
-                Text(it, Modifier.fillMaxWidth().testTag("play-status"),
-                    style = MaterialTheme.typography.bodySmall, color = colors.mutedInk)
+        BoxWithConstraints(modifier) {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = maxHeight / 2)
+                    .background(colors.card.copy(alpha = 0.9f), RoundedCornerShape(12.dp))
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                status?.let {
+                    Text(it, Modifier.fillMaxWidth().testTag("play-status"),
+                        style = MaterialTheme.typography.bodySmall, color = colors.mutedInk)
+                }
+                if (saveFailed) Text(stringResource(R.string.play_save_failed), color = MaterialTheme.colorScheme.error)
+                if (enlarged) Text(stringResource(R.string.board_enlarged_gesture_help), style = MaterialTheme.typography.bodySmall)
             }
-            if (saveFailed) Text(stringResource(R.string.play_save_failed), color = MaterialTheme.colorScheme.error)
-            if (enlarged) Text(stringResource(R.string.board_enlarged_gesture_help), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -372,11 +425,11 @@ private fun PlayHeader(
         IconActionButton(painterResource(R.drawable.ic_back), stringResource(R.string.button_back), onBack)
         Column(Modifier.weight(1f).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(contextLine, style = MaterialTheme.typography.labelMedium, color = WitgridTheme.colors.mutedInk,
-                maxLines = 1, softWrap = false)
+                textAlign = TextAlign.Center)
             levelTitle?.let {
                 Text(it, Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                    maxLines = 1, softWrap = false)
+                    textAlign = TextAlign.Center)
             }
             if (showsTimer) Text(formatDuration(elapsed), style = MaterialTheme.typography.labelSmall,
                 color = WitgridTheme.colors.mutedInk)
@@ -424,12 +477,13 @@ internal fun isPlayHeaderCompact(maxWidth: Dp, fontScale: Float): Boolean =
 /** Boards that do not read the viewport mode have no zoom action. */
 private val gamesWithoutZoom = setOf(
     "coloursort", "klondike", "spider", "freecell", "nutsbolts", "yatzy", "memory", "minesweeper", "numbermerge", "mazepaint",
-    "blockescape", "sliding", "fourinrow", "mancala", "dotsboxes", "checkers", "chainburst",
+    "blockescape", "sliding", "hangman", "fourinrow", "mancala", "dotsboxes", "checkers", "chainburst",
     "hearts", "spades", "crazyeights", "dominoes", "ludo", "chess",
 )
 
 private val gamesWithTallBoard = setOf(
     "coloursort", "klondike", "spider", "freecell", "nutsbolts", "yatzy", "memory", "minesweeper", "shikaku",
+    "wordsearch", "hangman",
 )
 
 internal fun supportsBoardZoom(gameId: String, pack: Pack = Pack.EASY): Boolean =
@@ -473,5 +527,7 @@ internal fun playRulesResource(gameId: String): Int = when (gameId) {
     "sliding" -> R.string.play_rules_sliding
     "memory" -> R.string.play_rules_memory
     "shikaku" -> R.string.play_rules_shikaku
+    "wordsearch" -> R.string.play_rules_wordsearch
+    "hangman" -> R.string.play_rules_hangman
     else -> R.string.play_rules_minisudoku
 }

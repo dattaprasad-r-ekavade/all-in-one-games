@@ -257,12 +257,8 @@ internal object HeartsAi {
             .toMutableList()
         shuffle(hiddenCards, rng)
 
-        // The full trick shown before the first play belongs to the previous deal.
-        val currentDealTrick = state.trick.takeUnless {
-            state.tricksPlayed == 0 && it.size == HeartsRules.PLAYER_COUNT
-        }.orEmpty()
-        val leadSuit = currentDealTrick.firstOrNull()?.card?.suit
-        val voidSeats = currentDealTrick.filter { it.card.suit != leadSuit }.map { it.playerId }
+        val leadSuit = state.trick.firstOrNull()?.card?.suit
+        val voidSeats = state.trick.filter { it.card.suit != leadSuit }.map { it.playerId }
         val hiddenSeats = state.hands.indices.filter { it != player.id }
         val hands = state.hands.toMutableList()
         // Seats that already discarded on this trick share the same suit constraint.

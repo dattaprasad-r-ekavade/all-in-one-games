@@ -1,10 +1,10 @@
 package com.datathecodie.witgrid.ui.screens.game
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.ads.AdShowResult
@@ -114,122 +115,147 @@ fun GameScreen(
     var rewardMessage by rememberSaveable { mutableStateOf<Int?>(null) }
     var showRewardPremium by rememberSaveable { mutableStateOf(false) }
     val colors = WitgridTheme.colors
-    val largeFontScale = LocalDensity.current.fontScale >= 1.3f
+    val fontScale = LocalDensity.current.fontScale
+    val largeFontScale = fontScale >= 1.3f
     if (showPremiumOffer) {
         PremiumOfferDialog(premiumEnabled, billingState, onPurchasePremium, { showPremiumOffer = false })
     }
     AdaptiveScreen {
-        val pageModifier = if (largeFontScale) {
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
-        } else {
-            Modifier.fillMaxSize().padding(16.dp)
-        }
-        Column(pageModifier,
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (state.isLoading) {
-                CircularProgressIndicator()
-            } else {
-                (gameDescriptorResource(state.gameId) ?: state.coachLineResourceId)?.let { ruleLine ->
-                    Text(stringResource(ruleLine), color = colors.mutedInk, style = MaterialTheme.typography.bodyMedium)
-                }
-                if (!largeFontScale && !state.isLoading) Spacer(Modifier.weight(1f))
-                if (availablePacks.isNotEmpty() && selectedPack != null && selectedLevel != null) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        availablePacks.forEach { packProgress ->
-                            val pack = packProgress.pack
-                            val isSelected = pack == selectedPack
-                            val packName = stringResource(packNameResource(pack))
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = { selectedPackName = pack.name },
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                    .semantics {
-                                        contentDescription = packName
-                                        selected = isSelected
-                                    },
-                                label = {
-                                    Text(packName, style = MaterialTheme.typography.labelLarge,
-                                        maxLines = 2)
-                                },
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val pageWidth = maxWidth
+            Column(
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (state.isLoading) {
+                    CircularProgressIndicator()
+                } else {
+                    (gameDescriptorResource(state.gameId) ?: state.coachLineResourceId)?.let { ruleLine ->
+                        Text(stringResource(ruleLine), color = colors.mutedInk, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (!largeFontScale) Spacer(Modifier.weight(1f))
+                    if (availablePacks.isNotEmpty() && selectedPack != null && selectedLevel != null) {
+                        val packNames = availablePacks.map { stringResource(packNameResource(it.pack)) }
+                        val chipStyle = MaterialTheme.typography.labelLarge
+                        val textMeasurer = rememberTextMeasurer()
+                        val widestLabel = packNames.maxOf { textMeasurer.measure(it, chipStyle).size.width }
+                        val columns = with(LocalDensity.current) {
+                            packChipColumnCount(
+                                availableWidth = (pageWidth - 32.dp).roundToPx(),
+                                chipWidth = widestLabel + 24.dp.roundToPx(),
+                                spacing = 4.dp.roundToPx(),
+                                packCount = availablePacks.size,
                             )
                         }
-                    }
-                    val level = selectedLevel
-                    val playLabel = gamePagePlayLabel(level)
-                    val levelLabel = playLabel.levelNumber?.let {
-                        stringResource(R.string.gamepage_level, it)
-                    }
-                    val playDescription = if (levelLabel == null) {
-                        stringResource(playLabel.buttonResourceId)
-                    } else {
-                        stringResource(
-                            R.string.gamepage_play_content_description,
-                            stringResource(playLabel.buttonResourceId),
-                            levelLabel,
-                            stringResource(packNameResource(level.pack)),
-                        )
-                    }
-                    Button(
-                        onClick = {
-                            if (shouldResumeLevel(level, state.continueLevelRef)) onContinue(level)
-                            else onSelectPack(level)
-                        },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                            .semantics { contentDescription = playDescription },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(stringResource(playLabel.buttonResourceId), style = MaterialTheme.typography.titleLarge)
-                            levelLabel?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            maxItemsInEachRow = columns,
+                        ) {
+                            availablePacks.forEachIndexed { index, packProgress ->
+                                val pack = packProgress.pack
+                                val isSelected = pack == selectedPack
+                                val packName = packNames[index]
+                                FilterChip(
+                                    selected = isSelected,
+                                    onClick = { selectedPackName = pack.name },
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                        .semantics {
+                                            contentDescription = packName
+                                            selected = isSelected
+                                        },
+                                    label = {
+                                        Text(packName, style = chipStyle)
+                                    },
+                                )
+                            }
+                        }
+                        val level = selectedLevel
+                        val playLabel = gamePagePlayLabel(level)
+                        val levelLabel = playLabel.levelNumber?.let {
+                            stringResource(R.string.gamepage_level, it)
+                        }
+                        val playDescription = if (levelLabel == null) {
+                            stringResource(playLabel.buttonResourceId)
+                        } else {
+                            stringResource(
+                                R.string.gamepage_play_content_description,
+                                stringResource(playLabel.buttonResourceId),
+                                levelLabel,
+                                stringResource(packNameResource(level.pack)),
+                            )
+                        }
+                        Button(
+                            onClick = {
+                                if (shouldResumeLevel(level, state.continueLevelRef)) onContinue(level)
+                                else onSelectPack(level)
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                                .semantics { contentDescription = playDescription },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(stringResource(playLabel.buttonResourceId), style = MaterialTheme.typography.titleLarge)
+                                levelLabel?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                            }
                         }
                     }
-                }
-                if (!premiumEnabled) {
-                    TextButton(
-                        onClick = {
-                            if (!rewardPending) {
-                                rewardPending = true
-                                rewardMessage = null
-                                scope.launch {
-                                    try {
-                                        when (onEarnHintCredit()) {
-                                            AdShowResult.RewardGranted -> rewardMessage = R.string.ads_hint_credit_added
-                                            AdShowResult.DismissedWithoutReward, AdShowResult.Shown ->
-                                                rewardMessage = R.string.ads_reward_not_completed
-                                            AdShowResult.Unavailable, AdShowResult.Failed -> {
-                                                rewardMessage = R.string.ads_reward_unavailable
-                                                showRewardPremium = true
+                    if (!premiumEnabled) {
+                        TextButton(
+                            onClick = {
+                                if (!rewardPending) {
+                                    rewardPending = true
+                                    rewardMessage = null
+                                    scope.launch {
+                                        try {
+                                            when (onEarnHintCredit()) {
+                                                AdShowResult.RewardGranted -> rewardMessage = R.string.ads_hint_credit_added
+                                                AdShowResult.DismissedWithoutReward, AdShowResult.Shown ->
+                                                    rewardMessage = R.string.ads_reward_not_completed
+                                                AdShowResult.Unavailable, AdShowResult.Failed -> {
+                                                    rewardMessage = R.string.ads_reward_unavailable
+                                                    showRewardPremium = true
+                                                }
                                             }
+                                        } catch (exception: CancellationException) {
+                                            throw exception
+                                        } catch (_: Exception) {
+                                            rewardMessage = R.string.ads_reward_unavailable
+                                            showRewardPremium = true
+                                        } finally {
+                                            rewardPending = false
                                         }
-                                    } catch (exception: CancellationException) {
-                                        throw exception
-                                    } catch (_: Exception) {
-                                        rewardMessage = R.string.ads_reward_unavailable
-                                        showRewardPremium = true
-                                    } finally {
-                                        rewardPending = false
                                     }
                                 }
-                            }
-                        },
-                        modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
-                        enabled = !rewardPending,
-                    ) {
-                        if (rewardPending) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        else Text(stringResource(R.string.ads_earn_hint_credit))
-                    }
-                    rewardMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall,
-                        color = colors.mutedInk, modifier = Modifier.align(Alignment.CenterHorizontally)) }
-                    if (showRewardPremium) TextButton(onClick = { showPremiumOffer = true }) {
-                        Text(stringResource(R.string.ads_view_premium_offer))
+                            },
+                            modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
+                            enabled = !rewardPending,
+                        ) {
+                            if (rewardPending) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            else Text(stringResource(R.string.ads_earn_hint_credit))
+                        }
+                        rewardMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall,
+                            color = colors.mutedInk, modifier = Modifier.align(Alignment.CenterHorizontally)) }
+                        if (showRewardPremium) TextButton(onClick = { showPremiumOffer = true }) {
+                            Text(stringResource(R.string.ads_view_premium_offer))
+                        }
                     }
                 }
             }
         }
     }
 }
+
+internal fun packChipColumnCount(availableWidth: Int, chipWidth: Int, spacing: Int, packCount: Int): Int =
+    when {
+        availableWidth >= packCount * chipWidth + (packCount - 1) * spacing -> packCount
+        availableWidth >= 2 * chipWidth + spacing -> 2
+        else -> 1
+    }
 
 private fun gameDescriptorResource(gameId: String): Int? = when (gameId) {
     "binary" -> R.string.game_descriptor_binary

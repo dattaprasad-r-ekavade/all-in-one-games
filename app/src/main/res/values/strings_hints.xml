@@ -21,5 +21,7 @@
     <string name="hint_yatzy_score">Score %1$s.</string>
     <string name="hint_yatzy_roll_all">Roll all five dice.</string>
     <string name="hint_yatzy_keep">Keep %1$s and roll the other dice.</string>
+    <string name="hint_wordsearch">Find %1$s from row %2$d, column %3$d to row %4$d, column %5$d.</string>
+    <string name="hint_hangman">Guess letter %1$s.</string>
     <string name="hint_sentence">%1$s.</string>
 </resources>

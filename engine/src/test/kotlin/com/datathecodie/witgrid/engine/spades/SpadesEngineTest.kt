@@ -31,6 +31,7 @@ class SpadesEngineTest {
         assertTrue(requireNotNull(SpadesEngine.hintAction(state)) in SpadesEngine.legalActions(state))
         assertFalse(SpadesRules.isSpadesBroken(state))
         assertTrue(SpadesRules.isSpadesBroken(state.copy(spadesBroken = true)))
+        assertTrue(state.lastTrick.isEmpty())
 
         val restored = SpadesEngine.decodeState(SpadesEngine.encodeState(state))
         assertEquals(state, restored)
@@ -58,13 +59,17 @@ class SpadesEngineTest {
         assertEquals(1, state.completedTricks)
         assertEquals(1, state.tricksWon.sum())
         assertEquals(state.leader, state.turn)
-        assertEquals(SpadesRules.SEAT_COUNT, state.currentTrick.size)
-        assertNotEquals(state.currentTrick.first().seat, state.leader)
-        assertEquals(state, SpadesEngine.decodeState(SpadesEngine.encodeState(state)))
+        assertTrue(state.currentTrick.isEmpty())
+        assertEquals(SpadesRules.SEAT_COUNT, state.lastTrick.size)
+        assertEquals(state.turn, SpadesRules.trickWinner(state.lastTrick))
+        val encoded = SpadesEngine.encodeState(state)
+        assertEquals(3.toByte(), encoded[4])
+        assertEquals(state, SpadesEngine.decodeState(encoded))
 
         val led = SpadesEngine.legalActions(state).first() as SpadesAction.Play
         state = SpadesEngine.applyAction(state, led)
         assertEquals(1, state.currentTrick.size)
+        assertTrue(state.lastTrick.isEmpty())
         val nextActions = SpadesEngine.legalActions(state).filterIsInstance<SpadesAction.Play>()
         val matchingSuit = state.hands[state.turn].filter { it.suit == led.card.suit }
         if (matchingSuit.isNotEmpty()) assertTrue(nextActions.all { it.card.suit == led.card.suit })
@@ -118,7 +123,8 @@ class SpadesEngineTest {
             state = SpadesEngine.applyAction(state, action)
         }
         assertEquals(13, state.completedTricks)
-        assertEquals(SpadesRules.SEAT_COUNT, state.currentTrick.size)
+        assertTrue(state.currentTrick.isEmpty())
+        assertEquals(SpadesRules.SEAT_COUNT, state.lastTrick.size)
         assertEquals(13, state.tricksWon.sum())
         assertTrue(SpadesRules.isMatchOver(state.teamScores))
         assertTrue(SpadesEngine.legalActions(state).isEmpty())
@@ -130,10 +136,84 @@ class SpadesEngineTest {
     }
 
     @Test
-    fun codecRejectsOldVersionMismatchedPerSeatHandsAndCorruptPayloads() {
+    fun nextDealClearsTheTrickDisplay() {
+        var state = startPlay(7L)
+        repeat(SpadesRules.SEAT_COUNT * SpadesRules.TRICKS_PER_HAND) { state = playFirstAction(state) }
+
+        assertEquals(1, state.handNumber)
+        assertTrue(state.currentTrick.isEmpty())
+        assertTrue(state.lastTrick.isEmpty())
+        assertEquals(state, SpadesEngine.decodeState(SpadesEngine.encodeState(state)))
+    }
+
+    @Test
+    fun legacyMatchSavesPreservePartialTricksAndMoveCompletedTricksIntoTheDisplayField() {
+        val leadCards = listOf(2, 1, 3, 4).map { Card(it, Suit.CLUBS, true) }
+        val remaining = Deck.standard().map { it.withFaceUp(true) }.filterNot { it in leadCards }
+        val hands = remaining.chunked(SpadesRules.TRICKS_PER_HAND - 1).mapIndexed { seat, hand ->
+            listOf(leadCards[seat]) + hand
+        }
+        var state = startPlay(7L).copy(hands = hands, leader = 0, turn = 0)
+        state = playFirstAction(state)
+        assertEquals(state, SpadesEngine.decodeState(encodeLegacyState(state)))
+        repeat(SpadesRules.SEAT_COUNT - 1) { state = playFirstAction(state) }
+        val previousLeader = state.lastTrick.first().seat
+        assertNotEquals(previousLeader, state.leader)
+        assertEquals(state, SpadesEngine.decodeState(encodeLegacyState(state, trick = state.lastTrick)))
+        assertEquals(
+            state.copy(lastTrick = emptyList()),
+            SpadesEngine.decodeState(encodeLegacyState(state)),
+        )
+    }
+
+    @Test
+    fun legacySingleHandSavesRestorePlayAndCarryFinishedScoresIntoTheNextDeal() {
+        val state = playFirstAction(startPlay(7L))
+        assertEquals(state, SpadesEngine.decodeState(encodeLegacyState(state, version = 1)))
+
+        val finished = state.copy(
+            hands = List(SpadesRules.SEAT_COUNT) { emptyList() },
+            tricksWon = listOf(4, 3, 3, 3),
+            currentTrick = emptyList(),
+            turn = state.leader,
+            completedTricks = SpadesRules.TRICKS_PER_HAND,
+            teamScores = listOf(43, 42),
+            spadesBroken = true,
+        )
+        val restored = SpadesEngine.decodeState(encodeLegacyState(finished, version = 1))
+        assertEquals(SpadesRules.dealHand(state.match, handNumber = 1, teamScores = finished.teamScores), restored)
+        assertEquals(restored, SpadesEngine.decodeState(SpadesEngine.encodeState(restored)))
+    }
+
+    @Test
+    fun codecRejectsInvalidLastTricksAndFourCardCurrentTricks() {
+        var state = startPlay(7L)
+        repeat(SpadesRules.SEAT_COUNT) { state = playFirstAction(state) }
+        val lastTrick = state.lastTrick
+        val first = lastTrick.first()
+        val afterLead = playFirstAction(state).copy(lastTrick = lastTrick)
+        val invalidStates = listOf(
+            state.copy(currentTrick = lastTrick, lastTrick = emptyList()),
+            state.copy(lastTrick = lastTrick.dropLast(1)),
+            state.copy(lastTrick = lastTrick.reversed()),
+            state.copy(lastTrick = lastTrick.dropLast(1) + first),
+            state.copy(lastTrick = lastTrick.dropLast(1) + lastTrick.last().copy(card = first.card)),
+            state.copy(lastTrick = listOf(first.copy(card = state.hands[state.turn].first())) + lastTrick.drop(1)),
+            afterLead.copy(
+                lastTrick = listOf(first.copy(card = afterLead.currentTrick.single().card)) + lastTrick.drop(1),
+            ),
+        )
+        for (invalid in invalidStates) {
+            assertThrows(IllegalArgumentException::class.java) {
+                SpadesEngine.decodeState(SpadesEngine.encodeState(invalid))
+            }
+        }
+    }
+
+    @Test
+    fun codecRejectsUnknownVersionMismatchedPerSeatHandsAndCorruptPayloads() {
         val initial = SpadesEngine.initialState(SpadesEngine.newMatch(11L, Pack.EASY))
         val encoded = SpadesEngine.encodeState(initial)
-        assertEquals(2.toByte(), encoded[4])
 
         assertThrows(IllegalArgumentException::class.java) {
             SpadesEngine.decodeState(encoded.copyOf().apply { this[4] = 1 })
@@ -143,8 +223,7 @@ class SpadesEngineTest {
         }
 
         val deck = Deck.standard().map { it.withFaceUp(true) }
-        val badHandSizesAtTwelve = encodeCustomV2(
-            seed = 11L,
+        val badHandSizesAtTwelve = initial.copy(
             hands = listOf(
                 emptyList(),
                 listOf(deck[0], deck[1]),
@@ -154,12 +233,12 @@ class SpadesEngineTest {
             bids = listOf(2, 3, 4, 4),
             tricksWon = listOf(4, 4, 2, 2),
             completedTricks = 12,
-            teamScores = listOf(0, 0),
         )
-        assertThrows(IllegalArgumentException::class.java) { SpadesEngine.decodeState(badHandSizesAtTwelve) }
+        assertThrows(IllegalArgumentException::class.java) {
+            SpadesEngine.decodeState(SpadesEngine.encodeState(badHandSizesAtTwelve))
+        }
 
-        val badHandSizesAtThree = encodeCustomV2(
-            seed = 11L,
+        val badHandSizesAtThree = initial.copy(
             hands = listOf(
                 emptyList(),
                 deck.subList(0, 13),
@@ -169,73 +248,74 @@ class SpadesEngineTest {
             bids = listOf(2, 3, 4, 4),
             tricksWon = listOf(1, 1, 1, 0),
             completedTricks = 3,
-            teamScores = listOf(0, 0),
         )
-        assertThrows(IllegalArgumentException::class.java) { SpadesEngine.decodeState(badHandSizesAtThree) }
+        assertThrows(IllegalArgumentException::class.java) {
+            SpadesEngine.decodeState(SpadesEngine.encodeState(badHandSizesAtThree))
+        }
 
-        val gappedBids = encodeCustomV2(
-            seed = 11L,
-            hands = initial.hands,
-            bids = listOf(2, null, 4, null),
-            tricksWon = listOf(0, 0, 0, 0),
-            completedTricks = 0,
-            teamScores = listOf(0, 0),
-        )
-        assertThrows(IllegalArgumentException::class.java) { SpadesEngine.decodeState(gappedBids) }
+        val gappedBids = initial.copy(bids = listOf(2, null, 4, null))
+        assertThrows(IllegalArgumentException::class.java) {
+            SpadesEngine.decodeState(SpadesEngine.encodeState(gappedBids))
+        }
 
-        val voidCardStillInHand = encodeCustomV2(
-            seed = 11L,
-            hands = initial.hands,
-            bids = listOf(null, null, null, null),
-            tricksWon = listOf(0, 0, 0, 0),
-            completedTricks = 0,
-            teamScores = listOf(0, 0),
+        val voidCardStillInHand = initial.copy(
             voidSuits = listOf(setOf(initial.hands[0].first().suit), emptySet(), emptySet(), emptySet()),
         )
-        assertThrows(IllegalArgumentException::class.java) { SpadesEngine.decodeState(voidCardStillInHand) }
+        assertThrows(IllegalArgumentException::class.java) {
+            SpadesEngine.decodeState(SpadesEngine.encodeState(voidCardStillInHand))
+        }
     }
 
-    private fun encodeCustomV2(
-        seed: Long,
-        hands: List<List<Card>>,
-        bids: List<Int?>,
-        tricksWon: List<Int>,
-        completedTricks: Int,
-        teamScores: List<Int>,
-        voidSuits: List<Set<Suit>> = List(4) { emptySet() },
+    private fun startPlay(seed: Long): SpadesState {
+        var state = SpadesEngine.initialState(SpadesEngine.newMatch(seed, Pack.EASY))
+        repeat(SpadesRules.SEAT_COUNT) { state = SpadesEngine.applyAction(state, SpadesAction.Bid(2)) }
+        return state
+    }
+
+    private fun playFirstAction(state: SpadesState): SpadesState =
+        SpadesEngine.applyAction(state, SpadesEngine.legalActions(state).first())
+
+    private fun encodeLegacyState(
+        state: SpadesState,
+        version: Int = 2,
+        trick: List<SpadesPlay> = state.currentTrick,
     ): ByteArray {
         val bytes = ByteArrayOutputStream()
         DataOutputStream(bytes).use { output ->
-            output.writeInt(0x57535044)
-            output.writeByte(2)
-            output.writeLong(seed)
-            output.writeByte(Pack.EASY.ordinal)
-            output.writeInt(0)
-            hands.forEach { hand ->
-                output.writeByte(hand.size)
-                hand.forEach { card ->
-                    output.writeByte(card.rank)
-                    output.writeByte(card.suit.ordinal)
-                    output.writeBoolean(card.faceUp)
-                }
+            fun writeCard(card: Card) {
+                output.writeByte(card.rank)
+                output.writeByte(card.suit.ordinal)
+                output.writeBoolean(card.faceUp)
             }
-            bids.forEach { bid ->
+            output.writeInt(0x57535044)
+            output.writeByte(version)
+            output.writeLong(state.match.seed)
+            output.writeByte(state.match.strength.ordinal)
+            if (version == 2) output.writeInt(state.handNumber)
+            state.hands.forEach { hand ->
+                output.writeByte(hand.size)
+                hand.forEach(::writeCard)
+            }
+            state.bids.forEach { bid ->
                 output.writeBoolean(bid != null)
                 if (bid != null) output.writeByte(bid)
             }
-            tricksWon.forEach(output::writeByte)
-            output.writeByte(0)
-            output.writeByte(0)
-            output.writeByte(0)
-            output.writeByte(completedTricks)
-            teamScores.forEach(output::writeInt)
-            output.writeByte(0)
-            output.writeByte(0)
-            output.writeBoolean(false)
-            voidSuits.forEach { suits ->
-                var mask = 0
-                for (suit in suits) mask = mask or (1 shl suit.ordinal)
-                output.writeByte(mask)
+            state.tricksWon.forEach(output::writeByte)
+            output.writeByte(trick.size)
+            trick.forEach { play ->
+                output.writeByte(play.seat)
+                writeCard(play.card)
+            }
+            output.writeByte(state.leader)
+            output.writeByte(state.turn)
+            output.writeByte(state.completedTricks)
+            state.teamScores.forEach(output::writeInt)
+            if (version == 2) state.teamBags.forEach(output::writeByte)
+            output.writeBoolean(state.spadesBroken)
+            if (version == 2) {
+                state.voidSuits.forEach { suits ->
+                    output.writeByte(suits.sumOf { 1 shl it.ordinal })
+                }
             }
         }
         return bytes.toByteArray()

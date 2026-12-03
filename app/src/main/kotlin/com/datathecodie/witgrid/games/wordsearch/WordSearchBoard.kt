@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +55,7 @@ import com.datathecodie.witgrid.engine.wordsearch.WordSearchRules
 import com.datathecodie.witgrid.engine.wordsearch.WordSearchState
 import com.datathecodie.witgrid.ui.board.AccessibilityCells
 import com.datathecodie.witgrid.ui.board.BoardHaptics
+import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
 import com.datathecodie.witgrid.ui.board.MIN_BOARD_CELL_SIZE
@@ -557,12 +557,11 @@ private fun WordChip(
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        FittedBoardText(
             text = word,
             color = if (speech.found) colors.mutedInk else colors.ink,
             style = MaterialTheme.typography.titleMedium,
             textDecoration = if (speech.found) TextDecoration.LineThrough else TextDecoration.None,
-            maxLines = 1,
         )
     }
 }

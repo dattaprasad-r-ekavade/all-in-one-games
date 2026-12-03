@@ -20,4 +20,8 @@
     <string name="continue_premium_memory">Continue with Premium and five extra flips</string>
     <string name="continue_credit_memory">Continue with a saved credit and five extra flips</string>
     <string name="continue_explanation_memory">Continue with five extra flips, or restart with a fresh board.</string>
+    <string name="continue_rewarded_hangman">Watch an ad to continue with one extra wrong guess</string>
+    <string name="continue_premium_hangman">Continue with Premium and one extra wrong guess</string>
+    <string name="continue_credit_hangman">Continue with a saved credit and one extra wrong guess</string>
+    <string name="continue_explanation_hangman">Continue with one extra wrong guess, or restart with a fresh board.</string>
 </resources>

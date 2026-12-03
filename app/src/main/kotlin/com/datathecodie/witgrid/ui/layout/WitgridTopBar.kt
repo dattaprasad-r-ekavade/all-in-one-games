@@ -22,11 +22,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.ui.components.IconActionButton
 import com.datathecodie.witgrid.ui.theme.Spacing
+import com.datathecodie.witgrid.ui.theme.fitSingleLine
 
 /** One action icon in a top bar. */
 data class TopBarAction(
@@ -63,16 +63,17 @@ fun WitgridTopBar(
             WitgridLogo(modifier = Modifier.size(LOGO_SIZE))
             Spacer(Modifier.width(Spacing.md))
         }
+        val titleStyle = MaterialTheme.typography.titleLarge
         Text(
             text = title,
             modifier = Modifier
                 .weight(1f)
                 .padding(vertical = Spacing.sm)
                 .semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
+            style = titleStyle,
             fontWeight = if (showLogo) FontWeight.Bold else FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = if (showLogo) 1 else Int.MAX_VALUE,
+            autoSize = if (showLogo) titleStyle.fitSingleLine() else null,
         )
         actions.forEach { TopBarIconButton(it) }
     }

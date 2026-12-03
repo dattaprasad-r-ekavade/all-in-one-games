@@ -14,23 +14,37 @@ import org.junit.jupiter.api.Test
 
 class HeartsAiTest {
     @Test
-    fun expertPassIgnoresPreviousDealsVoidSuits() {
-        val match = HeartsEngine.newMatch(91, Pack.EXPERT)
-        val freshDeal = HeartsEngine.initialState(match).copy(round = 1)
-        val leadSuit = freshDeal.hands[0].first().suit
-        val deck = Deck.standard().map { it.withFaceUp(true) }
-        val retainedTrick = listOf(HeartsPlayedCard(1, deck.first { it.suit == leadSuit })) +
-            listOf(2, 3, 0).zip(deck.filter { it.suit != leadSuit }.take(3)) { seat, card ->
-                HeartsPlayedCard(seat, card)
-            }
-        val passing = freshDeal.copy(trick = retainedTrick)
-        val state = HeartsEngine.applyAction(passing, HeartsEngine.legalActions(passing).first())
-        assertEquals(1, state.turn)
+    fun nextLeadIgnoresTheDisplayedTrickAndItsSettledPoints() {
+        val aceOfClubs = Card(1, Suit.CLUBS)
+        val beforeCompletion = lateHand(
+            hands = listOf(
+                listOf(Card(3, Suit.CLUBS), Card(3, Suit.HEARTS)),
+                listOf(Card(4, Suit.DIAMONDS), Card(4, Suit.SPADES)),
+                listOf(Card(5, Suit.CLUBS), Card(5, Suit.HEARTS)),
+                listOf(aceOfClubs, Card(6, Suit.DIAMONDS), Card(6, Suit.HEARTS)),
+            ),
+            scores = List(HeartsRules.PLAYER_COUNT) { 0 },
+            trick = listOf(
+                HeartsPlayedCard(0, Card(2, Suit.CLUBS)),
+                HeartsPlayedCard(1, Card(12, Suit.SPADES)),
+                HeartsPlayedCard(2, Card(4, Suit.CLUBS)),
+            ),
+        ).copy(tricksPlayed = 10)
+        val lead = HeartsEngine.applyAction(beforeCompletion, HeartsAction.Play(aceOfClubs))
+        assertTrue(lead.trick.isEmpty())
+        assertEquals(13, HeartsRules.points(lead.lastTrick.map { it.card }))
+        assertEquals(13, lead.scores[lead.turn])
+        val legal = HeartsEngine.legalActions(lead)
+        assertEquals(2, legal.size)
+        val withoutDisplay = lead.copy(lastTrick = emptyList())
+        val leader = checkNotNull(HeartsEngine.sideToMove(lead))
+        assertEquals(HeartsAi.estimate(withoutDisplay, leader), HeartsAi.estimate(lead, leader))
 
-        val sampled = HeartsAi.determinise(state, MatchPlayer(1, false), SplitMix64(99))
-        assertEquals(state.hands[1], sampled.hands[1])
-        assertEquals(state.hands.flatten().toSet(), sampled.hands.flatten().toSet())
-        assertTrue(requireNotNull(HeartsEngine.computerAction(state, Pack.EXPERT)) in HeartsEngine.legalActions(state))
+        for (strength in Pack.entries) {
+            val move = checkNotNull(HeartsEngine.computerAction(lead, strength))
+            assertTrue(move in legal)
+            assertEquals(HeartsEngine.computerAction(withoutDisplay, strength), move, strength.name)
+        }
     }
 
     @Test

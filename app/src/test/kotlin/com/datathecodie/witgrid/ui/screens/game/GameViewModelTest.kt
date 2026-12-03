@@ -10,6 +10,7 @@ import java.io.ByteArrayInputStream
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class GameViewModelTest {
@@ -51,17 +52,31 @@ class GameViewModelTest {
     @Test
     fun colourSortPackLabelUsesTubeCount() {
         val label = packLabel("coloursort", 4..4)
-        assertEquals(com.datathecodie.witgrid.R.string.game_tube_count, label.resourceId)
-        assertEquals(listOf(4), label.arguments)
-        assertNotEquals(com.datathecodie.witgrid.R.string.game_board_size, label.resourceId)
+        assertEquals(com.datathecodie.witgrid.R.string.game_tube_count, label?.resourceId)
+        assertEquals(listOf(4), label?.arguments)
+        assertNotEquals(com.datathecodie.witgrid.R.string.game_board_size, label?.resourceId)
     }
 
     @Test
     fun klondikePackLabelUsesDrawDeal() {
         val label = packLabel("klondike", 52..52)
-        assertEquals(com.datathecodie.witgrid.R.string.game_klondike_deal, label.resourceId)
-        assertEquals(emptyList<Int>(), label.arguments)
-        assertNotEquals(com.datathecodie.witgrid.R.string.game_board_size, label.resourceId)
+        assertEquals(com.datathecodie.witgrid.R.string.game_klondike_deal, label?.resourceId)
+        assertEquals(emptyList<Int>(), label?.arguments)
+        assertNotEquals(com.datathecodie.witgrid.R.string.game_board_size, label?.resourceId)
+    }
+
+    @Test
+    fun minesweeperAndMazePaintPackLabelsAreRemoved() {
+        assertNull(packLabel("minesweeper", 64..64))
+        assertNull(packLabel("mazepaint", 20..25))
+        assertNull(packLabel("wordsearch", 64..64))
+    }
+
+    @Test
+    fun hangmanPackLabelUsesLetterCountRange() {
+        val label = requireNotNull(packLabel("hangman", 3..4))
+        assertEquals(com.datathecodie.witgrid.R.string.game_letter_count_range, label.resourceId)
+        assertEquals(listOf(3, 4), label.arguments)
     }
 
     private val intro = LevelRef("binary", "intro", Pack.EASY, introCoachLineResourceId = 1)
