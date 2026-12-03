@@ -237,7 +237,9 @@ Owner answers, 3 Dec 2026:
 1. Art: CC0 and CC BY sources are both OK. CC BY needs a Credits screen (title, author, licence, link).
 2. Sound: no APK size limit. Default not restated: keep FIX9 (effects on, music off) and update plan section 4 to match.
 3. Lottie and the baseline-profile plugin are allowed. Compose stays the UI layer; Colour Sort is the showcase.
-4. Banner ads: yes, at the bottom of Home and play, shown only after 90 s of app uptime. Plan 8.1a and AGENTS hard rule 1 updated. Card needed: BAN1.
+4. Banner ads: yes, at the bottom of Home and play, shown only after 90 s of app uptime. Plan 8.1a and AGENTS hard rule 1 updated. Card BAN1.
+
+Assets on PC 1, 3 Dec: chess pieces (rhosgfx CC0, recoloured charcoal for contrast) and the Lilita One font downloaded to `../witgrid-assets/`; card ART1 imports them. kenney.nl is blocked on PC 1 (certificate replaced in transit), so Kenney audio and UI packs are a PC 2 download. Sources and licences: `docs/assets-licences.md`.
 
 ### 5.5 Asset tasks (owner, 3 Dec: downloads allowed on PC 1 only from clean, well-known sources; skip anything SentinelOne might flag)
 After the owner answers 5.4:

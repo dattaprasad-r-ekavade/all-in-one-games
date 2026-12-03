@@ -192,6 +192,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | FIX10 | Text overflow review on every screen (owner: "overflows are still present everywhere") | M | Codex | Claude | FIX6, FIX8 | done |
 | FIX10A | Text overflow: app pages (Welcome, Home, Game page, packs, Result, Level failed, Calendar, Statistics, Settings, dialogs, sheets) | M | Codex | Claude | FIX6, FIX8 | done |
 | FIX10B | Text overflow: play screen and every board (header, bottom bar, overlays, pills, chips, labels, hand and pile text) | M | Codex | Claude | FIX6, FIX8 | done |
+| ART1 | Import chess pieces (Witgrid charcoal recolour of rhosgfx, CC0) as vector drawables in Chess and Chess Puzzles; add Lilita One as the display font for titles, buttons and big numbers; Credits screen in Settings listing `docs/assets-licences.md` entries | M | Codex | Claude | owner answers 3 Dec | ready |
+| BAN1 | Bottom banner on Home and play (plan 8.1a): slot below the play bar, only after 90 s of foreground uptime, none for Premium, collapses when offline; `banner_min_uptime_sec` config key + policy unit tests; test ad unit IDs only | M | Codex | Claude | plan 8.1a | ready |
 | UX5D | UX5 leftovers: Welcome page 1 line, pack "cells" lines, "Next: level N" | L | Gemini | Claude | UX5 | done |
 | TRK1 | Hearts and Spades: last trick in its own field (UX6I engine fix) | H | Codex | Claude | UX6I | done |
 | UX6B | Page fixes: Calendar, Statistics, and Settings | H | Codex | Claude | H12 | done |
