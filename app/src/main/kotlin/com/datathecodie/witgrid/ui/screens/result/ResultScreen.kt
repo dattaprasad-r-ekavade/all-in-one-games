@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.ui.screens.result
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -45,8 +47,10 @@ import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.components.IconActionButton
+import com.datathecodie.witgrid.ui.components.LocalPressReduceMotion
 import com.datathecodie.witgrid.ui.components.PrimaryButton
 import com.datathecodie.witgrid.ui.components.WitgridCard
+import com.datathecodie.witgrid.ui.effects.WinBurst
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 import com.datathecodie.witgrid.ui.screens.home.gameNameResource
 import com.datathecodie.witgrid.ui.screens.home.packNameResource
@@ -119,47 +123,55 @@ fun ResultScreen(
     }
     var advancing by remember(levelRef) { mutableStateOf(false) }
     var detailsState by remember(levelRef) { mutableStateOf(ResultDetailsState()) }
+    val isMatch = matchOutcome != null || levelRef?.let { MatchRegistry.find(it.gameId) } != null
+    val hasWon = if (isMatch) matchOutcome == MatchOutcome.WIN else elapsedTimeMillis != null
+    val burstTrigger: Any? = if (hasWon) levelRef ?: elapsedTimeMillis else null
+    val reduceMotion = LocalPressReduceMotion.current
     AdaptiveScreen {
-        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Column(
-                Modifier.widthIn(max = 600.dp).fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (matchThumbnail == null) BoardThumbnail(boardState, Modifier.size(168.dp))
-                else matchThumbnail(Modifier.size(168.dp))
-                Text(
-                    stringResource(resultLineResource(
-                        matchOutcome,
-                        isMatch = matchOutcome != null || levelRef?.let { MatchRegistry.find(it.gameId) } != null,
-                    )),
-                    style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center,
-                )
-                TextButton(onClick = { detailsState = detailsState.toggle() }) {
-                    Text(stringResource(if (detailsState.expanded) R.string.result_hide_details else R.string.result_details))
-                }
-                if (detailsState.expanded) {
-                    if (elapsedTimeMillis == null) {
-                        CircularProgressIndicator()
-                    } else {
-                        levelRef?.let { FinishLevelLabel(it) }
-                        ResultStats(elapsedTimeMillis, bestTimeMillis, hintsUsed, mistakesMade)
-                    }
-                } else if (elapsedTimeMillis == null) {
-                    CircularProgressIndicator()
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            PrimaryButton(
-                stringResource(R.string.result_next),
-                { if (!advancing) { advancing = true; onNext() } },
-                Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                enabled = elapsedTimeMillis != null && !advancing,
+        Box(Modifier.fillMaxSize()) {
+            WinBurst(
+                trigger = burstTrigger,
+                reduceMotion = reduceMotion,
+                modifier = Modifier.matchParentSize(),
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                TextButton(onClick = onBackToPacks, enabled = !advancing) {
-                    Text(stringResource(R.string.result_back_to_packs), textAlign = TextAlign.Center)
+            Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    Modifier.widthIn(max = 600.dp).fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (matchThumbnail == null) BoardThumbnail(boardState, Modifier.size(168.dp))
+                    else matchThumbnail(Modifier.size(168.dp))
+                    Text(
+                        stringResource(resultLineResource(matchOutcome, isMatch)),
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                    )
+                    TextButton(onClick = { detailsState = detailsState.toggle() }) {
+                        Text(stringResource(if (detailsState.expanded) R.string.result_hide_details else R.string.result_details))
+                    }
+                    if (detailsState.expanded) {
+                        if (elapsedTimeMillis == null) {
+                            CircularProgressIndicator()
+                        } else {
+                            levelRef?.let { FinishLevelLabel(it) }
+                            ResultStats(elapsedTimeMillis, bestTimeMillis, hintsUsed, mistakesMade)
+                        }
+                    } else if (elapsedTimeMillis == null) {
+                        CircularProgressIndicator()
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                PrimaryButton(
+                    stringResource(R.string.result_next),
+                    { if (!advancing) { advancing = true; onNext() } },
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    enabled = elapsedTimeMillis != null && !advancing,
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    TextButton(onClick = onBackToPacks, enabled = !advancing) {
+                        Text(stringResource(R.string.result_back_to_packs), textAlign = TextAlign.Center)
+                    }
                 }
             }
         }
