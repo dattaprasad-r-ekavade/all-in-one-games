@@ -2,13 +2,14 @@
 
 Updated 03 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**234 of 253 task cards are done, 0 are in progress or review, and 41 of 41 games are playable.**
+**234 of 253 task cards are done, 1 are in progress or review, and 41 of 41 games are playable.**
 
 ```mermaid
 pie showData
     title Task cards (253)
     "Done" : 234
-    "Not started" : 19
+    "In progress or review" : 1
+    "Not started" : 18
 ```
 
 ## By area
@@ -16,7 +17,7 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████████████████░░  92 %  (234 of 253 done)
+All tasks                         ██████████████████▒░  92 %  (234 of 253 done, 1 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ████████████████████ 100 %  (27 of 27 done)
@@ -24,7 +25,7 @@ Wave 1 — Solo games               ██████████████�
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ███████████████████░  93 %  (14 of 15 done)
 UX pass — owner feedback          ████████████████████  98 %  (49 of 50 done)
-App translations                  ░░░░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done)
+App translations                  ▒▒▒░░░░░░░░░░░░░░░░░   0 %  (0 of 6 done, 1 in progress)
 
 Games playable                    ████████████████████ 100 %  (41 of 41 ready)
 ```
@@ -84,7 +85,7 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 2 — Against the computer | H10 | Hand-test Wave 2 games | Human | Wave 2 xC cards | todo |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
 | UX pass — owner feedback | BAN1b | Banner view and slot: adaptive banner from the Next-Gen ads SDK (`TestAdIds.BANNER`) in a bottom slot on Home and play, requested only when `BannerPolicy.shouldRequest` (wait `millisUntilAllowed`), zero height until loaded or offline; needs the compiler to check the SDK API | Codex | BAN1 | ready |
-| App translations | LOC1 | Offline language selection | Codex | — | ready |
+| App translations | LOC1 | Offline language selection | Codex | — | review (branch task/LOC1, not compiled) |
 | App translations | LOC2 | Move remaining player-facing text into translation resources | Claude | LOC1 | todo |
 | App translations | LOC3 | German and Japanese | Codex | LOC2 | todo |
 | App translations | LOC4 | French and Korean | Codex | LOC3 | todo |
@@ -97,7 +98,9 @@ Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11, H13.
 
 Task and lane branches on this PC or on GitHub (as last fetched) with commits that `main` does not have. Fetch first for the latest view.
 
-None: every task and lane branch is merged into main.
+| Branch | Commits not on main | Last commit | Where |
+|---|---:|---|---|
+| `task/LOC1` | 1 | 03 Dec 18:21 LOC1: offline language picker with AppCompat per-app locales (code only, not compiled) | this PC |
 
 ## Computer opponents: strength runs
 
