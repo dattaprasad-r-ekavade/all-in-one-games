@@ -435,6 +435,8 @@ private fun readLicences(context: Context, unavailableText: String): String =
         "licences/credits.txt",
         "licences/lilita-one-OFL.txt",
         "licences/inter-OFL.txt",
+        "licences/material-symbols-LICENSE.txt",
+        "licences/phosphor-LICENSE.txt",
         "licences/words.txt",
     ).joinToString("\n\n") { path ->
         try {
