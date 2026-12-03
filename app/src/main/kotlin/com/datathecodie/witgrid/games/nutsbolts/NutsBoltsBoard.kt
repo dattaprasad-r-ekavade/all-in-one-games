@@ -415,11 +415,9 @@ private fun DrawScope.drawHexNut(rect: androidx.compose.ui.geometry.Rect, fill: 
     drawRoundRect(ink.copy(alpha = 0.28f), Offset(rect.left + bevel * 0.55f, rect.bottom - rect.height * 0.16f), Size(rect.width - bevel * 1.1f, rect.height * 0.12f), CornerRadius(rect.height * 0.05f))
     drawPath(path, ink.copy(alpha = 0.85f), style = Stroke(width = 1.5.dp.toPx()))
     drawIntoCanvas { canvas ->
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        val paint = nutMarkPaint.apply {
             color = ink.toArgb()
-            textAlign = android.graphics.Paint.Align.CENTER
             textSize = rect.height * 0.58f
-            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
         }
         val label = mark.toString()
         val width = paint.measureText(label).coerceAtLeast(1f)
@@ -427,6 +425,16 @@ private fun DrawScope.drawHexNut(rect: androidx.compose.ui.geometry.Rect, fill: 
         paint.textSize *= minOf(1f, rect.width * 0.8f / width, rect.height * 0.8f / height)
         val baseline = rect.center.y - (paint.ascent() + paint.descent()) / 2f
         canvas.nativeCanvas.drawText(label, rect.center.x, baseline, paint)
+    }
+}
+
+// One shared paint: drawing runs on the main thread, and building a Paint and a bold Typeface per nut
+// on every flight frame was the main per-frame cost.
+// Lazy so JVM unit tests that call functions in this file never build an Android Paint.
+private val nutMarkPaint by lazy(LazyThreadSafetyMode.NONE) {
+    android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = android.graphics.Paint.Align.CENTER
+        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
     }
 }
 

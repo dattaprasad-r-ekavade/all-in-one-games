@@ -94,6 +94,7 @@ fun ColourSortBoard(
 ) {
     var selectedTube by remember(state.puzzle.bankId) { mutableStateOf<Int?>(null) }
     var pour by remember(state.puzzle.bankId) { mutableStateOf<PendingPour?>(null) }
+    var pourBaseTubes by remember(state.puzzle.bankId) { mutableStateOf<List<List<Int>>?>(null) }
     // Starts and rests at 0 so a new pour never draws the previous pour's end state for a frame.
     val pourProgress = remember(state.puzzle.bankId) { Animatable(0f) }
     val latestOnAction = rememberUpdatedState(onAction)
@@ -108,9 +109,15 @@ fun ColourSortBoard(
         if (current != null && (current !in state.tubes.indices || state.tubes[current].isEmpty())) {
             selectedTube = null
         }
+        // A pour animates against the board it was started on; drop it if the board changed underneath.
+        if (pour != null && pourBaseTubes != state.tubes) {
+            pour = null
+            pourProgress.snapTo(0f)
+        }
     }
 
-    LaunchedEffect(pour) {
+    // Keyed on reduce motion too, so switching it on mid-pour commits the move at once.
+    LaunchedEffect(pour, options.reduceMotion) {
         val pending = pour ?: return@LaunchedEffect
         if (options.reduceMotion) {
             latestOnAction.value(pending.action)
@@ -249,7 +256,10 @@ fun ColourSortBoard(
                                         TapFeedback.POURED -> {
                                             haptics.placement()
                                             result.action?.let { action ->
-                                                if (pour == null) pour = PendingPour(action)
+                                                if (pour == null) {
+                                                    pourBaseTubes = state.tubes
+                                                    pour = PendingPour(action)
+                                                }
                                             }
                                         }
                                         TapFeedback.NONE -> Unit

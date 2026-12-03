@@ -6,7 +6,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -31,8 +35,11 @@ fun WinBurst(trigger: Any?, reduceMotion: Boolean, modifier: Modifier = Modifier
     val progress = remember { Animatable(1f) }
     val accent = WitgridTheme.colors.accent
     val colors = remember(accent) { listOf(accent) + BURST_COLORS }
+    // Saved across rotation so a burst plays once per result, not again on every recreation.
+    var playedFor by rememberSaveable { mutableStateOf<Int?>(null) }
     LaunchedEffect(trigger, reduceMotion) {
-        if (trigger != null && !reduceMotion) {
+        if (trigger != null && !reduceMotion && playedFor != trigger.hashCode()) {
+            playedFor = trigger.hashCode()
             progress.snapTo(0f)
             progress.animateTo(1f, tween(motionDuration(BURST_DURATION_MILLIS, reduceMotion)))
         } else {
