@@ -83,14 +83,15 @@ Labels used in this plan:
 7. **Endless play.** Show only "Level N". Never show a total, "x of y", a percent or a progress bar for levels or packs. A total gives a sense of an end; the player must feel that the puzzles never run out. Counts inside one puzzle (for example "2 of 7 crowns placed", mistakes) are permitted.
 8. **No fixed game count.** No string, screen title or store text says how many games there are. Screen layouts must work for any number of games. Game descriptions do not go in titles.
 
-**Art style: flat "paper and ink".** Code draws all graphics. There are no sprites and no 3D.
+**Art style: flat 2D "sticker" art (owner decision, 2-3 Dec 2026).** Code draws all graphics in Compose. There are no 3D models and no game engine. The full rules are in section 4.2.
 
 | Area | Spec |
 |---|---|
-| Paper and ink | Warm off-white paper in light mode. True black in dark mode. The app follows the system setting. |
+| Paper and ink | Warm off-white paper in light mode. True black in dark mode. The app follows the system setting. Paper is the background for the sticker pieces. |
+| Sticker look | Thick dark outline, a darker bottom lip, a soft shadow, bright flat fills. Static at rest; motion only on interaction. Shared kit in `ui/style/Sticker.kt` (section 4.2). |
 | Colourways | 5 selectable sets |
 | Region colours | 8 hues with equal lightness steps. Optional letters and hatch patterns for colour-blind players. |
-| Font | One sans family with tabular numerals (for example Inter, Open Font License). Clue text minimum 14 sp, scalable. |
+| Font | Display face Lilita One (SIL OFL) for display, headline and titleLarge styles and big numbers (`DisplayFamily`). Inter stays for body text and labels. Clue text minimum 14 sp, scalable. |
 | Layout | The grid fills the width with 16 dp margins. Tools are in the bottom third. Nothing is tappable in the top 15 % during play. |
 | Gestures | Tap, drag to paint marks, long-press to clear, two-finger tap to undo |
 | Feedback | Light haptic tick on each mark, a stronger tick on a placement, sound effects on and music off by default (owner, 3 Dec 2026), a completion wave across the grid |
@@ -106,7 +107,7 @@ The owner approved the mockups in `docs/design/` (light and dark PNGs for Welcom
 | Tokens | Light: paper `#F6F1E7`, card `#FFFDF8`, card edge `#E3DCCD`, ink `#1C1B19`, muted ink `#65605A`, accent `#3B4FA0`. Dark: paper `#000000`, card `#151517`, card edge `#2C2C31`, ink `#EDE9E0`, muted ink `#A9A59C`, accent `#9AA8F0`. In `WitgridColors` (`ui/theme/Theme.kt`). |
 | Shape and spacing | Cards 16–18 dp corner radius with a 1 dp edge. Buttons 14 dp radius, at least 48 dp high (primary 54 dp). Screen margin 16 dp. No fixed text heights. |
 | Top bar | Every non-play screen: back arrow, title, icon actions. Home: logo, "Witgrid", Calendar, Statistics and Settings icons. Built in `ui/layout/WitgridTopBar.kt`. |
-| Icons | Vector drawables in `res/drawable/ic_*.xml`, 24 dp, round stroke. No icon library. |
+| Icons | Filled sticker-style icons as vector drawables in `res/drawable/ic_*.xml`, 24 dp. Material Symbols Rounded, filled (Apache 2.0), plus one Phosphor icon (MIT). No thin line icons and no Unicode glyphs. Licences: see section 4.2. |
 | Splash | Android 12+ system splash with the Witgrid mark on paper (`values-v31` themes). Older versions show the paper window background. |
 | Welcome | Three pages, shown once on first start: offline logic puzzles, hints, ads only between levels. Skip and Next. Stored as `AppSettings.welcomeSeen`. |
 | Home | Today's puzzles card (date, streak chip, one chip per game, "Play daily <game>" button). A 2-column grid of game cards: small board preview, name, "Level N · Pack". One quiet Premium row at the bottom. No ad buttons. |
@@ -117,6 +118,24 @@ The owner approved the mockups in `docs/design/` (light and dark PNGs for Welcom
 | Settings | Theme as a 3-way segmented control, colourway swatches, assist switches with one-line subtitles, a "More" list (reminder, Premium, restore purchase, privacy). |
 
 **Art work that you must make:** app icon, feature graphic (1024 x 500), 6 to 8 screenshots, and the colour palette.
+
+### 4.2 Sticker art, motion and sound (owner decisions, 2-3 Dec 2026)
+
+Source: `docs/reports/fidelity-parity-research.md` (summary and section 5). The reference app is 2D, not 3D. The gap is art direction, motion, feedback and sound. A rewrite or a game engine does not close it. We copy principles only: no names, art, colours or layouts from other apps.
+
+**Shared kit (card ST1, being built now):**
+- `ui/style/Sticker.kt`: `StickerColors`, `stickerColorsFor`, `DrawScope.drawSticker`, `Modifier.sticker`.
+- `ui/style/Motion.kt`: `WitgridMotion` with QUICK 120 ms, STANDARD 220 ms and EMPHASIS 360 ms. Overshoot and Settle easing. `motionDuration` returns 0 when reduce motion is on.
+
+**Chess:** the rhosgfx piece set (CC0). The dark set is recoloured charcoal. The board is a fixed wood board, `#F0D9B5` light and `#B58863` dark, in both light and dark themes.
+
+**Sound:** sound effects on and music off by default (owner, 3 Dec 2026). The audio files are still to come (PC 2, Kenney CC0).
+
+**Showcase order:** the first sticker games are Colour Sort (pour, drop, fill), then Number Merge (sticker tiles with slide, merge and spawn motion), then Nuts and Bolts (pseudo-3D, arc flight). The rest of the catalog follows.
+
+**Libraries:** no new library is needed for the showcase. The owner allows two optional ones: Lottie and the baseline-profile plugin. Neither is added yet.
+
+**Asset licences:** allowed are CC0, CC BY (credited in Settings > Credits and licences), SIL OFL, Apache 2.0 and MIT. Not allowed: NC, GPL, AGPL and CC BY-SA. Every third-party file is listed in `docs/assets-licences.md`.
 
 ## 5. Launch scope
 
