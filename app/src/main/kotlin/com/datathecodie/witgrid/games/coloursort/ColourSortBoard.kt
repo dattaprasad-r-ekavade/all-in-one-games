@@ -94,7 +94,8 @@ fun ColourSortBoard(
 ) {
     var selectedTube by remember(state.puzzle.bankId) { mutableStateOf<Int?>(null) }
     var pour by remember(state.puzzle.bankId) { mutableStateOf<PendingPour?>(null) }
-    val pourProgress = remember(state.puzzle.bankId) { Animatable(1f) }
+    // Starts and rests at 0 so a new pour never draws the previous pour's end state for a frame.
+    val pourProgress = remember(state.puzzle.bankId) { Animatable(0f) }
     val latestOnAction = rememberUpdatedState(onAction)
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val colors = WitgridTheme.colors
@@ -131,6 +132,7 @@ fun ColourSortBoard(
             )
             latestOnAction.value(pending.action)
             pour = null
+            pourProgress.snapTo(0f)
         }
     }
 
@@ -156,7 +158,7 @@ fun ColourSortBoard(
                 availableHeightDp = layoutHeightDp,
             )
         }
-        val tubeCenters = tubeCenters(
+        val centers = tubeCenters(
             rows = metrics.rows,
             width = layoutWidthDp,
             height = layoutHeightDp,
@@ -165,8 +167,8 @@ fun ColourSortBoard(
         val density = LocalDensity.current.density
         val pending = pour
         val geometry = pending?.let { move ->
-            val source = tubeCenters[move.action.from]
-            val target = tubeCenters[move.action.to]
+            val source = centers[move.action.from]
+            val target = centers[move.action.to]
             val sourceTube = state.tubes[move.action.from]
             val targetTube = state.tubes[move.action.to]
             val units = ColourSortRules.pourUnits(state.tubes, move.action.from, move.action.to)

@@ -68,6 +68,19 @@ class NumberMergeBoardTest {
         assertEquals(null, plan.spawnCell)
     }
 
+    @Test
+    fun aSpawnedDoubleIsNotMistakenForAMerge() {
+        // Swipe left: both 2s slide to column 0, then a 4 spawns at (1, 1). No two 2s merged.
+        val plan = numberMergeMotionPlan(
+            state(listOf(listOf(2, 0), listOf(0, 2))),
+            state(listOf(listOf(2, 0), listOf(2, 4))),
+        )
+
+        assertTrue(plan.merges.isEmpty())
+        assertEquals(1 to 1, plan.spawnCell)
+        assertEquals(2, plan.moves.size)
+    }
+
     private fun state(tiles: List<List<Int>>): NumberMergeState {
         val puzzle = NumberMergePuzzle("test", Pack.EASY, "test", seed = 0L, startingTiles = tiles)
         return NumberMergeState(puzzle, tiles, moveCount = 0, randomDrawCount = 0)

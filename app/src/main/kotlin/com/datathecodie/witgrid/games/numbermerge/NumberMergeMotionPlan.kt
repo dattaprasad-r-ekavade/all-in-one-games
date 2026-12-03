@@ -40,8 +40,18 @@ internal fun numberMergeMotionPlan(
     val merges = mutableListOf<NumberMergeMerge>()
     val unmatchedNew = newCells.toMutableList()
 
+    // A merge of two v tiles removes v tiles from the board. With no fewer v tiles after the move,
+    // a 2v tile is a spawn or a slide, not a merge; this budget keeps a spawn from posing as a merge.
+    val oldCounts = oldCells.groupingBy { it.value }.eachCount()
+    val newCounts = newCells.groupingBy { it.first }.eachCount()
+    val mergeBudget = oldCounts.mapValues { (value, oldCount) ->
+        ((oldCount - newCounts.getOrDefault(value, 0) + 1) / 2).coerceAtLeast(0)
+    }.toMutableMap()
+
     // Reserve doubled results first so a same-valued spawn cannot be mistaken for a slide.
     for (target in unmatchedNew.toList()) {
+        val sourceValue = target.first / 2
+        if (target.first % 2 != 0 || mergeBudget.getOrDefault(sourceValue, 0) == 0) continue
         val sources = oldCells.filter { it.value * 2 == target.first }
             .sortedWith(compareBy({ kotlin.math.abs(it.from.first - target.second) + kotlin.math.abs(it.from.second - target.third) }, { it.from.first }, { it.from.second }))
             .take(2)
@@ -51,6 +61,7 @@ internal fun numberMergeMotionPlan(
                 oldCells.remove(source)
             }
             merges += NumberMergeMerge(target.first, target.second to target.third)
+            mergeBudget[sourceValue] = mergeBudget.getValue(sourceValue) - 1
             unmatchedNew.remove(target)
         }
     }
