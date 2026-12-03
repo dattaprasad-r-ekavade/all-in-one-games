@@ -25,6 +25,39 @@ git log --left-right --oneline main...pc2-handoff-2026-12-03
 
 The lead can fast-forward `main` from that branch when it is a clean descendant. If PC 1 has commits of its own, review the divergence first. The bundle carries committed files and history. Use the receiving PC’s existing SDK, JDK, and local configuration. See section 2 for the PC 1 paths.
 
+### Status on PC 1, 3 Dec (after merging PC 2)
+
+`main` = `af7c8fad`: PC 2's 33 commits merged with the 3 PC 1 commits of 2 Dec 18:00-18:12 (sections 5.2a, 5.2b). Not pushed yet.
+
+Merge decisions (5 conflicts):
+- Spades and Hearts: took PC 2's TRK1 (`lastTrick` as its own field) for `SpadesStateCodec.kt`, `HeartsAi.kt` and both tests. PC 1's fixes for 5.2b items 1 and 2 kept the finished trick in the current trick; TRK1 replaces that approach, so those two items are closed by TRK1.
+- `PlayScreenLayout.kt` no-zoom list: kept PC 1's zoom for Reversi, Sea Battle and Hard/Expert Shikaku, plus PC 2's Hangman entry.
+- This file's header: kept PC 2's.
+
+**Done (merged in `main`)**
+| Area | Cards |
+|---|---|
+| Phone bug batch (2 Dec) | FIX1 intro as hints, FIX2 Home loads drawn, FIX3 dragged cards move, FIX4 Block Escape flick + Arrows flicker, FIX5 Solitaire crash |
+| Phone polish | FIX6 Home tiles, FIX7 press feedback, FIX8 slim play bar, FIX9 sound settings + audio service, FIX10A/B text overflow |
+| PC 1 follow-ups (5.2a, 5.2b 3-6) | Messages outside the board, landscape sizing, audio cues, match save/Continue/completion counting, zoom for Reversi, Sea Battle, Shikaku |
+| PC 2 (3 Dec) | UX5D (UX5 complete), Word Search + Secret Word registered (41 games), VB1 faster bank check, DT1 device smoke tests written, TRK1, AID2 Dominoes 10 ms |
+
+**Pending, verification**
+1. Compile + tests on the merged `main` (owner: later): `:engine:test`, `:app:testDebugUnitTest :app:lintDebug :app:compileDebugAndroidTestKotlin`. Nothing after `af7c8fad`'s merge has been compiled on PC 1.
+2. Push `main` (repo now uses the `dattaprasad-r-ekavade` GitHub login).
+3. Debug APK, then the phone pass when the owner asks: FIX6-10 and 5.2a/5.2b checks.
+4. DT1 smoke test on an emulator.
+
+**Pending, owner decisions**
+5. Art source and CC BY credits; sound defaults and APK budget; Lottie / baseline profile (section 5.4).
+6. Banner ad idea vs AGENTS hard rule 1 (5.3 item 8).
+
+**Pending, work (after 5)**
+7. Real icons and assets (5.3 item 5), chess pieces (item 7), Colour Sort pour/fill animation (item 10), Nuts and Bolts pseudo-3D (item 14), Number Merge restyle (item 16), audio files.
+
+**Pending, launch (owner)**
+8. H0.1 accounts, H4 Firebase/AdMob/licence tester, then M6, M7, S3, H5; hand tests H1, H7.
+
 ### First actions on PC 1
 
 1. Build a fresh debug APK from the transferred checkpoint with `./gradlew --no-daemon --max-workers=1 --no-parallel :app:assembleDebug`. Install on the owner’s phone only when asked. For FIX10, check the 363 dp phone at font scale 1.15 in dark theme, then a narrow 320 dp layout at 2.0× text. Start with Home, pack chips, Play headers and overlays, and dense board controls. Exercise both word games from Home through their Easy intro and hint flow.
@@ -170,7 +203,7 @@ PC 1 ran `git diff --check`. Gradle and device verification are pending. On PC 2
 
 During the next phone pass, check a small portrait screen with enlarged text and zoom active, then rotate a tall board. Verify that zoom instructions and save notices leave the board visible and that hint notices expire. When the audio assets are available, check accepted moves, Number Merge swipes with and without a merge, undo, and focus loss while adjusting volume. Sample both the API 24–25 and API 26+ paths if devices are available.
 
-### 5.2b Six review fixes awaiting verification on PC 2
+### 5.2b Six review fixes awaiting verification on PC 2 (items 1-2 replaced by TRK1 at the 3 Dec merge)
 
 1. **Spades save restore.** The decoder validates the completed trick in the old leader's order and uses the winner for the next turn. Reopen after a nonfinal trick won by a follower. Also reload a Continue checkpoint taken at that boundary. The Spades engine save format is unchanged.
 2. **Hearts Expert passing.** The sampler ignores the previous deal's retained trick until play begins in the new deal. Run the Expert pass test with an old lead suit present among the freshly dealt hidden cards.
