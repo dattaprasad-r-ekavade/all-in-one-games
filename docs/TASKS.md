@@ -212,6 +212,47 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX6I | Page fixes: Card games: trick and seat information | H | Codex | Claude | UX4, H12 | done |
 | UX6J | Page fixes: Card games: play controls and piles | H | Codex | Claude | H12 | done |
 | H12 | Approve the UX0 findings and the UX5 removal list | Human | — | — | UX0 | done |
+| **App translations** |||||||
+| LOC1 | Offline language selection | M | Codex | Claude | — | ready |
+| LOC2 | Move remaining player-facing text into translation resources | H | Claude | Codex | LOC1 | todo |
+| LOC3 | German and Japanese | M | Codex | Claude | LOC2 | todo |
+| LOC4 | French and Korean | M | Codex | Claude | LOC3 | todo |
+| LOC5 | Spanish and Brazilian Portuguese | M | Codex | Claude | LOC3 | todo |
+| H13 | Translate the Play store listing into the six languages | Human | — | — | H0.1 | todo |
+
+---
+
+## App translations
+
+### LOC1 — Offline language selection
+**Owns:** `app/build.gradle.kts`, `gradle/libs.versions.toml`, `app/src/main/AndroidManifest.xml`, app/…/MainActivity.kt, app/…/nav/, app/…/ui/screens/settings/, app/…/reminder/, `app/src/main/res/xml/` and `app/src/main/res/values*/` for locale configuration, themes and Settings strings.
+**Read:** plan 18.
+**Do:** Add Settings → Language for Android 7+. Use AppCompat's per-app locale APIs and an AppCompat-compatible activity theme. This card permits the AppCompat dependency. Default to System default and use AppCompat locale persistence on Android 12 and earlier. Use `app/src/main/res/xml/app_locales.xml` as the shared list of released languages for the picker and Android 13+ system settings. Ensure reminder notifications resolve strings with the selected locale, including when the app is closed on older Android versions. Set `android.bundle.language.enableSplit = false`. Enable pseudolocales in debug builds to exercise switching before the first translations ship.
+**Done when:** `./gradlew check` and `./gradlew :app:bundleRelease` pass. On API 24 and API 33 or newer, switch locales and return to System default offline, reopen the app and resume a saved puzzle. Verify the Android 13+ system setting updates the app and that reminder text follows the chosen language.
+
+### LOC2 — Move remaining player-facing text into translation resources
+**Owns:** app/…/ui/, app/…/games/, app/…/play/, `app/src/main/res/values/` string resources and `engine/` hint message definitions and producers.
+**Read:** plan 7.6, 17.5 and 18.
+**Do:** Move remaining player-facing text into resources. Convert hints that reach the UI as preformatted English to typed message keys and arguments resolved by the app. Use full phrases with positional placeholders and plurals. Check date and number formatting uses the app locale. Add a shared English-only gameplay notice to the Word Search and Secret Word entry pages. Keep their puzzle content, word assets and banks English.
+**Done when:** `./gradlew :engine:test` and `./gradlew check` pass. Use debug pseudolocales to check live hints, rules, accessibility labels and notices. Confirm English hint meaning and board highlights still match the original behavior.
+
+### LOC3 — German and Japanese
+**Owns:** `app/src/main/res/values-de/`, `app/src/main/res/values-ja/`, `app/src/main/res/font/` for a Japanese display fallback, `app/src/main/res/xml/app_locales.xml`, and app/…/ui/theme/Type.kt for glyph fallback.
+**Read:** plan 17.5 and 18.
+**Do:** Translate and review the complete app resource set in German and Japanese. Preserve placeholders and use each language's plural categories. Add a display-font fallback so Japanese headings stay readable. List the reviewed languages in Settings and the Android locale configuration.
+**Done when:** `./gradlew check` and `./gradlew :app:bundleRelease` pass. Fluent reviewers check both locales in context. Verify a Play-style bundle install can switch offline, English fallback works for unsupported device languages, text fits at 320 dp and 2.0× font scale (German is the longest), and both word games keep their English content.
+
+### LOC4 — French and Korean
+**Owns:** `app/src/main/res/values-fr/`, `app/src/main/res/values-ko/`, `app/src/main/res/font/` for a Korean display fallback, `app/src/main/res/xml/app_locales.xml`, and app/…/ui/theme/Type.kt for glyph fallback.
+**Read:** plan 18.
+**Do:** Translate and review the complete app resource set in French and Korean, with the LOC3 approach. Add a display-font fallback for Korean headings.
+**Done when:** `./gradlew check` and `./gradlew :app:bundleRelease` pass. Apply the LOC3 review and device checks to both locales.
+
+### LOC5 — Spanish and Brazilian Portuguese
+**Owns:** `app/src/main/res/values-es/`, `app/src/main/res/values-pt-rBR/`, `app/src/main/res/xml/app_locales.xml`.
+**Read:** plan 18.
+**Do:** Translate and review the complete app resource set in Spanish and Brazilian Portuguese, with the LOC3 approach. Use neutral Latin American Spanish wording.
+**Done when:** `./gradlew check` and `./gradlew :app:bundleRelease` pass. Apply the LOC3 review and device checks to both locales.
 
 ---
 

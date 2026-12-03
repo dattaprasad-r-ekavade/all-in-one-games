@@ -11,7 +11,7 @@ This plan replaces the game design document (the GDD PDF in this folder) where t
 <!-- progress:start -->
 ## Progress
 
-226 of 239 task cards done, 1 in progress; 41 of 41 games playable (03 Dec 2026). Details, open cards and unmerged branches: [docs/PROGRESS.md](docs/PROGRESS.md). Rebuild with `python scripts/progress.py`.
+234 of 253 task cards done, 0 in progress; 41 of 41 games playable (03 Dec 2026). Details, open cards and unmerged branches: [docs/PROGRESS.md](docs/PROGRESS.md). Rebuild with `python scripts/progress.py`.
 <!-- progress:end -->
 
 Labels used in this plan:
@@ -766,7 +766,7 @@ Legend: 🔥 top-chart genre, ▲ popular, ● niche. Effort: S mostly reuse, M 
 | WS | Word Search | `wordsearch` | B | 🔥 | M | Grid with hidden words in 8 directions; drag to select. Theme lists from the word asset. Packs by grid size (8x8 to 14x14) and directions allowed. |
 | HM | Secret Word [Verify] | `hangman` | B | ▲ | M | Guess letters; six wrong letters fail the level. No gallows drawing: a code-drawn candle row burns down. Continue = one extra wrong letter. |
 
-English only at first. A language list is a later card.
+Word Search and Secret Word gameplay is English-only in every app language. The word lists, puzzle bank, board letters and guess keyboard stay English. Game titles, rules, controls and accessibility instructions follow the app language. Show a localized notice on each game's entry page so players know the puzzles use English words.
 
 ### 17.6 Card lanes
 
@@ -781,3 +781,12 @@ Same lane pattern as the launch catalog (v1 Phase 7, in `docs/archive/TASKS-v1.m
 Each xC card also: interstitial default in `ConfigKeys`, display name and descriptor strings, rules text, Home motif, result thumbnail, the six `gameNameResource` maps, and a trademark and store check of the display name.
 
 **Order.** F4 first (Home at scale). Then Wave 1 lanes in parallel, at most one heavy job at a time: NB, MI, MP, NM, SL, ME, SH and BE can start now; SP and FC after F1; YA any time. F2 and F3 run beside Wave 1. Wave 2 starts with TT (the contract test), then FR, MA, RV. Card games after F1 and F3. Wave 3 after H8 and F5.
+
+## 18. App translations
+
+- **Languages (owner decision, 3 Dec 2026).** Seven languages, no more: English (source and fallback), German, Japanese, French, Korean, Spanish and Brazilian Portuguese. They are picked by ad revenue per player on an Android-only app, and Spanish and Portuguese are added for cheap player volume. Release order: German and Japanese, then French and Korean, then Spanish and Brazilian Portuguese. Hindi, Arabic and every other language wait for launch data (AdMob's per-country report). No right-to-left language is planned.
+- **Store listing first.** Translate the Play store listing into the same languages before or alongside the in-app work (task H13); most of the return comes from the listing.
+- **Language selection and offline use.** Add a Language row in Settings with System default and each released language shown in its own language. Follow the device preference by default, persist explicit choices and sync with Android's per-app language settings on Android 13 and newer. Bundle released translations with the base install so players can switch in airplane mode. [Android per-app languages](https://developer.android.com/guide/topics/resources/app-languages) · [Android App Bundle configuration](https://developer.android.com/guide/app-bundle/configure-base)
+- **Translation coverage.** Translate the app's screens, game rules, puzzle hints, accessibility descriptions and reminders. Use Android resources for strings and plurals. Format dates and numbers for the active app locale. Keep puzzle IDs, seeds and saved progress independent of the UI language. Word Search and Secret Word use the English-only gameplay scope in §17.5.
+- **Fonts.** The display font (Lilita One) covers the Latin languages. Japanese and Korean need a font fallback for display text so headings stay readable and consistent; without one Android uses the system font.
+- **Release checks.** Have a fluent reviewer check terminology and meaning in context. Verify text fit at 320 dp and 2.0× font scale (German runs long), TalkBack, and Japanese and Korean script rendering. Verify that changing language offline preserves saved games and that board taps and highlights still land on the intended cells.
