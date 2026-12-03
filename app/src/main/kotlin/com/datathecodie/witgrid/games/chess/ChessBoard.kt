@@ -20,7 +20,9 @@ import com.datathecodie.witgrid.engine.tactics.Piece
 import com.datathecodie.witgrid.engine.tactics.PieceColor
 import com.datathecodie.witgrid.engine.tactics.PieceType
 import com.datathecodie.witgrid.engine.tactics.cellToSquare
-import com.datathecodie.witgrid.games.tactics.drawTacticsPiece
+import com.datathecodie.witgrid.games.tactics.ChessBoardPalette
+import com.datathecodie.witgrid.games.tactics.drawChessPiece
+import com.datathecodie.witgrid.games.tactics.rememberChessPiecePainters
 import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.NumberStyles
@@ -41,9 +43,10 @@ fun ChessBoard(
     val board = state.board
     val humanColor = state.match.humanColor
     val colors = WitgridTheme.colors
-    val pieceColors = colors.copy(mutedInk = colors.accentSoft)
     val textMeasurer = rememberTextMeasurer()
-    val coordinateStyle = NumberStyles.coordinate.copy(color = colors.ink)
+    val piecePainters = rememberChessPiecePainters()
+    val coordinateOnLight = NumberStyles.coordinate.copy(color = ChessBoardPalette.coordinateOn(light = true))
+    val coordinateOnDark = NumberStyles.coordinate.copy(color = ChessBoardPalette.coordinateOn(light = false))
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val isOngoing = ChessEngine.outcome(state) == MatchOutcome.ONGOING
     val checkedKing = chessCheckedKingCell(state)
@@ -72,10 +75,11 @@ fun ChessBoard(
             val row = engineCell.index / BOARD_SIZE
             val column = engineCell.index % BOARD_SIZE
             val lightSquare = (row + column) % 2 == 0
-            drawRect(if (lightSquare) colors.card else colors.paper, topLeft = bounds.topLeft, size = bounds.size)
+            drawRect(ChessBoardPalette.square(lightSquare), topLeft = bounds.topLeft, size = bounds.size)
+            val coordinateStyle = if (lightSquare) coordinateOnLight else coordinateOnDark
 
             drawMoveHighlight(bounds, engineCell, selectedFrom, suggestedAction, colors.accentSoft)
-            drawTacticsPiece(board.pieceAt(engineCell), bounds, pieceColors)
+            drawChessPiece(board.pieceAt(engineCell), bounds, piecePainters)
             if (engineCell == checkedKing) {
                 drawCircle(
                     colors.accent,

@@ -38,7 +38,9 @@ fun TacticsBoard(
     val board = state.currentBoard
     val colors = WitgridTheme.colors
     val textMeasurer = rememberTextMeasurer()
-    val coordinateStyle = NumberStyles.coordinate.copy(color = colors.ink)
+    val piecePainters = rememberChessPiecePainters()
+    val coordinateOnLight = NumberStyles.coordinate.copy(color = ChessBoardPalette.coordinateOn(light = true))
+    val coordinateOnDark = NumberStyles.coordinate.copy(color = ChessBoardPalette.coordinateOn(light = false))
     val isBlackToMove = puzzle.sideToMove == PieceColor.BLACK
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val mistakeCells = remember(state) {
@@ -64,15 +66,12 @@ fun TacticsBoard(
             val row = 7 - rankFromWhite
             val engineCell = Cell(row * TACTICS_BOARD_SIZE + column)
             val lightSquare = (row + column) % 2 == 0
-            val squareColor = if (lightSquare) colors.card else colors.paper
+            val squareColor = ChessBoardPalette.square(lightSquare)
+            val coordinateStyle = if (lightSquare) coordinateOnLight else coordinateOnDark
             drawRect(squareColor, topLeft = bounds.topLeft, size = bounds.size)
 
             highlightSquare(bounds, state, engineCell.index, colors, errorFill, mistakeCells)
-            drawPiece(
-                piece = board.pieceAt(engineCell),
-                bounds = bounds,
-                colors = colors,
-            )
+            drawChessPiece(board.pieceAt(engineCell), bounds, piecePainters)
             if (column == 0) {
                 drawFittedBoardText(
                     textMeasurer.measure((rankFromWhite + 1).toString(), coordinateStyle),
@@ -146,7 +145,6 @@ private fun DrawScope.highlightSquare(
     }
 }
 
-private fun DrawScope.drawPiece(piece: Piece?, bounds: Rect, colors: WitgridColors) = drawTacticsPiece(piece, bounds, colors)
 
 @Composable
 private fun describeTacticsCell(

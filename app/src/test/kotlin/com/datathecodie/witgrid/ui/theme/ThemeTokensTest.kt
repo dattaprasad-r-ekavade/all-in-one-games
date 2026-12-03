@@ -64,7 +64,7 @@ class ThemeTokensTest {
     }
 
     @Test
-    fun everyTypographyRoleUsesInter() {
+    fun headingsUseTheDisplayFaceAndTextUsesInter() {
         val roles = with(WitgridTypography) {
             listOf(
                 displayLarge, displayMedium, displaySmall,
@@ -75,7 +75,9 @@ class ThemeTokensTest {
             )
         }
         assertEquals(15, roles.size)
-        roles.forEach { assertEquals(InterFamily, it.fontFamily) }
+        roles.take(7).forEach { assertEquals(DisplayFamily, it.fontFamily) }
+        roles.drop(7).forEach { assertEquals(InterFamily, it.fontFamily) }
+        assertEquals(DisplayFamily, NumberStyles.display.fontFamily)
         assertTrue(roles.all { it.fontSize.value >= 14f })
     }
 

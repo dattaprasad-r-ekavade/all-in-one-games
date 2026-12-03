@@ -266,9 +266,9 @@
     <string name="settings_privacy_policy_url" translatable="false">https://datathecodie.com/witgrid/privacy-policy.html</string>
     <string name="settings_privacy_options">Privacy choices</string>
     <string name="settings_open">Open</string>
-    <string name="settings_licences">Open-source licences</string>
+    <string name="settings_licences">Credits and licences</string>
     <string name="settings_licence_loading">Loading licence...</string>
-    <string name="settings_licence_unavailable">The included font licence could not be loaded.</string>
+    <string name="settings_licence_unavailable">The credits and licences could not be loaded.</string>
     <string name="ads_earn_credits_header">Earn puzzle credits</string>
     <string name="ads_earn_hint_credit">Watch an ad to earn one hint credit</string>
     <string name="ads_hint_credit_added">One hint credit was added for a future puzzle.</string>

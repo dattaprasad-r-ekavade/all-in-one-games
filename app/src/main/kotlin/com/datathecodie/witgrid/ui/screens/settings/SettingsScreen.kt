@@ -431,7 +431,12 @@ private fun formattedTime(context: Context, hour: Int, minute: Int): String {
 }
 
 private fun readLicences(context: Context, unavailableText: String): String =
-    listOf("licences/inter-OFL.txt", "licences/words.txt").joinToString("\n\n") { path ->
+    listOf(
+        "licences/credits.txt",
+        "licences/lilita-one-OFL.txt",
+        "licences/inter-OFL.txt",
+        "licences/words.txt",
+    ).joinToString("\n\n") { path ->
         try {
             context.assets.open(path).bufferedReader().use { it.readText().trimEnd() }
         } catch (_: java.io.IOException) {

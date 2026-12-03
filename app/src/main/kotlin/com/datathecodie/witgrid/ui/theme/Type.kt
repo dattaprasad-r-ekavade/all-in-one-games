@@ -19,7 +19,18 @@ val InterFamily = FontFamily(
     Font(R.font.inter_semibold, FontWeight.SemiBold),
 )
 
+/** Heavy rounded display face (Lilita One, SIL OFL 1.1) for titles and big numbers; Inter stays for body text. */
+val DisplayFamily = FontFamily(Font(R.font.lilita_one_regular, FontWeight.Normal))
+
 private const val TABULAR_NUMERALS = "tnum"
+
+private fun display(size: Int, line: Int, tabular: Boolean = false) = TextStyle(
+    fontFamily = DisplayFamily,
+    fontWeight = FontWeight.Normal,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    fontFeatureSettings = if (tabular) TABULAR_NUMERALS else null,
+)
 
 private fun style(weight: FontWeight, size: Int, line: Int, tabular: Boolean = false) = TextStyle(
     fontFamily = InterFamily,
@@ -34,8 +45,8 @@ object NumberStyles {
     val clue = style(FontWeight.Medium, 14, 18, tabular = true)
     val cell = style(FontWeight.SemiBold, 20, 24, tabular = true)
     val timer = style(FontWeight.Medium, 16, 20, tabular = true)
-    val display = style(FontWeight.SemiBold, 40, 48, tabular = true)
-    val displayLong = style(FontWeight.SemiBold, 22, 28, tabular = true)
+    val display = display(40, 48, tabular = true)
+    val displayLong = display(22, 28, tabular = true)
     val score = style(FontWeight.Medium, 14, 18, tabular = true)
     val compactClue = style(FontWeight.Medium, 11, 14, tabular = true)
     val coordinate = style(FontWeight.Medium, 10, 12, tabular = true)
@@ -70,13 +81,13 @@ fun Density.boardGlyphStyle(
 private const val AVERAGE_GLYPH_WIDTH_FRACTION = 0.58f
 
 val WitgridTypography = Typography(
-    displayLarge = style(FontWeight.SemiBold, 40, 48),
-    displayMedium = style(FontWeight.SemiBold, 34, 42),
-    displaySmall = style(FontWeight.SemiBold, 30, 38),
-    headlineLarge = style(FontWeight.SemiBold, 32, 40),
-    headlineMedium = style(FontWeight.SemiBold, 28, 36),
-    headlineSmall = style(FontWeight.SemiBold, 24, 32),
-    titleLarge = style(FontWeight.SemiBold, 22, 28),
+    displayLarge = display(40, 48),
+    displayMedium = display(34, 42),
+    displaySmall = display(30, 38),
+    headlineLarge = display(32, 40),
+    headlineMedium = display(28, 36),
+    headlineSmall = display(24, 32),
+    titleLarge = display(22, 28),
     titleMedium = style(FontWeight.Medium, 16, 24),
     titleSmall = style(FontWeight.Medium, 14, 20),
     bodyLarge = style(FontWeight.Normal, 16, 24),

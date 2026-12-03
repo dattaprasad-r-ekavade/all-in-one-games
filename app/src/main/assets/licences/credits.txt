@@ -1,0 +1,7 @@
+Credits
+
+Chess pieces: "rhosgfx" set by RhosGFX (https://rhosgfx.itch.io/), CC0 1.0. Dark pieces recoloured for Witgrid. Thank you.
+
+Display font: Lilita One by Juan Montoreano, SIL Open Font License 1.1 (licence below).
+
+Text font: Inter by The Inter Project Authors, SIL Open Font License 1.1 (licence below).

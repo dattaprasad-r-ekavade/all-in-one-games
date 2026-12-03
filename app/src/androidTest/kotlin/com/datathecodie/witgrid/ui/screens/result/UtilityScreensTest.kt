@@ -215,7 +215,7 @@ class UtilityScreensTest {
                         composeRule.onNodeWithContentDescription("Sunday").assertIsDisplayed()
                     }
                     if (name == "settings") {
-                        composeRule.onNodeWithText("Open-source licences").performScrollTo().assertIsDisplayed()
+                        composeRule.onNodeWithText("Credits and licences").performScrollTo().assertIsDisplayed()
                         capture(directory, "settings-more-$suffix")
                     } else if (scale == 2f) {
                         val bottom = when (name) {
