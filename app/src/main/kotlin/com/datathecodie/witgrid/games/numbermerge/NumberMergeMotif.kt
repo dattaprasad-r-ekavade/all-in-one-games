@@ -4,31 +4,31 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeState
+import com.datathecodie.witgrid.ui.style.drawSticker
+import com.datathecodie.witgrid.ui.style.stickerColorsFor
 import com.datathecodie.witgrid.ui.theme.WitgridColors
 
-/** Home tile: four tiles growing as if they had merged, with no digits. */
+/** Home tile: four sticker tiles growing as if they had merged, with no digits. */
 internal fun DrawScope.drawNumberMergeMotif(colors: WitgridColors) {
     val side = size.minDimension
     val pad = side * 0.14f
     val gap = side * 0.06f
     val cell = (side - pad * 2f - gap) / 2f
     drawPaperTile(colors, side)
-    val fills = listOf(colors.cardEdge, colors.mutedInk, colors.ink, colors.accent)
+    val values = listOf(2, 4, 8, 16)
     val scales = listOf(0.52f, 0.68f, 0.84f, 1f)
-    fills.forEachIndexed { index, fill ->
-        val scale = scales[index]
-        val tile = cell * scale
+    values.forEachIndexed { index, value ->
+        val tile = cell * scales[index]
         val origin = Offset(
             pad + (index % 2) * (cell + gap) + (cell - tile) / 2f,
             pad + (index / 2) * (cell + gap) + (cell - tile) / 2f,
         )
-        drawRoundRect(fill, origin, Size(tile, tile), CornerRadius(tile * 0.28f))
+        drawSticker(origin, Size(tile, tile), tile * 0.24f, stickerColorsFor(numberMergeTileColor(value)))
     }
 }
 
-/** Result thumbnail of the current board. A target tile is the accent square. */
+/** Result thumbnail of the current board, using the same value palette as play. */
 internal fun DrawScope.drawNumberMergeThumbnail(state: NumberMergeState, colors: WitgridColors) {
     val board = state.tiles
     val count = board.size.coerceAtLeast(1)
@@ -45,19 +45,17 @@ internal fun DrawScope.drawNumberMergeThumbnail(state: NumberMergeState, colors:
 }
 
 private fun DrawScope.drawPaperTile(colors: WitgridColors, side: Float) {
-    val radius = CornerRadius(side * 0.1f)
-    drawRoundRect(colors.paper, cornerRadius = radius)
-    drawRoundRect(colors.ink, cornerRadius = radius, style = Stroke(side * 0.025f))
+    drawSticker(Offset.Zero, Size(side, side), side * 0.1f, stickerColorsFor(colors.card))
 }
 
 private fun DrawScope.drawMergeTile(value: Int, origin: Offset, cell: Float, colors: WitgridColors) {
     if (value <= 0) {
+        val inset = cell * 0.12f
         drawRoundRect(
-            colors.cardEdge,
-            origin,
-            Size(cell, cell),
-            CornerRadius(cell * 0.18f),
-            style = Stroke(cell * 0.06f),
+            color = if (colors.isDark) colors.paper.copy(alpha = 0.45f) else colors.cardEdge.copy(alpha = 0.7f),
+            topLeft = origin + Offset(inset, inset),
+            size = Size(cell - inset * 2f, cell - inset * 2f),
+            cornerRadius = CornerRadius(cell * 0.18f),
         )
         return
     }
@@ -68,11 +66,14 @@ private fun DrawScope.drawMergeTile(value: Int, origin: Offset, cell: Float, col
         rank++
     }
     val inset = cell * (0.22f - rank.coerceAtMost(8) * 0.02f).coerceAtLeast(0.04f)
-    val fill = if (rank >= 7) colors.accent else colors.ink
-    drawRoundRect(
-        fill,
+    val tileSize = cell - inset * 2f
+    drawSticker(
         origin + Offset(inset, inset),
-        Size(cell - inset * 2f, cell - inset * 2f),
-        CornerRadius(cell * 0.22f),
+        Size(tileSize, tileSize),
+        tileSize * 0.22f,
+        stickerColorsFor(numberMergeTileColor(value)),
+        outlineWidth = tileSize * 0.06f,
+        lipHeight = tileSize * 0.08f,
+        shadow = false,
     )
 }
