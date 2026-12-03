@@ -320,10 +320,14 @@ private fun TubeItem(
             capDropProgress.snapTo(1f)
         }
     }
-    val labelStyle = TextStyle(
-        color = colors.ink,
-        fontWeight = FontWeight.SemiBold,
-    ).merge(NumberStyles.regionLabel)
+    val labelStyle = remember(colors.ink) {
+        TextStyle(
+            color = colors.ink,
+            fontWeight = FontWeight.SemiBold,
+        ).merge(NumberStyles.regionLabel)
+    }
+    val tubePath = remember { Path() }
+    val innerGlassPath = remember { Path() }
 
     Box(
         modifier = Modifier
@@ -369,6 +373,8 @@ private fun TubeItem(
                 colors = colors,
                 textMeasurer = textMeasurer,
                 labelStyle = labelStyle,
+                tubePath = tubePath,
+                innerGlassPath = innerGlassPath,
                 incomingColour = incomingColour,
                 displayLevel = displayLevel,
                 targetWobble = targetWobble,
@@ -404,6 +410,8 @@ private fun DrawScope.drawTube(
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
     labelStyle: TextStyle,
+    tubePath: Path,
+    innerGlassPath: Path,
     incomingColour: Int?,
     displayLevel: Float?,
     targetWobble: Float,
@@ -428,7 +436,8 @@ private fun DrawScope.drawTube(
         )
     }
 
-    val tubePath = Path().apply {
+    tubePath.reset()
+    tubePath.apply {
         addRoundRect(
             RoundRect(
                 left = bodyLeft,
@@ -448,7 +457,8 @@ private fun DrawScope.drawTube(
 
     // A darker inset and paired highlights make the empty vessel read as rounded glass.
     val innerInset = 1.5.dp.toPx()
-    val innerGlass = Path().apply {
+    innerGlassPath.reset()
+    innerGlassPath.apply {
         addRoundRect(
             RoundRect(
                 left = bodyLeft + innerInset,
@@ -462,7 +472,7 @@ private fun DrawScope.drawTube(
             ),
         )
     }
-    drawPath(innerGlass, colors.mutedInk.copy(alpha = if (colors.isDark) 0.16f else 0.09f), style = Stroke(1.dp.toPx()))
+    drawPath(innerGlassPath, colors.mutedInk.copy(alpha = if (colors.isDark) 0.16f else 0.09f), style = Stroke(1.dp.toPx()))
 
     val headroom = bodyHeight * HEADROOM_FRACTION
     val usableHeight = (bodyHeight - headroom).coerceAtLeast(1f)
