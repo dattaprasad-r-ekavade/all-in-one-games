@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.coloursort.ColourSortAction
 import com.datathecodie.witgrid.engine.coloursort.ColourSortPuzzle
@@ -77,6 +79,10 @@ import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import com.datathecodie.witgrid.ui.board.drawFittedBoardText
 import com.datathecodie.witgrid.ui.theme.NumberStyles
+import com.datathecodie.witgrid.ui.style.WitgridMotion
+import com.datathecodie.witgrid.ui.style.drawSticker
+import com.datathecodie.witgrid.ui.style.motionDuration
+import com.datathecodie.witgrid.ui.style.stickerColorsFor
 
 @Composable
 fun ColourSortBoard(
@@ -110,7 +116,19 @@ fun ColourSortBoard(
             pour = null
         } else {
             pourProgress.snapTo(0f)
-            pourProgress.animateTo(1f, tween(ColourSortMotion.pourDurationMillis(reduceMotion = false)))
+            pourProgress.animateTo(
+                0.22f,
+                tween(motionDuration(WitgridMotion.STANDARD, options.reduceMotion), easing = WitgridMotion.Settle),
+            )
+            pourProgress.animateTo(
+                0.68f,
+                tween(motionDuration(WitgridMotion.EMPHASIS, options.reduceMotion)),
+            )
+            pourProgress.animateTo(0.82f, tween(motionDuration(250, options.reduceMotion)))
+            pourProgress.animateTo(
+                1f,
+                tween(motionDuration(WitgridMotion.STANDARD, options.reduceMotion), easing = WitgridMotion.Overshoot),
+            )
             latestOnAction.value(pending.action)
             pour = null
         }
@@ -118,7 +136,10 @@ fun ColourSortBoard(
 
     val containerModifier = modifier
         .fillMaxWidth()
-        .twoFingerUndoGesture(hapticsEnabled = options.hapticsEnabled, onUndo = onUndo)
+        .twoFingerUndoGesture(
+            hapticsEnabled = options.hapticsEnabled,
+            onUndo = { if (pour == null) onUndo() },
+        )
 
     BoxWithConstraints(
         modifier = containerModifier,
@@ -133,6 +154,34 @@ fun ColourSortBoard(
                 tubeCount = state.tubes.size,
                 availableWidthDp = layoutWidthDp,
                 availableHeightDp = layoutHeightDp,
+            )
+        }
+        val tubeCenters = tubeCenters(
+            rows = metrics.rows,
+            width = layoutWidthDp,
+            height = layoutHeightDp,
+            metrics = metrics,
+        )
+        val density = LocalDensity.current.density
+        val pending = pour
+        val geometry = pending?.let { move ->
+            val source = tubeCenters[move.action.from]
+            val target = tubeCenters[move.action.to]
+            val sourceTube = state.tubes[move.action.from]
+            val targetTube = state.tubes[move.action.to]
+            val units = ColourSortRules.pourUnits(state.tubes, move.action.from, move.action.to)
+            ColourSortPourGeometry.at(
+                sourceCenter = source,
+                targetCenter = target,
+                sourceMouth = ColourSortPourGeometry.Point(source.x, source.y - metrics.tubeHeightDp / 2f + INDICATOR_SPACE_DP),
+                targetMouth = ColourSortPourGeometry.Point(target.x, target.y - metrics.tubeHeightDp / 2f + INDICATOR_SPACE_DP),
+                tubeHeight = metrics.tubeHeightDp,
+                tubeWidth = metrics.tubeWidthDp,
+                sourceUnits = sourceTube.size,
+                targetUnits = targetTube.size,
+                unitsMoved = units,
+                capacity = ColourSortRules.TUBE_CAPACITY,
+                progress = pourProgress.value,
             )
         }
 
@@ -163,6 +212,13 @@ fun ColourSortBoard(
                             val incomingColour = pour
                                 ?.takeIf { it.action.to == tubeIndex }
                                 ?.let { state.tubes[it.action.from].lastOrNull() }
+                            val isPourSource = pour?.action?.from == tubeIndex
+                            val isPourTarget = pour?.action?.to == tubeIndex
+                            val drawLevel = when {
+                                isPourSource -> geometry?.sourceLevel
+                                isPourTarget -> geometry?.targetLevel
+                                else -> null
+                            }
 
                             TubeItem(
                                 tubeIndex = tubeIndex,
@@ -175,7 +231,12 @@ fun ColourSortBoard(
                                 colors = colors,
                                 textMeasurer = textMeasurer,
                                 incomingColour = incomingColour,
-                                pourProgress = if (incomingColour == null) 1f else pourProgress.value,
+                                displayLevel = drawLevel,
+                                pourOffsetX = if (isPourSource) (geometry?.sourceOffset?.x ?: 0f) * density else 0f,
+                                pourOffsetY = if (isPourSource) (geometry?.sourceOffset?.y ?: 0f) * density else 0f,
+                                pourTilt = if (isPourSource) geometry?.tiltDegrees ?: 0f else 0f,
+                                targetWobble = if (isPourTarget) geometry?.surfaceWobble ?: 0f else 0f,
+                                hasLiftShadow = isSelected || isPourSource,
                                 contentDescription = description,
                                 onClick = {
                                     if (pour != null) return@TubeItem
@@ -197,6 +258,20 @@ fun ColourSortBoard(
                     }
                 }
             }
+            if (pending != null && geometry != null && pourProgress.value in 0.22f..0.68f) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val streamColor = styleForColour(state.tubes[pending.action.from].last(), colors).color
+                    val start = Offset(geometry.streamStart.x * density, geometry.streamStart.y * density)
+                    val end = Offset(geometry.streamEnd.x * density, geometry.streamEnd.y * density)
+                    drawLine(
+                        color = streamColor,
+                        start = start,
+                        end = end,
+                        strokeWidth = (metrics.tubeWidthDp * density * POUR_STREAM_FRACTION).coerceAtLeast(2.dp.toPx()),
+                        cap = StrokeCap.Round,
+                    )
+                }
+            }
         }
     }
 }
@@ -213,23 +288,34 @@ private fun TubeItem(
     colors: WitgridColors,
     textMeasurer: TextMeasurer,
     incomingColour: Int?,
-    pourProgress: Float,
+    displayLevel: Float?,
+    pourOffsetX: Float,
+    pourOffsetY: Float,
+    pourTilt: Float,
+    targetWobble: Float,
+    hasLiftShadow: Boolean,
     contentDescription: String,
     onClick: () -> Unit,
 ) {
     val targetLift = if (isSelected) -metrics.selectionLiftDp.dp else 0.dp
     val liftOffset by animateDpAsState(
         targetValue = targetLift,
-        animationSpec = tween(durationMillis = if (options.reduceMotion) 0 else LIFT_ANIMATION_MILLIS),
+        animationSpec = tween(durationMillis = motionDuration(WitgridMotion.QUICK, options.reduceMotion)),
         label = "tube-lift",
     )
     val isSortedFull = ColourSortBoardInput.isTubeSortedAndFull(tube)
     val popScale = remember(tubeIndex, isSortedFull) { Animatable(if (isSortedFull) 0.82f else 1f) }
+    val capDropProgress = remember(tubeIndex, isSortedFull) { Animatable(if (isSortedFull) 0f else 1f) }
     LaunchedEffect(isSortedFull, options.reduceMotion) {
         if (isSortedFull && !options.reduceMotion) {
-            popScale.animateTo(1f, tween(ColourSortMotion.completePopDurationMillis(reduceMotion = false)))
+            popScale.animateTo(1f, tween(ColourSortMotion.completePopDurationMillis(options.reduceMotion)))
+            capDropProgress.animateTo(
+                1f,
+                tween(motionDuration(WitgridMotion.STANDARD, options.reduceMotion), easing = WitgridMotion.Overshoot),
+            )
         } else {
             popScale.snapTo(1f)
+            capDropProgress.snapTo(1f)
         }
     }
     val labelStyle = TextStyle(
@@ -246,6 +332,13 @@ private fun TubeItem(
             .graphicsLayer {
                 scaleX = popScale.value
                 scaleY = popScale.value
+                translationX = pourOffsetX
+                translationY = pourOffsetY
+                rotationZ = pourTilt
+                transformOrigin = TransformOrigin(
+                    0.5f,
+                    (metrics.selectionLiftDp + INDICATOR_SPACE_DP) / (metrics.tubeHeightDp + metrics.selectionLiftDp),
+                )
             }
             .semantics {
                 this.selected = isSelected
@@ -275,7 +368,10 @@ private fun TubeItem(
                 textMeasurer = textMeasurer,
                 labelStyle = labelStyle,
                 incomingColour = incomingColour,
-                pourProgress = pourProgress,
+                displayLevel = displayLevel,
+                targetWobble = targetWobble,
+                hasLiftShadow = hasLiftShadow,
+                capDropProgress = capDropProgress.value,
             )
         }
     }
@@ -307,7 +403,10 @@ private fun DrawScope.drawTube(
     textMeasurer: TextMeasurer,
     labelStyle: TextStyle,
     incomingColour: Int?,
-    pourProgress: Float,
+    displayLevel: Float?,
+    targetWobble: Float,
+    hasLiftShadow: Boolean,
+    capDropProgress: Float,
 ) {
     val rimOverhang = LIP_OVERHANG_DP.dp.toPx()
     val indicatorReserve = INDICATOR_SPACE_DP.dp.toPx()
@@ -318,6 +417,14 @@ private fun DrawScope.drawTube(
     val bodyBottom = size.height - 2.dp.toPx()
     val bodyHeight = (bodyBottom - bodyTop).coerceAtLeast(1f)
     val bottomRadius = bodyWidth * BOTTOM_RADIUS_FRACTION
+
+    if (hasLiftShadow) {
+        drawOval(
+            color = colors.ink.copy(alpha = if (colors.isDark) 0.20f else 0.14f),
+            topLeft = Offset(bodyLeft + bodyWidth * 0.16f, bodyBottom - 1.dp.toPx()),
+            size = Size(bodyWidth * 0.68f, 5.dp.toPx()),
+        )
+    }
 
     val tubePath = Path().apply {
         addRoundRect(
@@ -335,6 +442,7 @@ private fun DrawScope.drawTube(
     }
 
     drawPath(path = tubePath, color = colors.card)
+    drawPath(tubePath, Color.White.copy(alpha = if (colors.isDark) 0.04f else 0.12f))
 
     // A darker inset and paired highlights make the empty vessel read as rounded glass.
     val innerInset = 1.5.dp.toPx()
@@ -359,11 +467,18 @@ private fun DrawScope.drawTube(
     val slotHeight = usableHeight / ColourSortRules.TUBE_CAPACITY
 
     clipPath(tubePath) {
-        for (slot in tube.indices) {
-            val colour = tube[slot]
+        val fillLevel = (displayLevel ?: tube.size.toFloat()).coerceIn(0f, ColourSortRules.TUBE_CAPACITY.toFloat())
+        val visibleSlots = kotlin.math.ceil(fillLevel).toInt()
+        for (slot in 0 until visibleSlots) {
+            val fraction = (fillLevel - slot).coerceIn(0f, 1f)
+            val colour = when {
+                slot < tube.size -> tube[slot]
+                incomingColour != null -> incomingColour
+                else -> continue
+            }
             val style = styleForColour(colour, colors)
             val slotBottom = bodyBottom - slot * slotHeight
-            val slotTop = slotBottom - slotHeight
+            val slotTop = slotBottom - slotHeight * fraction
             val slotRect = Rect(bodyLeft, slotTop, bodyRight, slotBottom)
 
             drawRect(color = style.color, topLeft = slotRect.topLeft, size = slotRect.size)
@@ -376,7 +491,8 @@ private fun DrawScope.drawTube(
             }
 
             if (slot > 0) {
-                val sameAsBelow = tube[slot - 1] == colour
+                val belowColour = if (slot - 1 < tube.size) tube[slot - 1] else incomingColour
+                val sameAsBelow = belowColour == colour
                 val dividerAlpha = if (sameAsBelow) SAME_COLOUR_DIVIDER_ALPHA else DIFF_COLOUR_DIVIDER_ALPHA
                 val dividerWidth = if (sameAsBelow) 0.75.dp.toPx() else 1.25.dp.toPx()
                 drawLine(
@@ -388,10 +504,18 @@ private fun DrawScope.drawTube(
             }
         }
 
-        if (tube.isNotEmpty()) {
-            val surfaceY = bodyBottom - tube.size * slotHeight
+        if (fillLevel > 0f) {
+            val surfaceY = bodyBottom - fillLevel * slotHeight + targetWobble * slotHeight
+            val surfaceIndex = if (tube.isEmpty()) -1 else {
+                (kotlin.math.ceil(fillLevel).toInt() - 1).coerceIn(0, tube.lastIndex)
+            }
+            val surfaceColour = when {
+                incomingColour != null && fillLevel > tube.size -> incomingColour
+                tube.isNotEmpty() -> tube[surfaceIndex]
+                else -> incomingColour
+            }
             drawArc(
-                color = styleForColour(tube.last(), colors).color.copy(alpha = 0.72f),
+                color = surfaceColour?.let { styleForColour(it, colors).color.copy(alpha = 0.72f) } ?: colors.accent,
                 startAngle = 180f,
                 sweepAngle = 180f,
                 useCenter = false,
@@ -401,28 +525,6 @@ private fun DrawScope.drawTube(
             )
         }
 
-        if (incomingColour != null && pourProgress < 1f) {
-            val style = styleForColour(incomingColour, colors)
-            val surfaceY = bodyBottom - tube.size * slotHeight
-            val streamTop = bodyTop + slotHeight * 0.25f
-            val streamBottom = streamTop + (surfaceY - streamTop).coerceAtLeast(0f) * pourProgress
-            drawLine(
-                color = style.color,
-                start = Offset(size.width / 2f, streamTop),
-                end = Offset(size.width / 2f, streamBottom),
-                strokeWidth = (bodyWidth * POUR_STREAM_FRACTION).coerceAtLeast(2.dp.toPx()),
-                cap = StrokeCap.Round,
-            )
-            drawArc(
-                color = style.color,
-                startAngle = 0f,
-                sweepAngle = 180f,
-                useCenter = false,
-                topLeft = Offset(bodyLeft + 2.dp.toPx(), surfaceY - slotHeight * 0.12f),
-                size = Size(bodyWidth - 4.dp.toPx(), slotHeight * 0.24f),
-                style = Stroke(width = 1.5.dp.toPx()),
-            )
-        }
     }
 
     val outlineColor = when {
@@ -452,7 +554,7 @@ private fun DrawScope.drawTube(
         cap = StrokeCap.Round,
     )
     drawLine(
-        color = colors.paper.copy(alpha = if (colors.isDark) 0.36f else 0.72f),
+        color = Color.White.copy(alpha = if (colors.isDark) 0.34f else 0.78f),
         start = Offset(bodyLeft + 3.dp.toPx(), bodyTop + 5.dp.toPx()),
         end = Offset(bodyLeft + 3.dp.toPx(), bodyBottom - bottomRadius * 0.6f),
         strokeWidth = 1.dp.toPx(),
@@ -474,17 +576,49 @@ private fun DrawScope.drawTube(
             center = Offset(size.width / 2f, indicatorReserve * 0.45f),
         )
     } else if (isSortedFull) {
-        drawRoundRect(
-            color = colors.cardEdge,
-            topLeft = Offset(size.width * 0.32f, indicatorReserve * 0.18f),
-            size = Size(size.width * 0.36f, indicatorReserve * 0.48f),
-            cornerRadius = CornerRadius(2.dp.toPx()),
+        drawSticker(
+            topLeft = Offset(
+                size.width * 0.31f,
+                indicatorReserve * 0.12f - (1f - capDropProgress) * indicatorReserve,
+            ),
+            size = Size(size.width * 0.38f, indicatorReserve * 0.58f),
+            cornerRadius = 3.dp.toPx(),
+            colors = stickerColorsFor(colors.accent),
+            outlineWidth = 1.5.dp.toPx(),
+            lipHeight = 1.dp.toPx(),
+            shadow = false,
         )
-        drawLine(colors.ink, Offset(size.width * 0.38f, indicatorReserve * 0.42f), Offset(size.width * 0.62f, indicatorReserve * 0.42f), 1.2.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(colors.paper, Offset(size.width * 0.37f, indicatorReserve * 0.38f), Offset(size.width * 0.63f, indicatorReserve * 0.38f), 1.4.dp.toPx(), cap = StrokeCap.Round)
+        val sparkleY = indicatorReserve * 0.34f
+        drawLine(colors.accent, Offset(size.width * 0.78f, sparkleY - 2.dp.toPx()), Offset(size.width * 0.78f, sparkleY + 2.dp.toPx()), 1.3.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(colors.accent, Offset(size.width * 0.76f, sparkleY), Offset(size.width * 0.80f, sparkleY), 1.3.dp.toPx(), cap = StrokeCap.Round)
     }
 }
 
 private data class PendingPour(val action: ColourSortAction)
+
+private fun tubeCenters(
+    rows: List<List<Int>>,
+    width: Float,
+    height: Float,
+    metrics: TubeGridMetrics,
+): List<ColourSortPourGeometry.Point> {
+    val centers = MutableList(rows.sumOf { it.size }) { ColourSortPourGeometry.Point(0f, 0f) }
+    val rowHeight = metrics.tubeHeightDp + metrics.selectionLiftDp
+    val contentHeight = rows.size * rowHeight + (rows.size - 1) * metrics.verticalGapDp
+    val top = (height - contentHeight) / 2f
+    rows.forEachIndexed { rowIndex, indices ->
+        val rowWidth = indices.size * metrics.tubeWidthDp + (indices.size - 1) * metrics.horizontalGapDp
+        val left = (width - rowWidth) / 2f
+        indices.forEachIndexed { columnIndex, tubeIndex ->
+            centers[tubeIndex] = ColourSortPourGeometry.Point(
+                x = left + metrics.tubeWidthDp / 2f + columnIndex * (metrics.tubeWidthDp + metrics.horizontalGapDp),
+                y = top + metrics.selectionLiftDp + metrics.tubeHeightDp / 2f + rowIndex * (rowHeight + metrics.verticalGapDp),
+            )
+        }
+    }
+    return centers
+}
 
 private fun styleForColour(colour: Int, colors: WitgridColors): RegionStyle {
     val index = colour - 1
@@ -675,7 +809,6 @@ private fun previewState(): ColourSortState {
     )
 }
 
-private const val LIFT_ANIMATION_MILLIS = 140
 private const val LIP_OVERHANG_DP = 3f
 private const val INDICATOR_SPACE_DP = 10f
 private const val TOP_CORNER_RADIUS_DP = 3f
@@ -684,10 +817,10 @@ private const val HEADROOM_FRACTION = 0.08f
 private const val SAME_COLOUR_DIVIDER_ALPHA = 0.14f
 private const val DIFF_COLOUR_DIVIDER_ALPHA = 0.35f
 private const val DESTINATION_OUTLINE_ALPHA = 0.72f
-private const val IDLE_OUTLINE_ALPHA = 0.58f
+private const val IDLE_OUTLINE_ALPHA = 0.88f
 private const val SELECTED_STROKE_DP = 2.5f
 private const val EMPHASIS_STROKE_DP = 2f
-private const val IDLE_STROKE_DP = 1.5f
+private const val IDLE_STROKE_DP = 2.5f
 private const val DESTINATION_DOT_RADIUS_DP = 3.5f
 private const val SORTED_MARK_RADIUS_DP = 4f
 private const val POUR_STREAM_FRACTION = 0.16f
