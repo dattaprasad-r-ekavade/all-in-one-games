@@ -76,8 +76,7 @@ internal class BankgenService(
         val files = Files.list(bankDirectory).use { paths ->
             paths.filter {
                 Files.isRegularFile(it) &&
-                    (it.fileName.toString().endsWith(BANK_FILE_SUFFIX) ||
-                        it.fileName.toString().endsWith(INTRO_FILE_SUFFIX))
+                    it.fileName.toString().endsWith(BANK_FILE_SUFFIX)
             }
                 .sorted()
                 .toList()
@@ -182,7 +181,7 @@ internal class BankgenService(
                     return@forEach
                 }
                 if (info.gameId != gameId) return@forEach
-                val fileLines = if (info.isIntro) readTextLines(path) else readGzipLines(path)
+                val fileLines = readGzipLines(path)
                 fileLines.forEach { line ->
                     val entry = game.validateLine(line, info.pack)
                     ids.add(entry.id)
@@ -263,11 +262,9 @@ internal class BankgenService(
         val game = requireNotNull(gamesById[info.gameId]) {
             "No registered game engine for '${info.gameId}'"
         }
-        val lines = if (info.isIntro) readTextLines(path) else readGzipLines(path)
+        val lines = readGzipLines(path)
         require(lines.isNotEmpty()) { "Bank file $name is empty" }
         val countFailure = when {
-            info.isIntro && lines.size != 1 ->
-                "Intro file $name must contain exactly one puzzle"
             info.pack == null && lines.size != DAILY_PUZZLE_COUNT ->
                 "Daily file $name must contain $DAILY_PUZZLE_COUNT puzzles"
             else -> null
@@ -354,11 +351,6 @@ internal class BankgenService(
         if (message.startsWith(fileName)) message else "$fileName: $message"
 
     private fun bankFileInfo(fileName: String): BankFileInfo {
-        if (fileName.endsWith(INTRO_FILE_SUFFIX)) {
-            val gameId = fileName.removeSuffix(INTRO_FILE_SUFFIX)
-            require(gameId.isNotBlank()) { "Invalid intro file name '$fileName'" }
-            return BankFileInfo(gameId, Pack.EASY, isIntro = true)
-        }
         require(fileName.endsWith(BANK_FILE_SUFFIX)) { "Unsupported bank file '$fileName'" }
         val stem = fileName.removeSuffix(BANK_FILE_SUFFIX)
         val delimiter = stem.lastIndexOf('-')
@@ -370,13 +362,7 @@ internal class BankgenService(
                 "Invalid pack in bank file '$fileName'"
             }
         }
-        return BankFileInfo(gameId, pack, isIntro = false)
-    }
-
-    private fun readTextLines(path: Path): List<String> = try {
-        Files.newBufferedReader(path, StandardCharsets.UTF_8).use(BufferedReader::readLines)
-    } catch (failure: IOException) {
-        throw BankValidationException("Could not read bank file ${path.fileName}: ${failure.message}", failure)
+        return BankFileInfo(gameId, pack)
     }
 
     private fun readGzipLines(path: Path): List<String> = try {
@@ -408,7 +394,7 @@ internal class BankgenService(
         }
     }
 
-    private data class BankFileInfo(val gameId: String, val pack: Pack?, val isIntro: Boolean)
+    private data class BankFileInfo(val gameId: String, val pack: Pack?)
 
     private data class ExistingUniqueness(val ids: Set<String>, val fingerprints: Set<String>)
 
@@ -438,7 +424,6 @@ internal class BankgenService(
     companion object {
         const val DAILY_PUZZLE_COUNT: Int = 365
         private const val BANK_FILE_SUFFIX = ".txt.gz"
-        private const val INTRO_FILE_SUFFIX = "-intro.txt"
         private const val UNIQUE_RETRY_LIMIT = 200
 
         fun defaultValidationThreads(): Int =
