@@ -90,7 +90,7 @@ Every index row in `docs/TASKS.md` that is not done.
 | How to play | HTP1 | How to play sheet: content model, shown once per game, play-screen and game-page entry, Settings reset; content for the 14 launch games | Codex | — | review (PC 1 code done; PC 2 to build, branch task/HTP) |
 | How to play | HTP2 | How to play content for the other 27 games | Codex | HTP1 | review (PC 1 code done; PC 2 to build, branch task/HTP) |
 | How to play | INT1 | Remove the guided intro levels; Easy level 1 tip for nine logic grids; no New badge | Codex | HTP1 | review (PC 1 code done; PC 2 to build, branch task/HTP) |
-| How to play | HTPL | German, Japanese, French, Korean, Spanish and Brazilian Portuguese for the new How to play and tip strings | Claude | HTP2, INT1 | active (PC 1, branch task/HTP: de, ja done; fr, ko, es, pt-rBR after the LOC4/LOC5 merge) |
+| How to play | HTPL | German, Japanese, French, Korean, Spanish and Brazilian Portuguese for the new How to play and tip strings | Claude | HTP2, INT1 | review (PC 1 done for all six languages; PC 2 to build, branch task/HTP) |
 | How to play | TST2 | androidTest suite green after INT1 (the 17 failures in the PC 2 note of 4 Dec, item 9) | Codex | INT1, TST1 | todo |
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11, H13.
