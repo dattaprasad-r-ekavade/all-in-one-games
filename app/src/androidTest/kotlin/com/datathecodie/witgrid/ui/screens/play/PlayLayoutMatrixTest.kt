@@ -139,7 +139,7 @@ class PlayLayoutMatrixTest {
     }
 
     @Test
-    fun rulesAndRestartActionsWork() {
+    fun howToPlayAndRestartActionsWork() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         var restarts = 0
         composeRule.setContent {
@@ -154,7 +154,7 @@ class PlayLayoutMatrixTest {
         composeRule.onNodeWithText("Easy", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("2:03").assertDoesNotExist()
         composeRule.onNodeWithContentDescription(context.getString(R.string.play_rules)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.play_rules_crowns)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.htp_crowns_goal)).assertIsDisplayed()
         InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(1)
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(context.getString(R.string.button_restart)).performClick()
@@ -175,7 +175,7 @@ class PlayLayoutMatrixTest {
                         canUndo = false,
                         canRedo = false,
                         saveFailed = true,
-                        introCoachLine = "Tap a piece then tap its destination.",
+                        firstLevelTip = "Tap a piece then tap its destination.",
                         statusMessage = "White to move · Mate in 2",
                         hintOperationPending = false,
                         enlargedBoardMode = true,

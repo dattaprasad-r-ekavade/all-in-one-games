@@ -21,8 +21,6 @@ object DominoesGameModule : MatchGameModule<DominoesMatch, DominoesState, Domino
     override val engine = DominoesEngine
     override val category = GameCategory.BOARD
     override val nameResourceId = R.string.game_dominoes
-    override val rulesResourceId = R.string.play_rules_dominoes
-    override val introCoachLineResourceId = R.string.intro_coach_dominoes
 
     @Composable
     override fun Board(

@@ -1,16 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_fourinrow">Four in a Row</string>
-    <string name="intro_coach_fourinrow">列をタップして、最初のディスクを落としましょう。</string>
-    <string name="play_rules_fourinrow">
-        交代で、空いている列のどこかにディスクを落とします。盤面は横7列、縦6行です。
-        ディスクは、その列の一番下の空きマスまで落ちます。
-        縦、横、斜めのいずれかで先に4つ並べた人が勝ちです。勝者が決まらないまま盤面が埋まると引き分けです。
-        かんたんでは、コンピューターの先読みが最も浅く、弱い手をよく選びます。
-        ふつうはもう少し先を読んで弱い手を選ぶ回数が減り、むずかしいはさらに先を読んでめったに弱い手を選びません。エキスパートは最も先まで読み、見つけた最善手を必ず選びます。
-        負けるとレベルは失敗です。無料でやり直すか、保存したクレジット、リワード広告、Premiumのいずれかで「続ける」を使って直前の選択に戻れます。
-    </string>
-    <string name="fourinrow_hint_drop">%1$d列目にディスクを落とします。</string>
+<string name="fourinrow_hint_drop">%1$d列目にディスクを落とします。</string>
     <string name="fourinrow_owner_you">あなた</string>
     <string name="fourinrow_owner_computer">コンピューター</string>
     <string name="fourinrow_column_empty">空</string>

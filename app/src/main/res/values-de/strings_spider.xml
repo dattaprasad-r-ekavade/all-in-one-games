@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_spider">Spider Solitaire</string>
-    <string name="intro_coach_spider">Lege eine aufgedeckte Karte auf eine Karte mit dem nächsthöheren Wert.</string>
-    <string name="play_rules_spider">Baue in zehn Spalten absteigend im Wert, in beliebiger Farbe, und verschiebe mehrere Karten nur gemeinsam, wenn sie eine aufgedeckte Reihe einer Farbe bilden. Verschiebe eine Karte oder passende Reihe in eine leere Spalte und teile nur dann eine Karte pro Spalte vom Stapel aus, wenn alle Spalten belegt sind. Eine neu freigelegte Karte wird aufgedeckt, und eine Reihe einer Farbe vom König bis zum Ass wird automatisch abgeräumt. Räume alle acht Reihen ab, um zu gewinnen. Leicht nutzt eine Farbe, Mittel zwei, und Schwer und Experte vier, mit einer zusätzlichen aufgedeckten Karte in jeder Schwer-Spalte. Gibt es kein Austeilen und keinen sinnvollen Zug mehr, scheitert das Level, da das Verschieben eines ganzen Stapels in eine leere Spalte die Spalten nur umordnet. Weiterspielen gibt dir ein zusätzliches Rückgängig.</string>
 </resources>

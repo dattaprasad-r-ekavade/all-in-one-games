@@ -23,8 +23,6 @@ object SeaBattleGameModule : MatchGameModule<SeaBattleMatch, SeaBattleState, Sea
     override val engine = SeaBattleEngine
     override val category = GameCategory.BOARD
     override val nameResourceId = R.string.game_seabattle
-    override val rulesResourceId = R.string.play_rules_seabattle
-    override val introCoachLineResourceId = R.string.intro_coach_seabattle
 
     @Composable
     override fun Board(

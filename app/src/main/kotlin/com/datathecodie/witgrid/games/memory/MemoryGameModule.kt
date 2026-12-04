@@ -13,7 +13,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object MemoryGameModule : PlayGameModule<MemoryPuzzle, MemoryState, Flip> by EnginePlayGameModule(
     engine = MemoryEngine,
     puzzleOf = MemoryState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.SORT_AND_MOVE,
     interstitialRule = { 2 },
 ) {

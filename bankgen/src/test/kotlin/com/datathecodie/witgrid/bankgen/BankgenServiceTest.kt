@@ -106,42 +106,6 @@ class BankgenServiceTest {
     }
 
     @Test
-    fun validationIncludesOneRawEasyIntroPuzzle() {
-        val bankDirectory = temporaryDirectory.resolve("intro-bank")
-        Files.createDirectories(bankDirectory)
-        val line = fakeGame().generateLine(18, Pack.EASY)
-        Files.writeString(bankDirectory.resolve("fake-intro.txt"), "$line\n", Charsets.UTF_8)
-
-        val report = service(bankDirectory).validateAll()
-        val stats = StringBuilder()
-        service(bankDirectory).printStats(stats)
-
-        assertEquals(1, report.puzzleCount)
-        assertEquals("fake-intro.txt", report.files.single().name)
-        assertEquals(Pack.EASY, report.files.single().pack)
-        assertTrue(stats.contains("fake-intro.txt: 1 puzzles"))
-    }
-
-    @Test
-    fun validationRequiresExactlyOnePuzzleInEachRawIntroFile() {
-        val bankDirectory = temporaryDirectory.resolve("multiple-intro-puzzles")
-        Files.createDirectories(bankDirectory)
-        val game = fakeGame()
-        val lines = listOf(18L, 19L).map { seed -> game.generateLine(seed, Pack.EASY) }
-        Files.writeString(
-            bankDirectory.resolve("fake-intro.txt"),
-            lines.joinToString(separator = "\n", postfix = "\n"),
-            Charsets.UTF_8,
-        )
-
-        val failure = org.junit.jupiter.api.Assertions.assertThrows(BankValidationException::class.java) {
-            service(bankDirectory).validateAll()
-        }
-
-        assertTrue(failure.message.orEmpty().contains("exactly one puzzle"))
-    }
-
-    @Test
     fun validationRejectsDuplicatePuzzleContentWithDifferentIds() {
         val bankDirectory = temporaryDirectory.resolve("duplicates")
         Files.createDirectories(bankDirectory)
@@ -273,13 +237,12 @@ class BankgenServiceTest {
                 puzzle("A", Pack.EASY, "layout-x"),
             ),
         )
-        Files.writeString(
-            mixedDirectory.resolve("fake-intro.txt"),
+        writeGzip(
+            mixedDirectory.resolve("fake-hard.txt.gz"),
             listOf(
-                puzzle("D", Pack.EASY, "layout-q"),
-                puzzle("D", Pack.EASY, "layout-q"),
-            ).joinToString(separator = "\n", postfix = "\n"),
-            Charsets.UTF_8,
+                puzzle("D", Pack.HARD, "layout-q"),
+                puzzle("D", Pack.HARD, "layout-q"),
+            ),
         )
         writeGzip(mixedDirectory.resolve("unknown-easy.txt.gz"), listOf("ignored"))
         writeGzip(mixedDirectory.resolve("unknown-medium.txt.gz"), listOf("ignored"))
@@ -293,9 +256,8 @@ class BankgenServiceTest {
             "fake-easy.txt.gz line 2: Duplicate puzzle ID 'A' in the bank",
             "fake-easy.txt.gz line 3: Duplicate puzzle ID 'A' in the bank",
             "fake-easy.txt.gz line 3: Duplicate fake puzzle in fake-easy.txt.gz",
-            "fake-intro.txt: Intro file fake-intro.txt must contain exactly one puzzle",
-            "fake-intro.txt line 2: Duplicate puzzle ID 'D' in the bank",
-            "fake-intro.txt line 2: Duplicate fake puzzle in fake-intro.txt",
+            "fake-hard.txt.gz line 2: Duplicate puzzle ID 'D' in the bank",
+            "fake-hard.txt.gz line 2: Duplicate fake puzzle in fake-hard.txt.gz",
             "unknown-easy.txt.gz: No registered game engine for 'unknown'",
             "unknown-medium.txt.gz: No registered game engine for 'unknown'",
         )

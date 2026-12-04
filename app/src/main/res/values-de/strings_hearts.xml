@@ -9,18 +9,7 @@
     <string name="cards_seat_opponent_right">Gegner rechts</string>
     <string name="cards_trick_card_accessibility">%1$s spielte %2$s</string>
     <string name="game_hearts">Hearts</string>
-    <string name="intro_coach_hearts">Wähle drei Karten, die du an den Spieler links von dir weitergibst.</string>
-    <string name="play_rules_hearts">
-        Mit drei Computergegnern gibst du in aufeinanderfolgenden Runden drei Karten nach links, nach rechts und dann nach gegenüber weiter und behältst in jeder vierten Runde alle deine Karten.
-        Spiele die Kreuz Zwei aus, bediene die Farbe, wenn du kannst, und nimm den Stich, wenn du die höchste Karte der ausgespielten Farbe legst.
-        Vermeide Punktekarten im ersten Stich, wenn möglich, und spiele Herz erst aus, nachdem eine Herzkarte gespielt wurde oder wenn du nur Herz hast.
-        Jedes Herz kostet einen Punkt und die Pik Dame 13.
-        Wenn du in einer Runde alle Punkte nimmst, bekommt jeder Gegner 26 Punkte und du null.
-        Sobald nach einer Runde jemand 100 erreicht, gewinnt die niedrigste Punktzahl, ein Gleichstand an der Spitze ist für diese Spieler ein Unentschieden, und höhere Punktzahlen verlieren.
-        Leicht sucht am wenigsten und wählt oft schwächere Züge, Mittel und Schwer suchen jeweils mehr und wählen seltener schwächere Züge, und Experte sucht am meisten und wählt seinen besten Zug.
-        Eine Niederlage beendet das Level, und Weiterspielen bringt dich zu deiner letzten Wahl zurück.
-    </string>
-    <string name="hearts_pass_left">3 Karten nach links weitergeben</string>
+<string name="hearts_pass_left">3 Karten nach links weitergeben</string>
     <string name="hearts_pass_right">3 Karten nach rechts weitergeben</string>
     <string name="hearts_pass_across">3 Karten nach gegenüber weitergeben</string>
 </resources>

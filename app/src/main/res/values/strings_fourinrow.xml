@@ -1,16 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_fourinrow">Four in a Row</string>
-    <string name="intro_coach_fourinrow">Tap a column to drop your first disc.</string>
-    <string name="play_rules_fourinrow">
-        Take turns dropping a disc into any open column on the board, which is seven columns wide and six rows tall.
-        Each disc falls to the lowest open space in its column.
-        Whoever first makes a line of four across, down or diagonally wins, and a full board without a winner is a draw.
-        On Easy the computer looks ahead the least and often picks a weaker move.
-        Medium looks further ahead and picks weaker moves less often, Hard looks further still and rarely picks weaker moves, and Expert looks furthest and always picks the best move it finds.
-        A loss fails the level, and you can restart for free or use Continue with a saved credit, a rewarded ad, or Premium to return to your last choice.
-    </string>
-    <string name="fourinrow_hint_drop">Drop a disc in column %1$d.</string>
+<string name="fourinrow_hint_drop">Drop a disc in column %1$d.</string>
     <string name="fourinrow_owner_you">You</string>
     <string name="fourinrow_owner_computer">Computer</string>
     <string name="fourinrow_column_empty">empty</string>

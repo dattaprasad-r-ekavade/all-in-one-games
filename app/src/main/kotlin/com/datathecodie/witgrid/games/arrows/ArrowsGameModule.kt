@@ -12,7 +12,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object ArrowsGameModule : PlayGameModule<ArrowsPuzzle, ArrowsState, ArrowsAction> by EnginePlayGameModule(
     engine = ArrowsEngine,
     puzzleOf = ArrowsState::puzzle,
-    intro = Intro.definition,
     interstitialRule = { 2 },
 ) {
     @Composable

@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_mazepaint">Maze Paint</string>
-    <string name="intro_coach_mazepaint">スワイプしてボールを壁に当たるまで滑らせ、空いているマスをすべて塗りましょう。</string>
-    <string name="play_rules_mazepaint">スワイプすると、ボールはその方向に壁か盤面の端で止まるまで滑り、通ったマスをすべて塗ります。空いているマスをすべて塗れば勝ちです。かんたんは5×5、ふつうとむずかしいは6×6、エキスパートは7×7です。難しいパックほど転がす回数が必要です。このレベルは失敗しません。</string>
-    <string name="mazepaint_cell_accessibility">%1$d行%2$d列、%3$s</string>
+<string name="mazepaint_cell_accessibility">%1$d行%2$d列、%3$s</string>
     <string name="mazepaint_cell_wall">壁</string>
     <string name="mazepaint_cell_painted">塗り済み</string>
     <string name="mazepaint_cell_unpainted">未塗装</string>

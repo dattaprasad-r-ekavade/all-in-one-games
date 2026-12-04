@@ -130,14 +130,7 @@ class ArrowsPlayHostTest {
 
     private fun fakeBank(): BankSource {
         val line = ArrowsCodec.encodePuzzle(ArrowsBoardFixtures.easyPuzzle)
-        val introLine = ArrowsCodec.encodePuzzle(
-            ArrowsBoardFixtures.easyPuzzle.copy(
-                bankId = "AR-INTRO-01",
-                initialArrows = ArrowsCodec.decodeLayout(".^....^.>><.>^>....v....v", 5),
-            ),
-        )
         val files = mapOf(
-            "bank/arrows-intro.txt" to "$introLine\n",
             "bank/arrows-easy.txt.gz" to "$line\n",
         )
         return object : BankSource {

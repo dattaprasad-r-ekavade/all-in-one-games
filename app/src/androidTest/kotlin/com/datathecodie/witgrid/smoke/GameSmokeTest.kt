@@ -38,7 +38,7 @@ class GameSmokeTest {
     fun crownsCanBePlayedFromHomeToResult() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         clearGameProgress(context, "crowns")
-        openIntro(context, R.string.game_crowns, R.string.intro_coach_crowns)
+        openGame(context, R.string.game_crowns)
 
         val bank = AssetBankSource(context.assets)
         val level = CrownsGameModule.loadLevel(CrownsGameModule.firstLevelRef(Pack.EASY, bank), bank)
@@ -63,7 +63,7 @@ class GameSmokeTest {
     fun binaryCanBePlayedFromHomeToResult() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         clearGameProgress(context, "binary")
-        openIntro(context, R.string.game_binary, R.string.intro_coach_binary)
+        openGame(context, R.string.game_binary)
 
         val bank = AssetBankSource(context.assets)
         val level = BinaryGameModule.loadLevel(BinaryGameModule.firstLevelRef(Pack.EASY, bank), bank)
@@ -87,7 +87,7 @@ class GameSmokeTest {
     fun nonogramCanBePlayedFromHomeToResult() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         clearGameProgress(context, "nonogram")
-        openIntro(context, R.string.game_nonogram, R.string.intro_coach_nonogram)
+        openGame(context, R.string.game_nonogram)
 
         val bank = AssetBankSource(context.assets)
         val level = NonogramGameModule.loadLevel(NonogramGameModule.firstLevelRef(Pack.EASY, bank), bank)
@@ -110,7 +110,7 @@ class GameSmokeTest {
     fun miniSudokuCanBePlayedFromHomeToResult() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         clearGameProgress(context, "minisudoku")
-        openIntro(context, R.string.game_minisudoku, R.string.intro_coach_minisudoku)
+        openGame(context, R.string.game_minisudoku)
 
         val bank = AssetBankSource(context.assets)
         val level = MiniSudokuGameModule.loadLevel(MiniSudokuGameModule.firstLevelRef(Pack.EASY, bank), bank)
@@ -126,7 +126,7 @@ class GameSmokeTest {
         assertResult(context)
     }
 
-    private fun openIntro(context: android.content.Context, gameNameResource: Int, coachLineResource: Int) {
+    private fun openGame(context: android.content.Context, gameNameResource: Int) {
         waitForText(context.getString(gameNameResource))
         clickText(context.getString(gameNameResource))
         val playText = context.getString(R.string.gamepage_play)
@@ -134,7 +134,6 @@ class GameSmokeTest {
             runCatching { composeRule.onNodeWithContentDescription(playText).assertIsEnabled() }.isSuccess
         }
         composeRule.onNodeWithContentDescription(playText).performClick()
-        waitForText(context.getString(coachLineResource))
     }
 
     private fun assertResult(context: android.content.Context) {

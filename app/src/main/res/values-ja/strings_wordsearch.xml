@@ -1,8 +1,6 @@
 <resources>
     <string name="game_wordsearch">Word Search</string>
-    <string name="intro_coach_wordsearch">言葉の最初の文字から最後の文字までドラッグしましょう。</string>
-    <string name="play_rules_wordsearch">リストの言葉を、最初の文字から最後の文字までドラッグするか、その2つのマスをタップして見つけます。線は、このパックで使える最も近い方向に合わせられ、盤面の中におさまります。リストにない言葉の線はペナルティなしで消えます。見つけた言葉は線が残り、リストでは取り消し線が引かれます。かんたんは8×8で言葉5個、右か下の方向です。ふつうは10×10で言葉7個、下向きの斜め2方向が加わります。むずかしいは12×12で言葉9個、左と上も使えます。エキスパートは14×14で言葉11個、8方向すべてです。すべての言葉を見つければ勝ちです。失敗はないので、「続ける」は使いません。</string>
-    <string name="wordsearch_cell_found">%1$s、%2$d行%3$d列、見つかりました</string>
+<string name="wordsearch_cell_found">%1$s、%2$d行%3$d列、見つかりました</string>
     <string name="wordsearch_cell_not_found">%1$s、%2$d行%3$d列、まだ見つかっていません</string>
     <string name="wordsearch_word_found">%1$s、見つかりました</string>
     <string name="wordsearch_word_not_found">%1$s、まだ見つかっていません</string>

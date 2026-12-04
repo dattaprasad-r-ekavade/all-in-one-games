@@ -108,7 +108,7 @@ class HomeGameScreensTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val directory = File(context.cacheDir, "u6-screens").apply { mkdirs() }
         val bankSource = AssetBankSource(context.assets)
-        val puzzleRef = CrownsGameModule.levelRefs(Pack.EASY, bankSource).first { !it.isIntro }
+        val puzzleRef = CrownsGameModule.levelRefs(Pack.EASY, bankSource).first()
         val puzzleLevel = CrownsGameModule.loadLevel(puzzleRef, bankSource)
         val boardState = CrownsState(
             puzzleLevel.puzzle,

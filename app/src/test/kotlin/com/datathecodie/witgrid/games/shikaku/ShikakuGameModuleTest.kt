@@ -12,13 +12,11 @@ import org.junit.jupiter.api.Test
 
 class ShikakuGameModuleTest {
     @Test
-    fun usesTheExpectedEngineCategoryIntroAndInterstitialInterval() {
+    fun usesTheExpectedEngineCategoryAndInterstitialInterval() {
         val module = ShikakuGameModule
-        val intro = puzzle("SH-INTRO-01")
         val regular = puzzle("SH-EASY-01")
         val bank = object : BankSource {
             override fun open(path: String) = when (path) {
-                "bank/shikaku-intro.txt" -> ShikakuEngine.encodePuzzle(intro)
                 "bank/shikaku-easy.txt.gz" -> ShikakuEngine.encodePuzzle(regular)
                 else -> error("Unexpected bank path: $path")
             }.byteInputStream()
@@ -29,16 +27,15 @@ class ShikakuGameModuleTest {
         assertEquals(GameCategory.LOGIC, module.category)
 
         val first = module.firstLevelRef(Pack.EASY, bank)
-        assertEquals("SH-INTRO-01", first.levelId)
-        assertEquals(R.string.intro_coach_shikaku, first.introCoachLineResourceId)
+        assertEquals("SH-EASY-01", first.levelId)
         val level = module.loadLevel(first, bank)
         assertEquals(7, level.size)
-        assertEquals(intro, level.puzzle)
+        assertEquals(regular, level.puzzle)
         assertEquals(2, module.levelsPerInterstitial(level))
 
         val next = requireNotNull(module.nextLevelRef(first, bank))
         assertEquals("SH-EASY-01", next.levelId)
-        assertEquals(1L, next.levelNumber)
+        assertEquals(2L, next.levelNumber)
         assertEquals(2, module.levelsPerInterstitial(module.loadLevel(next, bank)))
     }
 

@@ -13,7 +13,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object MazePaintGameModule : PlayGameModule<MazePaintPuzzle, MazePaintState, Roll> by EnginePlayGameModule(
     engine = MazePaintEngine,
     puzzleOf = MazePaintState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.SORT_AND_MOVE,
     interstitialRule = { 2 },
 ) {

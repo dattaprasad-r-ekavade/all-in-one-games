@@ -53,7 +53,6 @@ data class GameUiState(
     val gameId: String,
     val packs: List<PackProgress> = emptyList(),
     val defaultPack: Pack = Pack.EASY,
-    val coachLineResourceId: Int? = null,
     val continueLevelRef: LevelRef? = null,
     val isLoading: Boolean = true,
     val continueProgress: LevelProgress? = null,
@@ -80,13 +79,12 @@ class GameViewModel(
         val progress = progressRepository.getProgressForGame(gameId).filter { it.gameId == gameId }
         val orderedRefs = Pack.entries.flatMap { levelRefsByPack[it].orEmpty() }
         val continueLevelRef = nextGameLevel(orderedRefs, progress)
-        val availablePacks = Pack.entries.filter { levelRefsByPack[it].orEmpty().any { ref -> !ref.isIntro } }
+        val availablePacks = Pack.entries.filter { levelRefsByPack[it].orEmpty().isNotEmpty() }
             .ifEmpty { Pack.entries.filter { levelRefsByPack[it].orEmpty().isNotEmpty() } }
-        val coachLineResourceId = orderedRefs.firstNotNullOfOrNull(LevelRef::introCoachLineResourceId)
         val saved = continueLevelRef?.let { ref ->
             progress.firstOrNull { saved ->
                 !saved.completed && saved.levelId == ref.levelId &&
-                    (ref.isIntro || saved.attemptNumber == ref.levelNumber ||
+                    (saved.attemptNumber == ref.levelNumber ||
                         (saved.attemptNumber == 0L && ref.levelNumber == (ref.bankIndex ?: -1) + 1L))
             }
         }
@@ -94,7 +92,7 @@ class GameViewModel(
         val playModule = PlayRegistry.find(gameId)
         val packs = Pack.entries.map { pack ->
             val refs = levelRefsByPack[pack].orEmpty()
-            val sizes = if (bankSource != null && refs.any { !it.isIntro }) {
+            val sizes = if (bankSource != null && refs.isNotEmpty()) {
                 bankSource.open(bankAssetPath(gameId, pack)).bufferedReader(Charsets.UTF_8).useLines { lines ->
                     lines.map { line ->
                         if (playModule != null) PlayBankLine.decode(line).size else BankLine.decode(line).size
@@ -112,7 +110,6 @@ class GameViewModel(
             } else {
                 defaultGamePack(availablePacks, continueLevelRef)
             },
-            coachLineResourceId = coachLineResourceId,
             continueLevelRef = continueLevelRef,
             isLoading = false,
             continueProgress = saved,

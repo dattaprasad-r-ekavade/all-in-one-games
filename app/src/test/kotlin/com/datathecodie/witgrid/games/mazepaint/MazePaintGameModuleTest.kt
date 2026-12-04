@@ -45,11 +45,9 @@ class MazePaintGameModuleTest {
             startCell = 0,
             wallCells = emptySet(),
         )
-        val intro = puzzle.copy(bankId = "MP-INTRO-01")
         val bank = FakeBankSource(
             mapOf(
                 "bank/mazepaint-easy.txt.gz" to MazePaintCodec.encodePuzzle(puzzle),
-                "bank/mazepaint-intro.txt" to MazePaintCodec.encodePuzzle(intro),
             ),
         )
         val module = MazePaintGameModule

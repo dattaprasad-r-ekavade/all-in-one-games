@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_hangman">Secret Word</string>
-    <string name="intro_coach_hangman">文字をタップしましょう。正解なら、その文字が空欄に入ります。</string>
-    <string name="play_rules_hangman">文字を1つずつ当てます。正しい文字は、入るすべての空欄に入ります。まちがえるとろうそくが1本燃え尽きます。6回まちがえるとレベルは失敗です。かんたんは3〜4文字、ふつうは5〜6文字、むずかしいは7〜8文字、エキスパートは9〜12文字の言葉です。すべての空欄が埋まれば勝ちです。「続ける」でろうそくが1本増え、あと1回まちがえられます。</string>
-    <string name="hangman_wrong_left">あと%1$d回まちがえられます</string>
+<string name="hangman_wrong_left">あと%1$d回まちがえられます</string>
     <string name="hangman_blank">空欄</string>
     <string name="hangman_letter">%1$s</string>
     <string name="hangman_key_unused">%1$s、まだ選んでいません</string>

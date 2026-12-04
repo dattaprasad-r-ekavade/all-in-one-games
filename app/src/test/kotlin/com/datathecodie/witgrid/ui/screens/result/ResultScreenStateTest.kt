@@ -19,11 +19,11 @@ class ResultScreenStateTest {
     }
 
     @Test
-    fun introResultHasNoLevelLabel() {
+    fun easyLevelOneHasLevelLabel() {
         assertEquals(
-            null,
+            R.string.result_level_label,
             resultLevelLabelResource(
-                LevelRef("binary", "BI-INTRO-001", Pack.EASY, introCoachLineResourceId = 1),
+                LevelRef("binary", "BI-EASY-001", Pack.EASY, levelNumber = 1L),
             ),
         )
         assertEquals(

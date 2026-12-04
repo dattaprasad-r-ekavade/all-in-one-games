@@ -16,8 +16,6 @@ import com.datathecodie.witgrid.games.MatchGameModule
 object DotsBoxesGameModule : MatchGameModule<DotsBoxesMatch, DotsBoxesState, DrawLine> {
     override val engine = DotsBoxesEngine
     override val nameResourceId = R.string.game_dotsboxes
-    override val rulesResourceId = R.string.play_rules_dotsboxes
-    override val introCoachLineResourceId = R.string.intro_coach_dotsboxes
     override fun scores(state: DotsBoxesState): Pair<Int, Int> =
         state.boxOwners.count { it == 1 } to state.boxOwners.count { it == 2 }
     override fun humanSideColor(colors: com.datathecodie.witgrid.ui.theme.WitgridColors) = dotsBoxesHumanLineColor(colors)

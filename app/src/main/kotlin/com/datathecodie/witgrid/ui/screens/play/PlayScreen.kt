@@ -107,7 +107,6 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
     onRestartRequestConsumed: (Long) -> Unit,
     onSolved: (LevelSolvedEvent) -> Unit,
     onBack: () -> Unit,
-    onSkipIntro: () -> Unit = {},
     onRegisterBackAction: ((suspend () -> Unit) -> Unit) = {},
     mistakeLimitEnabled: Boolean = false,
     continueRequestId: String? = null,
@@ -117,12 +116,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
     hintCredits: String? = null,
     hintDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
-    val introCoachLineResourceId = levelRef.introCoachLineResourceId
-    val introCoachLine = if (introCoachLineResourceId == null) {
-        null
-    } else {
-        stringResource(introCoachLineResourceId)
-    }
+    val firstLevelTip = firstLevelTipResource(levelRef)?.let { stringResource(it) }
     val lifecycleOwner = LocalLifecycleOwner.current
     val gameAudio = (LocalContext.current.applicationContext as? WitgridApp)?.gameAudio
     val controllerState = remember(levelRef) { mutableStateOf<PlayController<P, S>?>(null) }
@@ -307,16 +301,16 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
         }
         val hintUiState by hintSession.state.collectAsState()
         var enlargedBoardMode by remember(controller) { mutableStateOf(false) }
-        var introMoves by remember(controller) { mutableStateOf(0) }
-        var introCells by remember(controller) { mutableStateOf(emptySet<Cell>()) }
-        val needsIntroSpotlight = levelRef.isIntro && introMoves < INTRO_SPOTLIGHT_FREE_AFTER_MOVES
-        LaunchedEffect(controller, snapshot.state, needsIntroSpotlight) {
-            introCells = emptySet()
-            if (needsIntroSpotlight) {
+        var firstLevelMoves by remember(controller) { mutableStateOf(0) }
+        var firstLevelCells by remember(controller) { mutableStateOf(emptySet<Cell>()) }
+        val needsFirstLevelSpotlight = firstLevelTipResource(levelRef) != null && firstLevelMoves < FIRST_LEVEL_SPOTLIGHT_FREE_AFTER_MOVES
+        LaunchedEffect(controller, snapshot.state, needsFirstLevelSpotlight) {
+            firstLevelCells = emptySet()
+            if (needsFirstLevelSpotlight) {
                 val capturedState = snapshot.state
                 val cells = controller.nextHint(capturedState)?.cells?.toSet().orEmpty()
                 if (controller.snapshot.value.state == capturedState) {
-                    introCells = cells
+                    firstLevelCells = cells
                 }
             }
         }
@@ -330,7 +324,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
             performBoardInteraction {
                 if (controller.applyGesture(moves)) {
                     gameAudio?.playCue(SoundCue.PLACE)
-                    introMoves += 1
+                    firstLevelMoves += 1
                 }
             }
         }
@@ -362,7 +356,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 hintCredits = hintCredits,
                 onRestart = { performBoardInteraction { controller.restart() } },
                 saveFailed = saveFailed,
-                introCoachLine = introCoachLine,
+                firstLevelTip = firstLevelTip,
                 statusMessage = visibleStatusMessage,
                 transientMessage = statusMessage,
                 hintOperationPending = hintUiState.pending,
@@ -375,12 +369,15 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 onRedo = onRedo,
                 onRequestHint = hintSession::requestHint,
                 onBack = leave,
+                onHowToPlayVisibilityChanged = { visible ->
+                    scope.launch { if (visible) controller.pauseForBackground() else controller.resumeFromBackground() }
+                },
             )
         }
         val flaggedCells = if (snapshot.mistakeLimitEnabled) snapshot.mistakes.toSet() else emptySet()
         val ruleConflictCells = RuleConflicts.cells(snapshot.state)
         CompositionLocalProvider(
-            LocalBoardHighlightCells provides (hintUiState.highlightedCells + flaggedCells + ruleConflictCells + introSpotlightCells(levelRef.isIntro, introMoves, introCells)),
+            LocalBoardHighlightCells provides (hintUiState.highlightedCells + flaggedCells + ruleConflictCells + firstLevelSpotlightCells(firstLevelTipResource(levelRef) != null, firstLevelMoves, firstLevelCells)),
             LocalBoardViewportMode provides BoardViewportMode(enlargedBoardMode, embedded = true),
         ) {
             when (val state = snapshot.state) {
@@ -442,7 +439,6 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
     onRestartRequestConsumed: (Long) -> Unit,
     onSolved: (LevelSolvedEvent) -> Unit,
     onBack: () -> Unit,
-    onSkipIntro: () -> Unit = {},
     onRegisterBackAction: ((suspend () -> Unit) -> Unit) = {},
     continueRequestId: String? = null,
     onContinueRequestConsumed: (String) -> Unit = {},
@@ -451,8 +447,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
     hintCredits: String? = null,
     hintDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
-    val introCoachLineResourceId = levelRef.introCoachLineResourceId
-    val introCoachLine = introCoachLineResourceId?.let { stringResource(it) }
+    val firstLevelTip = firstLevelTipResource(levelRef)?.let { stringResource(it) }
     val lifecycleOwner = LocalLifecycleOwner.current
     val gameAudio = (LocalContext.current.applicationContext as? WitgridApp)?.gameAudio
     val controllerState = remember(levelRef) { mutableStateOf<PlayActionController<P, S, A>?>(null) }
@@ -634,16 +629,16 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
 
         val hintUiState by hintSession.state.collectAsState()
         var enlargedBoardMode by remember(controller) { mutableStateOf(false) }
-        var introMoves by remember(controller) { mutableStateOf(0) }
-        var introCells by remember(controller) { mutableStateOf(emptySet<Cell>()) }
-        val needsIntroSpotlight = levelRef.isIntro && introMoves < INTRO_SPOTLIGHT_FREE_AFTER_MOVES
-        LaunchedEffect(controller, snapshot.state, needsIntroSpotlight) {
-            introCells = emptySet()
-            if (needsIntroSpotlight) {
+        var firstLevelMoves by remember(controller) { mutableStateOf(0) }
+        var firstLevelCells by remember(controller) { mutableStateOf(emptySet<Cell>()) }
+        val needsFirstLevelSpotlight = firstLevelTipResource(levelRef) != null && firstLevelMoves < FIRST_LEVEL_SPOTLIGHT_FREE_AFTER_MOVES
+        LaunchedEffect(controller, snapshot.state, needsFirstLevelSpotlight) {
+            firstLevelCells = emptySet()
+            if (needsFirstLevelSpotlight) {
                 val capturedState = snapshot.state
                 val cells = controller.hintAction(capturedState)?.let { hintCellsForAction(it, capturedState) }.orEmpty()
                 if (controller.snapshot.value.state == capturedState) {
-                    introCells = cells
+                    firstLevelCells = cells
                 }
             }
         }
@@ -658,7 +653,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 val before = controller.snapshot.value.state
                 if (controller.applyAction(action)) {
                     gameAudio?.playCue(boardActionCue(before, controller.snapshot.value.state))
-                    introMoves += 1
+                    firstLevelMoves += 1
                 }
             }
         }
@@ -682,7 +677,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 hintCredits = hintCredits,
                 onRestart = { performBoardInteraction { controller.restart() } },
                 saveFailed = saveFailed,
-                introCoachLine = introCoachLine,
+                firstLevelTip = firstLevelTip,
                 statusMessage = null,
                 transientMessage = statusMessage,
                 hintOperationPending = hintUiState.pending,
@@ -695,10 +690,13 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 onRedo = onRedo,
                 onRequestHint = hintSession::requestHint,
                 onBack = leave,
+                onHowToPlayVisibilityChanged = { visible ->
+                    scope.launch { if (visible) controller.pauseForBackground() else controller.resumeFromBackground() }
+                },
             )
         }
         CompositionLocalProvider(
-            LocalBoardHighlightCells provides (hintUiState.highlightedCells + RuleConflicts.cells(snapshot.state) + introSpotlightCells(levelRef.isIntro, introMoves, introCells)),
+            LocalBoardHighlightCells provides (hintUiState.highlightedCells + RuleConflicts.cells(snapshot.state) + firstLevelSpotlightCells(firstLevelTipResource(levelRef) != null, firstLevelMoves, firstLevelCells)),
             LocalBoardViewportMode provides BoardViewportMode(enlargedBoardMode, embedded = true),
         ) {
             when (val state = snapshot.state) {

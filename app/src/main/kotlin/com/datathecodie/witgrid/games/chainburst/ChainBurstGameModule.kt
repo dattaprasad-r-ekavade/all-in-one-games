@@ -20,8 +20,6 @@ object ChainBurstGameModule : MatchGameModule<ChainBurstMatch, ChainBurstState, 
     override val engine = ChainBurstEngine
     override val category = GameCategory.BOARD
     override val nameResourceId = R.string.game_chainburst
-    override val rulesResourceId = R.string.play_rules_chainburst
-    override val introCoachLineResourceId = R.string.intro_coach_chainburst
     override fun scores(state: ChainBurstState): Pair<Int, Int> =
         state.owners.count { it == ChainBurstRules.HUMAN_PLAYER_ID } to
             state.owners.count { it == ChainBurstRules.COMPUTER_PLAYER_ID }

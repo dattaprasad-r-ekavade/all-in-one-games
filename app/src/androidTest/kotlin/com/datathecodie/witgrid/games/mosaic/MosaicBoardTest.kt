@@ -65,7 +65,7 @@ class MosaicBoardTest {
                             canUndo = false,
                             canRedo = false,
                             saveFailed = false,
-                            introCoachLine = null,
+                            firstLevelTip = null,
                             statusMessage = null,
                             hintOperationPending = false,
                             enlargedBoardMode = enlarged,

@@ -13,7 +13,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object MinesweeperGameModule : PlayGameModule<MinesweeperPuzzle, MinesweeperState, MinesweeperAction> by EnginePlayGameModule(
     engine = MinesweeperEngine,
     puzzleOf = MinesweeperState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.LOGIC,
     interstitialRule = { 2 },
 ) {

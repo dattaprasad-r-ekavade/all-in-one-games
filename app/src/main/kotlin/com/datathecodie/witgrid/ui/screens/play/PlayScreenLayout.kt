@@ -26,7 +26,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,8 +72,11 @@ import com.datathecodie.witgrid.ui.components.pressFeedback
 import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.howtoplay.HowToPlaySheet
+import com.datathecodie.witgrid.ui.howtoplay.shouldAutoShow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,7 +86,7 @@ internal fun PlayScreenLayout(
     canUndo: Boolean,
     canRedo: Boolean,
     saveFailed: Boolean,
-    introCoachLine: String?,
+    firstLevelTip: String?,
     statusMessage: String?,
     hintOperationPending: Boolean,
     enlargedBoardMode: Boolean = false,
@@ -100,8 +103,10 @@ internal fun PlayScreenLayout(
     matchModule: MatchGameModule<*, *, *>? = null,
     matchHeaderContent: (@Composable () -> Unit)? = null,
     transientMessage: String? = null,
+    onHowToPlayVisibilityChanged: (Boolean) -> Unit = {},
 ) {
-    var rulesVisible by remember(levelRef) { mutableStateOf(false) }
+    // Saveable so a rotation keeps an open sheet open (and the timer paused) instead of dropping it unseen.
+    var rulesVisible by rememberSaveable(levelRef) { mutableStateOf(false) }
     var restartVisible by remember(levelRef) { mutableStateOf(false) }
     val colors = WitgridTheme.colors
     val gameName = stringResource(matchModule?.nameResourceId ?: gameNameResource(levelRef.gameId))
@@ -116,10 +121,25 @@ internal fun PlayScreenLayout(
     val boardMessage = visibleTransientMessage ?: statusMessage
     val context = LocalContext.current
     val app = context.applicationContext as? WitgridApp
+    val coroutineScope = rememberCoroutineScope()
     // StateFlow overload: the first frame already sees the real connectivity, not a placeholder false.
     val onlineFlow = app?.bannerAdLoader?.online ?: remember { MutableStateFlow(false) }
     val online by onlineFlow.collectAsState()
     val playerData = app?.playerDataRepository?.playerData?.collectAsState(initial = null)?.value
+    // Decided once per level: player data updates again after the sheet closes (the seen write, stats),
+    // and re-deciding then would reopen the sheet before the seen set has caught up.
+    var autoShowDecided by rememberSaveable(levelRef) { mutableStateOf(false) }
+    LaunchedEffect(levelRef, playerData) {
+        if (!autoShowDecided && playerData != null) {
+            autoShowDecided = true
+            if (shouldAutoShow(levelRef.gameId, playerData.howToPlaySeen, playerDataLoaded = true)) {
+                rulesVisible = true
+            }
+        }
+    }
+    LaunchedEffect(rulesVisible) {
+        if (rulesVisible) onHowToPlayVisibilityChanged(true)
+    }
     val isPremium = playerData?.premiumEnabled ?: false
     // Premium comes from DataStore and is unknown for the first frames; deciding then would reserve for Premium players.
     val premiumKnown = app == null || playerData != null
@@ -199,7 +219,7 @@ internal fun PlayScreenLayout(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            introCoachLine?.let { HintMessage(it, Modifier.fillMaxWidth()) }
+                            firstLevelTip?.let { HintMessage(it, Modifier.fillMaxWidth()) }
                             PlayMessages(boardMessage, saveFailed, enlargedBoardMode, Modifier.fillMaxWidth())
                             Box(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                 gameControls()
@@ -222,7 +242,7 @@ internal fun PlayScreenLayout(
                         Modifier.fillMaxSize().widthIn(max = 840.dp).padding(horizontal = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        introCoachLine?.let { message ->
+                        firstLevelTip?.let { message ->
                             HintMessage(message, Modifier.fillMaxWidth(), maxHeight = screenHeight / 4)
                         }
                         Column(
@@ -248,13 +268,11 @@ internal fun PlayScreenLayout(
             }
         }
         if (rulesVisible) {
-            ModalBottomSheet(onDismissRequest = { rulesVisible = false }, containerColor = colors.card) {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                    Text(stringResource(R.string.play_rules_title, gameName),
-                        style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(matchModule?.rulesResourceId ?: playRulesResource(levelRef.gameId)),
-                        Modifier.padding(top = 16.dp, bottom = 32.dp),
-                        style = MaterialTheme.typography.bodyLarge)
+            HowToPlaySheet(levelRef.gameId) {
+                rulesVisible = false
+                onHowToPlayVisibilityChanged(false)
+                app?.playerDataRepository?.let { repository ->
+                    coroutineScope.launch { repository.markHowToPlaySeen(levelRef.gameId) }
                 }
             }
         }
@@ -505,7 +523,6 @@ internal sealed interface PlayHeaderLevelLabel {
 
 internal fun playHeaderLevelLabel(levelRef: LevelRef): PlayHeaderLevelLabel? = when {
     levelRef.daily -> PlayHeaderLevelLabel.Daily
-    levelRef.isIntro -> null
     else -> PlayHeaderLevelLabel.Numbered(levelRef.levelNumber ?: ((levelRef.bankIndex ?: 0) + 1L))
 }
 
@@ -552,34 +569,4 @@ internal fun packNameResource(pack: Pack): Int = when (pack) {
     Pack.MEDIUM -> R.string.pack_medium
     Pack.HARD -> R.string.pack_hard
     Pack.EXPERT -> R.string.pack_expert
-}
-
-internal fun playRulesResource(gameId: String): Int = when (gameId) {
-    "crowns" -> R.string.play_rules_crowns
-    "binary" -> R.string.play_rules_binary
-    "nonogram" -> R.string.play_rules_nonogram
-    "sudoku" -> R.string.play_rules_sudoku
-    "skyscrapers" -> R.string.play_rules_skyscrapers
-    "futoshiki" -> R.string.play_rules_futoshiki
-    "path" -> R.string.play_rules_path
-    "killersudoku" -> R.string.play_rules_killersudoku
-    "arrows" -> R.string.play_rules_arrows
-    "coloursort" -> R.string.play_rules_coloursort
-    "mosaic" -> R.string.play_rules_mosaic
-    "klondike" -> R.string.play_rules_klondike
-    "tactics" -> R.string.play_rules_tactics
-    "spider" -> R.string.play_rules_spider
-    "freecell" -> R.string.play_rules_freecell
-    "nutsbolts" -> R.string.play_rules_nutsbolts
-    "minesweeper" -> R.string.play_rules_minesweeper
-    "mazepaint" -> R.string.play_rules_mazepaint
-    "blockescape" -> R.string.play_rules_blockescape
-    "numbermerge" -> R.string.play_rules_numbermerge
-    "yatzy" -> R.string.play_rules_yatzy
-    "sliding" -> R.string.play_rules_sliding
-    "memory" -> R.string.play_rules_memory
-    "shikaku" -> R.string.play_rules_shikaku
-    "wordsearch" -> R.string.play_rules_wordsearch
-    "hangman" -> R.string.play_rules_hangman
-    else -> R.string.play_rules_minisudoku
 }

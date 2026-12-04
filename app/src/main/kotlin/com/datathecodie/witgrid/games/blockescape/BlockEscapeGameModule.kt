@@ -13,7 +13,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object BlockEscapeGameModule : PlayGameModule<BlockEscapePuzzle, BlockEscapeState, SlideBlock> by EnginePlayGameModule(
     engine = BlockEscapeEngine,
     puzzleOf = BlockEscapeState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.SORT_AND_MOVE,
     interstitialRule = { 2 },
 ) {

@@ -339,6 +339,14 @@ class MonetisationSpecTest {
             )
         }
 
+        override suspend fun markHowToPlaySeen(gameId: String) {
+            mutablePlayerData.value = mutablePlayerData.value.copy(howToPlaySeen = mutablePlayerData.value.howToPlaySeen + gameId)
+        }
+
+        override suspend fun resetHowToPlaySeen() {
+            mutablePlayerData.value = mutablePlayerData.value.copy(howToPlaySeen = emptySet())
+        }
+
         override suspend fun updateMonetisationData(
             update: (MonetisationData) -> MonetisationData,
         ): MonetisationData = updateMutex.withLock {

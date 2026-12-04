@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_yatzy">Yatzy</string>
-    <string name="intro_coach_yatzy">Tippe auf Würfel, um sie zu behalten, und würfle dann den Rest.</string>
-    <string name="play_rules_yatzy">Würfle pro Zug bis zu dreimal mit fünf Würfeln und behalte zwischen den Würfen beliebige Würfel. Fülle in jedem Zug ein unbenutztes Feld und erhalte null Punkte, wenn die Würfel nicht passen. Werte gleiche Würfel in den sechs Zahlenfeldern oder nutze die neun Felder für Paare, Päsche, Straßen, Full House und Chance. Fünf Gleiche bringen 50 Punkte, und 63 oder mehr in den sechs Zahlenfeldern bringen einen Bonus von 50 Punkten. Sind alle 15 Felder gefüllt, gewinnst du ab 150 Punkten bei Leicht, 190 bei Mittel, 210 bei Schwer und 250 bei Experte. Eine niedrigere Punktzahl beendet das Level, und Weiterspielen öffnet dein letztes Feld erneut und gibt dir einen zusätzlichen Neuwurf.</string>
-    <string name="yatzy_score_prompt">Wurf %1$d von %2$d · Kategorie werten</string>
+<string name="yatzy_score_prompt">Wurf %1$d von %2$d · Kategorie werten</string>
 </resources>

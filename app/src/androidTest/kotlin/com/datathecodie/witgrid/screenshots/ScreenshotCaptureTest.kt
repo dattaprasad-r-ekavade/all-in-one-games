@@ -206,7 +206,7 @@ class ScreenshotCaptureTest {
         context: android.content.Context,
     ) {
         val levelRef = module.levelRefs(Pack.EASY, bankSource)
-            .firstOrNull { ref -> !ref.isIntro }
+            .firstOrNull()
             ?: module.firstLevelRef(Pack.EASY, bankSource)
         val level = module.loadLevel(levelRef, bankSource)
         val state = module.newState(level)
@@ -316,7 +316,7 @@ class ScreenshotCaptureTest {
 
     private fun sampleBoard(context: android.content.Context, solved: Boolean = true): CrownsState {
         val bank = AssetBankSource(context.assets)
-        val ref = CrownsGameModule.levelRefs(Pack.EASY, bank).first { !it.isIntro }
+        val ref = CrownsGameModule.levelRefs(Pack.EASY, bank).first()
         val puzzle = CrownsGameModule.loadLevel(ref, bank).puzzle
         return CrownsState(puzzle, List(puzzle.size * puzzle.size) { index ->
             if (solved && index % puzzle.size == puzzle.solutionColumns[index / puzzle.size] ||
@@ -435,7 +435,7 @@ class ScreenshotCaptureTest {
                     canUndo = false,
                     canRedo = false,
                     saveFailed = false,
-                    introCoachLine = null,
+                    firstLevelTip = null,
                     statusMessage = playPuzzleStatus(state),
                     hintOperationPending = false,
                     board = board,

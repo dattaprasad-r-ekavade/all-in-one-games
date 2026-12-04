@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_blockescape">Block Escape</string>
-    <string name="intro_coach_blockescape">Slide the marked block out through the gap on the right.</string>
-    <string name="play_rules_blockescape">Slide a block any number of cells along its row or column, as far as the next block or the edge. The marked block is horizontal and leaves through the opening on its row. Easy, Medium, and Hard use a 6 by 6 board, and Expert uses 7 by 7. The shortest solution has 4 or 5 moves on Easy, 6 to 8 on Medium, 9 to 12 on Hard, and 13 to 24 on Expert. The level cannot fail, so Continue is not used.</string>
-    <string name="blockescape_action_move_left">Move left</string>
+<string name="blockescape_action_move_left">Move left</string>
     <string name="blockescape_action_move_right">Move right</string>
     <string name="blockescape_action_move_up">Move up</string>
     <string name="blockescape_action_move_down">Move down</string>

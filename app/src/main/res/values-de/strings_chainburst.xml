@@ -7,6 +7,4 @@
     <string name="chainburst_legend_you">Du</string>
     <string name="chainburst_legend_computer">Computer</string>
     <string name="game_chainburst">Chain Burst</string>
-    <string name="intro_coach_chainburst">Tippe auf ein leeres Feld, um deine erste Kugel zu setzen.</string>
-    <string name="play_rules_chainburst">Tippe auf einem Spielfeld von 6 mal 6 auf ein leeres oder eigenes Feld, um eine Kugel hinzuzufügen. Ein Feld explodiert, sobald die Zahl seiner Kugeln der Zahl seiner Nachbarfelder entspricht: zwei in einer Ecke, drei am Rand und vier in der Mitte. Eine Explosion schickt je eine Kugel an jedes Nachbarfeld und färbt diese Felder in deiner Farbe. Du gewinnst, wenn nach dem Zug beider Seiten nur noch deine Kugeln übrig sind, und du verlierst, wenn nur noch Kugeln des Computers übrig sind. Es gibt kein Unentschieden. Leicht sucht in wenigen Stellungen und spielt meist einen schwächeren Zug, Mittel spielt etwa jedes zweite Mal schwächer, Schwer selten, und Experte spielt immer seinen besten Zug. Eine Niederlage beendet die Partie: Weiterspielen bringt dich nach einer Belohnungswerbung zu deiner letzten Wahl zurück, mit Premium kostenlos, und Neu starten ist kostenlos.</string>
 </resources>

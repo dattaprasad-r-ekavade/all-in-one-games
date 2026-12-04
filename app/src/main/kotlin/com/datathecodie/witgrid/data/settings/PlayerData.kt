@@ -97,6 +97,7 @@ data class PlayerData(
     val hasStartedAppSession: Boolean = false,
     val reminder: ReminderSettings = ReminderSettings(),
     val recordedMatchCompletions: Set<String> = emptySet(),
+    val howToPlaySeen: Set<String> = emptySet(),
 )
 
 fun PlayerData.toMonetisationData(): MonetisationData = MonetisationData(

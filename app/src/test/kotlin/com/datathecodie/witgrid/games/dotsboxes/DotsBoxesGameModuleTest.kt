@@ -24,14 +24,9 @@ class DotsBoxesGameModuleTest {
         assertEquals("dotsboxes", module.id)
         assertEquals(GameCategory.BOARD, module.category)
         assertEquals(R.string.game_dotsboxes, module.nameResourceId)
-        assertEquals(R.string.play_rules_dotsboxes, module.rulesResourceId)
-        assertEquals(R.string.intro_coach_dotsboxes, module.introCoachLineResourceId)
 
         val opening = module.levelRef(Pack.EASY, 1L)
-        assertEquals(R.string.intro_coach_dotsboxes, opening.introCoachLineResourceId)
-        assertNull(module.nextLevelRef(opening).introCoachLineResourceId)
         for (pack in Pack.entries - Pack.EASY) {
-            assertNull(module.levelRef(pack, 1L).introCoachLineResourceId)
         }
     }
 

@@ -20,7 +20,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.ui.howtoplay.HowToPlayContent
 import com.datathecodie.witgrid.ads.AdShowResult
 import com.datathecodie.witgrid.ads.flow.PremiumOfferDialog
 import com.datathecodie.witgrid.billing.BillingUiState
@@ -51,9 +51,7 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.AssetBankSource
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
-import com.datathecodie.witgrid.ui.screens.home.gameNameResource
 import com.datathecodie.witgrid.ui.screens.home.packNameResource
-import com.datathecodie.witgrid.ui.screens.play.playRulesResource
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -145,7 +143,9 @@ fun GameScreen(
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    (gameDescriptorResource(state.gameId) ?: state.coachLineResourceId)?.let { ruleLine ->
+                    val descriptionResource = gameDescriptorResource(state.gameId)
+                        ?: HowToPlayContent.forGame(state.gameId)?.goal
+                    descriptionResource?.let { ruleLine ->
                         Text(stringResource(ruleLine), color = colors.mutedInk, style = MaterialTheme.typography.bodyMedium)
                     }
                     if (!largeFontScale) Spacer(Modifier.weight(1f))
@@ -280,26 +280,6 @@ private fun gameDescriptorResource(gameId: String): Int? = when (gameId) {
     else -> null
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun GameRulesSheet(gameId: String, onDismiss: () -> Unit) {
-    val colors = WitgridTheme.colors
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.card) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
-            Text(
-                stringResource(R.string.play_rules_title, stringResource(gameNameResource(gameId))),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(
-                stringResource(playRulesResource(gameId)),
-                Modifier.padding(top = 16.dp, bottom = 32.dp),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
-    }
-}
-
-
 internal data class GamePagePlayLabel(
     val buttonResourceId: Int,
     val levelNumber: Long?,
@@ -307,5 +287,5 @@ internal data class GamePagePlayLabel(
 
 internal fun gamePagePlayLabel(levelRef: LevelRef): GamePagePlayLabel = GamePagePlayLabel(
     buttonResourceId = R.string.gamepage_play,
-    levelNumber = levelRef.levelNumber.takeUnless { levelRef.isIntro || it == null },
+    levelNumber = levelRef.levelNumber,
 )

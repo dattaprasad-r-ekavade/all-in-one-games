@@ -4,9 +4,7 @@
     <string name="home_play">プレイ</string>
     <string name="home_daily_all_done">すべて完了</string>
     <string name="home_game_accessibility">%1$s</string>
-    <string name="home_game_accessibility_new">%1$s、新着</string>
-    <string name="home_game_new_badge">新着</string>
-    <plurals name="home_daily_progress">
+<plurals name="home_daily_progress">
         <item quantity="other">%2$d個中%1$d個完了</item>
     </plurals>
 </resources>
