@@ -17,7 +17,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
@@ -81,6 +80,7 @@ class MosaicBoardTest {
                             onRedo = {},
                             onRequestHint = {},
                             onBack = {},
+                            autoShowHowToPlay = false,
                         )
                     }
                 }
@@ -127,7 +127,7 @@ class MosaicBoardTest {
             .performTouchInput { click() }
         assertEquals(48f, cellBounds(2).width, 1f)
         assertEquals(48f, cellBounds(2).height, 1f)
-        repeat(3) { slot.performTouchInput { swipeLeft() } }
+        repeat(6) { slot.performTouchInput { swipeLeft() } }
         composeRule.onNodeWithContentDescription(mosaicCellLabel(14)).assertIsDisplayed()
         composeRule.runOnIdle { assertEquals("Panning must not paint", 2, gestures.size) }
 
@@ -172,9 +172,11 @@ class MosaicBoardTest {
             .fetchSemanticsNode().boundsInRoot
 
     private fun drag(first: Int, last: Int) {
-        val start = cellBounds(first).center
-        val end = cellBounds(last).center
-        composeRule.onRoot().performTouchInput { swipe(start, end, durationMillis = 300) }
+        val boardNode = composeRule.onNodeWithTag("play-board")
+        val boardTopLeft = boardNode.fetchSemanticsNode().boundsInRoot.topLeft
+        val start = cellBounds(first).center - boardTopLeft
+        val end = cellBounds(last).center - boardTopLeft
+        boardNode.performTouchInput { swipe(start, end, durationMillis = 300) }
     }
 }
 

@@ -2,7 +2,10 @@ package com.datathecodie.witgrid.smoke
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -11,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.datathecodie.witgrid.MainActivity
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.WitgridApp
 import com.datathecodie.witgrid.data.progress.WitgridDatabase
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Move
@@ -24,7 +28,9 @@ import com.datathecodie.witgrid.games.binary.BinaryGameModule
 import com.datathecodie.witgrid.games.crowns.CrownsGameModule
 import com.datathecodie.witgrid.games.minisudoku.MiniSudokuGameModule
 import com.datathecodie.witgrid.games.nonogram.NonogramGameModule
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,6 +39,14 @@ import org.junit.runner.RunWith
 class GameSmokeTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun resetNavigation() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            (context.applicationContext as? WitgridApp)?.navigator?.returnHome()
+        }
+    }
 
     @Test
     fun crownsCanBePlayedFromHomeToResult() {
@@ -127,13 +141,34 @@ class GameSmokeTest {
     }
 
     private fun openGame(context: android.content.Context, gameNameResource: Int) {
-        waitForText(context.getString(gameNameResource))
-        clickText(context.getString(gameNameResource))
+        val gameName = context.getString(gameNameResource)
+        waitForText(gameName)
+        clickText(gameName)
         val playText = context.getString(R.string.gamepage_play)
         composeRule.waitUntil(timeoutMillis = WAIT_TIMEOUT_MILLIS) {
-            runCatching { composeRule.onNodeWithContentDescription(playText).assertIsEnabled() }.isSuccess
+            runCatching {
+                composeRule.onNodeWithContentDescription(playText, substring = true).assertIsEnabled()
+            }.isSuccess
         }
-        composeRule.onNodeWithContentDescription(playText).performClick()
+        composeRule.onNodeWithContentDescription(playText, substring = true).performScrollTo().performClick()
+        dismissHowToPlayIfVisible(context, gameName)
+    }
+
+    private fun dismissHowToPlayIfVisible(context: android.content.Context, gameName: String) {
+        composeRule.waitUntil(timeoutMillis = WAIT_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithTag("play-board").fetchSemanticsNodes().isNotEmpty()
+        }
+        runBlocking {
+            (context.applicationContext as? WitgridApp)?.playerDataRepository?.playerData?.first()
+        }
+        composeRule.waitForIdle()
+        val rulesTitle = context.getString(R.string.play_rules_title, gameName)
+        if (composeRule.onAllNodesWithText(rulesTitle).fetchSemanticsNodes().isNotEmpty()) {
+            composeRule.onNodeWithText(context.getString(R.string.htp_play)).performScrollTo().performClick()
+            composeRule.waitUntil(timeoutMillis = WAIT_TIMEOUT_MILLIS) {
+                composeRule.onAllNodesWithText(rulesTitle).fetchSemanticsNodes().isEmpty()
+            }
+        }
     }
 
     private fun assertResult(context: android.content.Context) {
@@ -143,24 +178,33 @@ class GameSmokeTest {
     }
 
     private fun clickCell(description: String) {
-        val cell = composeRule.onNodeWithContentDescription(description, useUnmergedTree = true)
+        val highlightedDescription = InstrumentationRegistry.getInstrumentation().targetContext.getString(
+            R.string.board_highlighted_cell_accessibility,
+            description,
+        )
+        val cell = composeRule.onNode(
+            hasContentDescription(description) or hasContentDescription(highlightedDescription),
+            useUnmergedTree = true,
+        )
         composeRule.waitUntil(timeoutMillis = WAIT_TIMEOUT_MILLIS) {
             runCatching { cell.fetchSemanticsNode() }.isSuccess
         }
-        if (runCatching { cell.assertIsDisplayed() }.isFailure) cell.performScrollTo()
+        if (runCatching { cell.assertIsDisplayed() }.isFailure) {
+            runCatching { cell.performScrollTo() }
+        }
         cell.assertIsDisplayed().performClick()
     }
 
     private fun clickContentDescription(description: String) {
-        composeRule.onNodeWithContentDescription(description)
-            .performScrollTo()
-            .performClick()
+        val node = composeRule.onNodeWithContentDescription(description)
+        runCatching { node.performScrollTo() }
+        node.performClick()
     }
 
     private fun clickText(text: String) {
-        composeRule.onNodeWithText(text)
-            .performScrollTo()
-            .performClick()
+        val node = composeRule.onNodeWithText(text)
+        runCatching { node.performScrollTo() }
+        node.performClick()
     }
 
     private fun waitForText(text: String) {

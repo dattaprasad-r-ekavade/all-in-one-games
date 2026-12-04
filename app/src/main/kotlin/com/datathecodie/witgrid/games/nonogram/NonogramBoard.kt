@@ -353,7 +353,11 @@ private fun ClueLabel(label: String, cellSize: Dp, color: Color) {
             style = clueStyle(fontSize),
             color = color,
             textAlign = TextAlign.Center,
-            minimumFontSize = MinimumBoardGridTextSize,
+            minimumFontSize = if (maximumFontSize.value < MinimumBoardGridTextSize.value) {
+                maximumFontSize
+            } else {
+                MinimumBoardGridTextSize
+            },
         )
     }
 }

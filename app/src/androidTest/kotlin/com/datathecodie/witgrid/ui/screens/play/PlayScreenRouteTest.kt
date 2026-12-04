@@ -68,6 +68,7 @@ class PlayScreenRouteTest {
                     onRestartRequestConsumed = {},
                     onSolved = { solved.set(true) },
                     onBack = {},
+                    autoShowHowToPlay = false,
                 )
             }
         }

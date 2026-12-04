@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.ui.screens.play
 
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -19,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,6 +52,7 @@ class HintRouteTest {
                     onRestartRequestConsumed = {},
                     onSolved = {},
                     onBack = {},
+                    autoShowHowToPlay = false,
                 )
             }
         }
@@ -70,13 +73,20 @@ class HintRouteTest {
         composeRule.waitUntil(20_000) {
             runCatching { composeRule.onNodeWithText(mistakeTitle).assertExists() }.isSuccess
         }
-        composeRule.onNodeWithContentDescription("highlighted", substring = true).assertExists()
+        assertTrue(
+            composeRule.onAllNodesWithContentDescription("highlighted", substring = true)
+                .fetchSemanticsNodes().isNotEmpty(),
+        )
         composeRule.onNodeWithText(mistakeTitle).assertExists()
         composeRule.onNodeWithText(context.getString(R.string.button_dismiss_hint)).performClick()
         composeRule.runOnIdle { assertEquals(1, repository.savedProgress?.hintsUsed) }
-        composeRule.onNodeWithText(context.getString(R.string.button_undo)).performClick()
+        composeRule.onNodeWithContentDescription(context.getString(R.string.button_undo)).performClick()
         hintButton.performClick()
-        composeRule.onNodeWithText(context.getString(R.string.button_apply_hint)).performClick()
+        val applyText = context.getString(R.string.button_apply_hint)
+        composeRule.waitUntil(20_000) {
+            runCatching { composeRule.onNodeWithText(applyText).assertExists() }.isSuccess
+        }
+        composeRule.onNodeWithText(applyText).performClick()
         composeRule.waitUntil(5_000) { repository.savedProgress?.hintsUsed == 2 }
         composeRule.runOnIdle { persistence.close {} }
     }

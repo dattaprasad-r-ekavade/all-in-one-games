@@ -115,6 +115,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
     onFailed: () -> Unit = {},
     hintCredits: String? = null,
     hintDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    autoShowHowToPlay: Boolean = true,
 ) {
     val firstLevelTip = firstLevelTipResource(levelRef)?.let { stringResource(it) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -372,6 +373,7 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 onHowToPlayVisibilityChanged = { visible ->
                     scope.launch { if (visible) controller.pauseForBackground() else controller.resumeFromBackground() }
                 },
+                autoShowHowToPlay = autoShowHowToPlay,
             )
         }
         val flaggedCells = if (snapshot.mistakeLimitEnabled) snapshot.mistakes.toSet() else emptySet()
@@ -446,6 +448,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
     onFailed: () -> Unit = {},
     hintCredits: String? = null,
     hintDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    autoShowHowToPlay: Boolean = true,
 ) {
     val firstLevelTip = firstLevelTipResource(levelRef)?.let { stringResource(it) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -693,6 +696,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 onHowToPlayVisibilityChanged = { visible ->
                     scope.launch { if (visible) controller.pauseForBackground() else controller.resumeFromBackground() }
                 },
+                autoShowHowToPlay = autoShowHowToPlay,
             )
         }
         CompositionLocalProvider(

@@ -219,6 +219,7 @@ fun SudokuBoard(
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.mutedInk,
                             textAlign = TextAlign.Center,
+                            minimumFontSize = MinimumBoardGridTextSize,
                         )
                     }
                 }

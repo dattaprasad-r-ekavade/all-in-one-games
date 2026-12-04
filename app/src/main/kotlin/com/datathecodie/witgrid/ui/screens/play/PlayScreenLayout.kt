@@ -104,6 +104,7 @@ internal fun PlayScreenLayout(
     matchHeaderContent: (@Composable () -> Unit)? = null,
     transientMessage: String? = null,
     onHowToPlayVisibilityChanged: (Boolean) -> Unit = {},
+    autoShowHowToPlay: Boolean = true,
 ) {
     // Saveable so a rotation keeps an open sheet open (and the timer paused) instead of dropping it unseen.
     var rulesVisible by rememberSaveable(levelRef) { mutableStateOf(false) }
@@ -129,8 +130,8 @@ internal fun PlayScreenLayout(
     // Decided once per level: player data updates again after the sheet closes (the seen write, stats),
     // and re-deciding then would reopen the sheet before the seen set has caught up.
     var autoShowDecided by rememberSaveable(levelRef) { mutableStateOf(false) }
-    LaunchedEffect(levelRef, playerData) {
-        if (!autoShowDecided && playerData != null) {
+    LaunchedEffect(levelRef, playerData, autoShowHowToPlay) {
+        if (autoShowHowToPlay && !autoShowDecided && playerData != null) {
             autoShowDecided = true
             if (shouldAutoShow(levelRef.gameId, playerData.howToPlaySeen, playerDataLoaded = true)) {
                 rulesVisible = true
