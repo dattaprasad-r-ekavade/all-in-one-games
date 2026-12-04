@@ -2,7 +2,9 @@ package com.datathecodie.witgrid.engine.sudoku
 
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
+import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Technique
 
@@ -27,7 +29,7 @@ object SudokuTechniqueSolver {
             return directHint(forced, SudokuTechniques.HIDDEN_SINGLE, null)
         }
 
-        val deductions = ArrayList<String>()
+        val deductions = ArrayList<HintText>()
         val evidence = linkedSetOf<Int>()
         var hardestTechnique: Technique? = null
         while (true) {
@@ -55,12 +57,18 @@ object SudokuTechniqueSolver {
             val forced = forcedPlacement(state.digits, candidates)
                 ?: hiddenPlacement(state.digits, candidates)
             if (forced != null) {
-                val explanation = deductions.joinToString(separator = "; and ") +
-                    "; this leaves ${forced.conclusionFragment.removePrefix("this leaves ")}."
+                val conclusion = forced.conclusion
+                val explanation = HintText(
+                    SudokuHintKey.MULTI_DEDUCTION_CONCLUSION,
+                    listOf(
+                        HintArg.Joined(deductions),
+                        HintArg.Nested(conclusion),
+                    ),
+                )
                 return HintStep(
                     technique = requireNotNull(hardestTechnique),
                     cells = immutableList((evidence + forced.cell).map(::Cell)),
-                    explanation = explanation,
+                    message = explanation,
                     moves = immutableList(listOf(Move.SetDigit(Cell(forced.cell), forced.digit))),
                 )
             }
@@ -124,7 +132,7 @@ object SudokuTechniqueSolver {
         return HintStep(
             technique = technique,
             cells = cells,
-            explanation = forced.directExplanation,
+            message = forced.directExplanation,
             moves = immutableList(listOf(Move.SetDigit(Cell(forced.cell), forced.digit))),
         )
     }
@@ -139,8 +147,14 @@ object SudokuTechniqueSolver {
             return ForcedPlacement(
                 cell = index,
                 digit = digit,
-                directExplanation = "Only digit $digit fits ${cellName(index)}.",
-                conclusionFragment = "this leaves ${cellName(index)} with only digit $digit",
+                directExplanation = HintText(
+                    SudokuHintKey.NAKED_SINGLE,
+                    listOf(HintArg.Number(digit), HintArg.Nested(cellText(index))),
+                ),
+                conclusion = HintText(
+                    SudokuHintKey.NAKED_CONCLUSION,
+                    listOf(HintArg.Nested(cellText(index)), HintArg.Number(digit)),
+                ),
             )
         }
         return null
@@ -159,8 +173,22 @@ object SudokuTechniqueSolver {
                 return ForcedPlacement(
                     cell = index,
                     digit = digit,
-                    directExplanation = "Digit $digit can go in only one cell in ${unit.label}: ${cellName(index)}.",
-                    conclusionFragment = "this leaves ${cellName(index)} as the only place for digit $digit in ${unit.label}",
+                    directExplanation = HintText(
+                        SudokuHintKey.HIDDEN_SINGLE,
+                        listOf(
+                            HintArg.Number(digit),
+                            HintArg.Nested(unit.label),
+                            HintArg.Nested(cellText(index)),
+                        ),
+                    ),
+                    conclusion = HintText(
+                        SudokuHintKey.HIDDEN_CONCLUSION,
+                        listOf(
+                            HintArg.Nested(cellText(index)),
+                            HintArg.Number(digit),
+                            HintArg.Nested(unit.label),
+                        ),
+                    ),
                 )
             }
         }
@@ -200,7 +228,10 @@ object SudokuTechniqueSolver {
                                 technique = SudokuTechniques.LOCKED_CANDIDATES,
                                 removals = removals.associateWith { bit },
                                 evidence = possible + removals,
-                                reason = "digit $digit in box $boxNumber is confined to row ${row + 1}, so it is removed from the other cells in that row",
+                                reason = HintText(
+                                    SudokuHintKey.LOCKED_BOX_ROW,
+                                    listOf(HintArg.Number(digit), HintArg.Number(boxNumber), HintArg.Number(row + 1)),
+                                ),
                             )
                         }
                     }
@@ -214,7 +245,10 @@ object SudokuTechniqueSolver {
                                 technique = SudokuTechniques.LOCKED_CANDIDATES,
                                 removals = removals.associateWith { bit },
                                 evidence = possible + removals,
-                                reason = "digit $digit in box $boxNumber is confined to column ${column + 1}, so it is removed from the other cells in that column",
+                                reason = HintText(
+                                    SudokuHintKey.LOCKED_BOX_COLUMN,
+                                    listOf(HintArg.Number(digit), HintArg.Number(boxNumber), HintArg.Number(column + 1)),
+                                ),
                             )
                         }
                     }
@@ -236,7 +270,14 @@ object SudokuTechniqueSolver {
                     technique = SudokuTechniques.LOCKED_CANDIDATES,
                     removals = removals.associateWith { bit },
                     evidence = possible + removals,
-                    reason = "digit $digit in ${unit.label} is confined to box ${boxes.single() + 1}, so it is removed from the other cells in that box",
+                    reason = HintText(
+                        SudokuHintKey.LOCKED_LINE_BOX,
+                        listOf(
+                            HintArg.Number(digit),
+                            HintArg.Nested(unit.label),
+                            HintArg.Number(boxes.single() + 1),
+                        ),
+                    ),
                 )
             }
         }
@@ -261,12 +302,24 @@ object SudokuTechniqueSolver {
                         it != first && it != second && digits[it] == null && candidates[it] and pairMask != 0
                     }.associateWith { pairMask }
                     if (removals.isEmpty()) continue
-                    val pairDigits = digitsInMask(pairMask).joinToString(" and ")
+                    val pairDigits = digitsInMask(pairMask)
+                    val digitText = HintText(
+                        SudokuHintKey.TWO_DIGITS,
+                        pairDigits.map { HintArg.Number(it) },
+                    )
                     return CandidateElimination(
                         technique = SudokuTechniques.NAKED_PAIR,
                         removals = removals,
                         evidence = listOf(first, second) + removals.keys,
-                        reason = "${cellName(first)} and ${cellName(second)} form a naked pair in ${unit.label}, so digits $pairDigits are removed from the other cells in that unit",
+                        reason = HintText(
+                            SudokuHintKey.NAKED_PAIR,
+                            listOf(
+                                HintArg.Nested(cellText(first)),
+                                HintArg.Nested(cellText(second)),
+                                HintArg.Nested(unit.label),
+                                HintArg.Nested(digitText),
+                            ),
+                        ),
                     )
                 }
             }
@@ -297,7 +350,16 @@ object SudokuTechniqueSolver {
                         technique = SudokuTechniques.HIDDEN_PAIR,
                         removals = removals,
                         evidence = firstCells,
-                        reason = "digits $firstDigit and $secondDigit form a hidden pair in ${unit.label} at ${cellName(firstCells[0])} and ${cellName(firstCells[1])}, so other candidates are removed from those cells",
+                        reason = HintText(
+                            SudokuHintKey.HIDDEN_PAIR,
+                            listOf(
+                                HintArg.Number(firstDigit),
+                                HintArg.Number(secondDigit),
+                                HintArg.Nested(unit.label),
+                                HintArg.Nested(cellText(firstCells[0])),
+                                HintArg.Nested(cellText(firstCells[1])),
+                            ),
+                        ),
                     )
                 }
             }
@@ -330,12 +392,29 @@ object SudokuTechniqueSolver {
                             it !in triple && digits[it] == null && candidates[it] and tripleMask != 0
                         }.associateWith { tripleMask }
                         if (removals.isEmpty()) continue
-                        val tripleDigits = digitsInMask(tripleMask).joinToString(" and ")
+                        val tripleDigits = digitsInMask(tripleMask)
+                        val digitText = HintText(
+                            SudokuHintKey.TRIPLE_DIGITS,
+                            listOf(
+                                HintArg.Number(tripleDigits[0]),
+                                HintArg.Number(tripleDigits[1]),
+                                HintArg.Number(tripleDigits[2]),
+                            ),
+                        )
                         return CandidateElimination(
                             technique = SudokuTechniques.NAKED_TRIPLE,
                             removals = removals,
                             evidence = listOf(first, second, third) + removals.keys,
-                            reason = "${cellName(first)}, ${cellName(second)} and ${cellName(third)} form a naked triple in ${unit.label}, so digits $tripleDigits are removed from the other cells in that unit",
+                            reason = HintText(
+                                SudokuHintKey.NAKED_TRIPLE,
+                                listOf(
+                                    HintArg.Nested(cellText(first)),
+                                    HintArg.Nested(cellText(second)),
+                                    HintArg.Nested(cellText(third)),
+                                    HintArg.Nested(unit.label),
+                                    HintArg.Nested(digitText),
+                                ),
+                            ),
                         )
                     }
                 }
@@ -358,8 +437,8 @@ object SudokuTechniqueSolver {
                 primaryCount = SUDOKU_SIZE,
                 secondaryCount = SUDOKU_SIZE,
                 cellAt = { row, column -> row * SUDOKU_SIZE + column },
-                primaryName = "rows",
-                secondaryName = "columns",
+                primaryLabel = SudokuHintKey.ROWS_LABEL,
+                secondaryLabel = SudokuHintKey.COLUMNS_LABEL,
             )?.let { return it }
             findLineXWing(
                 digit = digit,
@@ -369,8 +448,8 @@ object SudokuTechniqueSolver {
                 primaryCount = SUDOKU_SIZE,
                 secondaryCount = SUDOKU_SIZE,
                 cellAt = { column, row -> row * SUDOKU_SIZE + column },
-                primaryName = "columns",
-                secondaryName = "rows",
+                primaryLabel = SudokuHintKey.COLUMNS_LABEL,
+                secondaryLabel = SudokuHintKey.ROWS_LABEL,
             )?.let { return it }
         }
         return null
@@ -384,8 +463,8 @@ object SudokuTechniqueSolver {
         primaryCount: Int,
         secondaryCount: Int,
         cellAt: (primary: Int, secondary: Int) -> Int,
-        primaryName: String,
-        secondaryName: String,
+        primaryLabel: SudokuHintKey,
+        secondaryLabel: SudokuHintKey,
     ): CandidateElimination? {
         val lines = ArrayList<Pair<Int, List<Int>>>(primaryCount)
         for (primary in 0 until primaryCount) {
@@ -425,7 +504,18 @@ object SudokuTechniqueSolver {
                     technique = SudokuTechniques.X_WING,
                     removals = removals.associateWith { bit },
                     evidence = corners + removals,
-                    reason = "digit $digit forms an X-Wing on $primaryName ${firstLine + 1} and ${secondLine + 1} in $secondaryName ${slotA + 1} and ${slotB + 1}, so it is removed from the other cells in those $secondaryName",
+                    reason = HintText(
+                        SudokuHintKey.X_WING,
+                        listOf(
+                            HintArg.Number(digit),
+                            HintArg.Nested(lineLabel(primaryLabel)),
+                            HintArg.Number(firstLine + 1),
+                            HintArg.Number(secondLine + 1),
+                            HintArg.Nested(lineLabel(secondaryLabel)),
+                            HintArg.Number(slotA + 1),
+                            HintArg.Number(slotB + 1),
+                        ),
+                    ),
                 )
             }
         }
@@ -446,17 +536,35 @@ object SudokuTechniqueSolver {
 
     private val UNITS: List<SudokuUnit> = buildList(27) {
         for (row in 0 until SUDOKU_SIZE) {
-            add(SudokuUnit(UnitKind.LINE, "row ${row + 1}", (0 until SUDOKU_SIZE).map { row * SUDOKU_SIZE + it }))
+            add(
+                SudokuUnit(
+                    SudokuUnitKind.LINE,
+                    HintText(SudokuHintKey.ROW_LABEL, listOf(HintArg.Number(row + 1))),
+                    (0 until SUDOKU_SIZE).map { row * SUDOKU_SIZE + it },
+                ),
+            )
         }
         for (column in 0 until SUDOKU_SIZE) {
-            add(SudokuUnit(UnitKind.LINE, "column ${column + 1}", (0 until SUDOKU_SIZE).map { it * SUDOKU_SIZE + column }))
+            add(
+                SudokuUnit(
+                    SudokuUnitKind.LINE,
+                    HintText(SudokuHintKey.COLUMN_LABEL, listOf(HintArg.Number(column + 1))),
+                    (0 until SUDOKU_SIZE).map { it * SUDOKU_SIZE + column },
+                ),
+            )
         }
         for (box in 0 until SUDOKU_SIZE) {
-            add(SudokuUnit(UnitKind.BOX, "box ${box + 1}", BOX_CELLS[box]))
+            add(
+                SudokuUnit(
+                    SudokuUnitKind.BOX,
+                    HintText(SudokuHintKey.BOX_LABEL, listOf(HintArg.Number(box + 1))),
+                    BOX_CELLS[box],
+                ),
+            )
         }
     }
 
-    private val LINE_UNITS: List<SudokuUnit> = UNITS.filter { it.kind != UnitKind.BOX }
+    private val LINE_UNITS: List<SudokuUnit> = UNITS.filter { it.kind != SudokuUnitKind.BOX }
 
     private fun units(): List<SudokuUnit> = UNITS
 
@@ -486,27 +594,35 @@ object SudokuTechniqueSolver {
 
     private fun digitsInMask(mask: Int): List<Int> = SUDOKU_DIGITS.filter { mask and digitBit(it) != 0 }
 
+    private fun cellText(index: Int): HintText = HintText(
+        SudokuHintKey.CELL_REFERENCE,
+        listOf(
+            HintArg.Number(index / SUDOKU_SIZE + 1),
+            HintArg.Number(index % SUDOKU_SIZE + 1),
+        ),
+    )
+
     private fun boxIndex(row: Int, column: Int): Int = row / BOX_SIZE * BOX_SIZE + column / BOX_SIZE
 
-    private fun cellName(index: Int): String = "r${index / SUDOKU_SIZE + 1}c${index % SUDOKU_SIZE + 1}"
+    private fun lineLabel(key: SudokuHintKey): HintText = HintText(key)
 
     private data class ForcedPlacement(
         val cell: Int,
         val digit: Int,
-        val directExplanation: String,
-        val conclusionFragment: String,
+        val directExplanation: HintText,
+        val conclusion: HintText,
     )
 
     private data class CandidateElimination(
         val technique: Technique,
         val removals: Map<Int, Int>,
         val evidence: List<Int>,
-        val reason: String,
+        val reason: HintText,
     )
 
-    private data class SudokuUnit(val kind: UnitKind, val label: String, val cells: List<Int>)
+    private data class SudokuUnit(val kind: SudokuUnitKind, val label: HintText, val cells: List<Int>)
 
-    private enum class UnitKind {
+    private enum class SudokuUnitKind {
         LINE,
         BOX,
     }

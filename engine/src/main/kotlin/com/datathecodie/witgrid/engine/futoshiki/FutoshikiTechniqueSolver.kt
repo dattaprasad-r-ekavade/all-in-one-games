@@ -2,7 +2,9 @@ package com.datathecodie.witgrid.engine.futoshiki
 
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
+import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Technique
 import java.util.ArrayList
@@ -25,7 +27,7 @@ object FutoshikiTechniqueSolver {
             return directHint(forced, FutoshikiTechniques.HIDDEN_SINGLE, null)
         }
 
-        val deductions = ArrayList<String>()
+        val deductions = ArrayList<HintText>()
         val evidence = linkedSetOf<Int>()
         var hardestTechnique: Technique? = null
         while (true) {
@@ -51,12 +53,17 @@ object FutoshikiTechniqueSolver {
             val forced = forcedPlacement(state.digits, candidates, puzzle.size)
                 ?: hiddenPlacement(state.digits, candidates, puzzle.size)
             if (forced != null) {
-                val explanation = deductions.joinToString(separator = "; and ") +
-                    "; this leaves ${forced.conclusionFragment.removePrefix("this leaves ")}."
+                val joinedDeductions = deductions.drop(1).fold(deductions.first()) { joined, next ->
+                    HintText(FutoshikiHintKey.DEDUCTION_JOINER, listOf(HintArg.Nested(joined), HintArg.Nested(next)))
+                }
+                val explanation = HintText(
+                    FutoshikiHintKey.MULTI_CONCLUSION,
+                    listOf(HintArg.Nested(joinedDeductions), HintArg.Nested(forced.conclusion)),
+                )
                 return HintStep(
                     technique = requireNotNull(hardestTechnique),
                     cells = immutableList((evidence + forced.cell).distinct().map(::Cell)),
-                    explanation = explanation,
+                    message = explanation,
                     moves = immutableList(listOf(Move.SetDigit(Cell(forced.cell), forced.digit))),
                 )
             }
@@ -117,7 +124,7 @@ object FutoshikiTechniqueSolver {
         return HintStep(
             technique = technique,
             cells = cells,
-            explanation = forced.directExplanation,
+            message = forced.directExplanation,
             moves = immutableList(listOf(Move.SetDigit(Cell(forced.cell), forced.digit))),
         )
     }
@@ -133,8 +140,14 @@ object FutoshikiTechniqueSolver {
             return ForcedPlacement(
                 cell = index,
                 digit = digit,
-                directExplanation = "Only digit $digit fits ${cellName(index, size)}.",
-                conclusionFragment = "this leaves ${cellName(index, size)} with only digit $digit",
+                directExplanation = HintText(
+                    FutoshikiHintKey.NAKED_SINGLE,
+                    listOf(HintArg.Number(digit), HintArg.Nested(cellText(index, size))),
+                ),
+                conclusion = HintText(
+                    FutoshikiHintKey.NAKED_CONCLUSION,
+                    listOf(HintArg.Nested(cellText(index, size)), HintArg.Number(digit)),
+                ),
             )
         }
         return null
@@ -154,8 +167,22 @@ object FutoshikiTechniqueSolver {
                 return ForcedPlacement(
                     cell = index,
                     digit = digit,
-                    directExplanation = "Digit $digit can go in only one cell in ${unit.label}: ${cellName(index, size)}.",
-                    conclusionFragment = "this leaves ${cellName(index, size)} as the only place for digit $digit in ${unit.label}",
+                    directExplanation = HintText(
+                        FutoshikiHintKey.HIDDEN_SINGLE,
+                        listOf(
+                            HintArg.Number(digit),
+                            HintArg.Nested(unit.label),
+                            HintArg.Nested(cellText(index, size)),
+                        ),
+                    ),
+                    conclusion = HintText(
+                        FutoshikiHintKey.HIDDEN_CONCLUSION,
+                        listOf(
+                            HintArg.Nested(cellText(index, size)),
+                            HintArg.Number(digit),
+                            HintArg.Nested(unit.label),
+                        ),
+                    ),
                 )
             }
         }
@@ -192,7 +219,10 @@ object FutoshikiTechniqueSolver {
                     technique = FutoshikiTechniques.SIGN_BOUNDS,
                     removals = mapOf(u to extremeMaxBit),
                     evidence = listOf(u, v),
-                    reason = "${cellName(u, size)} is less than ${cellName(v, size)}, so it cannot be $size",
+                    reason = HintText(
+                        FutoshikiHintKey.SIGN_BOUNDS_LESS,
+                        listOf(HintArg.Nested(cellText(u, size)), HintArg.Nested(cellText(v, size)), HintArg.Number(size)),
+                    ),
                 )
             }
             if (digits[v] == null && (candidates[v] and 1) != 0) {
@@ -200,7 +230,10 @@ object FutoshikiTechniqueSolver {
                     technique = FutoshikiTechniques.SIGN_BOUNDS,
                     removals = mapOf(v to 1),
                     evidence = listOf(u, v),
-                    reason = "${cellName(v, size)} is greater than ${cellName(u, size)}, so it cannot be 1",
+                    reason = HintText(
+                        FutoshikiHintKey.SIGN_BOUNDS_GREATER,
+                        listOf(HintArg.Nested(cellText(v, size)), HintArg.Nested(cellText(u, size)), HintArg.Number(1)),
+                    ),
                 )
             }
         }
@@ -224,19 +257,20 @@ object FutoshikiTechniqueSolver {
                 val toRemoveU = candidates[u] and illegalMaskU
                 if (toRemoveU != 0) {
                     val dList = digitsInMask(toRemoveU, size)
-                    val dStr = dList.joinToString(" and ")
-                    val label = if (dList.size == 1) "digit" else "digits"
-                    val verb = if (dList.size == 1) "is" else "are"
-                    val vDesc = if (digits[v] != null) {
-                        "${cellName(v, size)} (${digits[v]})"
-                    } else {
-                        "${cellName(v, size)} with maximum candidate $maxV"
+                    val vCell = cellText(v, size)
+                    val key = when {
+                        dList.size == 1 && digits[v] != null -> FutoshikiHintKey.SIGN_CHAIN_LESS_SINGLE_GIVEN
+                        dList.size == 1 -> FutoshikiHintKey.SIGN_CHAIN_LESS_SINGLE_MAX
+                        digits[v] != null -> FutoshikiHintKey.SIGN_CHAIN_LESS_MULTIPLE_GIVEN
+                        else -> FutoshikiHintKey.SIGN_CHAIN_LESS_MULTIPLE_MAX
                     }
+                    val bound = if (digits[v] != null) HintArg.Number(requireNotNull(digits[v])) else HintArg.Number(maxV)
+                    val digitText = digitListText(dList)
                     return CandidateElimination(
                         technique = FutoshikiTechniques.SIGN_CHAINS,
                         removals = mapOf(u to toRemoveU),
                         evidence = listOf(u, v),
-                        reason = "${cellName(u, size)} is less than $vDesc, so $label $dStr $verb removed from ${cellName(u, size)}",
+                        reason = HintText(key, listOf(HintArg.Nested(cellText(u, size)), HintArg.Nested(vCell), bound, HintArg.Nested(digitText))),
                     )
                 }
             }
@@ -247,19 +281,20 @@ object FutoshikiTechniqueSolver {
                 val toRemoveV = candidates[v] and illegalMaskV
                 if (toRemoveV != 0) {
                     val dList = digitsInMask(toRemoveV, size)
-                    val dStr = dList.joinToString(" and ")
-                    val label = if (dList.size == 1) "digit" else "digits"
-                    val verb = if (dList.size == 1) "is" else "are"
-                    val uDesc = if (digits[u] != null) {
-                        "${cellName(u, size)} (${digits[u]})"
-                    } else {
-                        "${cellName(u, size)} with minimum candidate $minU"
+                    val uCell = cellText(u, size)
+                    val key = when {
+                        dList.size == 1 && digits[u] != null -> FutoshikiHintKey.SIGN_CHAIN_GREATER_SINGLE_GIVEN
+                        dList.size == 1 -> FutoshikiHintKey.SIGN_CHAIN_GREATER_SINGLE_MIN
+                        digits[u] != null -> FutoshikiHintKey.SIGN_CHAIN_GREATER_MULTIPLE_GIVEN
+                        else -> FutoshikiHintKey.SIGN_CHAIN_GREATER_MULTIPLE_MIN
                     }
+                    val bound = if (digits[u] != null) HintArg.Number(requireNotNull(digits[u])) else HintArg.Number(minU)
+                    val digitText = digitListText(dList)
                     return CandidateElimination(
                         technique = FutoshikiTechniques.SIGN_CHAINS,
                         removals = mapOf(v to toRemoveV),
                         evidence = listOf(u, v),
-                        reason = "${cellName(v, size)} is greater than $uDesc, so $label $dStr $verb removed from ${cellName(v, size)}",
+                        reason = HintText(key, listOf(HintArg.Nested(cellText(v, size)), HintArg.Nested(uCell), bound, HintArg.Nested(digitText))),
                     )
                 }
             }
@@ -287,12 +322,20 @@ object FutoshikiTechniqueSolver {
                         it != first && it != second && digits[it] == null && (candidates[it] and pairMask) != 0
                     }.associateWith { pairMask }
                     if (removals.isEmpty()) continue
-                    val pairDigits = digitsInMask(pairMask, size).joinToString(" and ")
+                    val pairDigits = digitListText(digitsInMask(pairMask, size))
                     return CandidateElimination(
                         technique = FutoshikiTechniques.NAKED_PAIR,
                         removals = removals,
                         evidence = (listOf(first, second) + removals.keys).distinct(),
-                        reason = "${cellName(first, size)} and ${cellName(second, size)} form a naked pair in ${unit.label}, so digits $pairDigits are removed from the other cells in that unit",
+                        reason = HintText(
+                            FutoshikiHintKey.NAKED_PAIR,
+                            listOf(
+                                HintArg.Nested(cellText(first, size)),
+                                HintArg.Nested(cellText(second, size)),
+                                HintArg.Nested(unit.label),
+                                HintArg.Nested(pairDigits),
+                            ),
+                        ),
                     )
                 }
             }
@@ -302,10 +345,10 @@ object FutoshikiTechniqueSolver {
 
     private fun units(size: Int): List<FutoshikiUnit> = buildList(2 * size) {
         for (row in 0 until size) {
-            add(FutoshikiUnit(UnitKind.ROW, "row ${row + 1}", (0 until size).map { row * size + it }))
+            add(FutoshikiUnit(UnitKind.ROW, HintText(FutoshikiHintKey.ROW_LABEL, listOf(HintArg.Number(row + 1))), (0 until size).map { row * size + it }))
         }
         for (column in 0 until size) {
-            add(FutoshikiUnit(UnitKind.COLUMN, "column ${column + 1}", (0 until size).map { it * size + column }))
+            add(FutoshikiUnit(UnitKind.COLUMN, HintText(FutoshikiHintKey.COLUMN_LABEL, listOf(HintArg.Number(column + 1))), (0 until size).map { it * size + column }))
         }
     }
 
@@ -337,24 +380,32 @@ object FutoshikiTechniqueSolver {
         return 0
     }
 
-    private fun cellName(index: Int, size: Int): String =
-        "r${index / size + 1}c${index % size + 1}"
+    private fun cellText(index: Int, size: Int): HintText = HintText(
+        FutoshikiHintKey.CELL_REFERENCE,
+        listOf(HintArg.Number(index / size + 1), HintArg.Number(index % size + 1)),
+    )
+
+    private fun digitListText(digits: List<Int>): HintText = digits.drop(1).fold(
+        HintText(FutoshikiHintKey.DIGIT, listOf(HintArg.Number(digits.first()))),
+    ) { joined, digit ->
+        HintText(FutoshikiHintKey.LIST_AND, listOf(HintArg.Nested(joined), HintArg.Number(digit)))
+    }
 
     private data class ForcedPlacement(
         val cell: Int,
         val digit: Int,
-        val directExplanation: String,
-        val conclusionFragment: String,
+        val directExplanation: HintText,
+        val conclusion: HintText,
     )
 
     private data class CandidateElimination(
         val technique: Technique,
         val removals: Map<Int, Int>,
         val evidence: List<Int>,
-        val reason: String,
+        val reason: HintText,
     )
 
-    private data class FutoshikiUnit(val kind: UnitKind, val label: String, val cells: List<Int>)
+    private data class FutoshikiUnit(val kind: UnitKind, val label: HintText, val cells: List<Int>)
 
     private enum class UnitKind {
         ROW,

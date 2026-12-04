@@ -3,6 +3,8 @@ package com.datathecodie.witgrid.engine.crowns
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintArg
+import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.Mark
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Technique
@@ -62,7 +64,7 @@ object CrownsTechniqueSolver {
                 return HintStep(
                     technique = CrownsTechniques.TOUCH_EXCLUSION,
                     cells = immutableList(listOf(crown) + neighbours),
-                    explanation = "A crown excludes every cell that touches it, including diagonals.",
+                    message = HintText(CrownsHintKey.TOUCH),
                     moves = immutableList(moves),
                 )
             }
@@ -109,7 +111,7 @@ object CrownsTechniqueSolver {
                 return HintStep(
                     technique = CrownsTechniques.REGION_LINE,
                     cells = immutableList(cells),
-                    explanation = "Region ${regionName(region)} has only one legal cell, so place a crown there.",
+                    message = HintText(CrownsHintKey.REGION_SINGLE, listOf(regionArgument(region))),
                     moves = immutableList(listOf(Move.SetMark(cells.single(), Mark.FILLED))),
                 )
             }
@@ -117,16 +119,16 @@ object CrownsTechniqueSolver {
             val rows = cells.map { it.index / size }.toSet()
             val columns = cells.map { it.index % size }.toSet()
             val lineCells: List<Cell>
-            val lineName: String
+            val lineKey: CrownsHintKey
             val lineNumber: Int
             if (rows.size == 1) {
                 lineNumber = rows.single()
                 lineCells = cellsInRow(size, lineNumber)
-                lineName = "row"
+                lineKey = CrownsHintKey.ROW
             } else if (columns.size == 1) {
                 lineNumber = columns.single()
                 lineCells = cellsInColumn(size, lineNumber)
-                lineName = "column"
+                lineKey = CrownsHintKey.COLUMN
             } else {
                 continue
             }
@@ -138,7 +140,11 @@ object CrownsTechniqueSolver {
                 return HintStep(
                     technique = CrownsTechniques.REGION_LINE,
                     cells = immutableList(cells),
-                    explanation = "Region ${regionName(region)} is confined to $lineName ${lineNumber + 1}, so other regions cannot use that line.",
+                    message = HintText(CrownsHintKey.REGION_LINE, listOf(
+                        regionArgument(region),
+                        HintArg.Nested(HintText(lineKey)),
+                        HintArg.Number(lineNumber + 1),
+                    )),
                     moves = immutableList(moves),
                 )
             }
@@ -176,7 +182,10 @@ object CrownsTechniqueSolver {
         return HintStep(
             technique = CrownsTechniques.K_REGIONS_K_LINES,
             cells = immutableList(regions.flatMap { candidates[it] }.distinct().sortedBy { it.index }),
-            explanation = "Regions ${regionNames(regions)} can place their crowns only in rows ${lineNumbers(rows)}, so other regions cannot use those rows.",
+            message = HintText(CrownsHintKey.REGIONS_ROWS, listOf(
+                HintArg.Nested(listText(regions.map { HintText(regionKey(it)) })),
+                HintArg.Nested(listText(rows.sorted().map { HintText(CrownsHintKey.LINE_NUMBER, listOf(HintArg.Number(it + 1))) })),
+            )),
             moves = immutableList(moves),
         )
     }
@@ -198,7 +207,10 @@ object CrownsTechniqueSolver {
         return HintStep(
             technique = CrownsTechniques.K_REGIONS_K_LINES,
             cells = immutableList(regions.flatMap { candidates[it] }.distinct().sortedBy { it.index }),
-            explanation = "Regions ${regionNames(regions)} can place their crowns only in columns ${lineNumbers(columns)}, so other regions cannot use those columns.",
+            message = HintText(CrownsHintKey.REGIONS_COLUMNS, listOf(
+                HintArg.Nested(listText(regions.map { HintText(regionKey(it)) })),
+                HintArg.Nested(listText(columns.sorted().map { HintText(CrownsHintKey.LINE_NUMBER, listOf(HintArg.Number(it + 1))) })),
+            )),
             moves = immutableList(moves),
         )
     }
@@ -226,13 +238,37 @@ object CrownsTechniqueSolver {
         choose(0)
     }
 
-    private fun regionName(region: Int): Char = 'A' + region
+    private fun regionArgument(region: Int): HintArg.Nested = HintArg.Nested(
+        HintText(regionKey(region)),
+    )
 
-    private fun regionNames(regions: List<Int>): String = regions
-        .map(::regionName)
-        .joinToString(separator = " and ")
+    private fun regionKey(region: Int): CrownsHintKey = when (region) {
+        0 -> CrownsHintKey.REGION_A
+        1 -> CrownsHintKey.REGION_B
+        2 -> CrownsHintKey.REGION_C
+        3 -> CrownsHintKey.REGION_D
+        4 -> CrownsHintKey.REGION_E
+        5 -> CrownsHintKey.REGION_F
+        6 -> CrownsHintKey.REGION_G
+        7 -> CrownsHintKey.REGION_H
+        8 -> CrownsHintKey.REGION_I
+        9 -> CrownsHintKey.REGION_J
+        else -> error("Crowns region label is outside A through I")
+    }
 
-    private fun lineNumbers(lines: Set<Int>): String = lines.sorted().joinToString(
-        separator = " and ",
-    ) { (it + 1).toString() }
+    private fun listText(parts: List<HintText>): HintText {
+        val key = when (parts.size) {
+            2 -> CrownsHintKey.LIST_TWO
+            3 -> CrownsHintKey.LIST_THREE
+            4 -> CrownsHintKey.LIST_FOUR
+            5 -> CrownsHintKey.LIST_FIVE
+            6 -> CrownsHintKey.LIST_SIX
+            7 -> CrownsHintKey.LIST_SEVEN
+            8 -> CrownsHintKey.LIST_EIGHT
+            9 -> CrownsHintKey.LIST_NINE
+            else -> error("Crowns list must contain between two and nine items")
+        }
+        return HintText(key, parts.map(HintArg::Nested))
+    }
+
 }
