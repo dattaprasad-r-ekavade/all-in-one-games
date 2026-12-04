@@ -64,6 +64,7 @@ import com.datathecodie.witgrid.data.settings.StreakData
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.gameNameResourceId
+import com.datathecodie.witgrid.ui.components.BannerSlot
 import com.datathecodie.witgrid.ui.components.Chip
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
@@ -199,58 +200,61 @@ fun HomeScreen(
     }
 
     AdaptiveScreen {
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            DailyPuzzleRow(
-                dailyGameIds = state.dailyGames.map { it.gameId },
-                completedIds = completedDailyGameIds,
-                streak = streak,
-                onOpenList = { showDailySheet = true },
-                onPlayDaily = onPlayDaily,
-            )
-            state.games.chunked(2).forEach { rowGames ->
-                Row(
-                    Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    rowGames.forEach { game ->
-                        GameTile(game, Modifier.weight(1f).fillMaxHeight(), onSelectGame)
-                    }
-                    if (rowGames.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            WitgridCard(
-                Modifier.fillMaxWidth(),
-                onClick = { showPremiumOffer = true },
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        Column(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                DailyPuzzleRow(
+                    dailyGameIds = state.dailyGames.map { it.gameId },
+                    completedIds = completedDailyGameIds,
+                    streak = streak,
+                    onOpenList = { showDailySheet = true },
+                    onPlayDaily = onPlayDaily,
+                )
+                state.games.chunked(2).forEach { rowGames ->
+                    Row(
+                        Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        rowGames.forEach { game ->
+                            GameTile(game, Modifier.weight(1f).fillMaxHeight(), onSelectGame)
+                        }
+                        if (rowGames.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                WitgridCard(
+                    Modifier.fillMaxWidth(),
+                    onClick = { showPremiumOffer = true },
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                 ) {
-                    PremiumCrownIcon()
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(stringResource(R.string.home_premium_row), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            stringResource(if (premiumEnabled) R.string.premium_owned else R.string.home_premium_subtitle),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = WitgridTheme.colors.mutedInk,
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        PremiumCrownIcon()
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(stringResource(R.string.home_premium_row), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                stringResource(if (premiumEnabled) R.string.premium_owned else R.string.home_premium_subtitle),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = WitgridTheme.colors.mutedInk,
+                            )
+                        }
+                        Icon(
+                            painter = painterResource(R.drawable.ic_back),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp).rotate(
+                                if (LocalLayoutDirection.current == LayoutDirection.Ltr) 180f else 0f,
+                            ),
+                            tint = WitgridTheme.colors.mutedInk,
                         )
                     }
-                    Icon(
-                        painter = painterResource(R.drawable.ic_back),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp).rotate(
-                            if (LocalLayoutDirection.current == LayoutDirection.Ltr) 180f else 0f,
-                        ),
-                        tint = WitgridTheme.colors.mutedInk,
-                    )
                 }
             }
+            BannerSlot(premiumEnabled = premiumEnabled)
         }
     }
 }

@@ -6,9 +6,15 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.google.android.libraries.ads.mobile.sdk.common.PreloadConfiguration
 import com.google.android.libraries.ads.mobile.sdk.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
 import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdPreloader
@@ -38,7 +44,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class GoogleAdService(
     context: Context,
     private val nowEpochMillis: () -> Long = System::currentTimeMillis,
-) : AdService, AutoCloseable {
+) : AdService, BannerAdLoader, AutoCloseable {
     private val applicationContext = context.applicationContext
     private val connectivityManager = applicationContext.getSystemService(ConnectivityManager::class.java)
     private val consentInformation = UserMessagingPlatform.getConsentInformation(applicationContext)
@@ -48,21 +54,71 @@ class GoogleAdService(
     private val sdkInitializationMutex = Mutex()
     private val preloadAgePolicy = AdPreloadAgePolicy()
     private val mutableConsentState = MutableStateFlow(AdConsentState())
+    private val mutableOnline = MutableStateFlow(false)
     private var sdkInitialized = false
     private var networkCallbackRegistered = false
 
     override val consentState = mutableConsentState.asStateFlow()
+    override val online = mutableOnline.asStateFlow()
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-            if (isValidatedInternet(capabilities)) {
+            val hasInternet = isValidatedInternet(capabilities)
+            mutableOnline.value = hasInternet
+            if (hasInternet) {
                 serviceScope.launch { startPreloadingIfAllowed() }
             }
+        }
+
+        override fun onLost(network: Network) {
+            mutableOnline.value = hasValidatedInternet()
         }
     }
 
     init {
+        mutableOnline.value = hasValidatedInternet()
         registerConnectivityCallback()
+    }
+
+    override fun load(
+        activity: Activity,
+        widthDp: Int,
+        onLoaded: (heightPixels: Int) -> Unit,
+        onFailed: () -> Unit,
+    ): BannerAdSession {
+        check(consentState.value.canRequestAds && sdkInitialized && hasValidatedInternet()) {
+            "Banner requested before consent, SDK initialization, or connectivity was ready"
+        }
+        require(widthDp > 0) { "Banner width must be positive" }
+        val adSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp)
+        val adView = AdView(activity)
+        var bannerAd: BannerAd? = null
+        adView.loadAd(
+            BannerAdRequest.Builder(TestAdIds.BANNER, adSize).build(),
+            object : AdLoadCallback<BannerAd>() {
+                override fun onAdLoaded(ad: BannerAd) {
+                    bannerAd = ad
+                    val adContentView = ad.getView(activity)
+                    if (adContentView.parent !== adView) {
+                        adView.removeAllViews()
+                        adView.addView(adContentView)
+                    }
+                    onLoaded(adSize.getHeightInPixels(activity))
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    onFailed()
+                }
+            },
+        )
+        return object : BannerAdSession {
+            override val view = adView
+
+            override fun destroy() {
+                bannerAd?.destroy()
+                adView.destroy()
+            }
+        }
     }
 
     override suspend fun requestConsent(activity: Activity): AdConsentState {

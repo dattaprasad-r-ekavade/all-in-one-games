@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import android.os.SystemClock
+import com.datathecodie.witgrid.ads.BannerAdLoader
 import com.datathecodie.witgrid.ads.GoogleAdService
 import com.datathecodie.witgrid.audio.AndroidGameAudio
 import com.datathecodie.witgrid.billing.PlayBillingService
@@ -23,6 +24,7 @@ class WitgridApp : Application() {
     val database by lazy { WitgridDatabase.create(this) }
     val billingService by lazy { PlayBillingService(this, playerDataRepository) }
     val adService by lazy { GoogleAdService(this) }
+    val bannerAdLoader: BannerAdLoader get() = adService
     val playPersistence by lazy { PlayPersistenceScope(Dispatchers.Main.immediate) }
 
     /** Foreground time for the banner delay (plan 8.1a). Read with `SystemClock.elapsedRealtime()`. */
