@@ -64,7 +64,15 @@ class HintTextResolver(
                 BinaryHintKey.SYMBOL_B.id to R.string.hint_binary_symbol_b,
                 BinaryHintKey.SYMBOL_EMPTY.id to R.string.hint_binary_symbol_empty,
             ),
+            "crowns" to crownsHintRegistry,
+            "mosaic" to mosaicHintRegistry,
+            "nonogram" to nonogramHintRegistry,
+            "path" to pathHintRegistry,
+            "shikaku" to shikakuHintRegistry,
+            "skyscrapers" to skyscrapersHintRegistry,
+            "tactics" to tacticsHintRegistry,
         )
+        // LOC2B2 technique registries: crownsTechniqueNames, mosaicTechniqueNames, nonogramTechniqueNames, pathTechniqueNames, shikakuTechniqueNames, skyscrapersTechniqueNames, tacticsTechniqueNames
     }
 }
 

@@ -1,0 +1,6 @@
+<resources>
+    <string name="hint_technique_skyscrapers_clue_1_and_n">Clue 1 and clue n on an edge</string>
+    <string name="hint_technique_skyscrapers_naked_single">Naked single</string>
+    <string name="hint_technique_skyscrapers_hidden_single">Hidden single</string>
+    <string name="hint_technique_skyscrapers_height_bounds">Height bounds from clues</string>
+</resources>

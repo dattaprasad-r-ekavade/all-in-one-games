@@ -2,6 +2,9 @@ package com.datathecodie.witgrid.engine.tactics
 
 import com.datathecodie.witgrid.engine.core.Grade
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintArg
+import com.datathecodie.witgrid.engine.core.HintText
+import com.datathecodie.witgrid.engine.core.RawEnglish
 import com.datathecodie.witgrid.engine.core.Mark
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Pack
@@ -25,7 +28,7 @@ object TacticsTechniqueSolver {
         return HintStep(
             technique = deduction.technique,
             cells = listOf(move.from, move.to),
-            explanation = deduction.explanation,
+            message = deduction.explanation,
             moves = when (pending) {
                 null -> listOf(from, to)
                 move.from -> listOf(to)
@@ -74,7 +77,7 @@ object TacticsTechniqueSolver {
         return Grade(hardest, turns, pack)
     }
 
-    private data class Deduction(val move: ChessMove, val technique: Technique, val explanation: String)
+    private data class Deduction(val move: ChessMove, val technique: Technique, val explanation: HintText)
 
     private fun deduce(board: TacticsBoard, remaining: Int, requireUnique: Boolean): Deduction? {
         var first: Deduction? = null
@@ -118,9 +121,17 @@ object TacticsTechniqueSolver {
             else -> "${next.technique.displayName.replaceFirstChar { it.lowercaseChar() }} on $nextSquare"
         }
         val explanation = if (replies.size == 1) {
-            "$action forces $replyMove and sets up $followUp."
+            HintText(TacticsHintKey.FORCES_ONE, listOf(
+                HintArg.Nested(HintText(RawEnglish(action))),
+                HintArg.Nested(HintText(RawEnglish(replyMove))),
+                HintArg.Nested(HintText(RawEnglish(followUp))),
+            ))
         } else {
-            "$action leaves a mating continuation against every reply, including $followUp after $replyMove."
+            HintText(TacticsHintKey.FORCES_ALL, listOf(
+                HintArg.Nested(HintText(RawEnglish(action))),
+                HintArg.Nested(HintText(RawEnglish(followUp))),
+                HintArg.Nested(HintText(RawEnglish(replyMove))),
+            ))
         }
         return Deduction(move, technique, explanation)
     }
@@ -146,25 +157,25 @@ object TacticsTechniqueSolver {
             piece.type == PieceType.KNIGHT && rankDistance * fileDistance == 2 &&
                 neighboursOccupied(board, kingRow, kingCol) ->
                 Deduction(move, TacticsTechniques.SMOTHERED_MATE,
-                    "The knight on $square delivers smothered mate because the king's own pieces block every escape square.")
+                    HintText(TacticsHintKey.SMOTHERED, listOf(HintArg.Nested(HintText(RawEnglish(square))))))
             slider && row == kingRow && kingRow == backRank &&
                 board.pieceAt(kingRow + rankStep, kingCol)?.color == board.sideToMove &&
                 clearLine(board, row, col, kingRow, kingCol) ->
                 Deduction(move, TacticsTechniques.BACK_RANK_MATE,
-                    "The move to $square delivers back-rank mate because the king's own pieces block escape from the rank.")
+                    HintText(TacticsHintKey.BACK_RANK, listOf(HintArg.Nested(HintText(RawEnglish(square))))))
             piece.type == PieceType.ROOK && kingCol in listOf(0, 7) && col == kingCol && kingRow in 1..6 &&
                 board.pieceAt(kingRow, kingCol + fileStep) == Piece(board.sideToMove, PieceType.PAWN) &&
                 board.pieceAt(kingRow, kingCol + 3 * fileStep) == knight &&
                 clearLine(board, row, col, kingRow, kingCol) ->
                 Deduction(move, TacticsTechniques.ANASTASIA_MATE,
-                    "The rook on $square delivers Anastasia's mate because the knight and pawn seal the neighbouring file.")
+                    HintText(TacticsHintKey.ANASTASIA, listOf(HintArg.Nested(HintText(RawEnglish(square))))))
             piece.type == PieceType.ROOK && kingRow in listOf(0, 7) && kingCol in listOf(0, 7) &&
                 rankDistance + fileDistance == 1 &&
                 board.pieceAt(kingRow + 2 * rankStep, kingCol + 2 * fileStep) == knight ->
                 Deduction(move, TacticsTechniques.ARABIAN_MATE,
-                    "The rook on $square delivers Arabian mate, protected by the knight that also cuts off the corner escape.")
+                    HintText(TacticsHintKey.ARABIAN, listOf(HintArg.Nested(HintText(RawEnglish(square))))))
             else -> Deduction(move, TacticsTechniques.CHECKMATE,
-                "The move to $square delivers checkmate because the king on $kingSquare has no legal defence.")
+                HintText(TacticsHintKey.CHECKMATE, listOf(HintArg.Nested(HintText(RawEnglish(square))), HintArg.Nested(HintText(RawEnglish(kingSquare))))))
         }
     }
 

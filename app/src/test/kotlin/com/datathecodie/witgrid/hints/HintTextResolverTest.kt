@@ -23,6 +23,28 @@ class HintTextResolverTest {
     }
 
     @Test
+    fun loc2b2GameRegistriesAreExplicitlyRegistered() {
+        assertEquals(
+            setOf("binary", "crowns", "mosaic", "nonogram", "path", "shikaku", "skyscrapers", "tactics"),
+            HintTextResolver.DEFAULT_GAME_REGISTRIES.keys,
+        )
+        assertEquals(6, crownsHintRegistry.size)
+        assertEquals(8, mosaicHintRegistry.size)
+        assertEquals(9, nonogramHintRegistry.size)
+        assertEquals(7, pathHintRegistry.size)
+        assertEquals(3, shikakuHintRegistry.size)
+        assertEquals(7, tacticsHintRegistry.size)
+        assertEquals(0, skyscrapersHintRegistry.size)
+        assertEquals(3, crownsTechniqueNames.size)
+        assertEquals(4, mosaicTechniqueNames.size)
+        assertEquals(3, nonogramTechniqueNames.size)
+        assertEquals(4, pathTechniqueNames.size)
+        assertEquals(3, shikakuTechniqueNames.size)
+        assertEquals(8, tacticsTechniqueNames.size)
+        assertEquals(4, skyscrapersTechniqueNames.size)
+    }
+
+    @Test
     fun nestedAndJoinedArgumentsResolveInOrder() {
         val text = HintText(
             BinaryHintKey.LINE_COMPARISON,

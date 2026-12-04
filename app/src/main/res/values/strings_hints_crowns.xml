@@ -1,0 +1,17 @@
+<resources>
+    <!-- Explains that a placed crown removes touching cells from consideration. -->
+    <string name="hint_crowns_touch">A crown excludes every cell that touches it, including diagonals.</string>
+    <!-- Region letters are fixed puzzle labels. -->
+    <string name="hint_crowns_region_single">Region %1$s has only one legal cell, so place a crown there.</string>
+    <!-- Region letters and line names identify fixed puzzle locations. -->
+    <string name="hint_crowns_region_line">Region %1$s is confined to %2$s %3$s, so other regions cannot use that line.</string>
+    <!-- Region letters and line numbers identify fixed puzzle locations. -->
+    <string name="hint_crowns_regions_rows">Regions %1$s can place their crowns only in rows %2$s, so other regions cannot use those rows.</string>
+    <!-- Region letters and line numbers identify fixed puzzle locations. -->
+    <string name="hint_crowns_regions_columns">Regions %1$s can place their crowns only in columns %2$s, so other regions cannot use those columns.</string>
+    <!-- Joins fixed region letters and line numbers in a list. -->
+    <string name="hint_crowns_and_separator">" and "</string>
+    <string name="hint_technique_crowns_touch_exclusion">Touch exclusion</string>
+    <string name="hint_technique_crowns_region_line">Region confined to one line</string>
+    <string name="hint_technique_crowns_k_regions_k_lines">k regions in k lines</string>
+</resources>

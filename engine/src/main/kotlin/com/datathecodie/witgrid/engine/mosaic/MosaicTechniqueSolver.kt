@@ -3,6 +3,8 @@ package com.datathecodie.witgrid.engine.mosaic
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintArg
+import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.Mark
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Technique
@@ -82,7 +84,7 @@ object MosaicTechniqueSolver {
             return HintStep(
                 technique = MosaicTechniques.EMPTY_AREA,
                 cells = immutableList(cells),
-                explanation = "A clue of 0 means every cell in its 3x3 area must be crossed.",
+                message = HintText(MosaicHintKey.EMPTY_AREA),
                 moves = immutableList(moves),
             )
         }
@@ -103,7 +105,7 @@ object MosaicTechniqueSolver {
             return HintStep(
                 technique = MosaicTechniques.FULL_AREA,
                 cells = immutableList(cells),
-                explanation = "A clue of $clue in an area of ${area.size} cells means every cell in its 3x3 area must be filled.",
+                message = HintText(MosaicHintKey.FULL_AREA, listOf(HintArg.Number(clue), HintArg.Number(area.size))),
                 moves = immutableList(moves),
             )
         }
@@ -130,7 +132,7 @@ object MosaicTechniqueSolver {
                 return HintStep(
                     technique = MosaicTechniques.REMAINING_COUNT,
                     cells = immutableList(cells),
-                    explanation = "A clue of $clue already has all its filled cells, so its remaining unknown cells must be crossed.",
+                    message = HintText(MosaicHintKey.REMAINING_ZERO, listOf(HintArg.Number(clue))),
                     moves = immutableList(moves),
                 )
             }
@@ -141,7 +143,7 @@ object MosaicTechniqueSolver {
                 return HintStep(
                     technique = MosaicTechniques.REMAINING_COUNT,
                     cells = immutableList(cells),
-                    explanation = "A clue of $clue needs $remainingNeeded more filled cells and has only $remainingNeeded unknown cells left, so they must all be filled.",
+                    message = HintText(MosaicHintKey.REMAINING_ALL, listOf(HintArg.Number(clue), HintArg.Number(remainingNeeded))),
                     moves = immutableList(moves),
                 )
             }
@@ -190,14 +192,13 @@ object MosaicTechniqueSolver {
                 if (onlyA.isEmpty() && onlyB.isNotEmpty() && remB == remA) {
                     val moves = onlyB.sortedBy { it.index }.map { Move.SetMark(it, Mark.CROSSED) }
                     val cells = (areaA + areaB).distinct().sortedBy { it.index }
-                    val explanation = "The clues at row ${rowA + 1}, column ${columnA + 1} and " +
-                        "row ${rowB + 1}, column ${columnB + 1} both have a remaining fill count of $remA, " +
-                        "and all unmarked cells in the first area are shared, " +
-                        "so cross the unmarked cells exclusive to the second area."
                     return HintStep(
                         technique = MosaicTechniques.CLUE_OVERLAP,
                         cells = immutableList(cells),
-                        explanation = explanation,
+                        message = HintText(MosaicHintKey.OVERLAP_EQUAL, listOf(
+                            HintArg.Number(rowA + 1), HintArg.Number(columnA + 1),
+                            HintArg.Number(rowB + 1), HintArg.Number(columnB + 1), HintArg.Number(remA),
+                        )),
                         moves = immutableList(moves),
                     )
                 }
@@ -208,15 +209,14 @@ object MosaicTechniqueSolver {
                     val crossMoves = onlyA.sortedBy { it.index }.map { Move.SetMark(it, Mark.CROSSED) }
                     val moves = fillMoves + crossMoves
                     val cells = (areaA + areaB).distinct().sortedBy { it.index }
-                    val explanation = "The clues at row ${rowA + 1}, column ${columnA + 1} and " +
-                        "row ${rowB + 1}, column ${columnB + 1} overlap, and the second clue needs more fills " +
-                        "by exactly the number of unmarked cells exclusive to the second area, " +
-                        "so fill all unmarked cells exclusive to the second area" +
-                        if (onlyA.isEmpty()) "." else " and cross all unmarked cells exclusive to the first area."
                     return HintStep(
                         technique = MosaicTechniques.CLUE_OVERLAP,
                         cells = immutableList(cells),
-                        explanation = explanation,
+                        message = HintText(MosaicHintKey.OVERLAP_FILL, listOf(
+                            HintArg.Number(rowA + 1), HintArg.Number(columnA + 1),
+                            HintArg.Number(rowB + 1), HintArg.Number(columnB + 1),
+                            HintArg.Nested(HintText(if (onlyA.isEmpty()) MosaicHintKey.PERIOD else MosaicHintKey.OVERLAP_SUFFIX)),
+                        )),
                         moves = immutableList(moves),
                     )
                 }

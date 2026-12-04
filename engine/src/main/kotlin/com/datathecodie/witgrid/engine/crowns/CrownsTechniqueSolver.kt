@@ -3,6 +3,9 @@ package com.datathecodie.witgrid.engine.crowns
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintArg
+import com.datathecodie.witgrid.engine.core.HintText
+import com.datathecodie.witgrid.engine.core.RawEnglish
 import com.datathecodie.witgrid.engine.core.Mark
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Technique
@@ -62,7 +65,7 @@ object CrownsTechniqueSolver {
                 return HintStep(
                     technique = CrownsTechniques.TOUCH_EXCLUSION,
                     cells = immutableList(listOf(crown) + neighbours),
-                    explanation = "A crown excludes every cell that touches it, including diagonals.",
+                    message = HintText(CrownsHintKey.TOUCH),
                     moves = immutableList(moves),
                 )
             }
@@ -109,7 +112,7 @@ object CrownsTechniqueSolver {
                 return HintStep(
                     technique = CrownsTechniques.REGION_LINE,
                     cells = immutableList(cells),
-                    explanation = "Region ${regionName(region)} has only one legal cell, so place a crown there.",
+                    message = HintText(CrownsHintKey.REGION_SINGLE, listOf(HintArg.Nested(HintText(RawEnglish(regionName(region).toString()))))),
                     moves = immutableList(listOf(Move.SetMark(cells.single(), Mark.FILLED))),
                 )
             }
@@ -138,7 +141,11 @@ object CrownsTechniqueSolver {
                 return HintStep(
                     technique = CrownsTechniques.REGION_LINE,
                     cells = immutableList(cells),
-                    explanation = "Region ${regionName(region)} is confined to $lineName ${lineNumber + 1}, so other regions cannot use that line.",
+                    message = HintText(CrownsHintKey.REGION_LINE, listOf(
+                        HintArg.Nested(HintText(RawEnglish(regionName(region).toString()))),
+                        HintArg.Nested(HintText(RawEnglish(lineName))),
+                        HintArg.Number(lineNumber + 1),
+                    )),
                     moves = immutableList(moves),
                 )
             }
@@ -176,7 +183,10 @@ object CrownsTechniqueSolver {
         return HintStep(
             technique = CrownsTechniques.K_REGIONS_K_LINES,
             cells = immutableList(regions.flatMap { candidates[it] }.distinct().sortedBy { it.index }),
-            explanation = "Regions ${regionNames(regions)} can place their crowns only in rows ${lineNumbers(rows)}, so other regions cannot use those rows.",
+            message = HintText(CrownsHintKey.REGIONS_ROWS, listOf(
+                HintArg.Nested(HintText(RawEnglish(regionNames(regions)))),
+                HintArg.Nested(HintText(RawEnglish(lineNumbers(rows)))),
+            )),
             moves = immutableList(moves),
         )
     }
@@ -198,7 +208,10 @@ object CrownsTechniqueSolver {
         return HintStep(
             technique = CrownsTechniques.K_REGIONS_K_LINES,
             cells = immutableList(regions.flatMap { candidates[it] }.distinct().sortedBy { it.index }),
-            explanation = "Regions ${regionNames(regions)} can place their crowns only in columns ${lineNumbers(columns)}, so other regions cannot use those columns.",
+            message = HintText(CrownsHintKey.REGIONS_COLUMNS, listOf(
+                HintArg.Nested(HintText(RawEnglish(regionNames(regions)))),
+                HintArg.Nested(HintText(RawEnglish(lineNumbers(columns)))),
+            )),
             moves = immutableList(moves),
         )
     }
@@ -228,11 +241,10 @@ object CrownsTechniqueSolver {
 
     private fun regionName(region: Int): Char = 'A' + region
 
-    private fun regionNames(regions: List<Int>): String = regions
-        .map(::regionName)
-        .joinToString(separator = " and ")
+    private fun regionNames(regions: List<Int>): String = regions.map(::regionName)
+        .joinToString(separator = HintText(CrownsHintKey.AND_SEPARATOR).english())
 
     private fun lineNumbers(lines: Set<Int>): String = lines.sorted().joinToString(
-        separator = " and ",
+        separator = HintText(CrownsHintKey.AND_SEPARATOR).english(),
     ) { (it + 1).toString() }
 }

@@ -3,6 +3,9 @@ package com.datathecodie.witgrid.engine.nonogram
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintArg
+import com.datathecodie.witgrid.engine.core.HintText
+import com.datathecodie.witgrid.engine.core.RawEnglish
 import com.datathecodie.witgrid.engine.core.Mark
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Technique
@@ -123,25 +126,25 @@ object NonogramTechniqueSolver {
                 if (forcedValues[offset] == 1) Mark.FILLED else Mark.CROSSED,
             )
         }
-        val explanation = when (technique) {
+        val message = when (technique) {
             NonogramTechniques.OVERLAP -> if (line.clues.isEmpty()) {
-                "${line.label()} has no filled runs, so every cell must be crossed."
+                HintText(NonogramHintKey.EMPTY_LINE, listOf(HintArg.Nested(line.labelText())))
             } else {
-                "Every placement of the runs in ${line.label()} fills ${line.positions(targetOffsets)}, so the overlap must be filled."
+                HintText(NonogramHintKey.OVERLAP, listOf(HintArg.Nested(line.labelText()), HintArg.Nested(line.positionsText(targetOffsets))))
             }
 
             NonogramTechniques.EDGE_RULES ->
-                "A completed run on ${line.label()} fixes its neighboring empty cells as crossed."
+                HintText(NonogramHintKey.EDGE_RULE, listOf(HintArg.Nested(line.labelText())))
 
             NonogramTechniques.LINE_BY_LINE ->
-                "The remaining valid placements on ${line.label()} force the highlighted cells to match their clues."
+                HintText(NonogramHintKey.LINE_BY_LINE, listOf(HintArg.Nested(line.labelText())))
 
             else -> error("Unsupported Nonogram technique")
         }
         return HintStep(
             technique = technique,
             cells = line.indices.map(::Cell),
-            explanation = explanation,
+            message = message,
             moves = moves,
         )
     }
@@ -238,12 +241,18 @@ object NonogramTechniqueSolver {
             return results
         }
 
-        fun label(): String = "${direction.label} ${number + 1}"
+        fun labelText(): HintText = HintText(
+            if (direction == RowOrColumn.ROW) NonogramHintKey.ROW else NonogramHintKey.COLUMN,
+            listOf(HintArg.Number(number + 1)),
+        )
 
-        fun positions(offsets: List<Int>): String = offsets.joinToString(
-            prefix = if (direction == RowOrColumn.ROW) "columns " else "rows ",
-            separator = " and ",
-        ) { (it + 1).toString() }
+        fun positionsText(offsets: List<Int>): HintText {
+            val numbers = offsets.joinToString(HintText(NonogramHintKey.AND_SEPARATOR).english()) { (it + 1).toString() }
+            return HintText(
+                if (direction == RowOrColumn.ROW) NonogramHintKey.POSITIONS_COLUMNS else NonogramHintKey.POSITIONS_ROWS,
+                listOf(HintArg.Nested(HintText(RawEnglish(numbers)))),
+            ).english()
+        }
     }
 
     private enum class RowOrColumn(val label: String) {

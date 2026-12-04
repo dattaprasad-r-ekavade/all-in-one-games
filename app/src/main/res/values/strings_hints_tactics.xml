@@ -1,0 +1,17 @@
+<resources>
+    <string name="hint_tactics_forces_one">%1$s forces %2$s and sets up %3$s.</string>
+    <string name="hint_tactics_forces_all">%1$s leaves a mating continuation against every reply, including %2$s after %3$s.</string>
+    <string name="hint_tactics_smothered">The knight on %1$s delivers smothered mate because the king\'s own pieces block every escape square.</string>
+    <string name="hint_tactics_back_rank">The move to %1$s delivers back-rank mate because the king\'s own pieces block escape from the rank.</string>
+    <string name="hint_tactics_anastasia">The rook on %1$s delivers Anastasia\'s mate because the knight and pawn seal the neighbouring file.</string>
+    <string name="hint_tactics_arabian">The rook on %1$s delivers Arabian mate, protected by the knight that also cuts off the corner escape.</string>
+    <string name="hint_tactics_checkmate">The move to %1$s delivers checkmate because the king on %2$s has no legal defence.</string>
+    <string name="hint_technique_tactics_check">Check</string>
+    <string name="hint_technique_tactics_capture">Forced capture</string>
+    <string name="hint_technique_tactics_forces_mate">Forces mate</string>
+    <string name="hint_technique_tactics_checkmate">Checkmate</string>
+    <string name="hint_technique_tactics_back_rank_mate">Back-rank mate</string>
+    <string name="hint_technique_tactics_smothered_mate">Smothered mate</string>
+    <string name="hint_technique_tactics_anastasia_mate">Anastasia\'s mate</string>
+    <string name="hint_technique_tactics_arabian_mate">Arabian mate</string>
+</resources>
