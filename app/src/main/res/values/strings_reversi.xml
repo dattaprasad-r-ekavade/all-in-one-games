@@ -8,13 +8,4 @@
     <string name="reversi_square_white_disc">white disc</string>
     <string name="game_reversi">Reversi</string>
     <string name="intro_coach_reversi">Tap an empty square that lets your black disc flip a white disc.</string>
-    <string name="play_rules_reversi">
-        You play black and move first on an 8×8 board with four discs in the centre.
-        Place a disc in an empty square to trap one or more unbroken lines of opposing discs between two of yours, then flip those discs to your colour.
-        Pass when you have no legal move.
-        When neither side can move, the side with more discs wins, and equal counts draw.
-        On Easy the computer looks ahead the least and often picks a weaker move.
-        Medium looks further ahead and picks weaker moves less often, Hard looks further still and rarely picks weaker moves, and Expert looks furthest and always picks the best move it finds.
-        A loss fails the level, and you can restart for free or use Continue with a saved credit, a rewarded ad, or Premium to return to your last choice.
-    </string>
 </resources>

@@ -21,7 +21,6 @@ import com.datathecodie.witgrid.ui.theme.WitgridTheme
 object TicTacToeGameModule : MatchGameModule<TicTacToeMatch, TicTacToeState, TicTacToePosition> {
     override val engine = TicTacToeEngine
     override val nameResourceId = R.string.game_tictactoe
-    override val rulesResourceId = R.string.play_rules_tictactoe
     override val introCoachLineResourceId = R.string.intro_coach_tictactoe
 
     @Composable

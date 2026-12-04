@@ -2,7 +2,6 @@
 <resources>
     <string name="game_mazepaint">Maze Paint</string>
     <string name="intro_coach_mazepaint">Wische, um die Kugel gleiten zu lassen, bis sie an eine Wand stößt, und male jedes freie Feld an.</string>
-    <string name="play_rules_mazepaint">Wische, und die Kugel gleitet in diese Richtung, bis eine Wand oder der Rand sie stoppt, und färbt dabei jedes freie Feld, das sie überquert. Du gewinnst, wenn jedes freie Feld gefärbt ist. Leicht ist 5 mal 5, Mittel und Schwer sind 6 mal 6, und Experte ist 7 mal 7. Schwerere Pakete brauchen mehr Rollen. Ein Level kann nicht scheitern.</string>
     <string name="mazepaint_cell_accessibility">Zeile %1$d, Spalte %2$d, %3$s</string>
     <string name="mazepaint_cell_wall">Wand</string>
     <string name="mazepaint_cell_painted">gefärbt</string>

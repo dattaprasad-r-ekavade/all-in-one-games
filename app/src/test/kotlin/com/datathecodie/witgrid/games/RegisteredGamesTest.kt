@@ -4,9 +4,8 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.domain.config.ConfigKeys
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.PlayBankLine
-import com.datathecodie.witgrid.ui.screens.play.playRulesResource
+import com.datathecodie.witgrid.ui.howtoplay.HowToPlayContent
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -18,24 +17,15 @@ class RegisteredGamesTest {
     private val matchGames = MatchRegistry.games.map { it.id }
 
     @Test
-    fun everyGameHasItsOwnNameAndRules() {
+    fun everyGameHasItsOwnNameAndHowToPlayContent() {
         val names = (bankGames + matchGames).map(::gameNameResourceId)
         assertTrue(R.string.game_unknown !in names)
         assertEquals(names.size, names.toSet().size)
-        assertEquals(bankGames.size, bankGames.map(::playRulesResource).toSet().size)
         for (module in MatchRegistry.games) {
             assertEquals(gameNameResourceId(module.id), module.nameResourceId, module.id)
-            assertNotEquals(R.string.play_rules, module.rulesResourceId, module.id)
             assertNotNull(module.introCoachLineResourceId, module.id)
         }
-        assertEquals(matchGames.size, MatchRegistry.games.map { it.rulesResourceId }.toSet().size)
-        assertEquals(R.string.play_rules_spider, playRulesResource("spider"))
-        assertEquals(R.string.play_rules_freecell, playRulesResource("freecell"))
-        assertEquals(R.string.play_rules_yatzy, playRulesResource("yatzy"))
-        assertEquals(R.string.play_rules_shikaku, playRulesResource("shikaku"))
-        assertEquals(R.string.play_rules_memory, playRulesResource("memory"))
-        assertEquals(R.string.play_rules_wordsearch, playRulesResource("wordsearch"))
-        assertEquals(R.string.play_rules_hangman, playRulesResource("hangman"))
+        assertEquals((bankGames + matchGames).toSet(), HowToPlayContent.gameIds)
     }
 
     @Test

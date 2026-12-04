@@ -31,7 +31,6 @@ class DominoesGameModuleTest {
         assertEquals("dominoes", module.id)
         assertEquals(GameCategory.BOARD, module.category)
         assertEquals(R.string.game_dominoes, module.nameResourceId)
-        assertEquals(R.string.play_rules_dominoes, module.rulesResourceId)
         assertEquals(R.string.intro_coach_dominoes, module.introCoachLineResourceId)
         assertEquals(R.string.intro_coach_dominoes, module.levelRef(Pack.EASY, 1L).introCoachLineResourceId)
         assertNull(module.levelRef(Pack.EASY, 2L).introCoachLineResourceId)

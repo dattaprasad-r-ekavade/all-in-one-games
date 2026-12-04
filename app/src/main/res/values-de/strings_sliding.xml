@@ -2,7 +2,6 @@
 <resources>
     <string name="game_sliding">Sliding Puzzle</string>
     <string name="intro_coach_sliding">Schiebe eine Kachel in das leere Feld.</string>
-    <string name="play_rules_sliding">Tippe auf eine Kachel neben dem leeren Feld, um sie hineinzuschieben. Du gewinnst, wenn die Kacheln der Reihe nach ab 1 oben links liegen und das leere Feld unten rechts ist. Leicht ist 3 mal 3, Mittel ist 4 mal 4, Schwer ist 5 mal 5 und Experte ist 6 mal 6. Schwerere Pakete beginnen mit Kacheln, die weiter von dieser Ordnung entfernt sind. Das Level kann nicht scheitern, daher wird Weiterspielen nicht gebraucht.</string>
     <string name="sliding_cell_accessibility">Zeile %1$d, Spalte %2$d, %3$s, %4$s</string>
     <string name="sliding_cell_blank">leer</string>
     <string name="sliding_cell_tile">Kachel %1$d</string>

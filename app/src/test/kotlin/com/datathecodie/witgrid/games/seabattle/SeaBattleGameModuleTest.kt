@@ -15,7 +15,6 @@ class SeaBattleGameModuleTest {
     fun exposesBoardMatchResourcesAndTheHomeMotif() {
         assertEquals(GameCategory.BOARD, SeaBattleGameModule.category)
         assertEquals(R.string.game_seabattle, SeaBattleGameModule.nameResourceId)
-        assertEquals(R.string.play_rules_seabattle, SeaBattleGameModule.rulesResourceId)
         assertEquals(R.string.intro_coach_seabattle, SeaBattleGameModule.introCoachLineResourceId)
         assertEquals(R.string.intro_coach_seabattle, SeaBattleGameModule.levelRef(Pack.EASY, 1L).introCoachLineResourceId)
         assertNull(SeaBattleGameModule.levelRef(Pack.EASY, 2L).introCoachLineResourceId)

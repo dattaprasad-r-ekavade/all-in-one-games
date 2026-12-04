@@ -81,7 +81,6 @@ internal object FakeMatchEngine : MatchEngine<FakeMatch, FakePosition, FakeActio
 internal object FakeMatchModule : MatchGameModule<FakeMatch, FakePosition, FakeAction> {
     override val engine = FakeMatchEngine
     override val nameResourceId = R.string.game_unknown
-    override val rulesResourceId = R.string.play_rules
     override val introCoachLineResourceId = R.string.play_rules
 
     @Composable

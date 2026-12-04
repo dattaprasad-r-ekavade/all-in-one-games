@@ -16,7 +16,6 @@ object LudoGameModule : MatchGameModule<LudoMatch, LudoState, LudoAction> {
     override val engine = LudoEngine
     override val category = GameCategory.BOARD
     override val nameResourceId = R.string.game_ludo
-    override val rulesResourceId = R.string.play_rules_ludo
     override val introCoachLineResourceId = R.string.intro_coach_ludo
 
     @Composable

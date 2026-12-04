@@ -31,7 +31,6 @@ class ReversiGameModuleTest {
         assertEquals("reversi", module.id)
         assertEquals(GameCategory.BOARD, module.category)
         assertEquals(R.string.game_reversi, module.nameResourceId)
-        assertEquals(R.string.play_rules_reversi, module.rulesResourceId)
         assertEquals(R.string.intro_coach_reversi, module.introCoachLineResourceId)
 
         val opening = module.levelRef(Pack.EASY, 1L)

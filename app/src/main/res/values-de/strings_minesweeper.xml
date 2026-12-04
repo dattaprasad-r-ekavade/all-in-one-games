@@ -2,7 +2,6 @@
 <resources>
     <string name="game_minesweeper">Minesweeper</string>
     <string name="intro_coach_minesweeper">Tippe auf ein verdecktes Feld, um es zu öffnen. Der erste offene Bereich ist sicher.</string>
-    <string name="play_rules_minesweeper">Wähle mit Öffnen/Flagge, ob ein Tippen ein Feld öffnet oder eine Flagge setzt; langes Drücken setzt weiterhin eine Flagge. Eine Zahl zeigt, wie viele Minen an dieses Feld grenzen. Jedes Level öffnet einen sicheren Bereich, und das Spielfeld lässt sich durch Schlussfolgern ohne Raten räumen. Leicht ist 8 mal 8 mit 10 Minen, Mittel ist 12 mal 12 mit 25, Schwer ist 16 mal 16 mit 45, und Experte ist 16 mal 24 mit 80. Du gewinnst, wenn jedes sichere Feld offen ist. Du scheiterst, wenn du eine Mine öffnest. Weiterspielen markiert diese Mine, und das Spiel geht weiter.</string>
     <string name="minesweeper_mode_dig">Felder öffnen</string>
     <string name="minesweeper_mode_flag">Flaggen setzen</string>
 </resources>

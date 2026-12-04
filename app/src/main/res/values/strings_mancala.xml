@@ -2,16 +2,6 @@
 <resources>
     <string name="game_mancala">Mancala</string>
     <string name="intro_coach_mancala">Tap a pit on your side to sow its seeds.</string>
-    <string name="play_rules_mancala">
-        Start with four seeds in each of your six pits.
-        Tap one of your nonempty pits to sow its seeds one by one counterclockwise, skipping the computer\'s store.
-        Take another turn if your last seed lands in your store.
-        If the last seed lands in your own empty pit across from a pit with seeds, move that seed and the opposite seeds to your store.
-        When either side runs out of seeds, the other side puts its remaining seeds in its store, and the bigger total wins or equal totals draw.
-        On Easy the computer looks ahead the least and often picks a weaker move.
-        Medium looks further ahead and picks weaker moves less often, Hard looks further still and rarely picks weaker moves, and Expert looks furthest and always picks the best move it finds.
-        A loss fails the level, and you can restart for free or use Continue with a saved credit, a rewarded ad, or Premium to return to your last choice.
-    </string>
     <string name="mancala_hint_sow">Sow the seeds from pit %1$d on your side.</string>
     <string name="mancala_store_you">You</string>
     <string name="mancala_store_computer">Computer</string>

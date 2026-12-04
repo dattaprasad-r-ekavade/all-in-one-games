@@ -2,6 +2,5 @@
 <resources>
     <string name="game_chess">Chess</string>
     <string name="intro_coach_chess">Tippe auf eine weiße Figur und dann auf das Feld, auf das sie ziehen soll.</string>
-    <string name="play_rules_chess">Du spielst Weiß. Tippe auf eine Figur und dann auf ein erlaubtes Feld. Es gelten die üblichen Regeln inklusive Rochade, und ein Bauer, der die letzte Reihe erreicht, wird zur Dame. Du gewinnst durch Schachmatt, du verlierst, wenn du schachmatt bist, und die Partie endet unentschieden bei Patt, nach fünfzig Zügen ohne Bauernzug oder Schlag, beim dritten Auftreten einer Stellung oder bei zu wenig Material für ein Matt. Leicht sucht in wenigen Stellungen und spielt meist einen schwächeren Zug, Mittel spielt etwa jedes zweite Mal schwächer, Schwer selten, und Experte spielt immer seinen tiefsten besten Zug. Eine Niederlage beendet die Partie: Weiterspielen bringt dich nach einer Belohnungswerbung zu deiner letzten Wahl zurück, mit Premium kostenlos, und Neu starten ist kostenlos.</string>
     <string name="chess_king_in_check">im Schach</string>
 </resources>

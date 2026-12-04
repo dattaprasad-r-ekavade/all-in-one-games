@@ -25,7 +25,6 @@ import com.datathecodie.witgrid.ui.theme.WitgridTheme
 object ReversiGameModule : MatchGameModule<ReversiMatch, ReversiState, ReversiAction> {
     override val engine = ReversiEngine
     override val nameResourceId = R.string.game_reversi
-    override val rulesResourceId = R.string.play_rules_reversi
     override val introCoachLineResourceId = R.string.intro_coach_reversi
     override fun scores(state: ReversiState): Pair<Int, Int> =
         state.board.count { it == ReversiDisc.BLACK } to state.board.count { it == ReversiDisc.WHITE }

@@ -31,7 +31,6 @@ class CheckersGameModuleTest {
         assertSame(CheckersEngine, module.engine)
         assertEquals(GameCategory.BOARD, module.category)
         assertEquals(R.string.game_checkers, module.nameResourceId)
-        assertEquals(R.string.play_rules_checkers, module.rulesResourceId)
         assertEquals(R.string.intro_coach_checkers, module.introCoachLineResourceId)
         assertEquals(R.string.intro_coach_checkers, first.introCoachLineResourceId)
         assertEquals(null, module.levelRef(Pack.MEDIUM, 1L).introCoachLineResourceId)

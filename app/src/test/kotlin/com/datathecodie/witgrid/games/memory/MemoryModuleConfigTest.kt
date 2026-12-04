@@ -22,7 +22,6 @@ class MemoryModuleConfigTest {
         assertEquals("ME-INTRO-01", Intro.definition.levelId)
         assertEquals(R.string.intro_coach_memory, Intro.definition.coachLineResourceId)
         assertNotEquals(R.string.game_memory, R.string.intro_coach_memory)
-        assertNotEquals(R.string.play_rules_memory, R.string.game_memory)
 
         val easy = puzzle(Pack.EASY, width = 4, height = 4, flipLimit = null)
         val expert = puzzle(Pack.EXPERT, width = 6, height = 6, flipLimit = 42)

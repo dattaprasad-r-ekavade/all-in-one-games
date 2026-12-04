@@ -2,7 +2,6 @@
 <resources>
     <string name="game_hangman">Secret Word</string>
     <string name="intro_coach_hangman">Tap a letter. A correct guess fills its blanks.</string>
-    <string name="play_rules_hangman">Guess one letter at a time. A correct letter fills every blank where it belongs, and a wrong letter burns one candle. Six wrong letters fail the level. Easy words have 3 or 4 letters, Medium words have 5 or 6, Hard words have 7 or 8, and Expert words have 9 to 12. You win when every blank is filled. Continue adds one extra candle, which allows one more wrong letter.</string>
     <string name="hangman_wrong_left">Wrong guesses left: %1$d</string>
     <string name="hangman_blank">blank</string>
     <string name="hangman_letter">%1$s</string>

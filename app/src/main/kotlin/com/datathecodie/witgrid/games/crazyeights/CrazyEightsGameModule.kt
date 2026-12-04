@@ -17,7 +17,6 @@ object CrazyEightsGameModule : MatchGameModule<CrazyEightsMatch, CrazyEightsStat
     override val engine = CrazyEightsEngine
     override val category = GameCategory.CARDS
     override val nameResourceId = R.string.game_crazyeights
-    override val rulesResourceId = R.string.play_rules_crazyeights_match
     override val introCoachLineResourceId = R.string.intro_coach_crazyeights
 
     @Composable

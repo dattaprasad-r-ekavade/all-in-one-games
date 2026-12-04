@@ -31,7 +31,6 @@ class SpadesGameModuleTest {
         assertEquals("spades", module.id)
         assertEquals(GameCategory.CARDS, module.category)
         assertEquals(R.string.game_spades, module.nameResourceId)
-        assertEquals(R.string.play_rules_spades, module.rulesResourceId)
         assertEquals(R.string.intro_coach_spades, module.introCoachLineResourceId)
         assertEquals(R.string.intro_coach_spades, module.levelRef(Pack.EASY, 1L).introCoachLineResourceId)
         assertNull(module.levelRef(Pack.EASY, 2L).introCoachLineResourceId)

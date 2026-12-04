@@ -18,7 +18,6 @@ class TicTacToeGameModuleTest {
         assertEquals("tictactoe", module.id)
         assertEquals(GameCategory.BOARD, module.category)
         assertEquals(R.string.game_tictactoe, module.nameResourceId)
-        assertEquals(R.string.play_rules_tictactoe, module.rulesResourceId)
         assertEquals(R.string.intro_coach_tictactoe, module.introCoachLineResourceId)
 
         val opening = module.levelRef(Pack.EASY, 1L)

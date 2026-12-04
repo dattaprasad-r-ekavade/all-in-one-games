@@ -2,7 +2,6 @@
 <resources>
     <string name="game_wordsearch">Word Search</string>
     <string name="intro_coach_wordsearch">Ziehe vom ersten Buchstaben eines Wortes bis zu seinem letzten.</string>
-    <string name="play_rules_wordsearch">Finde jedes Wort der Liste, indem du vom ersten bis zum letzten Buchstaben ziehst oder diese beiden Felder antippst. Die Linie rastet in die nächste Richtung ein, die dieses Paket erlaubt, und bleibt auf dem Gitter. Eine Linie, die kein Wort der Liste ist, verschwindet ohne Strafe, und ein gefundenes Wort behält seine Linie und wird in der Liste durchgestrichen. Leicht ist 8 mal 8 mit 5 Wörtern nach rechts oder unten. Mittel ist 10 mal 10 mit 7 Wörtern und fügt beide Diagonalen nach unten hinzu. Schwer ist 12 mal 12 mit 9 Wörtern und erlaubt auch links und oben. Experte ist 14 mal 14 mit 11 Wörtern in allen acht Richtungen. Du gewinnst, wenn jedes Wort gefunden ist, und es gibt kein Scheitern, daher entfällt Weiterspielen.</string>
     <string name="wordsearch_cell_found">%1$s, Zeile %2$d, Spalte %3$d, gefunden</string>
     <string name="wordsearch_cell_not_found">%1$s, Zeile %2$d, Spalte %3$d, nicht gefunden</string>
     <string name="wordsearch_word_found">%1$s, gefunden</string>

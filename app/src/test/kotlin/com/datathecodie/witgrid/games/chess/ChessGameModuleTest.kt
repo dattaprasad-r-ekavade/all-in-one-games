@@ -20,7 +20,6 @@ class ChessGameModuleTest {
         assertEquals("chess", ChessGameModule.id)
         assertEquals(GameCategory.BOARD, ChessGameModule.category)
         assertEquals(R.string.game_chess, ChessGameModule.nameResourceId)
-        assertEquals(R.string.play_rules_chess, ChessGameModule.rulesResourceId)
         assertEquals(R.string.intro_coach_chess, ChessGameModule.introCoachLineResourceId)
 
         val reference = ChessGameModule.levelRef(Pack.EASY, 1L)

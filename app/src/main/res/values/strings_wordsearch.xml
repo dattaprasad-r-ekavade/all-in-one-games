@@ -2,7 +2,6 @@
 <resources>
     <string name="game_wordsearch">Word Search</string>
     <string name="intro_coach_wordsearch">Drag from the first letter of a word to its last.</string>
-    <string name="play_rules_wordsearch">Find every listed word by dragging from its first letter to its last, or by tapping those two cells. The line snaps to the nearest direction this pack allows and stays on the grid. A line that is not a listed word clears with no penalty, and a found word keeps its line and is crossed out in the list. Easy is 8 by 8 with 5 words to the right or down. Medium is 10 by 10 with 7 words and adds both downward diagonals. Hard is 12 by 12 with 9 words and also allows left and up. Expert is 14 by 14 with 11 words in all eight directions. You win when every word is found, and there is no fail, so Continue does not apply.</string>
     <string name="wordsearch_cell_found">%1$s, row %2$d, column %3$d, found</string>
     <string name="wordsearch_cell_not_found">%1$s, row %2$d, column %3$d, not found</string>
     <string name="wordsearch_word_found">%1$s, found</string>

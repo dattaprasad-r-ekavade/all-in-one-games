@@ -3,5 +3,4 @@
     <string name="game_nutsbolts">Nuts &amp; Bolts</string>
     <string name="intro_coach_nutsbolts">Tippe auf einen Bolzen und dann auf einen anderen, um die passenden obersten Muttern zu verschieben.</string>
     <string name="nutsbolts_region_accessibility">Region %1$s</string>
-    <string name="play_rules_nutsbolts">Auf den Bolzen stecken bunte Muttern. Tippe auf einen Bolzen und dann auf einen anderen, um die oberste Reihe einer Farbe auf einen Bolzen mit gleicher oberster Farbe oder auf einen leeren Bolzen zu verschieben. Du gewinnst, wenn jeder Bolzen leer ist oder nur eine Farbe trägt, wobei eine Farbe auch mehr als einen Bolzen füllen darf. Leicht hat 4 Bolzen und Mittel 6, jeweils mit 4 Muttern. Schwer hat 8 Bolzen und Experte 10, jeweils mit 5 Muttern. Du scheiterst, wenn kein Zug mehr möglich ist oder kein Sieg mehr möglich ist. Weiterspielen fügt einen zusätzlichen leeren Bolzen hinzu.</string>
 </resources>

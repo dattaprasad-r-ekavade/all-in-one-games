@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="intro_coach_crazyeights">Spiele eine Karte, die zu Farbe oder Wert der obersten Karte passt, oder ziehe, wenn du nichts spielen kannst.</string>
-    <string name="play_rules_crazyeights_match">
-        Du startest mit sieben Karten und spielst Karten, die zu Farbe, Wert oder Aktion auf dem Ablagestapel passen.
-        Achten und Prisma-Karten passen auf alles und lassen dich die nächste Farbe wählen.
-        Komet überspringt den nächsten Spieler, Spiegel kehrt die Richtung um, und Maut lässt den nächsten Spieler zwei Karten ziehen, wenn möglich, und eine Runde aussetzen.
-        Wenn du nichts spielen kannst, ziehe eine Karte und beende deinen Zug. Ist der Stapel leer, werden alte Ablagekarten wiederverwendet, und gibt es keine, passt du.
-        Wer zuerst keine Karten mehr hat, gewinnt, alle anderen verlieren.
-        Nach 300 Aktionen gewinnt, wer die wenigsten Karten hat, bei Gleichstand an der Spitze gibt es ein Unentschieden, und alle anderen verlieren. Vier Pässe in Folge vor dem Limit beenden die Partie unentschieden.
-        Leicht sucht am wenigsten und wählt oft schwächere Züge, Mittel und Schwer suchen jeweils mehr und wählen seltener schwächere Züge, und Experte sucht am meisten und wählt seinen besten Zug.
-        Eine Niederlage beendet das Level, und Weiterspielen bringt dich zu deiner letzten Wahl zurück.
-    </string>
     <string name="crazyeights_hint_draw">Karte ziehen</string>
     <string name="crazyeights_hint_pass">Passen</string>
     <string name="crazyeights_hint_card">%1$s von %2$s spielen</string>

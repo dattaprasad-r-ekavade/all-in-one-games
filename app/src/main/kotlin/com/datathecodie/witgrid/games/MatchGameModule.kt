@@ -22,7 +22,6 @@ interface MatchGameModule<P : Any, S : Any, A : Any> {
     /** Most games against the computer are board games; card games such as Hearts override this. */
     val category: GameCategory get() = GameCategory.BOARD
     @get:StringRes val nameResourceId: Int
-    @get:StringRes val rulesResourceId: Int
     @get:StringRes val introCoachLineResourceId: Int? get() = null
     /** Scores are ordered as human, computer. */
     fun scores(state: S): Pair<Int, Int>? = null

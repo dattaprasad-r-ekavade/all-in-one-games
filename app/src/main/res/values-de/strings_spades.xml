@@ -2,16 +2,6 @@
 <resources>
     <string name="game_spades">Spades</string>
     <string name="intro_coach_spades">Sieh dir deine Hand an und biete, wie viele Stiche du erwartest.</string>
-    <string name="play_rules_spades">
-        Biete, wie viele Stiche du erwartest, mit dem Spieler dir gegenüber als Partner.
-        Eröffne mit der Kreuz Zwei und bediene die Farbe, wenn du kannst. Pik wird erst ausgespielt, nachdem eine Pikkarte gespielt wurde oder wenn du nur Pik hast.
-        Der höchste Pik gewinnt den Stich, falls Pik gespielt wurde, sonst gewinnt die höchste Karte der ausgespielten Farbe.
-        Dein Team erhält oder verliert 10 Punkte pro gebotenem Stich, je nachdem, ob es sein Gebot erfüllt oder verfehlt, mit einem Punkt und einem Überstich für jeden zusätzlichen Stich und 100 Punkten Abzug bei jeweils 10 Überstichen.
-        Ein Gebot von null bringt 100 Punkte für keinen Stich oder kostet 100, wenn du einen Stich nimmst, wobei jeder dieser Stiche als Überstich zählt, statt deinem Partner bei seinem Gebot zu helfen.
-        Nach einer Runde gewinnt die höhere Punktzahl und die niedrigere verliert, sobald ein Team 200 erreicht oder auf −200 oder darunter fällt, und bei Gleichstand wird eine weitere Runde gespielt.
-        Leicht sucht am wenigsten und wählt meist schwächere Spielzüge oder passt Gebote an, Mittel und Schwer suchen jeweils mehr und tun das seltener, und Experte sucht am meisten und nutzt seinen besten Zug oder sein geschätztes Gebot.
-        Eine Niederlage beendet das Level, und Weiterspielen bringt dich zu deiner letzten Wahl zurück.
-    </string>
     <string name="spades_score_line">Du %1$d (%2$d) · Gegner %3$d (%4$d) · Ziel %5$d</string>
     <string name="spades_score_line_accessibility">Dein Team %1$d Punkte und %2$d Überstiche, Gegner %3$d Punkte und %4$d Überstiche, Spiel bis %5$d</string>
     <string name="spades_hand_number">Runde %1$d</string>

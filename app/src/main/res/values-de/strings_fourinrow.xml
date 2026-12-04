@@ -2,14 +2,6 @@
 <resources>
     <string name="game_fourinrow">Four in a Row</string>
     <string name="intro_coach_fourinrow">Tippe auf eine Spalte, um deine erste Scheibe fallen zu lassen.</string>
-    <string name="play_rules_fourinrow">
-        Lass abwechselnd mit dem Computer eine Scheibe in eine beliebige freie Spalte des Spielfelds fallen, das sieben Spalten breit und sechs Zeilen hoch ist.
-        Jede Scheibe fällt auf den untersten freien Platz ihrer Spalte.
-        Wer zuerst eine Linie aus vier Scheiben waagerecht, senkrecht oder diagonal bildet, gewinnt, und ein volles Spielfeld ohne Gewinner ist ein Unentschieden.
-        Bei Leicht schaut der Computer am wenigsten voraus und wählt oft einen schwächeren Zug.
-        Mittel schaut weiter voraus und wählt seltener schwächere Züge, Schwer schaut noch weiter voraus und wählt selten schwächere Züge, und Experte schaut am weitesten voraus und wählt immer den besten Zug, den er findet.
-        Eine Niederlage beendet das Level, und du kannst kostenlos neu starten oder mit Weiterspielen per gespeichertem Guthaben, Belohnungswerbung oder Premium zu deiner letzten Wahl zurückkehren.
-    </string>
     <string name="fourinrow_hint_drop">Wirf eine Scheibe in Spalte %1$d.</string>
     <string name="fourinrow_owner_you">Du</string>
     <string name="fourinrow_owner_computer">Computer</string>

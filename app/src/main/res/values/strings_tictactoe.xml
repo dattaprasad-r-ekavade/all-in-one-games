@@ -2,12 +2,4 @@
 <resources>
     <string name="game_tictactoe">Tic-Tac-Toe</string>
     <string name="intro_coach_tictactoe">Tap an empty square to place your first X.</string>
-    <string name="play_rules_tictactoe">
-        Take turns placing marks in empty squares, with you as X and the computer as O.
-        Easy needs three in a row on a 3×3 board, Medium needs four on 5×5, and Hard and Expert need five on 7×7.
-        A straight line across, down or diagonally wins for whoever makes it first, and a full board without a winner is a draw.
-        On Easy the computer looks ahead the least and often picks a weaker move.
-        Medium looks further ahead and picks weaker moves less often, Hard looks further still and rarely picks weaker moves, and Expert looks furthest and always picks the best move it finds.
-        A loss fails the level, and you can restart for free or use Continue with a saved credit, a rewarded ad, or Premium to return to your last choice.
-    </string>
 </resources>

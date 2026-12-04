@@ -10,5 +10,4 @@
     <string name="ludo_token_not_movable">not movable</string>
     <string name="game_ludo">Ludo</string>
     <string name="intro_coach_ludo">Tap the die to roll, then tap a token that can use that roll.</string>
-    <string name="play_rules_ludo">You and three computer players each have four tokens. Roll the die, then move one token that many steps. If no token can use the roll, play passes on. A six brings a token out of the yard and gives another roll, and so does a capture. Landing on an opponent token outside a safe square sends it back to the yard, and a token needs an exact roll to finish. You win when all four of your tokens finish first, and you lose when another player finishes first. There is no draw. Easy tries few sample games and usually plays a weaker move, Medium and Hard try more and weaken less often, and Expert tries the most and always plays its best move. A loss fails the match: Continue returns you to your last choice after a rewarded ad, or for free with Premium, and Restart is free.</string>
 </resources>

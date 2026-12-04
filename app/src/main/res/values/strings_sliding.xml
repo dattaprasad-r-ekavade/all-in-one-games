@@ -2,7 +2,6 @@
 <resources>
     <string name="game_sliding">Sliding Puzzle</string>
     <string name="intro_coach_sliding">Slide a tile into the empty cell.</string>
-    <string name="play_rules_sliding">Tap a tile next to the empty cell to slide it in. Win when the tiles read in order from 1 at the top left and the empty cell is at the bottom right. Easy is 3 by 3, Medium is 4 by 4, Hard is 5 by 5, and Expert is 6 by 6. Harder packs start with the tiles further from that order. The level cannot fail, so Continue is not used.</string>
     <string name="sliding_cell_accessibility">Row %1$d, column %2$d, %3$s, %4$s</string>
     <string name="sliding_cell_blank">blank</string>
     <string name="sliding_cell_tile">tile %1$d</string>

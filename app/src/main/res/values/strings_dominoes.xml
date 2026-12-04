@@ -2,16 +2,6 @@
 <resources>
     <string name="game_dominoes">Dominoes</string>
     <string name="intro_coach_dominoes">Tap a tile to start the chain or match an open end, and draw if none fit.</string>
-    <string name="play_rules_dominoes">
-        You and the computer start with seven tiles each.
-        The holder of the highest double opens, or the holder of the tile with the most dots if neither player has a double.
-        Play a tile with the same number of dots as either open end of the chain.
-        If none of your tiles fit, draw until one fits or the pile is empty, then pass if you still cannot play.
-        The first player to empty their hand wins and the other loses.
-        If the pile is empty and neither player can move, the lower total of dots left in hand wins, and equal totals draw.
-        Easy searches the least and often picks weaker moves, Medium and Hard each search more and pick weaker moves less often, and Expert searches the most and picks its best move.
-        A loss fails the level, and Continue returns you to your last choice.
-    </string>
     <string name="dominoes_tile_accessibility">%1$d and %2$d</string>
     <string name="dominoes_end_left">left end</string>
     <string name="dominoes_end_right">right end</string>

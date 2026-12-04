@@ -24,7 +24,6 @@ class FourInRowGameModuleTest {
         assertEquals("fourinrow", module.id)
         assertEquals(GameCategory.BOARD, module.category)
         assertEquals(R.string.game_fourinrow, module.nameResourceId)
-        assertEquals(R.string.play_rules_fourinrow, module.rulesResourceId)
         assertEquals(R.string.intro_coach_fourinrow, module.introCoachLineResourceId)
 
         val opening = module.levelRef(Pack.EASY, 1L)

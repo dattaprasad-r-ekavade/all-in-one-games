@@ -2,6 +2,5 @@
 <resources>
     <string name="game_freecell">FreeCell</string>
     <string name="intro_coach_freecell">Lege ein Ass auf seine Ablage oder nutze eine freie Zelle, um eines freizulegen.</string>
-    <string name="play_rules_freecell">Alle Karten liegen offen in acht Spalten. Baue absteigend im Wert und abwechselnd in Rot und Schwarz, oder nutze eine leere Spalte, und parke in den vier freien Zellen je eine Karte. Verschiebe eine Reihe nur, wenn genug leere Zellen und Spalten da sind, um ihre Karten einzeln zu bewegen. Baue die vier Farbablagen vom Ass bis zum König auf, um zu gewinnen. Leicht hat kürzere Lösungen mit einer freien Zelle in Reserve, während Mittel länger dauern oder alle freien Zellen nutzen kann. Schwer und Experte nutzen irgendwann alle freien Zellen, wobei Experte mehr Züge zur Lösung braucht. Wenn du außer dem Verschieben eines ganzen Stapels auf eine leere Spalte keinen Zug mehr hast, ist das Spiel gescheitert. Weiterspielen gibt dir ein zusätzliches Rückgängig.</string>
     <string name="freecell_select_suffix">%1$s auswählen</string>
 </resources>

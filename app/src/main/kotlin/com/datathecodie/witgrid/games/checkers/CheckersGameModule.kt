@@ -17,7 +17,6 @@ object CheckersGameModule : MatchGameModule<CheckersMatch, CheckersPosition, Che
     override val engine = CheckersEngine
     override val category = GameCategory.BOARD
     override val nameResourceId = R.string.game_checkers
-    override val rulesResourceId = R.string.play_rules_checkers
     override val introCoachLineResourceId = R.string.intro_coach_checkers
     override fun scores(state: CheckersPosition): Pair<Int, Int> =
         state.board.count { it == CheckersPiece.HUMAN_MAN || it == CheckersPiece.HUMAN_KING } to

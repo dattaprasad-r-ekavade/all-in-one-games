@@ -2,7 +2,6 @@
 <resources>
     <string name="game_blockescape">Block Escape</string>
     <string name="intro_coach_blockescape">Schiebe den markierten Block durch die Lücke rechts nach draußen.</string>
-    <string name="play_rules_blockescape">Schiebe einen Block beliebig weit entlang seiner Zeile oder Spalte, bis zum nächsten Block oder zum Rand. Der markierte Block liegt waagerecht und verlässt das Spielfeld durch die Öffnung in seiner Zeile. Leicht, Mittel und Schwer nutzen ein Spielfeld von 6 mal 6, Experte 7 mal 7. Die kürzeste Lösung hat bei Leicht 4 oder 5 Züge, bei Mittel 6 bis 8, bei Schwer 9 bis 12 und bei Experte 13 bis 24. Das Level kann nicht scheitern, daher wird Weiterspielen nicht gebraucht.</string>
     <string name="blockescape_action_move_left">Nach links schieben</string>
     <string name="blockescape_action_move_right">Nach rechts schieben</string>
     <string name="blockescape_action_move_up">Nach oben schieben</string>

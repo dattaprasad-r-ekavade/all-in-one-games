@@ -3,5 +3,4 @@
     <string name="game_nutsbolts">Nuts &amp; Bolts</string>
     <string name="intro_coach_nutsbolts">Tap a bolt, then tap another to move the matching nuts on top.</string>
     <string name="nutsbolts_region_accessibility">region %1$s</string>
-    <string name="play_rules_nutsbolts">Bolts hold coloured nuts. Tap a bolt, then tap another to move the top run of one colour onto a bolt with the same top colour or onto an empty bolt. You win when every bolt is empty or holds a single colour, and one colour may fill more than one bolt. Easy has 4 bolts and Medium has 6, each holding 4 nuts. Hard has 8 bolts and Expert has 10, each holding 5 nuts. You fail when no move remains or no win is possible. Continue adds one extra empty bolt.</string>
 </resources>

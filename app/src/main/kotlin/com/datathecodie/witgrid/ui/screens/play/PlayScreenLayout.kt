@@ -564,33 +564,3 @@ internal fun packNameResource(pack: Pack): Int = when (pack) {
     Pack.HARD -> R.string.pack_hard
     Pack.EXPERT -> R.string.pack_expert
 }
-
-internal fun playRulesResource(gameId: String): Int = when (gameId) {
-    "crowns" -> R.string.play_rules_crowns
-    "binary" -> R.string.play_rules_binary
-    "nonogram" -> R.string.play_rules_nonogram
-    "sudoku" -> R.string.play_rules_sudoku
-    "skyscrapers" -> R.string.play_rules_skyscrapers
-    "futoshiki" -> R.string.play_rules_futoshiki
-    "path" -> R.string.play_rules_path
-    "killersudoku" -> R.string.play_rules_killersudoku
-    "arrows" -> R.string.play_rules_arrows
-    "coloursort" -> R.string.play_rules_coloursort
-    "mosaic" -> R.string.play_rules_mosaic
-    "klondike" -> R.string.play_rules_klondike
-    "tactics" -> R.string.play_rules_tactics
-    "spider" -> R.string.play_rules_spider
-    "freecell" -> R.string.play_rules_freecell
-    "nutsbolts" -> R.string.play_rules_nutsbolts
-    "minesweeper" -> R.string.play_rules_minesweeper
-    "mazepaint" -> R.string.play_rules_mazepaint
-    "blockescape" -> R.string.play_rules_blockescape
-    "numbermerge" -> R.string.play_rules_numbermerge
-    "yatzy" -> R.string.play_rules_yatzy
-    "sliding" -> R.string.play_rules_sliding
-    "memory" -> R.string.play_rules_memory
-    "shikaku" -> R.string.play_rules_shikaku
-    "wordsearch" -> R.string.play_rules_wordsearch
-    "hangman" -> R.string.play_rules_hangman
-    else -> R.string.play_rules_minisudoku
-}

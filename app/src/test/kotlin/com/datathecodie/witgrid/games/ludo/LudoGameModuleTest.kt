@@ -35,7 +35,6 @@ class LudoGameModuleTest {
     fun exposesBoardMatchResourcesAndTheHomeMotif() {
         assertEquals(GameCategory.BOARD, LudoGameModule.category)
         assertEquals(R.string.game_ludo, LudoGameModule.nameResourceId)
-        assertEquals(R.string.play_rules_ludo, LudoGameModule.rulesResourceId)
         assertEquals(R.string.intro_coach_ludo, LudoGameModule.introCoachLineResourceId)
         assertEquals(R.string.intro_coach_ludo, LudoGameModule.levelRef(Pack.EASY, 1L).introCoachLineResourceId)
         assertNull(LudoGameModule.levelRef(Pack.EASY, 2L).introCoachLineResourceId)
