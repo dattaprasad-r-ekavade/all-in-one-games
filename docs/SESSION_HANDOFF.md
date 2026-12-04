@@ -78,6 +78,10 @@ Merge decisions (5 conflicts):
    - Verified on `emulator-5580` (`Witgrid_LOC1_API35`): Home has no `New` badges; `Pet Crowns` auto-opens `How to play Pet Crowns`, dismisses to `Level 1` with `Suggested move` + highlighted cells; `Sudoku` auto-opens `How to play Sudoku` and dismisses to `Level 1` with no tip line; localized `How to play Sudoku` sheets render cleanly in `de`, `ja`, `fr`, `ko`, `es`, `pt-BR`, then reset to `System default` (`[]`). `TST2` is now ready as the remaining `androidTest` card.
    - **Not yet checked on a device (PC 1 lead, 4 Dec):** the level timer stays paused while the sheet is open (a logic grid, an action game such as Colour Sort, and a match game); rotating with the sheet open keeps it open; it does not reopen after dismiss; install over a build with intro progress rows (Continue and stats ignore them); the sheet at 320 dp and 2.0x font (Sea Battle, Tic-Tac-Toe, Hearts) scrolls with Play reachable. PC 1 also translated fr/ko/es/pt-rBR on `task/HTP` (`c1a140e3`, never pushed); PC 2's equivalent sync is kept and that branch is abandoned.
 
+12. **For PC 2: `task/TST2` and `task/LOCR` (4 Dec, PC 1, not compiled).**
+   - **`task/TST2`** (androidTest only): `HowToPlaySeenRule` / `HowToPlayAwareTest` mark every game's How to play sheet seen before tests that open games; new `HowToPlayFlowTest` (sheet opens once on Pet Crowns, Play closes it, it does not reopen, the info button reopens it; the timer pause is not asserted); `hasGamePagePlayDescription` matches the game page button now that Easy level 1 reads "Play, Level 1, Easy" (the old exact "Play" match timed out); Mosaic pans with a bounded loop; the highlight test accepts several cells; the three harness tests are skipped with `assumeTrue` and a reason; font-floor assertions are unchanged but now print text, font size, box and font scale. Run `./gradlew :app:compileDebugAndroidTestKotlin` then `connectedDebugAndroidTest`; send any remaining failure messages back (the font-floor ones are diagnostic now).
+   - **`task/LOCR`** (strings only): lead review of the German and Japanese How to play, tip and Settings text: German case and wording fixes (Chain Burst, Hearts and Spades opening lead, "Brett" for board, "Ziehe" for drag, Binary tip grammar); Japanese button labels in 「」 and more natural wording. Gate: `scripts/check_translations.py`, `:app:lintDebug`.
+
 **Pending, owner decisions**
 5. Art source and CC BY credits; sound defaults and APK budget; Lottie / baseline profile (section 5.4).
 6. Banner ad idea vs AGENTS hard rule 1 (5.3 item 8).
@@ -255,11 +259,11 @@ PC 1 ran `git diff --check`. Gradle and device checks are pending. Run the targe
 | 2 | Text overflows everywhere | FIX10 merged. Phone check pending. |
 | 3, 4, 6 | Home tile spacing, tap feedback, music settings | FIX6, FIX7, FIX9 merged. Audio clips still pending. |
 | 5 | Icons look like repurposed character glyphs; get real assets | Art decision (5.4) + PC 2 asset work (5.5) |
-| 7 | Chess: black vs white hard to tell apart, pieces look poor | New piece set: our own sticker style, or a permissive set (research section 3) |
+| 7 | Chess: black vs white hard to tell apart, pieces look poor | Done: ART1 charcoal piece set. Earlier plan: New piece set: our own sticker style, or a permissive set (research section 3) |
 | 8 | Bottom bars too big; owner "thinking of adding a banner ad section" | FIX8 slims the bar. The product plan excludes banners from launch and AGENTS.md prohibits ads during a puzzle. Any banner proposal needs a plan decision. |
-| 10 | Colour Sort needs pour, drop and fill animation (others too) | Showcase game (research section 5, phase 2) |
-| 14 | Nuts and Bolts needs a 3D look and movement | Pseudo-3D (research 2.5) |
-| 16 | Number Merge looks like a 1996 handheld game | Sticker kit + motion |
+| 10 | Colour Sort needs pour, drop and fill animation (others too) | Done: CS1 (and ST2 for three match games). Earlier plan: Showcase game (research section 5, phase 2) |
+| 14 | Nuts and Bolts needs a 3D look and movement | Done: NB1. Earlier plan: Pseudo-3D (research 2.5) |
+| 16 | Number Merge looks like a 1996 handheld game | Done: NM1. Earlier plan: Sticker kit + motion |
 
 ### 5.4 Fidelity research; owner decisions needed
 Report: `docs/reports/fidelity-parity-research.md`. Verdict: **no rewrite, no engine.** The reference app is flat 2D "sticker" art (thick outline, darker bottom lip, soft shadow, bright fills, heavy rounded font) and is static at rest. The gap is art direction, motion, feedback and sound. Plan: foundation (sticker drawing kit, press feedback, motion spec, audio, display font), then Colour Sort as the showcase, then per-game parity.
