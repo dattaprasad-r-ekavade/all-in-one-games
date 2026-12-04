@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reversi_pass">Passen</string>
+    <string name="reversi_square_accessibility">Zeile %1$d, Spalte %2$d, %3$s</string>
+    <string name="reversi_square_empty">leer</string>
+    <string name="reversi_square_empty_legal_move">leer, erlaubter Zug</string>
+    <string name="reversi_square_black_disc">schwarzer Stein</string>
+    <string name="reversi_square_white_disc">weißer Stein</string>
+    <string name="game_reversi">Reversi</string>
+    <string name="intro_coach_reversi">Tippe auf ein leeres Feld, mit dem dein schwarzer Stein einen weißen Stein umdreht.</string>
+    <string name="play_rules_reversi">
+        Du spielst Schwarz und beginnst auf einem Spielfeld von 8×8 mit vier Steinen in der Mitte.
+        Setze einen Stein auf ein leeres Feld, um eine oder mehrere lückenlose Reihen gegnerischer Steine zwischen zwei deiner Steine einzuschließen, und drehe diese Steine dann in deine Farbe um.
+        Passe, wenn du keinen erlaubten Zug hast.
+        Kann keine Seite ziehen, gewinnt die Seite mit mehr Steinen, bei gleicher Anzahl gibt es ein Unentschieden.
+        Bei Leicht schaut der Computer am wenigsten voraus und wählt oft einen schwächeren Zug.
+        Mittel schaut weiter voraus und wählt seltener schwächere Züge, Schwer schaut noch weiter voraus und wählt selten schwächere Züge, und Experte schaut am weitesten voraus und wählt immer den besten Zug, den er findet.
+        Eine Niederlage beendet das Level, und du kannst kostenlos neu starten oder mit Weiterspielen per gespeichertem Guthaben, Belohnungswerbung oder Premium zu deiner letzten Wahl zurückkehren.
+    </string>
+</resources>

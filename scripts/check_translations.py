@@ -116,7 +116,8 @@ def check_locale(locale):
             quoted = body.startswith('"') and body.endswith('"')
             if not quoted and re.search(r"(?<!\\)'", body):
                 problems.append(f"{locale}/{name}: unescaped apostrophe in {key}")
-            if not quoted and body != body.strip() and body.strip():
+            # Multi-line values (indented on their own lines) are collapsed by aapt, like the English ones.
+            if not quoted and "\n" not in body and body != body.strip() and body.strip():
                 problems.append(f"{locale}/{name}: leading or trailing space not quoted in {key}")
             plain = re.sub(r"<[^>]+>", "", body)
             for word in BANNED:

@@ -1,0 +1,59 @@
+<resources>
+    <!-- Explains that a placed crown removes touching cells from consideration. -->
+    <string name="hint_crowns_touch">Eine Krone schließt jedes Feld aus, das sie berührt, auch diagonal.</string>
+    <!-- Region letters are fixed puzzle labels. -->
+    <string name="hint_crowns_region_single">Region %1$s hat nur ein erlaubtes Feld, setze dort eine Krone.</string>
+    <!-- Region letters and line names identify fixed puzzle locations. -->
+    <string name="hint_crowns_region_line">Region %1$s ist auf %2$s %3$s beschränkt, daher können andere Regionen diese Linie nicht nutzen.</string>
+    <!-- Region letters and line numbers identify fixed puzzle locations. -->
+    <string name="hint_crowns_regions_rows">Die Regionen %1$s können ihre Kronen nur in den Zeilen %2$s setzen, daher können andere Regionen diese Zeilen nicht nutzen.</string>
+    <!-- Region letters and line numbers identify fixed puzzle locations. -->
+    <string name="hint_crowns_regions_columns">Die Regionen %1$s können ihre Kronen nur in den Spalten %2$s setzen, daher können andere Regionen diese Spalten nicht nutzen.</string>
+    <!-- Joins fixed region letters and line numbers in a list. -->
+    <string name="hint_crowns_and_separator">" und "</string>
+    <!-- Names a row in a region-line deduction. -->
+    <string name="hint_crowns_row">Zeile</string>
+    <!-- Names a column in a region-line deduction. -->
+    <string name="hint_crowns_column">Spalte</string>
+    <!-- Displays a numbered row or column in a list. -->
+    <string name="hint_crowns_line_number">%1$s</string>
+    <!-- Fixed label for puzzle region A. -->
+    <string name="hint_crowns_region_a">A</string>
+    <!-- Fixed label for puzzle region B. -->
+    <string name="hint_crowns_region_b">B</string>
+    <!-- Fixed label for puzzle region C. -->
+    <string name="hint_crowns_region_c">C</string>
+    <!-- Fixed label for puzzle region D. -->
+    <string name="hint_crowns_region_d">D</string>
+    <!-- Fixed label for puzzle region E. -->
+    <string name="hint_crowns_region_e">E</string>
+    <!-- Fixed label for puzzle region F. -->
+    <string name="hint_crowns_region_f">F</string>
+    <!-- Fixed label for puzzle region G. -->
+    <string name="hint_crowns_region_g">G</string>
+    <!-- Fixed label for puzzle region H. -->
+    <string name="hint_crowns_region_h">H</string>
+    <!-- Fixed label for puzzle region I. -->
+    <string name="hint_crowns_region_i">I</string>
+    <!-- Fixed label for puzzle region J. -->
+    <string name="hint_crowns_region_j">J</string>
+    <!-- Joins two region labels or line numbers. -->
+    <string name="hint_crowns_list_two">%1$s und %2$s</string>
+    <!-- Joins three region labels or line numbers. -->
+    <string name="hint_crowns_list_three">%1$s und %2$s und %3$s</string>
+    <!-- Joins four region labels or line numbers. -->
+    <string name="hint_crowns_list_four">%1$s und %2$s und %3$s und %4$s</string>
+    <!-- Joins five region labels or line numbers. -->
+    <string name="hint_crowns_list_five">%1$s und %2$s und %3$s und %4$s und %5$s</string>
+    <!-- Joins six region labels or line numbers. -->
+    <string name="hint_crowns_list_six">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s</string>
+    <!-- Joins seven region labels or line numbers. -->
+    <string name="hint_crowns_list_seven">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s</string>
+    <!-- Joins eight region labels or line numbers. -->
+    <string name="hint_crowns_list_eight">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s und %8$s</string>
+    <!-- Joins nine region labels or line numbers. -->
+    <string name="hint_crowns_list_nine">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s und %8$s und %9$s</string>
+    <string name="hint_technique_crowns_touch_exclusion">Berührungsausschluss</string>
+    <string name="hint_technique_crowns_region_line">Region auf eine Linie beschränkt</string>
+    <string name="hint_technique_crowns_k_regions_k_lines">k Regionen in k Linien</string>
+</resources>

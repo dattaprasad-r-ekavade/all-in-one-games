@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_shikaku">Shikaku</string>
+    <string name="intro_coach_shikaku">Ziehe ein Rechteck um eine Hinweiszahl, das genauso viele Felder bedeckt wie ihre Zahl.</string>
+    <string name="play_rules_shikaku">Ziehe, um das ganze Gitter ohne Lücken und Überlappungen in Rechtecke zu teilen. Jedes Rechteck muss genau eine Hinweiszahl enthalten, und seine Fläche in Feldern muss dieser Zahl entsprechen. Leicht ist 7 mal 7, Mittel ist 10 mal 10, Schwer ist 12 mal 12 und Experte ist 15 mal 15. Das Fehlerlimit ist standardmäßig aus. Wenn du es einschaltest, beenden drei Fehler das Level. Weiterspielen gibt dir einen weiteren erlaubten Fehler und lässt das Gitter, wie es ist.</string>
+    <string name="shikaku_cell_clue_accessibility">Zeile %1$d, Spalte %2$d, Hinweiszahl %3$d</string>
+    <string name="shikaku_cell_assigned_accessibility">Zeile %1$d, Spalte %2$d, Rechteck %3$d</string>
+    <string name="shikaku_cell_empty_accessibility">Zeile %1$d, Spalte %2$d, leer</string>
+</resources>

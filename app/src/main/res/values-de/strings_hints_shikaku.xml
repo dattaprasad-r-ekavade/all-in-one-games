@@ -1,0 +1,8 @@
+<resources>
+    <string name="hint_shikaku_single">Hinweiszahl %1$s hat nur ein passendes Rechteck, daher ordne ihre übrigen Felder Rechteck %1$s zu.</string>
+    <string name="hint_shikaku_reachability">Feld %1$s kann nur von Hinweiszahl %2$s erreicht werden, daher ordne es Rechteck %2$s zu.</string>
+    <string name="hint_shikaku_overlap">Jedes passende Rechteck für Hinweiszahl %1$s deckt %2$s ab, daher ordne es Rechteck %1$s zu.</string>
+    <string name="hint_technique_shikaku_single_fitting_rectangle">Einziges passendes Rechteck</string>
+    <string name="hint_technique_shikaku_cell_reachability">Feld von einer Hinweiszahl erreichbar</string>
+    <string name="hint_technique_shikaku_placement_overlap">Überlappung aller Platzierungen</string>
+</resources>

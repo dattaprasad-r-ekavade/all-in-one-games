@@ -1,0 +1,7 @@
+<resources>
+    <string name="settings_sound_section">Ton</string>
+    <string name="settings_sound_effects">Soundeffekte</string>
+    <string name="settings_effects_volume">Effektlautstärke</string>
+    <string name="settings_music">Musik</string>
+    <string name="settings_music_volume">Musiklautstärke</string>
+</resources>

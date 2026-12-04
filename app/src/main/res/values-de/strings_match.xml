@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="match_result">Ergebnis</string>
+    <string name="match_won">Gewonnen</string>
+    <string name="match_lost">Verloren</string>
+    <string name="match_draw">Unentschieden</string>
+    <string name="match_stats_wins">Siege</string>
+    <string name="match_stats_losses">Niederlagen</string>
+    <string name="match_stats_draws">Unentschieden</string>
+    <string name="match_your_turn">Du bist dran</string>
+    <string name="match_computers_turn">Computer ist dran</string>
+    <string name="match_pill_you">Du</string>
+    <string name="match_pill_computer">Computer</string>
+    <string name="match_pill_vs">gegen</string>
+    <string name="match_computer_thinking">Computer überlegt…</string>
+    <string name="match_computer_moved">Computer spielte: %1$s</string>
+    <string name="match_dots_scores">Du: %1$d    Computer: %2$d</string>
+    <string name="match_restart_message">Diese Partie neu starten?</string>
+    <string name="match_failed_explanation">Kehre zu deiner letzten Wahl zurück oder starte die Partie neu.</string>
+    <string name="match_continue_rewarded">Werbung ansehen und zur letzten Wahl zurückkehren</string>
+    <string name="match_continue_credit">Mit einem gespeicherten Zug-Guthaben weiterspielen</string>
+    <string name="match_retry">Nochmal</string>
+</resources>

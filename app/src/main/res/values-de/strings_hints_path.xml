@@ -1,0 +1,24 @@
+<resources>
+    <!-- Identifies the only shared route between a pair's endpoints. -->
+    <string name="hint_path_endpoint_common">Die Endpunkte von Paar %1$s verbinden sich nur über %2$s.</string>
+    <!-- Identifies the only route from an endpoint to its partner. -->
+    <string name="hint_path_endpoint_only">Die einzige Route zwischen den Endpunkten von Paar %1$s führt über %2$s.</string>
+    <!-- Explains the only legal continuation from a path head. -->
+    <string name="hint_path_head_continuation">Der Pfad von Paar %1$s bei %2$s kann nur zu %3$s weiterführen.</string>
+    <!-- Explains a forced connection through a cell with two usable neighbours. -->
+    <string name="hint_path_two_neighbours">Das leere Feld %1$s hat nur zwei nutzbare Nachbarn und muss sich mit Paar %2$s bei %3$s verbinden.</string>
+    <!-- Explains which pair must enter an empty cell. -->
+    <string name="hint_path_only_pair">Nur Paar %1$s kann das leere Feld %2$s betreten.</string>
+    <!-- Explains a move that avoids leaving a cell with too few usable neighbours. -->
+    <string name="hint_path_avoid_dead_end">Paar %1$s bei %2$s muss sich nach %3$s bewegen, damit %4$s nicht weniger als zwei nutzbare Nachbarn behält.</string>
+    <!-- Explains which pair must take an isolated empty region. -->
+    <string name="hint_path_region">Der leere Bereich mit %1$s kann nur von Paar %2$s erreicht werden, daher muss er diese Farbe annehmen.</string>
+    <!-- Formats a one-based path grid coordinate. -->
+    <string name="hint_path_cell_name">r%1$sc%2$s</string>
+    <!-- Generic witness when no specific cell is available. -->
+    <string name="hint_path_empty_cell">ein leeres Feld</string>
+    <string name="hint_technique_path_endpoint_extension">Endpunkt verlängern</string>
+    <string name="hint_technique_path_forced_neighbour">Erzwungener Nachbar</string>
+    <string name="hint_technique_path_dead_end_avoidance">Sackgassen vermeiden</string>
+    <string name="hint_technique_path_last_empty_cell">Letztes leeres Feld in einer Region</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ludo_die_value_accessibility">%1$d gewürfelt</string>
+    <string name="ludo_token_accessibility_with_location">Spieler %1$d, Figur %2$d, %3$s, %4$s</string>
+    <string name="ludo_token_location_yard">im Haus</string>
+    <string name="ludo_token_location_track">auf Bahnfeld %1$d</string>
+    <string name="ludo_token_location_home_lane">auf Zielfeld %1$d</string>
+    <string name="ludo_token_location_finished">im Ziel</string>
+    <string name="ludo_token_movable">beweglich</string>
+    <string name="ludo_token_not_movable">nicht beweglich</string>
+    <string name="game_ludo">Ludo</string>
+    <string name="intro_coach_ludo">Tippe auf den Würfel, um zu würfeln, und dann auf eine Figur, die diese Zahl nutzen kann.</string>
+    <string name="play_rules_ludo">Du und drei Computerspieler habt jeweils vier Figuren. Würfle und ziehe dann eine Figur so viele Schritte. Kann keine Figur die Zahl nutzen, ist der nächste dran. Eine Sechs bringt eine Figur aus dem Haus und gibt einen weiteren Wurf, ebenso ein Schlag. Wer auf einer gegnerischen Figur außerhalb eines sicheren Feldes landet, schickt sie zurück ins Haus, und für das Ziel braucht eine Figur die genaue Zahl. Du gewinnst, wenn alle vier deiner Figuren zuerst im Ziel sind, und du verlierst, wenn ein anderer Spieler zuerst fertig ist. Es gibt kein Unentschieden. Leicht probiert wenige Probespiele und spielt meist einen schwächeren Zug, Mittel und Schwer probieren mehr und spielen seltener schwächer, und Experte probiert am meisten und spielt immer seinen besten Zug. Eine Niederlage beendet die Partie: Weiterspielen bringt dich nach einer Belohnungswerbung zu deiner letzten Wahl zurück, mit Premium kostenlos, und Neu starten ist kostenlos.</string>
+</resources>

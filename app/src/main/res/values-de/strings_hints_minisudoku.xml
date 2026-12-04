@@ -1,0 +1,38 @@
+<resources>
+    <!-- Translation: Direct hint for a cell with one remaining candidate. -->
+    <string name="hint_minisudoku_naked_single">Nur die Ziffer %1$s passt in %2$s.</string>
+    <!-- Translation: Direct hint for a digit with one possible cell in a unit. -->
+    <string name="hint_minisudoku_hidden_single">Die Ziffer %1$s hat in %2$s nur ein mögliches Feld: %3$s.</string>
+    <!-- Translation: Final placement conclusion after a naked single deduction. -->
+    <string name="hint_minisudoku_naked_conclusion">damit bleibt für %1$s nur die Ziffer %2$s übrig</string>
+    <!-- Translation: Final placement conclusion after a hidden single deduction. -->
+    <string name="hint_minisudoku_hidden_conclusion">damit ist %1$s der einzige Platz für die Ziffer %2$s in %3$s</string>
+    <!-- Translation: Combines candidate eliminations with the resulting placement. -->
+    <string name="hint_minisudoku_multi_deduction_conclusion">%1$s; %2$s.</string>
+    <!-- Translation: Joins successive candidate eliminations in a multi-step hint. -->
+    <string name="hint_minisudoku_deduction_joiner">%1$s; und %2$s</string>
+    <!-- Translation: Locked candidate deduction from a box into a row. -->
+    <string name="hint_minisudoku_locked_box_row">die Ziffer %1$s in Block %2$s ist auf Zeile %3$s beschränkt, daher wird sie aus den anderen Feldern dieser Zeile entfernt</string>
+    <!-- Translation: Locked candidate deduction from a box into a column. -->
+    <string name="hint_minisudoku_locked_box_column">die Ziffer %1$s in Block %2$s ist auf Spalte %3$s beschränkt, daher wird sie aus den anderen Feldern dieser Spalte entfernt</string>
+    <!-- Translation: Locked candidate deduction from a row or column into a box. -->
+    <string name="hint_minisudoku_locked_line_box">die Ziffer %1$s in %2$s ist auf Block %3$s beschränkt, daher wird sie aus den anderen Feldern dieses Blocks entfernt</string>
+    <!-- Translation: Naked pair deduction; the two cells and digits are listed in the sentence. -->
+    <string name="hint_minisudoku_naked_pair">%1$s und %2$s bilden in %3$s ein nacktes Paar, daher werden die Ziffern %4$s aus den anderen Feldern dieser Einheit entfernt</string>
+    <!-- Translation: Lowercase label for a numbered row. -->
+    <string name="hint_minisudoku_row_label">Zeile %1$s</string>
+    <!-- Translation: Lowercase label for a numbered column. -->
+    <string name="hint_minisudoku_column_label">Spalte %1$s</string>
+    <!-- Translation: Lowercase label for a numbered box. -->
+    <string name="hint_minisudoku_box_label">Block %1$s</string>
+    <!-- Translation: Two candidate digits joined in a list. -->
+    <string name="hint_minisudoku_two_digits">%1$s und %2$s</string>
+    <!-- Translation: Compact row and column coordinate used in deduction explanations. -->
+    <string name="hint_minisudoku_cell_reference">r%1$sc%2$s</string>
+
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_minisudoku_naked_single">Nackter Einer</string>
+    <string name="hint_technique_minisudoku_hidden_single">Versteckter Einer</string>
+    <string name="hint_technique_minisudoku_locked_candidates">Gesperrte Kandidaten</string>
+    <string name="hint_technique_minisudoku_naked_pair">Nacktes Paar</string>
+</resources>

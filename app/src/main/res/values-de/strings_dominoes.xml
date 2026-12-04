@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_dominoes">Dominoes</string>
+    <string name="intro_coach_dominoes">Tippe auf einen Stein, um die Kette zu beginnen oder ein offenes Ende anzulegen, und ziehe, wenn keiner passt.</string>
+    <string name="play_rules_dominoes">
+        Du und der Computer startet mit je sieben Steinen.
+        Wer das höchste Doppel hat, eröffnet, oder wer den Stein mit den meisten Augen hat, falls keiner ein Doppel besitzt.
+        Lege einen Stein mit der gleichen Augenzahl wie eines der offenen Enden der Kette an.
+        Wenn keiner deiner Steine passt, ziehe, bis einer passt oder der Vorrat leer ist, und passe dann, falls du immer noch nicht spielen kannst.
+        Wer zuerst keine Steine mehr hat, gewinnt, der andere verliert.
+        Ist der Vorrat leer und kann keiner ziehen, gewinnt die kleinere Augensumme auf der Hand, und bei gleicher Summe gibt es ein Unentschieden.
+        Leicht sucht am wenigsten und wählt oft schwächere Züge, Mittel und Schwer suchen jeweils mehr und wählen seltener schwächere Züge, und Experte sucht am meisten und wählt seinen besten Zug.
+        Eine Niederlage beendet das Level, und Weiterspielen bringt dich zu deiner letzten Wahl zurück.
+    </string>
+    <string name="dominoes_tile_accessibility">%1$d und %2$d</string>
+    <string name="dominoes_end_left">linkes Ende</string>
+    <string name="dominoes_end_right">rechtes Ende</string>
+    <string name="dominoes_place_tile">%1$d und %2$d an das %3$s legen</string>
+    <string name="dominoes_hint_draw">Stein ziehen</string>
+    <string name="dominoes_opponent_tiles">Gegner, %1$d Steine</string>
+    <string name="dominoes_boneyard_tiles">Vorrat, %1$d Steine</string>
+</resources>
