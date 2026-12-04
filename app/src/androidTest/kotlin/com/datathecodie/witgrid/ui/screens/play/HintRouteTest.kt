@@ -5,7 +5,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.datathecodie.witgrid.R
@@ -65,7 +64,8 @@ class HintRouteTest {
         composeRule.onNodeWithContentDescription(
             context.getString(R.string.minisudoku_digit_button_accessibility, wrongDigit),
         ).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.button_hint)).performScrollTo().performClick()
+        val hintButton = composeRule.onNodeWithContentDescription(context.getString(R.string.button_hint))
+        hintButton.performClick()
         val mistakeTitle = context.getString(R.string.hint_mistake_title)
         composeRule.waitUntil(20_000) {
             runCatching { composeRule.onNodeWithText(mistakeTitle).assertExists() }.isSuccess
@@ -75,7 +75,7 @@ class HintRouteTest {
         composeRule.onNodeWithText(context.getString(R.string.button_dismiss_hint)).performClick()
         composeRule.runOnIdle { assertEquals(1, repository.savedProgress?.hintsUsed) }
         composeRule.onNodeWithText(context.getString(R.string.button_undo)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.button_hint)).performClick()
+        hintButton.performClick()
         composeRule.onNodeWithText(context.getString(R.string.button_apply_hint)).performClick()
         composeRule.waitUntil(5_000) { repository.savedProgress?.hintsUsed == 2 }
         composeRule.runOnIdle { persistence.close {} }

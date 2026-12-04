@@ -21,9 +21,10 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 internal val MinimumBoardTextSize = 11.sp
+internal val MinimumBoardGridTextSize = 8.sp
 
-internal fun boardTextFontSize(fontSize: TextUnit): TextUnit =
-    if (fontSize.isSp && fontSize.value >= MinimumBoardTextSize.value) fontSize else MinimumBoardTextSize
+internal fun boardTextFontSize(fontSize: TextUnit, minimumFontSize: TextUnit = MinimumBoardTextSize): TextUnit =
+    if (fontSize.isSp && fontSize.value >= minimumFontSize.value) fontSize else minimumFontSize
 
 /** Fits a label on one line when possible and wraps at the readable minimum. */
 @Composable
@@ -34,6 +35,7 @@ internal fun FittedBoardText(
     color: Color = Color.Unspecified,
     textAlign: TextAlign = TextAlign.Center,
     textDecoration: TextDecoration? = null,
+    minimumFontSize: TextUnit = MinimumBoardTextSize,
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -54,7 +56,7 @@ internal fun FittedBoardText(
                 },
             )
 
-            var fontSize = boardTextFontSize(originalFontSize)
+            var fontSize = boardTextFontSize(originalFontSize, minimumFontSize)
             var candidate = styleAt(fontSize)
             var wrap: Boolean
             while (true) {
@@ -64,8 +66,8 @@ internal fun FittedBoardText(
                     measured.size.width, measured.size.height,
                 )
                 wrap = fraction < 1f || measured.hasVisualOverflow
-                if (fraction >= 1f || fontSize == MinimumBoardTextSize) break
-                fontSize = boardTextFontSize((fontSize.toPx() * fraction * 0.98f).toSp())
+                if (fraction >= 1f || fontSize == minimumFontSize) break
+                fontSize = boardTextFontSize((fontSize.toPx() * fraction * 0.98f).toSp(), minimumFontSize)
                 candidate = styleAt(fontSize)
             }
             candidate to wrap

@@ -45,6 +45,7 @@ import com.datathecodie.witgrid.engine.numbermerge.NumberMergeAction
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeState
 import com.datathecodie.witgrid.ui.board.BoardHaptics
 import com.datathecodie.witgrid.ui.board.FittedBoardText
+import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.style.WitgridMotion
 import com.datathecodie.witgrid.ui.style.drawSticker
@@ -205,6 +206,7 @@ fun NumberMergeBoard(
                                         else -> 0
                                     }],
                                     textAlign = TextAlign.Center,
+                                    minimumFontSize = MinimumBoardGridTextSize,
                                     modifier = Modifier.fillMaxWidth(0.84f),
                                 )
                                 val repeatMarkCount = numberMergePaletteCycle(tile, NumberMergePalette.size)

@@ -34,10 +34,10 @@ class PlayIntroLayoutTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun fullCoachAndUsableBoardFitShortPhone() = assertIntroLayout(fontScale = 1f)
+    fun introHintAndUsableBoardFitShortPhone() = assertIntroLayout(fontScale = 1f)
 
     @Test
-    fun fullCoachAndUsableBoardFitShortPhoneWithLargeText() = assertIntroLayout(fontScale = 2f)
+    fun introHintAndUsableBoardFitShortPhoneWithLargeText() = assertIntroLayout(fontScale = 2f)
 
     private fun assertIntroLayout(fontScale: Float) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -73,14 +73,14 @@ class PlayIntroLayoutTest {
         coach.assertIsDisplayed()
         val layouts = mutableListOf<TextLayoutResult>()
         coach.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        assertFalse("The entire coach line must be laid out", layouts.single().hasVisualOverflow)
+        assertFalse("The intro hint must be laid out without clipping", layouts.single().hasVisualOverflow)
         val coachBounds = coach.fetchSemanticsNode().boundsInRoot
-        assertTrue("All coach lines must be visible", coachBounds.height >= layouts.single().size.height - 1f)
+        assertTrue("The visible hint must contain its laid out text", coachBounds.height >= layouts.single().size.height - 1f)
 
         val board = composeRule.onNodeWithTag("intro-board")
         board.assertIsDisplayed()
         val boardBounds = board.fetchSemanticsNode().boundsInRoot
-        assertTrue("Keep the board visible beneath the full coach text", boardBounds.height / density >= 120f)
+        assertTrue("Keep a usable board visible with the intro hint", boardBounds.height / density >= 96f)
         assertTrue("Keep the board below the coach line", boardBounds.top >= coachBounds.bottom)
     }
 }

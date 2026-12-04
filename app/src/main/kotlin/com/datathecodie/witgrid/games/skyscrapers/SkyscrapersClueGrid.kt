@@ -29,6 +29,7 @@ import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersRules
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersState
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
 import com.datathecodie.witgrid.ui.board.FittedBoardText
+import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
 import com.datathecodie.witgrid.ui.board.MIN_BOARD_CELL_SIZE
 import com.datathecodie.witgrid.ui.board.PannableBoardViewport
@@ -191,6 +192,7 @@ private fun ClueLabel(
                     lineHeight = fontSize * 1.1f,
                     platformStyle = PlatformTextStyle(includeFontPadding = false),
                 ),
+                minimumFontSize = MinimumBoardGridTextSize,
             )
         }
     }

@@ -50,6 +50,7 @@ import com.datathecodie.witgrid.engine.futoshiki.FutoshikiSign
 import com.datathecodie.witgrid.engine.futoshiki.FutoshikiState
 import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.FittedBoardText
+import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
 import com.datathecodie.witgrid.ui.board.SudokuKeypadRows
 import com.datathecodie.witgrid.ui.board.SudokuPlayActions
 import com.datathecodie.witgrid.ui.theme.NumberStyles
@@ -262,6 +263,7 @@ fun FutoshikiBoard(
                         FittedBoardText(
                             text = digit.toString(),
                             style = NumberStyles.keypadDigit,
+                            minimumFontSize = MinimumBoardGridTextSize,
                         )
                         FittedBoardText(
                             text = stringResource(R.string.play_digit_left, remaining),

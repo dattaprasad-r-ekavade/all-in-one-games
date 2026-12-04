@@ -36,6 +36,8 @@ import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersRules
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersState
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
+import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
+import com.datathecodie.witgrid.ui.board.MinimumBoardTextSize
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -73,7 +75,15 @@ class SkyscrapersBoardLayoutTest {
                     if (node.config.contains(SemanticsActions.GetTextLayoutResult)) {
                         val results = mutableListOf<TextLayoutResult>()
                         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
-                        results.forEach { assertFalse(it.layoutInput.text.text, it.hasVisualOverflow) }
+                        results.forEach {
+                            assertFalse(it.layoutInput.text.text, it.hasVisualOverflow)
+                            val minimum = if (it.layoutInput.text.text in (1..boardSize).map(Int::toString)) {
+                                MinimumBoardGridTextSize
+                            } else {
+                                MinimumBoardTextSize
+                            }
+                            assertTrue("Text ${it.layoutInput.text} respects its $minimum floor", it.layoutInput.style.fontSize >= minimum)
+                        }
                     }
                 }
         }
@@ -102,6 +112,7 @@ class SkyscrapersBoardLayoutTest {
             val layout = layouts.single()
             assertFalse("Key ${index + 1} must show the full count", layout.hasVisualOverflow)
             assertTrue(label.fetchSemanticsNode().boundsInRoot.height >= layout.size.height - 1f)
+            assertTrue("Remaining count text keeps the 11 sp running-text floor", layout.layoutInput.style.fontSize >= MinimumBoardTextSize)
         }
     }
 

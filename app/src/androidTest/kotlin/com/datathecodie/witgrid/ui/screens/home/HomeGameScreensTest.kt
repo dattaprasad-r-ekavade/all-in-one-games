@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -54,6 +55,7 @@ class HomeGameScreensTest {
 
     @Test
     fun homeHandlesOddGameCountAndStartsFirstUnfinishedDaily() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
         var daily: String? = null
         var selected: String? = null
         composeRule.setContent {
@@ -63,16 +65,18 @@ class HomeGameScreensTest {
                     onPlayDaily = { daily = it })
             }
         }
-        composeRule.onNodeWithText("Play daily Binary").performClick()
+        composeRule.onNodeWithText(context.getString(R.string.home_play)).performClick()
         assertEquals("binary", daily)
-        composeRule.onNodeWithText("Game").performScrollTo().performClick()
+        val unknownName = context.getString(R.string.game_unknown)
+        val accessibleUnknownName = context.getString(R.string.home_game_accessibility, unknownName)
+        composeRule.onNodeWithContentDescription(accessibleUnknownName).performScrollTo().performClick()
         assertEquals("future", selected)
     }
 
     @Test
-    fun gamePackActionsStayIndependentAndRewardsAreBehindSheet() {
-        var selected: LevelRef? = null
-        var dailyOpens = 0
+    fun gamePageOffersOnePlayActionAndRewardsRemainAvailable() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var continued: LevelRef? = null
         var hints = 0
         val easy = level("crowns", 613)
         val medium = level("crowns", 27, Pack.MEDIUM)
@@ -80,18 +84,21 @@ class HomeGameScreensTest {
             WitgridTheme {
                 GameScreen(GameUiState("crowns", listOf(PackProgress(Pack.EASY, easy, 6..6),
                     PackProgress(Pack.MEDIUM, medium, 7..7)),
-                    continueLevelRef = medium, isLoading = false),
-                    {}, { selected = it }, { dailyOpens++ }, dailyCompletedToday = true, hintCredits = 3, checkCredits = 1,
+                    defaultPack = Pack.MEDIUM, continueLevelRef = medium, isLoading = false),
+                    { continued = it }, {}, {}, dailyCompletedToday = true, hintCredits = 3, checkCredits = 1,
                     onEarnHintCredit = { hints++; com.datathecodie.witgrid.ads.AdShowResult.RewardGranted })
             }
         }
-        composeRule.onNodeWithText("Daily Crowns").performScrollTo().performClick()
-        assertEquals(1, dailyOpens)
-        composeRule.onNodeWithText("Next: level 613").performScrollTo().performClick()
-        assertEquals(easy, selected)
-        composeRule.onNodeWithText("3 hints and 1 check saved").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Get more", substring = true).performScrollTo().performClick()
-        composeRule.onNodeWithText("Watch an ad to earn one hint credit").assertIsDisplayed().performClick()
+        val playDescription = context.getString(
+            R.string.gamepage_play_content_description,
+            context.getString(R.string.gamepage_play),
+            context.getString(R.string.gamepage_level, 27),
+            context.getString(R.string.pack_medium),
+        )
+        composeRule.onNodeWithContentDescription(playDescription).performScrollTo().performClick()
+        assertEquals(medium, continued)
+        composeRule.onNodeWithContentDescription(playDescription).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.ads_earn_hint_credit)).assertIsDisplayed().performClick()
         composeRule.waitForIdle()
         assertEquals(1, hints)
     }
