@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.ui.components
 
 import android.os.SystemClock
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,10 +15,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -33,13 +36,17 @@ import com.datathecodie.witgrid.domain.monetisation.BannerPolicy
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 
-/** Adaptive bottom ad slot. It consumes no layout space until a banner has loaded. */
+/** Adaptive bottom ad slot, optionally keeping its measured space before an ad loads. */
 @Composable
 fun BannerSlot(
     premiumEnabled: Boolean? = null,
+    reserveSpace: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    if (LocalInspectionMode.current) return
+    if (LocalInspectionMode.current) {
+        if (reserveSpace) Box(Modifier.fillMaxWidth().height(FAKE_RESERVED_HEIGHT_DP.dp))
+        return
+    }
     val context = LocalContext.current
     val app = context.applicationContext as? WitgridApp ?: return
     val loader = app.bannerAdLoader
@@ -80,6 +87,11 @@ fun BannerSlot(
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val widthDp = maxWidth.value.toInt()
+        val reservedHeightDp = if (reserveSpace && widthDp > 0) {
+            loader.reservedHeightDp(activity, widthDp).coerceIn(0, MAX_RESERVED_HEIGHT_DP)
+        } else {
+            0
+        }
         LaunchedEffect(loader, activity, widthDp, mayShow) {
             loadedHeightPixels = 0
             if (!mayShow || widthDp <= 0) {
@@ -103,13 +115,30 @@ fun BannerSlot(
         }
         val loadedSession = session
         if (mayShow && loadedSession != null && loadedHeightPixels > 0) {
-            val height = with(LocalDensity.current) { loadedHeightPixels.toDp() }
-            key(loadedSession) {
-                AndroidView(
-                    factory = { loadedSession.view },
-                    modifier = Modifier.fillMaxWidth().height(height),
-                )
+            val loadedHeight = with(LocalDensity.current) { loadedHeightPixels.toDp() }
+            val height = if (reserveSpace) loadedHeight.coerceAtMost(reservedHeightDp.dp) else loadedHeight
+            if (reserveSpace) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(reservedHeightDp.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    key(loadedSession) {
+                        AndroidView(factory = { loadedSession.view }, modifier = Modifier.height(height))
+                    }
+                }
+            } else {
+                key(loadedSession) {
+                    AndroidView(
+                        factory = { loadedSession.view },
+                        modifier = Modifier.fillMaxWidth().height(height),
+                    )
+                }
             }
+        } else if (reserveSpace && reservedHeightDp > 0) {
+            Box(Modifier.fillMaxWidth().height(reservedHeightDp.dp))
         }
     }
 }
+
+private const val MAX_RESERVED_HEIGHT_DP = 90
+private const val FAKE_RESERVED_HEIGHT_DP = 56

@@ -66,6 +66,13 @@ class GoogleAdService(
     override val online = mutableOnline.asStateFlow()
     override val ready = mutableBannerReady.asStateFlow()
 
+    override fun reservedHeightDp(activity: Activity, widthDp: Int): Int {
+        if (widthDp <= 0) return 0
+        return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp)
+            .getHeight()
+            .coerceAtMost(MAX_BANNER_HEIGHT_DP)
+    }
+
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
             val hasInternet = isValidatedInternet(capabilities)
@@ -376,5 +383,6 @@ class GoogleAdService(
 
     private companion object {
         const val REWARD_CALLBACK_GRACE_MILLIS = 1_000L
+        const val MAX_BANNER_HEIGHT_DP = 90
     }
 }

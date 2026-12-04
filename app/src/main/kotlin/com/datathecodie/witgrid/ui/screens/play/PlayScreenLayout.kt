@@ -34,11 +34,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -53,6 +55,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.domain.config.ConfigKeys
+import com.datathecodie.witgrid.domain.config.DefaultConfig
+import com.datathecodie.witgrid.domain.monetisation.BannerReservationPolicy
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.MatchGameModule
@@ -105,9 +111,27 @@ internal fun PlayScreenLayout(
         }
     }
     val boardMessage = visibleTransientMessage ?: statusMessage
+    val context = LocalContext.current
+    val app = context.applicationContext as? WitgridApp
+    val onlineState = app?.bannerAdLoader?.online?.collectAsState(initial = false)
+        ?: remember { mutableStateOf(false) }
+    val online by onlineState
+    val playerData = app?.playerDataRepository?.playerData?.collectAsState(initial = null)?.value
+    val isPremium = playerData?.premiumEnabled ?: false
+    val bannersEnabled = DefaultConfig.boolean(ConfigKeys.BANNER_ENABLED)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = isLandscapeLayout(maxWidth, maxHeight)
         val screenHeight = maxHeight
+        var reserveBannerForPuzzle by rememberSaveable(levelRef) {
+            mutableStateOf(
+                BannerReservationPolicy.shouldReserve(
+                    enabled = bannersEnabled,
+                    premium = isPremium,
+                    online = online,
+                    landscape = landscape,
+                ),
+            )
+        }
         Scaffold(
             containerColor = colors.paper,
             contentColor = colors.ink,
@@ -133,8 +157,10 @@ internal fun PlayScreenLayout(
                             hintOperationPending = hintOperationPending,
                             modeTools = modeTools,
                         )
+                        if (reserveBannerForPuzzle) {
+                            BannerSlot(premiumEnabled = isPremium, reserveSpace = true)
+                        }
                     }
-                    BannerSlot()
                 }
             },
         ) { padding ->
@@ -237,7 +263,16 @@ internal fun PlayScreenLayout(
                 )
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { restartVisible = false; onRestart() }) {
+                androidx.compose.material3.TextButton(onClick = {
+                    restartVisible = false
+                    reserveBannerForPuzzle = BannerReservationPolicy.shouldReserve(
+                        enabled = bannersEnabled,
+                        premium = isPremium,
+                        online = online,
+                        landscape = landscape,
+                    )
+                    onRestart()
+                }) {
                     Text(stringResource(R.string.button_restart))
                 }
             },
