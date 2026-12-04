@@ -1,12 +1,19 @@
 package com.datathecodie.witgrid.games.checkers
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
 import com.datathecodie.witgrid.R
@@ -19,6 +26,9 @@ import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
 import com.datathecodie.witgrid.ui.theme.WitgridColors
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.style.stickerColorsFor
+import com.datathecodie.witgrid.ui.style.WitgridMotion
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun CheckersBoard(
@@ -30,6 +40,36 @@ fun CheckersBoard(
     options: CheckersBoardOptions = LocalCheckersBoardOptions.current,
 ) {
     var selectedPath by remember(state) { mutableStateOf(emptyList<Int>()) }
+    var previousBoard by remember(state.match.seed) { mutableStateOf(state.board) }
+    var movingPiece by remember(state.match.seed) { mutableStateOf<Pair<Int, Int>?>(null) }
+    var crownedSquare by remember(state.match.seed) { mutableStateOf<Int?>(null) }
+    var capturedPieces by remember(state.match.seed) { mutableStateOf(emptyList<Pair<Int, CheckersPiece>>()) }
+    val moveProgress = remember(state.match.seed) { Animatable(1f) }
+    LaunchedEffect(state) {
+        val beforeBoard = previousBoard
+        val to = beforeBoard.indices.firstOrNull { beforeBoard[it] == null && state.board[it] != null }
+        val destinationPiece = to?.let { state.board[it] }
+        val from = beforeBoard.indices.firstOrNull { index ->
+            val oldPiece = beforeBoard[index]
+            oldPiece != null && state.board[index] == null && oldPiece.playerId == destinationPiece?.playerId
+        }
+        capturedPieces = if (from == null) emptyList() else beforeBoard.indices.mapNotNull { index ->
+            val piece = beforeBoard[index]
+            if (index != from && piece != null && state.board[index] == null) index to piece else null
+        }
+        crownedSquare = if (from != null && to != null && beforeBoard[from]?.isKing == false && state.board[to]?.isKing == true) to else null
+        previousBoard = state.board
+        movingPiece = if (from != null && to != null) from to to else null
+        if (movingPiece != null && !options.reduceMotion) {
+            moveProgress.snapTo(0f)
+            moveProgress.animateTo(1f, tween(CheckersMotion.moveDurationMillis(false), easing = WitgridMotion.Settle))
+        } else {
+            moveProgress.snapTo(1f)
+        }
+        movingPiece = null
+        capturedPieces = emptyList()
+        crownedSquare = null
+    }
     val legalMoves = remember(state) { CheckersEngine.legalActions(state) }
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
@@ -46,7 +86,7 @@ fun CheckersBoard(
     BoardCanvas(
         gridSize = BOARD_WIDTH,
         cellDescription = { cell -> describeSquare(state, cell) },
-        modifier = modifier,
+        modifier = modifier.border(4.dp, colors.ink, RoundedCornerShape(8.dp)),
         solved = false,
         reduceMotion = options.reduceMotion,
         hapticsEnabled = options.hapticsEnabled && enabled,
@@ -61,6 +101,10 @@ fun CheckersBoard(
                 reachableSquares = reachableSquares,
                 suggestedAction = suggestedAction,
                 colors = colors,
+                movingPiece = movingPiece,
+                moveProgress = moveProgress.value,
+                capturedPieces = capturedPieces,
+                crownedSquare = crownedSquare,
             )
         },
         onCellTap = { cell ->
@@ -135,6 +179,10 @@ private fun DrawScope.drawCheckersSquare(
     reachableSquares: Set<Int>,
     suggestedAction: CheckersMove?,
     colors: WitgridColors,
+    movingPiece: Pair<Int, Int>?,
+    moveProgress: Float,
+    capturedPieces: List<Pair<Int, CheckersPiece>>,
+    crownedSquare: Int?,
 ) {
     val row = square / BOARD_WIDTH
     val column = square % BOARD_WIDTH
@@ -153,8 +201,8 @@ private fun DrawScope.drawCheckersSquare(
 
     val piece = CheckersBoardInput.pieceAt(state, square) ?: return
     val fill = when (checkersPieceStyle(piece)) {
-        CheckersPieceStyle.HUMAN -> colors.accentSoft
-        CheckersPieceStyle.COMPUTER -> colors.mutedInk
+        CheckersPieceStyle.HUMAN -> colors.accent
+        CheckersPieceStyle.COMPUTER -> colors.ink
     }
     val outline = colors.ink
     val radius = bounds.width * PIECE_RADIUS
@@ -166,11 +214,47 @@ private fun DrawScope.drawCheckersSquare(
             style = androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * SELECTABLE_RING_WIDTH),
         )
     }
-    drawCircle(fill, radius, bounds.center)
-    drawCircle(outline, radius, bounds.center, style = androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * OUTLINE_WIDTH))
+    val center = movingPiece?.takeIf { it.second == square }?.let { (from, to) ->
+        val point = CheckersMotion.position(
+            CheckersMotion.Point(from % BOARD_WIDTH + 0.5f, from / BOARD_WIDTH + 0.5f),
+            CheckersMotion.Point(to % BOARD_WIDTH + 0.5f, to / BOARD_WIDTH + 0.5f),
+            moveProgress,
+        )
+        Offset(point.x * bounds.width, point.y * bounds.height)
+    } ?: bounds.center
+    val pop = if (movingPiece?.second == square && crownedSquare == square) 1f + 0.16f * (1f - moveProgress) else 1f
+    scale(pop, pivot = center) {
+    drawCircle(outline.copy(alpha = 0.18f), radius, center + Offset(0f, bounds.width * 0.045f))
+    drawCircle(stickerColorsFor(fill).lip, radius, center + Offset(0f, bounds.width * 0.035f))
+    drawCircle(fill, radius, center)
+    drawCircle(outline, radius, center, style = androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * OUTLINE_WIDTH * 1.35f))
+    drawCircle(fill.copy(alpha = 0.32f), radius * 0.48f, center - Offset(radius * 0.18f, radius * 0.2f))
     if (checkersPieceHasKingMark(piece)) {
-        drawCircle(colors.accent, radius * KING_INNER_RADIUS, bounds.center, style = androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * KING_RING_WIDTH))
-        drawCircle(colors.accent, radius * KING_DOT_RADIUS, bounds.center)
+        val crownColor = if (checkersPieceStyle(piece) == CheckersPieceStyle.HUMAN) colors.ink else colors.accent
+        val crownWidth = radius * 1.05f
+        val crownHeight = radius * 0.52f
+        val crownTop = center.y - crownHeight * 0.34f
+        val crownLeft = center.x - crownWidth / 2f
+        drawLine(crownColor, Offset(crownLeft, crownTop + crownHeight), Offset(crownLeft + crownWidth, crownTop + crownHeight), radius * 0.22f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(crownColor, Offset(crownLeft, crownTop + crownHeight), Offset(crownLeft + crownWidth * 0.16f, crownTop), radius * 0.2f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(crownColor, Offset(crownLeft + crownWidth * 0.16f, crownTop), Offset(center.x, crownTop + crownHeight * 0.48f), radius * 0.2f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(crownColor, Offset(center.x, crownTop + crownHeight * 0.48f), Offset(crownLeft + crownWidth * 0.84f, crownTop), radius * 0.2f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(crownColor, Offset(crownLeft + crownWidth * 0.84f, crownTop), Offset(crownLeft + crownWidth, crownTop + crownHeight), radius * 0.2f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+    }
+    if (movingPiece?.second == square && capturedPieces.isNotEmpty() && moveProgress < 1f) {
+        for ((capturedSquare, capturedPiece) in capturedPieces) {
+            val capturedColor = if (checkersPieceStyle(capturedPiece) == CheckersPieceStyle.HUMAN) colors.accent else colors.ink
+            val capturedCenter = Offset(
+                (capturedSquare % BOARD_WIDTH + 0.5f) * bounds.width,
+                (capturedSquare / BOARD_WIDTH + 0.5f) * bounds.height,
+            )
+            drawCircle(
+                capturedColor.copy(alpha = 1f - moveProgress),
+                radius * (1f - moveProgress),
+                capturedCenter,
+            )
+        }
+    }
     }
 }
 
