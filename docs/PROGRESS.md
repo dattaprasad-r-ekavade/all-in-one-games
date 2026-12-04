@@ -84,11 +84,11 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 1 — Solo games | H9 | Hand-test Wave 1 games | Human | Wave 1 xC cards | todo |
 | Wave 2 — Against the computer | H10 | Hand-test Wave 2 games | Human | Wave 2 xC cards | todo |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
-| UX pass — owner feedback | BAN1b | Banner view and slot: adaptive banner from the Next-Gen ads SDK (`TestAdIds.BANNER`) in a bottom slot on Home and play, requested only when `BannerPolicy.shouldRequest` (wait `millisUntilAllowed`), zero height until loaded or offline; needs the compiler to check the SDK API | Codex | BAN1 | active (PC 1, branch task/BAN1b, code only) |
+| UX pass — owner feedback | BAN1b | Banner view and slot: adaptive banner from the Next-Gen ads SDK (`TestAdIds.BANNER`) in a bottom slot on Home and play, requested only when `BannerPolicy.shouldRequest` (wait `millisUntilAllowed`), zero height until loaded or offline; needs the compiler to check the SDK API | Codex | BAN1 | review (branch task/BAN1b, code only: PC 2 compiles and merges) |
 | App translations | LOC2 | Move remaining player-facing text into translation resources | Claude | LOC1 | active (split: LOC2A, LOC2C on PC 1; LOC2B, LOC2D next) |
-| App translations | LOC2A | Hint text model in engine core, app resolver, Binary converted as the pattern | Codex | LOC1 | active (PC 1, branch task/LOC2A, code only) |
+| App translations | LOC2A | Hint text model in engine core, app resolver, Binary converted as the pattern | Codex | LOC1 | review (branch task/LOC2A, code only: PC 2 compiles and merges) |
 | App translations | LOC2B | Convert the other 11 technique solvers to translatable hint messages (LOC2A recipe) | Codex | LOC2A | todo |
-| App translations | LOC2C | Hard-coded UI text into string resources (outside Home, play screen, hints) | Codex | LOC1 | active (PC 1, branch task/LOC2C, code only) |
+| App translations | LOC2C | Hard-coded UI text into string resources (outside Home, play screen, hints) | Codex | LOC1 | review (branch task/LOC2C, code only: PC 2 compiles and merges) |
 | App translations | LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | Codex | LOC2C, BAN1b | todo |
 | App translations | LOC3 | German and Japanese | Codex | LOC2 | todo |
 | App translations | LOC4 | French and Korean | Codex | LOC3 | todo |
@@ -103,7 +103,10 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
+| `task/BAN1b` | 2 | 04 Dec 10:32 BAN1b: lead review fixes (code only, not compiled) | this PC |
 | `task/LOC1` | 1 | 03 Dec 18:21 LOC1: offline language picker with AppCompat per-app locales (code only, not compiled) | GitHub and this PC |
+| `task/LOC2A` | 2 | 04 Dec 10:33 LOC2A: lead review fixes (code only, not compiled) | this PC |
+| `task/LOC2C` | 2 | 04 Dec 10:33 LOC2C: number-only strings are not for translation | this PC |
 
 ## Computer opponents: strength runs
 
