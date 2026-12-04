@@ -218,6 +218,10 @@
     <string name="level_tip_binary">各行と各列に、2種類の記号を3つずつ入れます。同じ記号を3つ続けて並べてはいけません。</string>
     <string name="level_tip_skyscrapers">各辺から見えるビルの数を数えます。高いビルは後ろのビルを隠します。</string>
     <string name="level_tip_killersudoku">各行、各列、3×3のブロックに、1から9の数字を1つずつ入れます。破線で囲まれたケージ内では数字を重複させず、合計をケージの数字に合わせます。</string>
+    <string name="level_tip_nonogram">各ヒントは塗られたマスの連続を順に表します。連続と連続の間には空のマスが1つ以上あります。</string>
+    <string name="level_tip_futoshiki">各行と各列に1から5を1つずつ入れます。隣り合うマスの間の不等号に従いましょう。</string>
+    <string name="level_tip_path">同じ番号のペアをすべてつなぎ、空きマスをすべて埋めます。線は交差できず、同じ線のほかの部分に接することもできません。</string>
+    <string name="level_tip_mosaic">数字は、そのマスと周りのマスのうち塗られたマスの数です。塗るか×モードを使って、すべてのヒントを満たしましょう。</string>
 <string name="reminder_notification_channel_name">デイリーパズルのリマインダー</string>
     <string name="reminder_notification_channel_description">あなたが決めた時間にお知らせします。</string>
     <string name="reminder_notification_title">デイリーパズルの準備ができました</string>
@@ -375,6 +379,9 @@
     <string name="settings_sound_subtitle">マスをマークするときに音を鳴らす</string>
     <string name="settings_motion_subtitle">アニメーションを減らす</string>
     <string name="settings_more">その他</string>
+    <string name="settings_show_how_to_play_again">遊び方をもう一度表示</string>
+    <string name="settings_show_how_to_play_again_summary">各ゲームの遊び方をもう一度表示します。</string>
+    <string name="settings_show_how_to_play_again_done">完了しました。次に各ゲームを遊ぶときに表示されます。</string>
     <string name="settings_off">オフ</string>
     <string name="settings_premium_active">有効</string>
     <string name="nutsbolts_bolt_accessibility">ボルト %1$d、%2$s</string>

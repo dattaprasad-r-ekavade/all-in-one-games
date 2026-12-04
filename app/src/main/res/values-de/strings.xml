@@ -219,8 +219,12 @@
     <string name="game_unknown">Spiel</string>
     <string name="level_tip_crowns">Setze in jede Zeile, Spalte und Farbregion eine Krone; Kronen berühren sich nie, auch nicht diagonal. Tippe ein leeres Feld für X an, nochmal für eine Krone, und ein weiteres Mal zum Leeren.</string>
     <string name="level_tip_binary">Jede Zeile und Spalte braucht je drei Symbole beider Art, und keine drei gleichen dürfen nebeneinander liegen.</string>
+    <string name="level_tip_nonogram">Jeder Hinweis nennt die gefüllten Blöcke der Reihe nach; zwischen Blöcken liegt mindestens ein leeres Feld.</string>
     <string name="level_tip_skyscrapers">Zähle von jedem Rand aus die sichtbaren Gebäude; höhere Gebäude verdecken die dahinter.</string>
+    <string name="level_tip_futoshiki">Fülle jede Zeile und Spalte einmal mit 1 bis 5. Beachte die Zeichen zwischen benachbarten Feldern.</string>
+    <string name="level_tip_path">Verbinde jedes gleiche Zahlenpaar und fülle jedes offene Feld, ohne zu kreuzen oder einen anderen Teil desselben Wegs zu berühren.</string>
     <string name="level_tip_killersudoku">In jeder Zeile, Spalte und jedem 3×3-Block kommen die Ziffern 1 bis 9 genau einmal vor; Ziffern in einem gestrichelten Käfig wiederholen sich nicht und ergeben zusammen die Käfigsumme.</string>
+    <string name="level_tip_mosaic">Eine Zahl gibt an, wie viele gefüllte Felder in diesem Feld und seinen Nachbarn liegen. Nutze Füllen oder X-Modus, bis jeder Hinweis stimmt.</string>
 <string name="reminder_notification_channel_name">Erinnerung ans Tagesrätsel</string>
     <string name="reminder_notification_channel_description">Eine Erinnerung zur gewählten Uhrzeit.</string>
     <string name="reminder_notification_title">Dein Tagesrätsel ist bereit</string>
@@ -378,6 +382,9 @@
     <string name="settings_sound_subtitle">Ton beim Markieren eines Felds abspielen</string>
     <string name="settings_motion_subtitle">Weniger Animationen verwenden</string>
     <string name="settings_more">Mehr</string>
+    <string name="settings_show_how_to_play_again">Anleitungen wieder anzeigen</string>
+    <string name="settings_show_how_to_play_again_summary">Jedes Spiel zeigt seine Anleitung noch einmal.</string>
+    <string name="settings_show_how_to_play_again_done">Fertig. Du siehst sie beim nächsten Start jedes Spiels.</string>
     <string name="settings_off">Aus</string>
     <string name="settings_premium_active">Aktiv</string>
     <string name="nutsbolts_bolt_accessibility">Bolzen %1$d, %2$s</string>
