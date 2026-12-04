@@ -231,7 +231,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | HTP2 | How to play content for the other 27 games | M | Codex | Claude | HTP1 | done (merged origin/task/HTP, tested & emulator-verified 4 Dec) |
 | INT1 | Remove the guided intro levels; Easy level 1 tip for nine logic grids; no New badge | H | Codex | Claude | HTP1 | done (merged origin/task/HTP, updated ArrowsPlayHostTest, validate --all 26,055 puzzles + emulator-verified 4 Dec) |
 | HTPL | German, Japanese, French, Korean, Spanish and Brazilian Portuguese for the new How to play and tip strings | M | Claude | — | HTP2, INT1 | done (merged origin/task/HTP + synced LOC4/LOC5; check_translations 0 problems across de, es, fr, ja, ko, pt-rBR) |
-| TST2 | androidTest suite green after INT1 (the 17 failures in the PC 2 note of 4 Dec, item 9) | M | Codex | Claude | INT1, TST1 | review (PC 1 code done; PC 2 to run, branch task/TST2) |
+| TST2 | androidTest suite green after INT1 (the 17 failures in the PC 2 note of 4 Dec, item 9) | M | Codex | Claude | INT1, TST1 | done (PC 2, b16cdd06 on main; PC 1 branch task/TST2 dropped) |
+| HTPT | How to play flow test: the sheet opens by itself once on Pet Crowns, Play closes it, it does not reopen, the info button reopens it (plan 6.6) | L | Claude | — | TST2 | review (PC 1 code done; PC 2 to run, branch task/HTPT) |
 | LOCR | Lead language review of the How to play, tip and Settings strings in all six languages | M | Claude | — | HTPL | review (PC 1 done for de, ja, fr, ko, es, pt-rBR; PC 2 to build, branch task/LOCR) |
 
 ---
