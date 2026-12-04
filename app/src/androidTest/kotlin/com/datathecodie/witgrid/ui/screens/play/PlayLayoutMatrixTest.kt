@@ -94,7 +94,9 @@ class PlayLayoutMatrixTest {
                         val tools = composeRule.onNodeWithTag("play-toolbar").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
                         assertTrue("Board must fit width", board.left >= root.left && board.right <= root.right)
                         assertTrue("Board must fit above tools", board.bottom <= tools.top)
-                        assertEquals("Board slot is square", board.width, board.height, 1f)
+                        if (playBoardForcesSquare(module.id)) {
+                            assertEquals("Board slot is square", board.width, board.height, 1f)
+                        }
                         composeRule.onNodeWithText(context.getString(R.string.button_hint)).assertIsDisplayed()
                         if (module.id == "minisudoku") {
                             val digits = composeRule.onNodeWithTag("play-digit-pad").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
@@ -152,6 +154,35 @@ class PlayLayoutMatrixTest {
     }
 
     @Test
+    fun landscapeWithStatusMessageAndEnlargedNoticeDoesNotCrash() {
+        composeRule.setContent {
+            WitgridTheme {
+                Box(Modifier.requiredSize(840.dp, 360.dp)) {
+                    PlayScreenLayout(
+                        levelRef = LevelRef("tactics", "test", Pack.EASY, levelNumber = 1),
+                        elapsedTimeMillis = 0L,
+                        canUndo = false,
+                        canRedo = false,
+                        saveFailed = true,
+                        introCoachLine = "Tap a piece then tap its destination.",
+                        statusMessage = "White to move · Mate in 2",
+                        hintOperationPending = false,
+                        enlargedBoardMode = true,
+                        board = { Box(Modifier.testTag("landscape-board")) },
+                        gameControls = {},
+                        onUndo = {},
+                        onRedo = {},
+                        onRequestHint = {},
+                        onBack = {},
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithTag("play-status", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithTag("play-toolbar").assertIsDisplayed()
+    }
+
+    @Test
     fun everyGameFitsLandscapeAtShortScreenWithLargeFont() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val bank = AssetBankSource(context.assets)
@@ -192,7 +223,9 @@ class PlayLayoutMatrixTest {
                 assertTrue("Board must be within horizontal bounds", board.left >= root.left && board.right <= root.right)
                 assertTrue("Board must fit within vertical bounds", board.top >= root.top && board.bottom <= root.bottom)
                 assertTrue("Tools must be beside the board to the right", tools.left >= board.right)
-                assertEquals("Board slot is square", board.width, board.height, 1f)
+                if (playBoardForcesSquare(gameId)) {
+                    assertEquals("Board slot is square", board.width, board.height, 1f)
+                }
                 assertTrue("Board has usable height (at least 200 dp)", board.height >= 200f)
 
                 composeRule.onNodeWithText(context.getString(R.string.button_hint)).assertIsDisplayed()

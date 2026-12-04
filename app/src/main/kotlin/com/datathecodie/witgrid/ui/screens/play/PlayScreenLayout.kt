@@ -382,10 +382,15 @@ private fun PlayMessages(status: String?, saveFailed: Boolean, enlarged: Boolean
     val colors = WitgridTheme.colors
     if (status != null || saveFailed || enlarged) {
         BoxWithConstraints(modifier) {
+            val scrollModifier = if (constraints.hasBoundedHeight) {
+                Modifier.heightIn(max = maxHeight / 2).verticalScroll(rememberScrollState())
+            } else {
+                Modifier
+            }
             Column(
-                Modifier.fillMaxWidth().heightIn(max = maxHeight / 2)
+                Modifier.fillMaxWidth()
                     .background(colors.card.copy(alpha = 0.9f), RoundedCornerShape(12.dp))
-                    .verticalScroll(rememberScrollState())
+                    .then(scrollModifier)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 status?.let {
