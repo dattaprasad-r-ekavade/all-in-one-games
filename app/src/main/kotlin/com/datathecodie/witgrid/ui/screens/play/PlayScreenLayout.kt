@@ -57,6 +57,7 @@ import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.MatchGameModule
 import com.datathecodie.witgrid.ui.board.FittedBoardText
+import com.datathecodie.witgrid.ui.components.BannerSlot
 import com.datathecodie.witgrid.ui.components.IconActionButton
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.components.pressFeedback
@@ -119,18 +120,21 @@ internal fun PlayScreenLayout(
                 }
             },
             bottomBar = {
-                if (!landscape) {
-                    PlayToolbar(
-                        canUndo = canUndo,
-                        canRedo = canRedo,
-                        showHistory = matchModule == null,
-                        onUndo = onUndo,
-                        onRedo = onRedo,
-                        onRequestHint = onRequestHint,
-                        hintCredits = hintCredits,
-                        hintOperationPending = hintOperationPending,
-                        modeTools = modeTools,
-                    )
+                Column {
+                    if (!landscape) {
+                        PlayToolbar(
+                            canUndo = canUndo,
+                            canRedo = canRedo,
+                            showHistory = matchModule == null,
+                            onUndo = onUndo,
+                            onRedo = onRedo,
+                            onRequestHint = onRequestHint,
+                            hintCredits = hintCredits,
+                            hintOperationPending = hintOperationPending,
+                            modeTools = modeTools,
+                        )
+                    }
+                    BannerSlot()
                 }
             },
         ) { padding ->
