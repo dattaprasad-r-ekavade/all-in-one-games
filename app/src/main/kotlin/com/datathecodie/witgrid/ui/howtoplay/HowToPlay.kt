@@ -2,8 +2,6 @@ package com.datathecodie.witgrid.ui.howtoplay
 
 import androidx.annotation.StringRes
 import com.datathecodie.witgrid.R
-import com.datathecodie.witgrid.games.EngineGameModule
-import com.datathecodie.witgrid.games.EnginePlayGameModule
 import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.MatchRegistry
 import com.datathecodie.witgrid.games.PlayRegistry

@@ -105,7 +105,8 @@ internal fun PlayScreenLayout(
     transientMessage: String? = null,
     onHowToPlayVisibilityChanged: (Boolean) -> Unit = {},
 ) {
-    var rulesVisible by remember(levelRef) { mutableStateOf(false) }
+    // Saveable so a rotation keeps an open sheet open (and the timer paused) instead of dropping it unseen.
+    var rulesVisible by rememberSaveable(levelRef) { mutableStateOf(false) }
     var restartVisible by remember(levelRef) { mutableStateOf(false) }
     val colors = WitgridTheme.colors
     val gameName = stringResource(matchModule?.nameResourceId ?: gameNameResource(levelRef.gameId))
@@ -125,9 +126,15 @@ internal fun PlayScreenLayout(
     val onlineFlow = app?.bannerAdLoader?.online ?: remember { MutableStateFlow(false) }
     val online by onlineFlow.collectAsState()
     val playerData = app?.playerDataRepository?.playerData?.collectAsState(initial = null)?.value
+    // Decided once per level: player data updates again after the sheet closes (the seen write, stats),
+    // and re-deciding then would reopen the sheet before the seen set has caught up.
+    var autoShowDecided by rememberSaveable(levelRef) { mutableStateOf(false) }
     LaunchedEffect(levelRef, playerData) {
-        if (shouldAutoShow(levelRef.gameId, playerData?.howToPlaySeen.orEmpty(), playerData != null)) {
-            rulesVisible = true
+        if (!autoShowDecided && playerData != null) {
+            autoShowDecided = true
+            if (shouldAutoShow(levelRef.gameId, playerData.howToPlaySeen, playerDataLoaded = true)) {
+                rulesVisible = true
+            }
         }
     }
     LaunchedEffect(rulesVisible) {

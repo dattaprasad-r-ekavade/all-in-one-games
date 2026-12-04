@@ -690,6 +690,9 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
                 onRedo = onRedo,
                 onRequestHint = hintSession::requestHint,
                 onBack = leave,
+                onHowToPlayVisibilityChanged = { visible ->
+                    scope.launch { if (visible) controller.pauseForBackground() else controller.resumeFromBackground() }
+                },
             )
         }
         CompositionLocalProvider(
