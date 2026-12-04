@@ -6,6 +6,7 @@ import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintKey
 import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.RawEnglish
+import com.datathecodie.witgrid.engine.core.Technique
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -54,6 +55,18 @@ class HintTextResolverTest {
         assertEquals("See row #2, column #9.", resolver.resolve(text))
     }
 
+    @Test
+    fun techniqueNamesResolveByTechniqueValueAndFallBackToDisplayName() {
+        assertEquals(
+            "Localized Naked single",
+            resolver.resolveTechnique(Technique("naked-single", "Naked single", 0)),
+        )
+        assertEquals(
+            "New technique",
+            resolver.resolveTechnique(Technique("new", "New technique", 0)),
+        )
+    }
+
     private class FakeHintTextResources : HintTextResources {
         private val values = mapOf(
             R.string.hint_common_cell to "row %1\$s, column %2\$s",
@@ -62,6 +75,8 @@ class HintTextResolverTest {
                 "%1\$s matches %2\$s except at %3\$s, then keeps the lines distinct.",
             R.string.hint_binary_row_label to "Row %1\$s",
             R.string.hint_binary_column_label to "Column %1\$s",
+            R.string.hint_technique_binary_pair_cap to "Localized Pair cap",
+            R.string.hint_technique_sudoku_naked_single to "Localized Naked single",
         )
 
         override fun getString(resourceId: Int, vararg arguments: String): String {

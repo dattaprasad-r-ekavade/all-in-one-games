@@ -2,10 +2,10 @@ package com.datathecodie.witgrid.hints
 
 import android.content.Context
 import com.datathecodie.witgrid.R
-import com.datathecodie.witgrid.engine.binary.BinaryHintKey
 import com.datathecodie.witgrid.engine.core.CommonHintKey
 import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintText
+import com.datathecodie.witgrid.engine.core.Technique
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -30,6 +30,11 @@ class HintTextResolver(
         return resources.getString(resourceId, *arguments)
     }
 
+    fun resolveTechnique(technique: Technique): String = DEFAULT_TECHNIQUE_REGISTRIES
+        .firstNotNullOfOrNull { registry -> registry[technique] }
+        ?.let { resources.getString(it) }
+        ?: technique.displayName
+
     private fun resolveArgument(argument: HintArg): String = when (argument) {
         is HintArg.Number -> resources.formatNumber(argument.value)
         is HintArg.CellRef -> resources.getString(
@@ -51,19 +56,19 @@ class HintTextResolver(
 
         /** Explicit per-game R references keep registered hint strings through resource shrinking. */
         val DEFAULT_GAME_REGISTRIES: Map<String, Map<String, Int>> = mapOf(
-            "binary" to mapOf(
-                BinaryHintKey.PAIR_CAP.id to R.string.hint_binary_pair_cap,
-                BinaryHintKey.GAP_FILL.id to R.string.hint_binary_gap_fill,
-                BinaryHintKey.COUNT_COMPLETION.id to R.string.hint_binary_count_completion,
-                BinaryHintKey.LINE_COMPARISON.id to R.string.hint_binary_line_comparison,
-                BinaryHintKey.ROW_LABEL.id to R.string.hint_binary_row_label,
-                BinaryHintKey.COLUMN_LABEL.id to R.string.hint_binary_column_label,
-                BinaryHintKey.ROW_POSITIONS.id to R.string.hint_binary_row_positions,
-                BinaryHintKey.COLUMN_POSITIONS.id to R.string.hint_binary_column_positions,
-                BinaryHintKey.SYMBOL_A.id to R.string.hint_binary_symbol_a,
-                BinaryHintKey.SYMBOL_B.id to R.string.hint_binary_symbol_b,
-                BinaryHintKey.SYMBOL_EMPTY.id to R.string.hint_binary_symbol_empty,
-            ),
+            "binary" to binaryHintRegistry,
+            "sudoku" to sudokuHintRegistry,
+            "minisudoku" to miniSudokuHintRegistry,
+            "killersudoku" to killerSudokuHintRegistry,
+            "futoshiki" to futoshikiHintRegistry,
+        )
+
+        val DEFAULT_TECHNIQUE_REGISTRIES: List<Map<Technique, Int>> = listOf(
+            binaryTechniqueNames,
+            sudokuTechniqueNames,
+            miniSudokuTechniqueNames,
+            killerSudokuTechniqueNames,
+            futoshikiTechniqueNames,
         )
     }
 }

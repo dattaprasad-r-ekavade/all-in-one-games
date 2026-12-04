@@ -1,0 +1,13 @@
+<resources>
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_killersudoku_naked_single">Naked single</string>
+    <string name="hint_technique_killersudoku_hidden_single">Hidden single</string>
+    <string name="hint_technique_killersudoku_cage_combinations">Cage combinations</string>
+    <string name="hint_technique_killersudoku_rule_45">45 rule</string>
+    <string name="hint_technique_killersudoku_locked_candidates">Locked candidates</string>
+    <string name="hint_technique_killersudoku_naked_pair">Naked pair</string>
+    <string name="hint_technique_killersudoku_innie_outie">Innie/outie</string>
+    <string name="hint_technique_killersudoku_hidden_pair">Hidden pair</string>
+    <string name="hint_technique_killersudoku_naked_triple">Naked triple</string>
+    <string name="hint_technique_killersudoku_x_wing">X-Wing</string>
+</resources>

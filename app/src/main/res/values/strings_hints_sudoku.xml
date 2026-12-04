@@ -1,0 +1,10 @@
+<resources>
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_sudoku_naked_single">Naked single</string>
+    <string name="hint_technique_sudoku_hidden_single">Hidden single</string>
+    <string name="hint_technique_sudoku_locked_candidates">Locked candidates</string>
+    <string name="hint_technique_sudoku_naked_pair">Naked pair</string>
+    <string name="hint_technique_sudoku_hidden_pair">Hidden pair</string>
+    <string name="hint_technique_sudoku_naked_triple">Naked triple</string>
+    <string name="hint_technique_sudoku_x_wing">X-Wing</string>
+</resources>

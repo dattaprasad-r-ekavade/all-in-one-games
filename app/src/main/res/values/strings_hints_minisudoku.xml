@@ -1,0 +1,7 @@
+<resources>
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_minisudoku_naked_single">Naked single</string>
+    <string name="hint_technique_minisudoku_hidden_single">Hidden single</string>
+    <string name="hint_technique_minisudoku_locked_candidates">Locked candidates</string>
+    <string name="hint_technique_minisudoku_naked_pair">Naked pair</string>
+</resources>

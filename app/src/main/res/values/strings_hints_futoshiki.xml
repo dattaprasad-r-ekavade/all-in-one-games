@@ -1,0 +1,8 @@
+<resources>
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_futoshiki_naked_single">Naked single</string>
+    <string name="hint_technique_futoshiki_hidden_single">Hidden single</string>
+    <string name="hint_technique_futoshiki_sign_bounds">Sign bounds</string>
+    <string name="hint_technique_futoshiki_sign_chains">Sign chains</string>
+    <string name="hint_technique_futoshiki_naked_pair">Naked pair</string>
+</resources>
