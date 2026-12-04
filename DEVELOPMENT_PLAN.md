@@ -11,7 +11,7 @@ This plan replaces the game design document (the GDD PDF in this folder) where t
 <!-- progress:start -->
 ## Progress
 
-246 of 265 task cards done, 4 in progress; 41 of 41 games playable (04 Dec 2026). Details, open cards and unmerged branches: [docs/PROGRESS.md](docs/PROGRESS.md). Rebuild with `python scripts/progress.py`.
+250 of 265 task cards done, 1 in progress; 41 of 41 games playable (04 Dec 2026). Details, open cards and unmerged branches: [docs/PROGRESS.md](docs/PROGRESS.md). Rebuild with `python scripts/progress.py`.
 <!-- progress:end -->
 
 Labels used in this plan:
