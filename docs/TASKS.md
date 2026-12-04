@@ -194,7 +194,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | FIX10B | Text overflow: play screen and every board (header, bottom bar, overlays, pills, chips, labels, hand and pile text) | M | Codex | Claude | FIX6, FIX8 | done |
 | ART1 | Import chess pieces (Witgrid charcoal recolour of rhosgfx, CC0) as vector drawables in Chess and Chess Puzzles; add Lilita One as the display font for titles, buttons and big numbers; Credits screen in Settings listing `docs/assets-licences.md` entries | M | Codex | Claude | owner answers 3 Dec | done (compiled and tested 3 Dec) |
 | BAN1 | Bottom banner on Home and play (plan 8.1a): slot below the play bar, only after 90 s of foreground uptime, none for Premium, collapses when offline; `banner_min_uptime_sec` config key + policy unit tests; test ad unit IDs only | M | Codex | Claude | plan 8.1a | done (compiled and tested 3 Dec): `BannerPolicy`, `ForegroundUptimeClock` wired in `WitgridApp`, config keys, test ad ID |
-| BAN1b | Banner view and slot: adaptive banner from the Next-Gen ads SDK (`TestAdIds.BANNER`) in a bottom slot on Home and play, requested only when `BannerPolicy.shouldRequest` (wait `millisUntilAllowed`), zero height until loaded or offline; needs the compiler to check the SDK API | M | Codex | Claude | BAN1 | review (branch task/BAN1b, code only: PC 2 compiles and merges) |
+| BAN1b | Banner view and slot: adaptive banner from the Next-Gen ads SDK (`TestAdIds.BANNER`) in a bottom slot on Home and play, requested only when `BannerPolicy.shouldRequest` (wait `millisUntilAllowed`), zero height until loaded or offline; needs the compiler to check the SDK API | M | Codex | Claude | BAN1 | done (compiled, tested, and emulator-verified 4 Dec) |
 | ST1 | Sticker drawing kit (`ui/style`), shared motion timings, win burst on the result screen. Brief: `docs/handover/briefs/ST1.extra.md` | M | Codex (code only) | Claude | owner 3 Dec | done (compiled and tested 3 Dec) |
 | ICN1 | Real icons in place of hand-drawn and glyph icons (play bar, Minesweeper, Crazy Eights, Home daily rows, calendar, chess thumbnails). Brief: `ICN1.extra.md` | M | Codex (code only) | Claude | ICN0 | done (compiled and tested 3 Dec) |
 | NM1 | Number Merge sticker tiles and slide, merge and spawn motion. Brief: `NM1.extra.md` | M | Codex (code only) | Claude | ST1 API | done (compiled and tested 3 Dec) |
@@ -215,9 +215,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | **App translations** |||||||
 | LOC1 | Offline language selection | M | Codex | Claude | — | done (compiled and tested 4 Dec; device checks pending) |
 | LOC2 | Move remaining player-facing text into translation resources | H | Claude | Codex | LOC1 | active (split: LOC2A, LOC2C on PC 1; LOC2B, LOC2D next) |
-| LOC2A | Hint text model in engine core, app resolver, Binary converted as the pattern | H | Codex | Claude | LOC1 | review (branch task/LOC2A, code only: PC 2 compiles and merges) |
+| LOC2A | Hint text model in engine core, app resolver, Binary converted as the pattern | H | Codex | Claude | LOC1 | done (compiled and tested 4 Dec) |
 | LOC2B | Convert the other 11 technique solvers to translatable hint messages (LOC2A recipe) | H | Codex | Claude | LOC2A | active (PC 1: LOC2B1 Sudoku, Mini Sudoku, Killer Sudoku, Futoshiki + technique names; LOC2B2 Crowns, Mosaic, Nonogram, Number Link, Shikaku, Skyscrapers, Chess Puzzles; branches on task/LOC2A, code only) |
-| LOC2C | Hard-coded UI text into string resources (outside Home, play screen, hints) | M | Codex | Claude | LOC1 | review (branch task/LOC2C, code only: PC 2 compiles and merges) |
+| LOC2C | Hard-coded UI text into string resources (outside Home, play screen, hints) | M | Codex | Claude | LOC1 | done (compiled, tested, and emulator-verified 4 Dec) |
 | LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | M | Codex | Claude | LOC2C, BAN1b | active (PC 1, branch task/LOC2D, code only) |
 | LOC3 | German and Japanese | M | Codex | Claude | LOC2 | todo |
 | LOC4 | French and Korean | M | Codex | Claude | LOC3 | todo |

@@ -46,16 +46,25 @@ class HintTextResolverTest {
 
     @Test
     fun cellReferencesUseTheCommonLocalizedTemplate() {
+        val key = object : HintKey {
+            override val id = "test_see_cell"
+            override val english = "See %1\$s."
+        }
+        val customResolver = HintTextResolver(
+            FakeHintTextResources(),
+            gameRegistries = mapOf("test" to mapOf(key.id to TEST_CELL_RESOURCE_ID)),
+        )
         val text = HintText(
-            RawEnglish("See %1\$s."),
+            key,
             listOf(HintArg.CellRef(row = 1, column = 8)),
         )
 
-        assertEquals("See row #2, column #9.", resolver.resolve(text))
+        assertEquals("See row #2, column #9.", customResolver.resolve(text))
     }
 
     private class FakeHintTextResources : HintTextResources {
         private val values = mapOf(
+            TEST_CELL_RESOURCE_ID to "See %1\$s.",
             R.string.hint_common_cell to "row %1\$s, column %2\$s",
             R.string.hint_common_joiner to "|and|",
             R.string.hint_binary_line_comparison to
@@ -73,5 +82,9 @@ class HintTextResolverTest {
         }
 
         override fun formatNumber(value: Int): String = "#$value"
+    }
+
+    private companion object {
+        const val TEST_CELL_RESOURCE_ID = -1
     }
 }

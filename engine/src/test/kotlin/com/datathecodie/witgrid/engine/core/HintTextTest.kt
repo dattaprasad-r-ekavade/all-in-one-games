@@ -19,8 +19,8 @@ class HintTextTest {
         val text = HintText(
             RawEnglish("Check %1\$s, then %2\$s."),
             listOf(
-                HintArg.Nested(RawEnglish("first")),
-                HintArg.Joined(listOf(RawEnglish("second"), RawEnglish("third"))),
+                HintArg.Nested(HintText(RawEnglish("first"))),
+                HintArg.Joined(listOf(HintText(RawEnglish("second")), HintText(RawEnglish("third")))),
             ),
         )
 
