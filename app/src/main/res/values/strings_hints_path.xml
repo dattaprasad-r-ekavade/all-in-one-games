@@ -1,0 +1,24 @@
+<resources>
+    <!-- Identifies the only shared route between a pair's endpoints. -->
+    <string name="hint_path_endpoint_common">Endpoints for pair %1$s connect through %2$s as their only route.</string>
+    <!-- Identifies the only route from an endpoint to its partner. -->
+    <string name="hint_path_endpoint_only">The only route between the endpoints of pair %1$s passes through %2$s.</string>
+    <!-- Explains the only legal continuation from a path head. -->
+    <string name="hint_path_head_continuation">The path for pair %1$s at %2$s can only continue to %3$s.</string>
+    <!-- Explains a forced connection through a cell with two usable neighbours. -->
+    <string name="hint_path_two_neighbours">Empty cell %1$s has only two usable neighbours and must connect to pair %2$s at %3$s.</string>
+    <!-- Explains which pair must enter an empty cell. -->
+    <string name="hint_path_only_pair">Only pair %1$s can enter empty cell %2$s.</string>
+    <!-- Explains a move that avoids leaving a cell with too few usable neighbours. -->
+    <string name="hint_path_avoid_dead_end">Pair %1$s at %2$s must move to %3$s to avoid leaving %4$s with fewer than two usable neighbours.</string>
+    <!-- Explains which pair must take an isolated empty region. -->
+    <string name="hint_path_region">The empty region containing %1$s can only be reached by pair %2$s, so it must take that colour.</string>
+    <!-- Formats a one-based path grid coordinate. -->
+    <string name="hint_path_cell_name">r%1$sc%2$s</string>
+    <!-- Generic witness when no specific cell is available. -->
+    <string name="hint_path_empty_cell">an empty cell</string>
+    <string name="hint_technique_path_endpoint_extension">Endpoint extension</string>
+    <string name="hint_technique_path_forced_neighbour">Forced neighbour</string>
+    <string name="hint_technique_path_dead_end_avoidance">Dead-end avoidance</string>
+    <string name="hint_technique_path_last_empty_cell">Last empty cell in a region</string>
+</resources>

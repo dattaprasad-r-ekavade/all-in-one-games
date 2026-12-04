@@ -217,11 +217,11 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | H12 | Approve the UX0 findings and the UX5 removal list | Human | — | — | UX0 | done |
 | **App translations** |||||||
 | LOC1 | Offline language selection | M | Codex | Claude | — | done (compiled and tested 4 Dec; device checks pending) |
-| LOC2 | Move remaining player-facing text into translation resources | H | Claude | Codex | LOC1 | active (split: LOC2A, LOC2C on PC 1; LOC2B, LOC2D next) |
+| LOC2 | Move remaining player-facing text into translation resources | H | Claude | Codex | LOC1 | done (LOC2A–LOC2D merged, tested, and verified on emulator 4 Dec; LOC3 unblocked) |
 | LOC2A | Hint text model in engine core, app resolver, Binary converted as the pattern | H | Codex | Claude | LOC1 | done (compiled and tested 4 Dec) |
-| LOC2B | Convert the other 11 technique solvers to translatable hint messages (LOC2A recipe) | H | Codex | Claude | LOC2A | review (branch task/LOC2B1 = all 11 solvers + technique names, built on task/LOC2A; code only: PC 2 compiles and merges) |
+| LOC2B | Convert the other 11 technique solvers to translatable hint messages (LOC2A recipe) | H | Codex | Claude | LOC2A | done (task/LOC2B1 merged, fixed, tested, and emulator-verified 4 Dec) |
 | LOC2C | Hard-coded UI text into string resources (outside Home, play screen, hints) | M | Codex | Claude | LOC1 | done (compiled, tested, and emulator-verified 4 Dec) |
-| LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | M | Codex | Claude | LOC2C, BAN1b | review (branch task/LOC2D, code only: PC 2 compiles and merges) |
+| LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | M | Codex | Claude | LOC2C, BAN1b | done (task/LOC2D merged, tested, and emulator-verified 4 Dec; fixed GameViewModel empty-catalog recreation crash) |
 | LOC3 | German and Japanese | M | Codex | Claude | LOC2 | review (PC 1, branch task/LOC3, code only; fluent review pending) |
 | LOC4 | French and Korean | M | Codex | Claude | LOC3 | todo |
 | LOC5 | Spanish and Brazilian Portuguese | M | Codex | Claude | LOC3 | todo |

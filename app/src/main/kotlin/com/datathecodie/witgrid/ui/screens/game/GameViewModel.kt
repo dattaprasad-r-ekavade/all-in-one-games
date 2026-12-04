@@ -107,7 +107,11 @@ class GameViewModel(
         mutableState.value = GameUiState(
             gameId = gameId,
             packs = packs,
-            defaultPack = defaultGamePack(availablePacks, continueLevelRef),
+            defaultPack = if (availablePacks.isEmpty()) {
+                Pack.EASY
+            } else {
+                defaultGamePack(availablePacks, continueLevelRef)
+            },
             coachLineResourceId = coachLineResourceId,
             continueLevelRef = continueLevelRef,
             isLoading = false,

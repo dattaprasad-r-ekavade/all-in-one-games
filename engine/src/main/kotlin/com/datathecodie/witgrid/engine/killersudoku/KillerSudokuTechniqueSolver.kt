@@ -2,7 +2,9 @@ package com.datathecodie.witgrid.engine.killersudoku
 
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
+import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Technique
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuCageMath.ALL_DIGITS_MASK
@@ -15,8 +17,6 @@ import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuCageMath.MULTI_H
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuCageMath.UNITS
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuCageMath.areCellsDistinctByRules
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuCageMath.boxIndex
-import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuCageMath.cageLabel
-import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuCageMath.cellName
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuCageMath.collectFeasibleCageAssignments
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuCageMath.digitBit
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuCageMath.digitsInMask
@@ -172,14 +172,18 @@ object KillerSudokuTechniqueSolver {
         val evidence = linkedSetOf<Int>()
         stepsToUse.forEach { evidence.addAll(it.evidence) }
         evidence.add(forced.cell)
-        val explanation = (
-            stepsToUse.joinToString(separator = "; and ") { it.reason } +
-                "; this leaves ${forced.conclusionFragment}."
-            ).replaceFirstChar { it.uppercaseChar() }
+        val joinedReasons = stepsToUse.drop(1).fold(stepsToUse.first().reason) { joined, next ->
+            HintText(KillerSudokuHintKey.CHAIN_JOINER, listOf(HintArg.Nested(joined), HintArg.Nested(next.reason)))
+        }
+        val capitalizedReason = capitalizeReason(joinedReasons)
+        val explanation = HintText(
+            KillerSudokuHintKey.CHAIN,
+            listOf(HintArg.Nested(capitalizedReason), HintArg.Nested(forced.conclusionFragment)),
+        )
         return HintStep(
             technique = hardest,
             cells = immutableList(evidence.map(::Cell)),
-            explanation = explanation,
+            message = explanation,
             moves = immutableList(listOf(Move.SetDigit(Cell(forced.cell), forced.digit))),
         )
     }
@@ -254,9 +258,101 @@ object KillerSudokuTechniqueSolver {
         HintStep(
             technique = technique,
             cells = immutableList(cells.distinct().map(::Cell)),
-            explanation = forced.directExplanation,
+            message = forced.directExplanation,
             moves = immutableList(listOf(Move.SetDigit(Cell(forced.cell), forced.digit))),
         )
+
+    private fun capitalizeReason(reason: HintText): HintText = HintText(
+        object : com.datathecodie.witgrid.engine.core.HintKey {
+            override val id: String = reason.key.id
+            override val english: String = reason.key.english.replaceFirstChar { it.uppercaseChar() }
+        },
+        reason.args,
+    )
+
+    private fun cellText(index: Int): HintText = HintText(
+        KillerSudokuHintKey.CELL_REFERENCE,
+        listOf(HintArg.Number(index / KILLER_SUDOKU_SIZE + 1), HintArg.Number(index % KILLER_SUDOKU_SIZE + 1)),
+    )
+
+    private fun unitText(unit: KillerUnit): HintText {
+        val unitIndex = when (unit.kind) {
+            KillerUnitKind.ROW -> unit.cells.first() / KILLER_SUDOKU_SIZE
+            KillerUnitKind.COLUMN -> unit.cells.first() % KILLER_SUDOKU_SIZE
+            KillerUnitKind.BOX -> boxIndex(
+                unit.cells.first() / KILLER_SUDOKU_SIZE,
+                unit.cells.first() % KILLER_SUDOKU_SIZE,
+            )
+        } + 1
+        val key = when (unit.kind) {
+            KillerUnitKind.ROW -> KillerSudokuHintKey.ROW
+            KillerUnitKind.COLUMN -> KillerSudokuHintKey.COLUMN
+            KillerUnitKind.BOX -> KillerSudokuHintKey.BOX
+        }
+        return HintText(key, listOf(HintArg.Number(unitIndex)))
+    }
+
+    private fun regionText(region: KillerHouseRegion): HintText {
+        val numbers = when {
+            region.label.startsWith("row ") || region.label.startsWith("rows ") -> region.cells.map { it / KILLER_SUDOKU_SIZE }.distinct().map { it + 1 }
+            region.label.startsWith("column ") || region.label.startsWith("columns ") -> region.cells.map { it % KILLER_SUDOKU_SIZE }.distinct().map { it + 1 }
+            else -> region.cells.map { boxIndex(it / KILLER_SUDOKU_SIZE, it % KILLER_SUDOKU_SIZE) }.distinct().map { it + 1 }
+        }
+        if (numbers.size == 1) {
+            val labelKey = when {
+                region.label.startsWith("row ") -> KillerSudokuHintKey.ROW
+                region.label.startsWith("column ") -> KillerSudokuHintKey.COLUMN
+                else -> KillerSudokuHintKey.BOX
+            }
+            return HintText(labelKey, listOf(HintArg.Number(numbers.single())))
+        }
+        val key = when {
+            region.label.startsWith("rows ") -> if (numbers.size == 2) KillerSudokuHintKey.ROWS_TWO else KillerSudokuHintKey.ROWS_RANGE
+            region.label.startsWith("columns ") -> if (numbers.size == 2) KillerSudokuHintKey.COLUMNS_TWO else KillerSudokuHintKey.COLUMNS_RANGE
+            numbers.size == 2 -> KillerSudokuHintKey.BOXES_TWO
+            else -> KillerSudokuHintKey.BOXES_FOUR
+        }
+        val args = when (key) {
+            KillerSudokuHintKey.ROWS_RANGE, KillerSudokuHintKey.COLUMNS_RANGE -> listOf(HintArg.Number(numbers.first()), HintArg.Number(numbers.last()))
+            else -> numbers.map { HintArg.Number(it) }
+        }
+        return HintText(key, args)
+    }
+
+    private fun cageText(cage: KillerCage): HintText = HintText(
+        KillerSudokuHintKey.CAGE,
+        listOf(HintArg.Nested(joinCells(cage.cells.map { cellText(it.index) }, useDash = true))),
+    )
+
+    private fun joinCells(cells: List<HintText>, useDash: Boolean): HintText = cells.drop(1).fold(cells.first()) { joined, next ->
+        val key = if (useDash) KillerSudokuHintKey.LIST_DASH else KillerSudokuHintKey.LIST_AND
+        HintText(key, listOf(HintArg.Nested(joined), HintArg.Nested(next)))
+    }
+
+    private fun listAnd(parts: List<HintText>): HintText = parts.drop(1).fold(parts.first()) { joined, next ->
+        HintText(KillerSudokuHintKey.LIST_AND, listOf(HintArg.Nested(joined), HintArg.Nested(next)))
+    }
+
+    private fun digitList(digits: List<Int>): HintText {
+        val parts = digits.map { HintText(KillerSudokuHintKey.DIGIT, listOf(HintArg.Number(it))) }
+        if (parts.size < 3) return listAnd(parts)
+        val prefix = parts.drop(2).dropLast(1).fold(
+            HintText(KillerSudokuHintKey.LIST_COMMA_PREFIX, listOf(HintArg.Nested(parts[0]), HintArg.Nested(parts[1]))),
+        ) { joined, next -> HintText(KillerSudokuHintKey.LIST_COMMA_PREFIX, listOf(HintArg.Nested(joined), HintArg.Nested(next))) }
+        return HintText(KillerSudokuHintKey.LIST_AND, listOf(HintArg.Nested(prefix), HintArg.Nested(parts.last())))
+    }
+
+    private fun nounText(count: Int): HintText = HintText(
+        if (count == 1) KillerSudokuHintKey.NOUN_DIGIT else KillerSudokuHintKey.NOUN_DIGITS,
+    )
+
+    private fun pronounText(count: Int): HintText = HintText(
+        if (count == 1) KillerSudokuHintKey.PRONOUN_IT_IS else KillerSudokuHintKey.PRONOUN_THEY_ARE,
+    )
+
+    private fun lineName(isRows: Boolean): HintText = HintText(
+        if (isRows) KillerSudokuHintKey.LINE_ROWS else KillerSudokuHintKey.LINE_COLUMNS,
+    )
 
     private fun candidateMasks(puzzle: KillerSudokuPuzzle, digits: List<Int?>): IntArray =
         IntArray(KILLER_SUDOKU_CELL_COUNT) { index ->
@@ -280,8 +376,14 @@ object KillerSudokuTechniqueSolver {
             return ForcedPlacement(
                 cell = index,
                 digit = digit,
-                directExplanation = "Only digit $digit fits ${cellName(index)}.",
-                conclusionFragment = "${cellName(index)} with only digit $digit",
+                directExplanation = HintText(
+                    KillerSudokuHintKey.NAKED_SINGLE,
+                    listOf(HintArg.Number(digit), HintArg.Nested(cellText(index))),
+                ),
+                conclusionFragment = HintText(
+                    KillerSudokuHintKey.CONCLUSION_NAKED,
+                    listOf(HintArg.Nested(cellText(index)), HintArg.Number(digit)),
+                ),
                 unitCells = null,
             )
         }
@@ -298,8 +400,14 @@ object KillerSudokuTechniqueSolver {
                 return ForcedPlacement(
                     cell = index,
                     digit = digit,
-                    directExplanation = "Digit $digit can go in only one cell in ${unit.label}: ${cellName(index)}.",
-                    conclusionFragment = "${cellName(index)} as the only place for digit $digit in ${unit.label}",
+                    directExplanation = HintText(
+                        KillerSudokuHintKey.HIDDEN_SINGLE,
+                        listOf(HintArg.Number(digit), HintArg.Nested(unitText(unit)), HintArg.Nested(cellText(index))),
+                    ),
+                    conclusionFragment = HintText(
+                        KillerSudokuHintKey.CONCLUSION_HIDDEN,
+                        listOf(HintArg.Nested(cellText(index)), HintArg.Number(digit), HintArg.Nested(unitText(unit))),
+                    ),
                     unitCells = unit.cells,
                 )
             }
@@ -321,16 +429,16 @@ object KillerSudokuTechniqueSolver {
             if (value !in KILLER_SUDOKU_DIGITS) return DirectResult.Contradiction
             val bit = digitBit(value)
             if (candidates[target] and bit == 0) return DirectResult.Contradiction
-            val explanation = if (cage.cells.size == 1) {
-                "Cage ${cellName(target)} has sum ${cage.sum}, so ${cellName(target)} must be $value."
+            val message = if (cage.cells.size == 1) {
+                HintText(KillerSudokuHintKey.CAGE_DIRECT_SINGLE, listOf(HintArg.Nested(cellText(target)), HintArg.Number(cage.sum), HintArg.Number(value)))
             } else {
-                "${cageLabel(cage)} sums to ${cage.sum} with $placedSum already placed, so ${cellName(target)} must be $value."
+                HintText(KillerSudokuHintKey.CAGE_DIRECT_MULTI, listOf(HintArg.Nested(cageText(cage)), HintArg.Number(cage.sum), HintArg.Number(placedSum), HintArg.Nested(cellText(target)), HintArg.Number(value)))
             }
             return DirectResult.Found(
                 HintStep(
                     technique = KillerSudokuTechniques.CAGE_COMBINATIONS,
                     cells = immutableList(cage.cells),
-                    explanation = explanation,
+                    message = message,
                     moves = immutableList(listOf(Move.SetDigit(Cell(target), value))),
                 ),
             )
@@ -355,7 +463,7 @@ object KillerSudokuTechniqueSolver {
                     HintStep(
                         technique = KillerSudokuTechniques.RULE_45,
                         cells = immutableList(evidence.map(::Cell)),
-                        explanation = "By the 45 rule on ${unit.label}, ${cellName(target)} must be $value.",
+                        message = HintText(KillerSudokuHintKey.RULE45_DIRECT, listOf(HintArg.Nested(unitText(unit)), HintArg.Nested(cellText(target)), HintArg.Number(value))),
                         moves = immutableList(listOf(Move.SetDigit(Cell(target), value))),
                     ),
                 )
@@ -370,7 +478,7 @@ object KillerSudokuTechniqueSolver {
                     HintStep(
                         technique = KillerSudokuTechniques.RULE_45,
                         cells = immutableList(evidence.map(::Cell)),
-                        explanation = "By the 45 rule on ${unit.label}, outie ${cellName(target)} must be $value.",
+                        message = HintText(KillerSudokuHintKey.RULE45_DIRECT_OUTIE, listOf(HintArg.Nested(unitText(unit)), HintArg.Nested(cellText(target)), HintArg.Number(value))),
                         moves = immutableList(listOf(Move.SetDigit(Cell(target), value))),
                     ),
                 )
@@ -396,7 +504,7 @@ object KillerSudokuTechniqueSolver {
                     HintStep(
                         technique = KillerSudokuTechniques.INNIE_OUTIE,
                         cells = immutableList(evidence.map(::Cell)),
-                        explanation = "By the innie/outie rule on ${region.label}, ${cellName(target)} must be $value.",
+                        message = HintText(KillerSudokuHintKey.INNIE_DIRECT, listOf(HintArg.Nested(regionText(region)), HintArg.Nested(cellText(target)), HintArg.Number(value))),
                         moves = immutableList(listOf(Move.SetDigit(Cell(target), value))),
                     ),
                 )
@@ -411,7 +519,7 @@ object KillerSudokuTechniqueSolver {
                     HintStep(
                         technique = KillerSudokuTechniques.INNIE_OUTIE,
                         cells = immutableList(evidence.map(::Cell)),
-                        explanation = "By the innie/outie rule on ${region.label}, outie ${cellName(target)} must be $value.",
+                        message = HintText(KillerSudokuHintKey.INNIE_DIRECT_OUTIE, listOf(HintArg.Nested(regionText(region)), HintArg.Nested(cellText(target)), HintArg.Number(value))),
                         moves = immutableList(listOf(Move.SetDigit(Cell(target), value))),
                     ),
                 )
@@ -449,7 +557,7 @@ object KillerSudokuTechniqueSolver {
                             removals = mapOf(target to toRemove),
                             evidence = cage.cells.map(Cell::index),
                             dependsOnCells = emptyCells,
-                            reason = "${cageLabel(cage)} leaves only digit $remainingSum for ${cellName(target)}",
+                            reason = HintText(KillerSudokuHintKey.CAGE_SINGLE, listOf(HintArg.Nested(cageText(cage)), HintArg.Number(remainingSum), HintArg.Nested(cellText(target)))),
                         ),
                     )
                 }
@@ -485,14 +593,13 @@ object KillerSudokuTechniqueSolver {
                 val reason = if (cellRemovals.size == 1) {
                     val target = cellRemovals.keys.single()
                     val offset = emptyCells.indexOf(target)
-                    val allowedText = formatDigits(digitsInMask(perCellValid[offset]))
-                    "${cageLabel(cage)} with remaining sum $remainingSum restricts ${cellName(target)} to digits $allowedText"
+                    HintText(KillerSudokuHintKey.CAGE_RESTRICT_ONE, listOf(HintArg.Nested(cageText(cage)), HintArg.Number(remainingSum), HintArg.Nested(cellText(target)), HintArg.Nested(digitList(digitsInMask(perCellValid[offset])))))
                 } else {
                     val removedMask = cellRemovals.values.fold(0) { acc, mask -> acc or mask }
                     val removedDigits = digitsInMask(removedMask)
-                    val noun = if (removedDigits.size == 1) "digit" else "digits"
-                    val targetsText = cellRemovals.keys.joinToString(" and ", transform = ::cellName)
-                    "${cageLabel(cage)} with remaining sum $remainingSum eliminates $noun ${formatDigits(removedDigits)} from $targetsText"
+                    val noun = nounText(removedDigits.size)
+                    val targetsText = joinCells(cellRemovals.keys.map(::cellText), useDash = false)
+                    HintText(KillerSudokuHintKey.CAGE_ELIMINATE, listOf(HintArg.Nested(cageText(cage)), HintArg.Number(remainingSum), HintArg.Nested(noun), HintArg.Nested(digitList(removedDigits)), HintArg.Nested(targetsText)))
                 }
                 return EliminationResult.Found(
                     CandidateElimination(
@@ -523,17 +630,25 @@ object KillerSudokuTechniqueSolver {
                 }
                 if (unitRemovals.isNotEmpty()) {
                     val lockedDigits = digitsInMask(validIntersection)
-                    val noun = if (lockedDigits.size == 1) "digit" else "digits"
-                    val pronoun = if (lockedDigits.size == 1) "it is" else "they are"
-                    val unitNames = affectedUnits.joinToString(" and ") { it.label }
-                    val targetArea = if (affectedUnits.size == 1) affectedUnits.single().label else "those units"
+                    val unitNames = listAnd(affectedUnits.map(::unitText))
+                    val targetArea = if (affectedUnits.size == 1) unitText(affectedUnits.single()) else HintText(KillerSudokuHintKey.TARGET_THOSE_UNITS)
                     return EliminationResult.Found(
                         CandidateElimination(
                             technique = KillerSudokuTechniques.CAGE_COMBINATIONS,
                             removals = unitRemovals,
                             evidence = (cage.cells.map(Cell::index) + unitRemovals.keys).distinct(),
                             dependsOnCells = emptyCells,
-                            reason = "$noun ${formatDigits(lockedDigits)} must appear in ${cageLabel(cage)} within $unitNames, so $pronoun removed from the other cells in $targetArea",
+                            reason = HintText(
+                                KillerSudokuHintKey.CAGE_LOCKED,
+                                listOf(
+                                    HintArg.Nested(nounText(lockedDigits.size)),
+                                    HintArg.Nested(digitList(lockedDigits)),
+                                    HintArg.Nested(cageText(cage)),
+                                    HintArg.Nested(unitNames),
+                                    HintArg.Nested(pronounText(lockedDigits.size)),
+                                    HintArg.Nested(targetArea),
+                                ),
+                            ),
                         ),
                     )
                 }
@@ -564,7 +679,7 @@ object KillerSudokuTechniqueSolver {
                             removals = mapOf(target to toRemove),
                             evidence = evidence,
                             dependsOnCells = listOf(target),
-                            reason = "the 45 rule on ${unit.label} forces ${cellName(target)} to be $value",
+                            reason = HintText(KillerSudokuHintKey.RULE45_FORCE, listOf(HintArg.Nested(unitText(unit)), HintArg.Nested(cellText(target)), HintArg.Number(value))),
                         ),
                     )
                 }
@@ -584,7 +699,7 @@ object KillerSudokuTechniqueSolver {
                             removals = mapOf(target to toRemove),
                             evidence = evidence,
                             dependsOnCells = listOf(target),
-                            reason = "the 45 rule on ${unit.label} forces outie ${cellName(target)} to be $value",
+                            reason = HintText(KillerSudokuHintKey.RULE45_OUTIE, listOf(HintArg.Nested(unitText(unit)), HintArg.Nested(cellText(target)), HintArg.Number(value))),
                         ),
                     )
                 }
@@ -619,7 +734,7 @@ object KillerSudokuTechniqueSolver {
                                     removals = removals.associateWith { bit },
                                     evidence = possible + removals,
                                     dependsOnCells = boxEmpty,
-                                    reason = "digit $digit in box $boxNumber is confined to row ${row + 1}, so it is removed from the other cells in that row",
+                                    reason = HintText(KillerSudokuHintKey.LOCKED_ROW, listOf(HintArg.Number(digit), HintArg.Number(boxNumber), HintArg.Number(row + 1))),
                                 ),
                             )
                         }
@@ -636,7 +751,7 @@ object KillerSudokuTechniqueSolver {
                                     removals = removals.associateWith { bit },
                                     evidence = possible + removals,
                                     dependsOnCells = boxEmpty,
-                                    reason = "digit $digit in box $boxNumber is confined to column ${column + 1}, so it is removed from the other cells in that column",
+                                    reason = HintText(KillerSudokuHintKey.LOCKED_COLUMN, listOf(HintArg.Number(digit), HintArg.Number(boxNumber), HintArg.Number(column + 1))),
                                 ),
                             )
                         }
@@ -662,7 +777,7 @@ object KillerSudokuTechniqueSolver {
                         removals = removals.associateWith { bit },
                         evidence = possible + removals,
                         dependsOnCells = unitEmpty,
-                        reason = "digit $digit in ${unit.label} is confined to box ${boxes.single() + 1}, so it is removed from the other cells in that box",
+                        reason = HintText(KillerSudokuHintKey.LOCKED_BOX, listOf(HintArg.Number(digit), HintArg.Nested(unitText(unit)), HintArg.Number(boxes.single() + 1))),
                     ),
                 )
             }
@@ -689,14 +804,14 @@ object KillerSudokuTechniqueSolver {
                         it != first && it != second && candidates[it] and pairMask != 0
                     }.associateWith { pairMask }
                     if (removals.isEmpty()) continue
-                    val pairDigits = digitsInMask(pairMask).joinToString(" and ")
+                    val pairDigits = digitList(digitsInMask(pairMask))
                     return EliminationResult.Found(
                         CandidateElimination(
                             technique = KillerSudokuTechniques.NAKED_PAIR,
                             removals = removals,
                             evidence = listOf(first, second) + removals.keys,
                             dependsOnCells = unitEmpty,
-                            reason = "${cellName(first)} and ${cellName(second)} form a naked pair in ${unit.label}, so digits $pairDigits are removed from the other cells in that unit",
+                            reason = HintText(KillerSudokuHintKey.NAKED_PAIR, listOf(HintArg.Nested(cellText(first)), HintArg.Nested(cellText(second)), HintArg.Nested(unitText(unit)), HintArg.Nested(pairDigits))),
                         ),
                     )
                 }
@@ -728,7 +843,7 @@ object KillerSudokuTechniqueSolver {
                             removals = mapOf(target to toRemove),
                             evidence = evidence,
                             dependsOnCells = listOf(target),
-                            reason = "the innie/outie rule on ${region.label} forces ${cellName(target)} to be $value",
+                        reason = HintText(KillerSudokuHintKey.INNIE_OUTIE_FORCE, listOf(HintArg.Nested(regionText(region)), HintArg.Nested(cellText(target)), HintArg.Number(value))),
                         ),
                     )
                 }
@@ -748,7 +863,7 @@ object KillerSudokuTechniqueSolver {
                             removals = mapOf(target to toRemove),
                             evidence = evidence,
                             dependsOnCells = listOf(target),
-                            reason = "the innie/outie rule on ${region.label} forces outie ${cellName(target)} to be $value",
+                        reason = HintText(KillerSudokuHintKey.INNIE_OUTIE_OUTIE, listOf(HintArg.Nested(regionText(region)), HintArg.Nested(cellText(target)), HintArg.Number(value))),
                         ),
                     )
                 }
@@ -772,7 +887,7 @@ object KillerSudokuTechniqueSolver {
                         cells = summary.innies,
                         targetSum = summary.innieSum,
                         evidence = evidence,
-                        description = "innies ${summary.innies.joinToString("-", transform = ::cellName)} in ${region.label}",
+                        description = HintText(KillerSudokuHintKey.INNIES, listOf(HintArg.Nested(joinCells(summary.innies.map(::cellText), useDash = true)), HintArg.Nested(regionText(region)))),
                     )
                 ) {
                     is EliminationResult.Found -> return result
@@ -790,7 +905,7 @@ object KillerSudokuTechniqueSolver {
                         cells = summary.outies,
                         targetSum = summary.outieSum,
                         evidence = evidence,
-                        description = "outies ${summary.outies.joinToString("-", transform = ::cellName)} of ${region.label}",
+                        description = HintText(KillerSudokuHintKey.OUTIES, listOf(HintArg.Nested(joinCells(summary.outies.map(::cellText), useDash = true)), HintArg.Nested(regionText(region)))),
                     )
                 ) {
                     is EliminationResult.Found -> return result
@@ -815,7 +930,7 @@ object KillerSudokuTechniqueSolver {
         cells: List<Int>,
         targetSum: Int,
         evidence: List<Int>,
-        description: String,
+        description: HintText,
     ): EliminationResult {
         val count = cells.size
         if (targetSum !in 1..KILLER_SUDOKU_MAX_CAGE_SUM) return EliminationResult.Contradiction
@@ -847,14 +962,12 @@ object KillerSudokuTechniqueSolver {
             val reason = if (removals.size == 1) {
                 val target = removals.keys.single()
                 val offset = cells.indexOf(target)
-                val allowedText = formatDigits(digitsInMask(perCellValid[offset]))
-                "the $description sum to $targetSum and restrict ${cellName(target)} to digits $allowedText"
+                HintText(KillerSudokuHintKey.SUM_RESTRICT_ONE, listOf(HintArg.Nested(description), HintArg.Number(targetSum), HintArg.Nested(cellText(target)), HintArg.Nested(digitList(digitsInMask(perCellValid[offset])))))
             } else {
                 val removedMask = removals.values.fold(0) { acc, mask -> acc or mask }
                 val removedDigits = digitsInMask(removedMask)
-                val noun = if (removedDigits.size == 1) "digit" else "digits"
-                val targetsText = removals.keys.joinToString(" and ", transform = ::cellName)
-                "the $description sum to $targetSum and eliminate $noun ${formatDigits(removedDigits)} from $targetsText"
+                val targetsText = joinCells(removals.keys.map(::cellText), useDash = false)
+                HintText(KillerSudokuHintKey.SUM_ELIMINATE, listOf(HintArg.Nested(description), HintArg.Number(targetSum), HintArg.Nested(nounText(removedDigits.size)), HintArg.Nested(digitList(removedDigits)), HintArg.Nested(targetsText)))
             }
             return EliminationResult.Found(
                 CandidateElimination(
@@ -885,17 +998,15 @@ object KillerSudokuTechniqueSolver {
             }
             if (unitRemovals.isNotEmpty()) {
                 val lockedDigits = digitsInMask(validIntersection)
-                val noun = if (lockedDigits.size == 1) "digit" else "digits"
-                val pronoun = if (lockedDigits.size == 1) "it is" else "they are"
-                val unitNames = affectedUnits.joinToString(" and ") { it.label }
-                val targetArea = if (affectedUnits.size == 1) affectedUnits.single().label else "those units"
+                val unitNames = listAnd(affectedUnits.map(::unitText))
+                val targetArea = if (affectedUnits.size == 1) unitText(affectedUnits.single()) else HintText(KillerSudokuHintKey.TARGET_THOSE_UNITS)
                 return EliminationResult.Found(
                     CandidateElimination(
                         technique = KillerSudokuTechniques.INNIE_OUTIE,
                         removals = unitRemovals,
                         evidence = (evidence + unitRemovals.keys).distinct(),
                         dependsOnCells = cells,
-                        reason = "the $description sum to $targetSum so $noun ${formatDigits(lockedDigits)} must appear within $unitNames and $pronoun removed from the other cells in $targetArea",
+                    reason = HintText(KillerSudokuHintKey.SUM_LOCKED, listOf(HintArg.Nested(description), HintArg.Number(targetSum), HintArg.Nested(nounText(lockedDigits.size)), HintArg.Nested(digitList(lockedDigits)), HintArg.Nested(unitNames), HintArg.Nested(pronounText(lockedDigits.size)), HintArg.Nested(targetArea))),
                     ),
                 )
             }
@@ -954,7 +1065,7 @@ object KillerSudokuTechniqueSolver {
                 removals = removals,
                 evidence = evidence,
                 dependsOnCells = listOf(inCell, outCell),
-                reason = "in ${region.label}, ${cellName(inCell)} minus ${cellName(outCell)} must equal $diff",
+                reason = HintText(KillerSudokuHintKey.INNIE_OUTIE_DIFF, listOf(HintArg.Nested(regionText(region)), HintArg.Nested(cellText(inCell)), HintArg.Nested(cellText(outCell)), HintArg.Number(diff))),
             ),
         )
     }
@@ -984,7 +1095,7 @@ object KillerSudokuTechniqueSolver {
                             removals = removals,
                             evidence = firstCells,
                             dependsOnCells = empty,
-                            reason = "digits $firstDigit and $secondDigit form a hidden pair in ${unit.label} at ${cellName(firstCells[0])} and ${cellName(firstCells[1])}, so other candidates are removed from those cells",
+                            reason = HintText(KillerSudokuHintKey.HIDDEN_PAIR, listOf(HintArg.Number(firstDigit), HintArg.Number(secondDigit), HintArg.Nested(unitText(unit)), HintArg.Nested(cellText(firstCells[0])), HintArg.Nested(cellText(firstCells[1])))),
                         ),
                     )
                 }
@@ -1013,14 +1124,14 @@ object KillerSudokuTechniqueSolver {
                             it !in triple && candidates[it] and tripleMask != 0
                         }.associateWith { tripleMask }
                         if (removals.isEmpty()) continue
-                        val tripleDigits = digitsInMask(tripleMask).joinToString(" and ")
+                        val tripleDigits = digitList(digitsInMask(tripleMask))
                         return EliminationResult.Found(
                             CandidateElimination(
                                 technique = KillerSudokuTechniques.NAKED_TRIPLE,
                                 removals = removals,
                                 evidence = listOf(first, second, third) + removals.keys,
                                 dependsOnCells = unitEmpty,
-                                reason = "${cellName(first)}, ${cellName(second)} and ${cellName(third)} form a naked triple in ${unit.label}, so digits $tripleDigits are removed from the other cells in that unit",
+                                reason = HintText(KillerSudokuHintKey.NAKED_TRIPLE, listOf(HintArg.Nested(cellText(first)), HintArg.Nested(cellText(second)), HintArg.Nested(cellText(third)), HintArg.Nested(unitText(unit)), HintArg.Nested(tripleDigits))),
                             ),
                         )
                     }
@@ -1114,7 +1225,7 @@ object KillerSudokuTechniqueSolver {
                     removals = removals.associateWith { bit },
                     evidence = corners + removals,
                     dependsOnCells = dependsOn,
-                    reason = "digit $digit forms an X-Wing on $primaryName ${firstLine + 1} and ${secondLine + 1} in $secondaryName ${slotA + 1} and ${slotB + 1}, so it is removed from the other cells in those $secondaryName",
+                    reason = HintText(KillerSudokuHintKey.X_WING, listOf(HintArg.Number(digit), HintArg.Nested(lineName(primaryName == "rows")), HintArg.Number(firstLine + 1), HintArg.Number(secondLine + 1), HintArg.Nested(lineName(secondaryName == "rows")), HintArg.Number(slotA + 1), HintArg.Number(slotB + 1))),
                 )
             }
         }
@@ -1203,18 +1314,11 @@ object KillerSudokuTechniqueSolver {
         return r1 == r2 || c1 == c2 || boxIndex(r1, c1) == boxIndex(r2, c2)
     }
 
-    private fun formatDigits(digits: List<Int>): String = when (digits.size) {
-        0 -> ""
-        1 -> digits.single().toString()
-        2 -> "${digits[0]} and ${digits[1]}"
-        else -> digits.dropLast(1).joinToString(", ") + " and ${digits.last()}"
-    }
-
     private data class ForcedPlacement(
         val cell: Int,
         val digit: Int,
-        val directExplanation: String,
-        val conclusionFragment: String,
+        val directExplanation: HintText,
+        val conclusionFragment: HintText,
         val unitCells: List<Int>?,
     )
 
@@ -1223,7 +1327,7 @@ object KillerSudokuTechniqueSolver {
         val removals: Map<Int, Int>,
         val evidence: List<Int>,
         val dependsOnCells: List<Int>,
-        val reason: String,
+        val reason: HintText,
     )
 
     private data class HouseCoverageSummary(

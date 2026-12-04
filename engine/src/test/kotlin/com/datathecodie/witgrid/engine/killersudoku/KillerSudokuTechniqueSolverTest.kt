@@ -18,6 +18,14 @@ import org.junit.jupiter.api.function.Executable
 
 class KillerSudokuTechniqueSolverTest {
     @Test
+    fun nakedSingleHintKeepsItsExactEnglishText() {
+        val puzzle = nakedSinglePuzzle()
+        val step = KillerSudokuTechniqueSolver.nextStep(puzzle, KillerSudokuState.initial(puzzle))
+
+        assertEquals("Only digit 4 fits r2c2.", requireNotNull(step).explanation)
+    }
+
+    @Test
     fun solvesZeroGivenPuzzleAndGradesEasyPack() {
         val zeroGiven = zeroGivenCageCombinationPuzzle()
         assertEquals(1, KillerSudokuRules.countSolutions(zeroGiven, limit = 2))

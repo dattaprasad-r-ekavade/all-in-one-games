@@ -131,7 +131,9 @@ import com.datathecodie.witgrid.ui.layout.WitgridTopBar
 import com.datathecodie.witgrid.ui.screens.calendar.CalendarScreenRoute
 import com.datathecodie.witgrid.ui.screens.failed.LevelFailedScreen
 import com.datathecodie.witgrid.ui.screens.game.GameRulesSheet
+import com.datathecodie.witgrid.ui.screens.game.GameScreen
 import com.datathecodie.witgrid.ui.screens.game.GameScreenRoute
+import com.datathecodie.witgrid.ui.screens.game.GameUiState
 import com.datathecodie.witgrid.ui.screens.home.HomeScreenRoute
 import com.datathecodie.witgrid.ui.screens.play.MatchPacksScreenRoute
 import com.datathecodie.witgrid.ui.screens.play.MatchPlayScreenRoute
@@ -463,41 +465,52 @@ fun WitgridNavigation(navigator: AppNavigator) {
                             ),
                         )
                     },
-                ) { GameScreenRoute(
-                    gameId = currentDestination.gameId,
-                    levelRefsByPack = levelRefsByPack,
-                    progressRepository = progressRepository,
-                    dailyCompletedToday = todayCompletions.any { it.gameId == currentDestination.gameId },
-                    premiumEnabled = playerData.premiumEnabled,
-                    billingState = billingState,
-                    onPurchasePremium = { activity?.let(billingService::launchPurchase) },
-                    onEarnHintCredit = {
-                        activity?.let { rewardedAdFlow.grantReward(it, RewardType.HINT) }
-                            ?: AdShowResult.Unavailable
-                    },
-                    onEarnCheckCredit = {
-                        activity?.let { rewardedAdFlow.grantReward(it, RewardType.CHECK) }
-                            ?: AdShowResult.Unavailable
-                    },
-                    onContinue = { navigator.navigate(AppDestination.Play(it)) },
-                    onSelectPack = { navigator.navigate(AppDestination.Play(it)) },
-                    onOpenDaily = {
-                        scope.launch {
-                            val dailyRef = withContext(Dispatchers.IO) {
-                                dailyRefFor(
-                                    currentDestination.gameId,
-                                    dailyProgressCoordinator.today().bankIndex,
-                                    bankSource,
-                                )
-                            }
-                            if (navigator.destination.value == currentDestination) {
-                                navigator.navigate(AppDestination.Play(dailyRef))
-                            }
-                        }
-                    },
-                    hintCredits = playerData.rewardBalances[RewardType.HINT] ?: 0,
-                    checkCredits = playerData.rewardBalances[RewardType.CHECK] ?: 0,
-                ) }
+                ) {
+                    if (!catalogLoaded) {
+                        GameScreen(
+                            state = GameUiState(gameId = currentDestination.gameId, isLoading = true),
+                            onContinue = {},
+                            onSelectPack = {},
+                            onOpenDaily = {},
+                        )
+                    } else {
+                        GameScreenRoute(
+                            gameId = currentDestination.gameId,
+                            levelRefsByPack = levelRefsByPack,
+                            progressRepository = progressRepository,
+                            dailyCompletedToday = todayCompletions.any { it.gameId == currentDestination.gameId },
+                            premiumEnabled = playerData.premiumEnabled,
+                            billingState = billingState,
+                            onPurchasePremium = { activity?.let(billingService::launchPurchase) },
+                            onEarnHintCredit = {
+                                activity?.let { rewardedAdFlow.grantReward(it, RewardType.HINT) }
+                                    ?: AdShowResult.Unavailable
+                            },
+                            onEarnCheckCredit = {
+                                activity?.let { rewardedAdFlow.grantReward(it, RewardType.CHECK) }
+                                    ?: AdShowResult.Unavailable
+                            },
+                            onContinue = { navigator.navigate(AppDestination.Play(it)) },
+                            onSelectPack = { navigator.navigate(AppDestination.Play(it)) },
+                            onOpenDaily = {
+                                scope.launch {
+                                    val dailyRef = withContext(Dispatchers.IO) {
+                                        dailyRefFor(
+                                            currentDestination.gameId,
+                                            dailyProgressCoordinator.today().bankIndex,
+                                            bankSource,
+                                        )
+                                    }
+                                    if (navigator.destination.value == currentDestination) {
+                                        navigator.navigate(AppDestination.Play(dailyRef))
+                                    }
+                                }
+                            },
+                            hintCredits = playerData.rewardBalances[RewardType.HINT] ?: 0,
+                            checkCredits = playerData.rewardBalances[RewardType.CHECK] ?: 0,
+                        )
+                    }
+                }
                 if (showGameRules) {
                     GameRulesSheet(currentDestination.gameId) { showGameRules = false }
                 }
