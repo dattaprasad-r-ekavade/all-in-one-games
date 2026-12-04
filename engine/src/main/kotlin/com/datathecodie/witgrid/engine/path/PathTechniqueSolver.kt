@@ -3,6 +3,8 @@ package com.datathecodie.witgrid.engine.path
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintArg
+import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.Technique
@@ -109,7 +111,7 @@ object PathTechniqueSolver {
                         return HintStep(
                             technique = PathTechniques.ENDPOINT_EXTENSION,
                             cells = immutableList(listOf(Cell(c), Cell(h1), Cell(h2))),
-                            explanation = "Endpoints for pair $pair connect through ${cellName(c, size)} as their only route.",
+                            message = HintText(PathHintKey.ENDPOINT_COMMON, listOf(HintArg.Number(pair), pathName(c, size))),
                             moves = immutableList(listOf(Move.SetDigit(Cell(c), pair))),
                         )
                     }
@@ -125,7 +127,7 @@ object PathTechniqueSolver {
                     return HintStep(
                         technique = PathTechniques.ENDPOINT_EXTENSION,
                         cells = immutableList(listOf(Cell(c), Cell(e1))),
-                        explanation = "The only route between the endpoints of pair $pair passes through ${cellName(c, size)}.",
+                        message = HintText(PathHintKey.ENDPOINT_ONLY, listOf(HintArg.Number(pair), pathName(c, size))),
                         moves = immutableList(listOf(Move.SetDigit(Cell(c), pair))),
                     )
                 }
@@ -139,7 +141,7 @@ object PathTechniqueSolver {
                     return HintStep(
                         technique = PathTechniques.ENDPOINT_EXTENSION,
                         cells = immutableList(listOf(Cell(c), Cell(e2))),
-                        explanation = "The only route between the endpoints of pair $pair passes through ${cellName(c, size)}.",
+                        message = HintText(PathHintKey.ENDPOINT_ONLY, listOf(HintArg.Number(pair), pathName(c, size))),
                         moves = immutableList(listOf(Move.SetDigit(Cell(c), pair))),
                     )
                 }
@@ -168,7 +170,7 @@ object PathTechniqueSolver {
                     return HintStep(
                         technique = PathTechniques.FORCED_NEIGHBOUR,
                         cells = immutableList(listOf(Cell(head), Cell(c))),
-                        explanation = "The path for pair $pair at ${cellName(head, size)} can only continue to ${cellName(c, size)}.",
+                        message = HintText(PathHintKey.HEAD_CONTINUATION, listOf(HintArg.Number(pair), pathName(head, size), pathName(c, size))),
                         moves = immutableList(listOf(Move.SetDigit(Cell(c), pair))),
                     )
                 }
@@ -187,7 +189,7 @@ object PathTechniqueSolver {
                         return HintStep(
                             technique = PathTechniques.FORCED_NEIGHBOUR,
                             cells = immutableList(listOf(Cell(index), Cell(nb))),
-                            explanation = "Empty cell ${cellName(index, size)} has only two usable neighbours and must connect to pair $digit at ${cellName(nb, size)}.",
+                            message = HintText(PathHintKey.TWO_NEIGHBOURS, listOf(pathName(index, size), HintArg.Number(digit), pathName(nb, size))),
                             moves = immutableList(listOf(Move.SetDigit(Cell(index), digit))),
                         )
                     }
@@ -216,7 +218,7 @@ object PathTechniqueSolver {
                 return HintStep(
                     technique = PathTechniques.FORCED_NEIGHBOUR,
                     cells = immutableList(listOf(Cell(index), Cell(head))),
-                    explanation = "Only pair $pair can enter empty cell ${cellName(index, size)}.",
+                    message = HintText(PathHintKey.ONLY_PAIR, listOf(HintArg.Number(pair), pathName(index, size))),
                     moves = immutableList(listOf(Move.SetDigit(Cell(index), pair))),
                 )
             }
@@ -255,11 +257,11 @@ object PathTechniqueSolver {
 
                 if (nonDeadEndMoves.size == 1) {
                     val goodMove = nonDeadEndMoves.single()
-                    val witnessName = if (deadEndWitnessCell != -1) cellName(deadEndWitnessCell, size) else "an empty cell"
+                    val witness = if (deadEndWitnessCell != -1) pathName(deadEndWitnessCell, size) else HintArg.Nested(HintText(PathHintKey.EMPTY_CELL))
                     return HintStep(
                         technique = PathTechniques.DEAD_END_AVOIDANCE,
                         cells = immutableList(listOf(Cell(head), Cell(goodMove))),
-                        explanation = "Pair $pair at ${cellName(head, size)} must move to ${cellName(goodMove, size)} to avoid leaving $witnessName with fewer than two usable neighbours.",
+                        message = HintText(PathHintKey.AVOID_DEAD_END, listOf(HintArg.Number(pair), pathName(head, size), pathName(goodMove, size), witness)),
                         moves = immutableList(listOf(Move.SetDigit(Cell(goodMove), pair))),
                     )
                 }
@@ -327,7 +329,7 @@ object PathTechniqueSolver {
                 return HintStep(
                     technique = PathTechniques.LAST_EMPTY_CELL,
                     cells = immutableList((listOf(head) + region).distinct().map(::Cell)),
-                    explanation = "The empty region containing ${cellName(entryCell, size)} can only be reached by pair $pair, so it must take that colour.",
+                    message = HintText(PathHintKey.REGION, listOf(pathName(entryCell, size), HintArg.Number(pair))),
                     moves = immutableList(listOf(Move.SetDigit(Cell(entryCell), pair))),
                 )
             }
@@ -603,8 +605,9 @@ object PathTechniqueSolver {
         return list.toIntArray()
     }
 
-    private fun cellName(index: Int, size: Int): String =
-        "r${index / size + 1}c${index % size + 1}"
+    private fun pathName(index: Int, size: Int): HintArg.Nested = HintArg.Nested(
+        HintText(PathHintKey.CELL_NAME, listOf(HintArg.Number(index / size + 1), HintArg.Number(index % size + 1))),
+    )
 
     private fun <T> immutableList(values: List<T>): List<T> =
         java.util.Collections.unmodifiableList(ArrayList(values))

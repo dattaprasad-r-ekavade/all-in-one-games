@@ -2,7 +2,9 @@ package com.datathecodie.witgrid.engine.minisudoku
 
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
+import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.Technique
@@ -27,7 +29,7 @@ object MiniSudokuTechniqueSolver {
             return directHint(forced, MiniSudokuTechniques.HIDDEN_SINGLE, null)
         }
 
-        val deductions = ArrayList<String>()
+        val deductions = ArrayList<HintText>()
         val evidence = linkedSetOf<Int>()
         var hardestTechnique: Technique? = null
         while (true) {
@@ -52,12 +54,14 @@ object MiniSudokuTechniqueSolver {
             val forced = forcedPlacement(state.digits, candidates)
                 ?: hiddenPlacement(state.digits, candidates)
             if (forced != null) {
-                val explanation = deductions.joinToString(separator = "; and ") +
-                    "; this leaves ${forced.conclusionFragment.removePrefix("this leaves ")}."
+                val explanation = HintText(
+                    MiniSudokuHintKey.MULTI_DEDUCTION_CONCLUSION,
+                    listOf(HintArg.Nested(joinDeductions(deductions)), HintArg.Nested(forced.conclusion)),
+                )
                 return HintStep(
                     technique = requireNotNull(hardestTechnique),
                     cells = immutableList((evidence + forced.cell).map(::Cell)),
-                    explanation = explanation,
+                    message = explanation,
                     moves = immutableList(listOf(Move.SetDigit(Cell(forced.cell), forced.digit))),
                 )
             }
@@ -112,7 +116,7 @@ object MiniSudokuTechniqueSolver {
         return HintStep(
             technique = technique,
             cells = cells,
-            explanation = forced.directExplanation,
+            message = forced.directExplanation,
             moves = immutableList(listOf(Move.SetDigit(Cell(forced.cell), forced.digit))),
         )
     }
@@ -127,8 +131,14 @@ object MiniSudokuTechniqueSolver {
             return ForcedPlacement(
                 cell = index,
                 digit = digit,
-                directExplanation = "Only digit $digit fits ${cellName(index)}.",
-                conclusionFragment = "this leaves ${cellName(index)} with only digit $digit",
+                directExplanation = HintText(
+                    MiniSudokuHintKey.NAKED_SINGLE,
+                    listOf(HintArg.Number(digit), HintArg.Nested(cellText(index))),
+                ),
+                conclusion = HintText(
+                    MiniSudokuHintKey.NAKED_CONCLUSION,
+                    listOf(HintArg.Nested(cellText(index)), HintArg.Number(digit)),
+                ),
             )
         }
         return null
@@ -147,8 +157,22 @@ object MiniSudokuTechniqueSolver {
                 return ForcedPlacement(
                     cell = index,
                     digit = digit,
-                    directExplanation = "Digit $digit can go in only one cell in ${unit.label}: ${cellName(index)}.",
-                    conclusionFragment = "this leaves ${cellName(index)} as the only place for digit $digit in ${unit.label}",
+                    directExplanation = HintText(
+                        MiniSudokuHintKey.HIDDEN_SINGLE,
+                        listOf(
+                            HintArg.Number(digit),
+                            HintArg.Nested(unit.label),
+                            HintArg.Nested(cellText(index)),
+                        ),
+                    ),
+                    conclusion = HintText(
+                        MiniSudokuHintKey.HIDDEN_CONCLUSION,
+                        listOf(
+                            HintArg.Nested(cellText(index)),
+                            HintArg.Number(digit),
+                            HintArg.Nested(unit.label),
+                        ),
+                    ),
                 )
             }
         }
@@ -188,7 +212,10 @@ object MiniSudokuTechniqueSolver {
                                 technique = MiniSudokuTechniques.LOCKED_CANDIDATES,
                                 removals = removals.associateWith { bit },
                                 evidence = possible + removals,
-                                reason = "digit $digit in box $boxNumber is confined to row ${row + 1}, so it is removed from the other cells in that row",
+                                reason = HintText(
+                                    MiniSudokuHintKey.LOCKED_BOX_ROW,
+                                    listOf(HintArg.Number(digit), HintArg.Number(boxNumber), HintArg.Number(row + 1)),
+                                ),
                             )
                         }
                     }
@@ -202,7 +229,10 @@ object MiniSudokuTechniqueSolver {
                                 technique = MiniSudokuTechniques.LOCKED_CANDIDATES,
                                 removals = removals.associateWith { bit },
                                 evidence = possible + removals,
-                                reason = "digit $digit in box $boxNumber is confined to column ${column + 1}, so it is removed from the other cells in that column",
+                                reason = HintText(
+                                    MiniSudokuHintKey.LOCKED_BOX_COLUMN,
+                                    listOf(HintArg.Number(digit), HintArg.Number(boxNumber), HintArg.Number(column + 1)),
+                                ),
                             )
                         }
                     }
@@ -224,7 +254,14 @@ object MiniSudokuTechniqueSolver {
                     technique = MiniSudokuTechniques.LOCKED_CANDIDATES,
                     removals = removals.associateWith { bit },
                     evidence = possible + removals,
-                    reason = "digit $digit in ${unit.label} is confined to box ${boxes.single() + 1}, so it is removed from the other cells in that box",
+                    reason = HintText(
+                        MiniSudokuHintKey.LOCKED_LINE_BOX,
+                        listOf(
+                            HintArg.Number(digit),
+                            HintArg.Nested(unit.label),
+                            HintArg.Number(boxes.single() + 1),
+                        ),
+                    ),
                 )
             }
         }
@@ -249,12 +286,25 @@ object MiniSudokuTechniqueSolver {
                         it != first && it != second && digits[it] == null && candidates[it] and pairMask != 0
                     }.associateWith { pairMask }
                     if (removals.isEmpty()) continue
-                    val pairDigits = digitsInMask(pairMask).joinToString(" and ")
+                    val pairDigits = digitsInMask(pairMask)
                     return CandidateElimination(
                         technique = MiniSudokuTechniques.NAKED_PAIR,
                         removals = removals,
                         evidence = listOf(first, second) + removals.keys,
-                        reason = "${cellName(first)} and ${cellName(second)} form a naked pair in ${unit.label}, so digits $pairDigits are removed from the other cells in that unit",
+                        reason = HintText(
+                            MiniSudokuHintKey.NAKED_PAIR,
+                            listOf(
+                                HintArg.Nested(cellText(first)),
+                                HintArg.Nested(cellText(second)),
+                                HintArg.Nested(unit.label),
+                                HintArg.Nested(
+                                    HintText(
+                                        MiniSudokuHintKey.TWO_DIGITS,
+                                        pairDigits.map { HintArg.Number(it) },
+                                    ),
+                                ),
+                            ),
+                        ),
                     )
                 }
             }
@@ -264,15 +314,33 @@ object MiniSudokuTechniqueSolver {
 
     private fun units(): List<SudokuUnit> = buildList(18) {
         for (row in 0 until MINI_SUDOKU_SIZE) {
-            add(SudokuUnit(UnitKind.LINE, "row ${row + 1}", (0 until MINI_SUDOKU_SIZE).map { row * MINI_SUDOKU_SIZE + it }))
+            add(
+                SudokuUnit(
+                    UnitKind.LINE,
+                    HintText(MiniSudokuHintKey.ROW_LABEL, listOf(HintArg.Number(row + 1))),
+                    (0 until MINI_SUDOKU_SIZE).map { row * MINI_SUDOKU_SIZE + it },
+                ),
+            )
         }
         for (column in 0 until MINI_SUDOKU_SIZE) {
-            add(SudokuUnit(UnitKind.LINE, "column ${column + 1}", (0 until MINI_SUDOKU_SIZE).map { it * MINI_SUDOKU_SIZE + column }))
+            add(
+                SudokuUnit(
+                    UnitKind.LINE,
+                    HintText(MiniSudokuHintKey.COLUMN_LABEL, listOf(HintArg.Number(column + 1))),
+                    (0 until MINI_SUDOKU_SIZE).map { it * MINI_SUDOKU_SIZE + column },
+                ),
+            )
         }
         for (boxRow in 0 until MINI_SUDOKU_SIZE / 2) {
             for (boxColumn in 0 until MINI_SUDOKU_SIZE / 3) {
                 val boxNumber = boxRow * (MINI_SUDOKU_SIZE / 3) + boxColumn + 1
-                add(SudokuUnit(UnitKind.BOX, "box $boxNumber", boxCells(boxRow, boxColumn)))
+                add(
+                    SudokuUnit(
+                        UnitKind.BOX,
+                        HintText(MiniSudokuHintKey.BOX_LABEL, listOf(HintArg.Number(boxNumber))),
+                        boxCells(boxRow, boxColumn),
+                    ),
+                )
             }
         }
     }
@@ -311,23 +379,37 @@ object MiniSudokuTechniqueSolver {
 
     private fun boxIndex(row: Int, column: Int): Int = row / 2 * (MINI_SUDOKU_SIZE / 3) + column / 3
 
-    private fun cellName(index: Int): String = "r${index / MINI_SUDOKU_SIZE + 1}c${index % MINI_SUDOKU_SIZE + 1}"
+    private fun cellText(index: Int): HintText = HintText(
+        MiniSudokuHintKey.CELL_REFERENCE,
+        listOf(
+            HintArg.Number(index / MINI_SUDOKU_SIZE + 1),
+            HintArg.Number(index % MINI_SUDOKU_SIZE + 1),
+        ),
+    )
+
+    private fun joinDeductions(deductions: List<HintText>): HintText =
+        deductions.drop(1).fold(deductions.first()) { joined, deduction ->
+            HintText(
+                MiniSudokuHintKey.DEDUCTION_JOINER,
+                listOf(HintArg.Nested(joined), HintArg.Nested(deduction)),
+            )
+        }
 
     private data class ForcedPlacement(
         val cell: Int,
         val digit: Int,
-        val directExplanation: String,
-        val conclusionFragment: String,
+        val directExplanation: HintText,
+        val conclusion: HintText,
     )
 
     private data class CandidateElimination(
         val technique: Technique,
         val removals: Map<Int, Int>,
         val evidence: List<Int>,
-        val reason: String,
+        val reason: HintText,
     )
 
-    private data class SudokuUnit(val kind: UnitKind, val label: String, val cells: List<Int>)
+    private data class SudokuUnit(val kind: UnitKind, val label: HintText, val cells: List<Int>)
 
     private enum class UnitKind {
         LINE,

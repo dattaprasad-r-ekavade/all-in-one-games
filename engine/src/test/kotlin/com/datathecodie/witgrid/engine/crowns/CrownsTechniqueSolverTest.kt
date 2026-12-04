@@ -56,6 +56,7 @@ class CrownsTechniqueSolverTest {
             puzzle.grid.neighbours(crown).map { Move.SetMark(it, Mark.CROSSED) },
             step.moves,
         )
+        assertEquals("A crown excludes every cell that touches it, including diagonals.", step.explanation)
         assertEquals(1, step.explanation.count { it == '.' || it == '!' || it == '?' })
     }
 

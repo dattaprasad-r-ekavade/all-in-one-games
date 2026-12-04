@@ -892,7 +892,9 @@ private fun HintDialog(
 
         is HintUi.Step -> AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text(hint.hintStep.technique.displayName) },
+            title = {
+                Text(HintTextResolver(AndroidHintTextResources(LocalContext.current)).resolveTechnique(hint.hintStep.technique))
+            },
             text = {
                 Text(
                     HintTextResolver(AndroidHintTextResources(LocalContext.current)).resolve(hint.hintStep.message),

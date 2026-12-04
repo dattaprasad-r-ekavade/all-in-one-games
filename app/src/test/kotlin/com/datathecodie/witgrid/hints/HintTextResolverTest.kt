@@ -6,6 +6,7 @@ import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintKey
 import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.RawEnglish
+import com.datathecodie.witgrid.engine.core.Technique
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -20,6 +21,28 @@ class HintTextResolverTest {
         }
 
         assertEquals("Keep 7 in the source language.", resolver.resolve(HintText(key, listOf(HintArg.Number(7)))))
+    }
+
+    @Test
+    fun loc2b2GameRegistriesAreExplicitlyRegistered() {
+        assertEquals(
+            setOf("binary", "crowns", "mosaic", "nonogram", "path", "shikaku", "skyscrapers", "tactics"),
+            HintTextResolver.DEFAULT_GAME_REGISTRIES.keys,
+        )
+        assertEquals(6, crownsHintRegistry.size)
+        assertEquals(8, mosaicHintRegistry.size)
+        assertEquals(9, nonogramHintRegistry.size)
+        assertEquals(7, pathHintRegistry.size)
+        assertEquals(3, shikakuHintRegistry.size)
+        assertEquals(7, tacticsHintRegistry.size)
+        assertEquals(0, skyscrapersHintRegistry.size)
+        assertEquals(3, crownsTechniqueNames.size)
+        assertEquals(4, mosaicTechniqueNames.size)
+        assertEquals(3, nonogramTechniqueNames.size)
+        assertEquals(4, pathTechniqueNames.size)
+        assertEquals(3, shikakuTechniqueNames.size)
+        assertEquals(8, tacticsTechniqueNames.size)
+        assertEquals(4, skyscrapersTechniqueNames.size)
     }
 
     @Test
@@ -62,6 +85,18 @@ class HintTextResolverTest {
         assertEquals("See row #2, column #9.", customResolver.resolve(text))
     }
 
+    @Test
+    fun techniqueNamesResolveByTechniqueValueAndFallBackToDisplayName() {
+        assertEquals(
+            "Localized Naked single",
+            resolver.resolveTechnique(Technique("naked-single", "Naked single", 0)),
+        )
+        assertEquals(
+            "New technique",
+            resolver.resolveTechnique(Technique("new", "New technique", 0)),
+        )
+    }
+
     private class FakeHintTextResources : HintTextResources {
         private val values = mapOf(
             TEST_CELL_RESOURCE_ID to "See %1\$s.",
@@ -71,6 +106,8 @@ class HintTextResolverTest {
                 "%1\$s matches %2\$s except at %3\$s, then keeps the lines distinct.",
             R.string.hint_binary_row_label to "Row %1\$s",
             R.string.hint_binary_column_label to "Column %1\$s",
+            R.string.hint_technique_binary_pair_cap to "Localized Pair cap",
+            R.string.hint_technique_sudoku_naked_single to "Localized Naked single",
         )
 
         override fun getString(resourceId: Int, vararg arguments: String): String {
