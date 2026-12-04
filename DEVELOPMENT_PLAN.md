@@ -11,7 +11,7 @@ This plan replaces the game design document (the GDD PDF in this folder) where t
 <!-- progress:start -->
 ## Progress
 
-244 of 265 task cards done, 4 in progress; 41 of 41 games playable (04 Dec 2026). Details, open cards and unmerged branches: [docs/PROGRESS.md](docs/PROGRESS.md). Rebuild with `python scripts/progress.py`.
+244 of 265 task cards done, 5 in progress; 41 of 41 games playable (04 Dec 2026). Details, open cards and unmerged branches: [docs/PROGRESS.md](docs/PROGRESS.md). Rebuild with `python scripts/progress.py`.
 <!-- progress:end -->
 
 Labels used in this plan:
@@ -785,11 +785,11 @@ Same lane pattern as the launch catalog (v1 Phase 7, in `docs/archive/TASKS-v1.m
 
 | Family | Engine cards | App cards |
 |---|---|---|
-| A (Shikaku) | x1 rules and counter, x2 technique solver and hints, x3 generator, x4 independent spec tests | xA board, xB bank, xC intro, config, registration |
-| B (Waves 1 and 3) | x1 rules, state, actions, `isWon` / `isLost`, codec; x2 hint, packs, generator; x3 independent spec tests | xA board, xB bank of layouts or seeds, xC intro, Continue, config, registration |
-| C (Wave 2) | x1 rules, state, actions, outcome, codec; x2 AI strengths and hint, AI report; x3 independent spec tests | xA board, xC intro, Continue, config, registration (no bank) |
+| A (Shikaku) | x1 rules and counter, x2 technique solver and hints, x3 generator, x4 independent spec tests | xA board, xB bank, xC How to play content, config, registration |
+| B (Waves 1 and 3) | x1 rules, state, actions, `isWon` / `isLost`, codec; x2 hint, packs, generator; x3 independent spec tests | xA board, xB bank of layouts or seeds, xC How to play content, Continue, config, registration |
+| C (Wave 2) | x1 rules, state, actions, outcome, codec; x2 AI strengths and hint, AI report; x3 independent spec tests | xA board, xC How to play content, Continue, config, registration (no bank) |
 
-Each xC card also: interstitial default in `ConfigKeys`, display name and descriptor strings, rules text, Home motif, result thumbnail, the six `gameNameResource` maps, and a trademark and store check of the display name.
+Each xC card also: interstitial default in `ConfigKeys`, display name and descriptor strings, How to play content (section 6.6), Home motif, result thumbnail, the six `gameNameResource` maps, and a trademark and store check of the display name.
 
 **Order.** F4 first (Home at scale). Then Wave 1 lanes in parallel, at most one heavy job at a time: NB, MI, MP, NM, SL, ME, SH and BE can start now; SP and FC after F1; YA any time. F2 and F3 run beside Wave 1. Wave 2 starts with TT (the contract test), then FR, MA, RV. Card games after F1 and F3. Wave 3 after H8 and F5.
 

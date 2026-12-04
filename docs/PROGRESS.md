@@ -2,14 +2,14 @@
 
 Updated 04 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**244 of 265 task cards are done, 4 are in progress or review, and 41 of 41 games are playable.**
+**244 of 265 task cards are done, 5 are in progress or review, and 41 of 41 games are playable.**
 
 ```mermaid
 pie showData
     title Task cards (265)
     "Done" : 244
-    "In progress or review" : 4
-    "Not started" : 17
+    "In progress or review" : 5
+    "Not started" : 16
 ```
 
 ## By area
@@ -17,7 +17,7 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ██████████████████▒░  92 %  (244 of 265 done, 4 in progress)
+All tasks                         ██████████████████▒░  92 %  (244 of 265 done, 5 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ████████████████████ 100 %  (27 of 27 done)
@@ -26,7 +26,7 @@ Wave 2 — Against the computer     ██████████████�
 Wave 3 — Word games               ███████████████████░  93 %  (14 of 15 done)
 UX pass — owner feedback          ████████████████████  98 %  (52 of 53 done, 1 in progress)
 App translations                  ██████████████░░░░░░  70 %  (7 of 10 done)
-How to play                       ▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░░   0 %  (0 of 5 done, 3 in progress)
+How to play                       ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
 
 Games playable                    ████████████████████ 100 %  (41 of 41 ready)
 ```
@@ -89,10 +89,10 @@ Every index row in `docs/TASKS.md` that is not done.
 | App translations | LOC4 | French and Korean | Codex | LOC3 | todo |
 | App translations | LOC5 | Spanish and Brazilian Portuguese | Codex | LOC3 | todo |
 | App translations | H13 | Translate the Play store listing into the six languages | Human | H0.1 | todo |
-| How to play | HTP1 | How to play sheet: content model, shown once per game, play-screen and game-page entry, Settings reset; content for the 14 launch games | Codex | — | active (PC 1, branch task/HTP, code only) |
-| How to play | HTP2 | How to play content for the other 27 games | Codex | HTP1 | active (PC 1, branch task/HTP, after HTP1) |
-| How to play | INT1 | Remove the guided intro levels; Easy level 1 tip for nine logic grids; no New badge | Codex | HTP1 | active (PC 1, branch task/HTP, after HTP2) |
-| How to play | HTPL | German and Japanese for the new How to play and tip strings | Claude | HTP2, INT1 | todo |
+| How to play | HTP1 | How to play sheet: content model, shown once per game, play-screen and game-page entry, Settings reset; content for the 14 launch games | Codex | — | review (PC 1 code done; PC 2 to build, branch task/HTP) |
+| How to play | HTP2 | How to play content for the other 27 games | Codex | HTP1 | review (PC 1 code done; PC 2 to build, branch task/HTP) |
+| How to play | INT1 | Remove the guided intro levels; Easy level 1 tip for nine logic grids; no New badge | Codex | HTP1 | review (PC 1 code done; PC 2 to build, branch task/HTP) |
+| How to play | HTPL | German and Japanese for the new How to play and tip strings | Claude | HTP2, INT1 | review (PC 1 done; PC 2 to build, branch task/HTP) |
 | How to play | TST2 | androidTest suite green after INT1 (the 17 failures in the PC 2 note of 4 Dec, item 9) | Codex | INT1, TST1 | todo |
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11, H13.
@@ -103,6 +103,7 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
+| `task/HTP` | 1 | 04 Dec 15:01 HTP1: Add the How to play sheet and launch game guides | GitHub and this PC |
 | `task/LOC1` | 1 | 03 Dec 18:21 LOC1: offline language picker with AppCompat per-app locales (code only, not compiled) | GitHub and this PC |
 
 ## Computer opponents: strength runs

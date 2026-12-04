@@ -227,10 +227,10 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | LOC5 | Spanish and Brazilian Portuguese | M | Codex | Claude | LOC3 | todo |
 | H13 | Translate the Play store listing into the six languages | Human | — | — | H0.1 | todo |
 | **How to play (owner, 4 Dec 2026, plan 6.6)** |||||||
-| HTP1 | How to play sheet: content model, shown once per game, play-screen and game-page entry, Settings reset; content for the 14 launch games | H | Codex | Claude | — | active (PC 1, branch task/HTP, code only) |
-| HTP2 | How to play content for the other 27 games | M | Codex | Claude | HTP1 | active (PC 1, branch task/HTP, after HTP1) |
-| INT1 | Remove the guided intro levels; Easy level 1 tip for nine logic grids; no New badge | H | Codex | Claude | HTP1 | active (PC 1, branch task/HTP, after HTP2) |
-| HTPL | German and Japanese for the new How to play and tip strings | M | Claude | — | HTP2, INT1 | todo |
+| HTP1 | How to play sheet: content model, shown once per game, play-screen and game-page entry, Settings reset; content for the 14 launch games | H | Codex | Claude | — | review (PC 1 code done; PC 2 to build, branch task/HTP) |
+| HTP2 | How to play content for the other 27 games | M | Codex | Claude | HTP1 | review (PC 1 code done; PC 2 to build, branch task/HTP) |
+| INT1 | Remove the guided intro levels; Easy level 1 tip for nine logic grids; no New badge | H | Codex | Claude | HTP1 | review (PC 1 code done; PC 2 to build, branch task/HTP) |
+| HTPL | German and Japanese for the new How to play and tip strings | M | Claude | — | HTP2, INT1 | review (PC 1 done; PC 2 to build, branch task/HTP) |
 | TST2 | androidTest suite green after INT1 (the 17 failures in the PC 2 note of 4 Dec, item 9) | M | Codex | Claude | INT1, TST1 | todo |
 
 ---
