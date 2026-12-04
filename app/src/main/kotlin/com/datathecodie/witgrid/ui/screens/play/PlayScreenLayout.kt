@@ -31,6 +31,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +72,7 @@ import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -113,24 +115,28 @@ internal fun PlayScreenLayout(
     val boardMessage = visibleTransientMessage ?: statusMessage
     val context = LocalContext.current
     val app = context.applicationContext as? WitgridApp
-    val onlineState = app?.bannerAdLoader?.online?.collectAsState(initial = false)
-        ?: remember { mutableStateOf(false) }
-    val online by onlineState
+    // StateFlow overload: the first frame already sees the real connectivity, not a placeholder false.
+    val onlineFlow = app?.bannerAdLoader?.online ?: remember { MutableStateFlow(false) }
+    val online by onlineFlow.collectAsState()
     val playerData = app?.playerDataRepository?.playerData?.collectAsState(initial = null)?.value
     val isPremium = playerData?.premiumEnabled ?: false
+    // Premium comes from DataStore and is unknown for the first frames; deciding then would reserve for Premium players.
+    val premiumKnown = app == null || playerData != null
     val bannersEnabled = DefaultConfig.boolean(ConfigKeys.BANNER_ENABLED)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = isLandscapeLayout(maxWidth, maxHeight)
         val screenHeight = maxHeight
-        var reserveBannerForPuzzle by rememberSaveable(levelRef) {
-            mutableStateOf(
-                BannerReservationPolicy.shouldReserve(
+        // null until decided; then fixed for this level (rotation and recomposition keep it, a new level re-decides).
+        var reserveBannerForPuzzle by rememberSaveable(levelRef) { mutableStateOf<Boolean?>(null) }
+        LaunchedEffect(levelRef, premiumKnown) {
+            if (premiumKnown && reserveBannerForPuzzle == null) {
+                reserveBannerForPuzzle = BannerReservationPolicy.shouldReserve(
                     enabled = bannersEnabled,
                     premium = isPremium,
                     online = online,
                     landscape = landscape,
-                ),
-            )
+                )
+            }
         }
         Scaffold(
             containerColor = colors.paper,
@@ -157,7 +163,7 @@ internal fun PlayScreenLayout(
                             hintOperationPending = hintOperationPending,
                             modeTools = modeTools,
                         )
-                        if (reserveBannerForPuzzle) {
+                        if (reserveBannerForPuzzle == true) {
                             BannerSlot(premiumEnabled = isPremium, reserveSpace = true)
                         }
                     }
