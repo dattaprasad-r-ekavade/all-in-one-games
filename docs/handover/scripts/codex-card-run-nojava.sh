@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # One Codex build of a task card on its own branch, CODE ONLY: no JDK, no Gradle (PC 1 by owner choice).
-# usage: codex-card-run-nojava.sh ID   (brief in ../witgrid-wt/_logs/ID.extra.md, worktree ../witgrid-wt/ID must exist)
+# usage: codex-card-run-nojava.sh ID [WORKTREE]   (brief in ../witgrid-wt/_logs/ID.extra.md; worktree ../witgrid-wt/WORKTREE, default ID, must exist)
 set -u
 ID=$1
-WTROOT=/c/Backup-Admin/Downloads/Downloads/non-work/witgrid-wt; WT=$WTROOT/$ID; LOG=$WTROOT/_logs
+WTROOT=/c/Backup-Admin/Downloads/Downloads/non-work/witgrid-wt; WT=$WTROOT/${2:-$ID}; LOG=$WTROOT/_logs
 CODEX=/c/Users/Admin/.cursor/extensions/openai.chatgpt-26.1120.50957-win32-x64/bin/windows-x86_64/codex.exe
 unset JAVA_HOME
 cat > "$LOG/$ID.prompt.md" <<P

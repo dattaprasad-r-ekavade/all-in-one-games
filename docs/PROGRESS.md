@@ -85,8 +85,8 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 2 — Against the computer | H10 | Hand-test Wave 2 games | Human | Wave 2 xC cards | todo |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
 | App translations | LOC2 | Move remaining player-facing text into translation resources | Claude | LOC1 | active (split: LOC2A, LOC2C on PC 1; LOC2B, LOC2D next) |
-| App translations | LOC2B | Convert the other 11 technique solvers to translatable hint messages (LOC2A recipe) | Codex | LOC2A | active (PC 1: LOC2B1 Sudoku, Mini Sudoku, Killer Sudoku, Futoshiki + technique names; LOC2B2 Crowns, Mosaic, Nonogram, Number Link, Shikaku, Skyscrapers, Chess Puzzles; branches on task/LOC2A, code only) |
-| App translations | LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | Codex | LOC2C, BAN1b | active (PC 1, branch task/LOC2D, code only) |
+| App translations | LOC2B | Convert the other 11 technique solvers to translatable hint messages (LOC2A recipe) | Codex | LOC2A | review (branch task/LOC2B1 = all 11 solvers + technique names, built on task/LOC2A; code only: PC 2 compiles and merges) |
+| App translations | LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | Codex | LOC2C, BAN1b | review (branch task/LOC2D, code only: PC 2 compiles and merges) |
 | App translations | LOC3 | German and Japanese | Codex | LOC2 | todo |
 | App translations | LOC4 | French and Korean | Codex | LOC3 | todo |
 | App translations | LOC5 | Spanish and Brazilian Portuguese | Codex | LOC3 | todo |
@@ -100,15 +100,13 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
-| `task/CSB` | 1 | 26 Nov 17:49 CSB: Add Colour Sort bank and Family B validator | this PC |
-| `task/CSC` | 1 | 26 Nov 21:41 CSC: Register Colour Sort with intro and extra-tube Continue | this PC |
-| `task/CTB` | 1 | 27 Nov 12:27 CTB: Tactics bank 4x150+365 and TacticsEngine registry | this PC |
-| `task/CTC` | 1 | 27 Nov 12:32 CTC: Register Tactics with intro, strings, and Home | this PC |
-| `task/KLB` | 1 | 27 Nov 04:07 KLB: Klondike winnable-deal bank 4x150+365 | this PC |
-| `task/KLC` | 1 | 27 Nov 11:28 KLC: Register Klondike with intro and extra-undo Continue | this PC |
+| `task/BAN1b` | 2 | 04 Dec 10:32 BAN1b: lead review fixes (code only, not compiled) | GitHub and this PC |
 | `task/LOC1` | 1 | 03 Dec 18:21 LOC1: offline language picker with AppCompat per-app locales (code only, not compiled) | GitHub and this PC |
-| `task/MOB` | 1 | 27 Nov 03:16 MOB: Mosaic bank 4x150+365 and MosaicEngine registry | this PC |
-| `task/MOC` | 1 | 27 Nov 11:24 MOC: Register Mosaic with intro, strings, and Home | this PC |
+| `task/LOC2A` | 2 | 04 Dec 10:33 LOC2A: lead review fixes (code only, not compiled) | GitHub and this PC |
+| `task/LOC2B1` | 11 | 04 Dec 12:22 Merge task/LOC2B2 into LOC2B1 | GitHub and this PC |
+| `task/LOC2B2` | 5 | 04 Dec 12:07 LOC2B2b: Finish keyed hints and exact-English tests | this PC |
+| `task/LOC2C` | 2 | 04 Dec 10:33 LOC2C: number-only strings are not for translation | GitHub and this PC |
+| `task/LOC2D` | 2 | 04 Dec 11:49 LOC2D: keep formatDuration callable without a locale (tests) | GitHub and this PC |
 
 ## Computer opponents: strength runs
 
