@@ -58,6 +58,8 @@ import com.datathecodie.witgrid.games.BankSource
 import com.datathecodie.witgrid.games.GameModule
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.PlayGameModule
+import com.datathecodie.witgrid.hints.AndroidHintTextResources
+import com.datathecodie.witgrid.hints.HintTextResolver
 import com.datathecodie.witgrid.games.arrows.ArrowsBoard
 import com.datathecodie.witgrid.games.futoshiki.FutoshikiBoard
 import com.datathecodie.witgrid.games.gameNameResourceId
@@ -890,7 +892,12 @@ private fun HintDialog(
         is HintUi.Step -> AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(hint.hintStep.technique.displayName) },
-            text = { Text(hint.hintStep.explanation, Modifier.verticalScroll(rememberScrollState())) },
+            text = {
+                Text(
+                    HintTextResolver(AndroidHintTextResources(LocalContext.current)).resolve(hint.hintStep.message),
+                    Modifier.verticalScroll(rememberScrollState()),
+                )
+            },
             confirmButton = {
                 Button(onClick = onApply, enabled = !applyPending) { Text(stringResource(R.string.button_apply_hint)) }
             },

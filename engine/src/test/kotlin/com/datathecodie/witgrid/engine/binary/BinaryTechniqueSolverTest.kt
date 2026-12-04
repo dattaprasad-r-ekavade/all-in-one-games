@@ -33,6 +33,10 @@ class BinaryTechniqueSolverTest {
         }
 
         assertEquals(listOf("pair-cap"), techniqueIds)
+        assertEquals(
+            "Row 1 has a pair of A symbols, so the adjacent cell must be B.",
+            requireNotNull(BinaryEngine.nextStep(puzzle, BinaryEngine.initialState(puzzle))).explanation,
+        )
         assertTrue(BinaryEngine.isSolved(puzzle, solveWithHints(BinaryEngine, puzzle)))
         val grade = BinaryEngine.grade(puzzle)
         assertEquals(1, grade.stepCount)
@@ -59,6 +63,10 @@ class BinaryTechniqueSolverTest {
 
         assertEquals("gap-fill", step.technique.id)
         assertEquals(listOf(Move.SetMark(Cell(3), Mark.FILLED)), step.moves)
+        assertEquals(
+            "Row 1 has two B symbols around one empty cell, so the middle must be A.",
+            step.explanation,
+        )
         assertSingleSentence(step.explanation)
         assertEquals(Pack.MEDIUM, BinaryEngine.grade(puzzle).pack)
     }
@@ -71,6 +79,10 @@ class BinaryTechniqueSolverTest {
 
         assertEquals("count-completion", step.technique.id)
         assertEquals(listOf(Move.SetMark(Cell(1), Mark.FILLED)), step.moves)
+        assertEquals(
+            "Row 1 already has 3 B symbols, so every empty cell must be A.",
+            step.explanation,
+        )
         assertSingleSentence(step.explanation)
         assertEquals(BinaryTechniques.COUNT_COMPLETION, BinaryEngine.grade(puzzle).hardestTechnique)
     }
