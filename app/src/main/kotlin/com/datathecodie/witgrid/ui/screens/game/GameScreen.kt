@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -59,6 +60,11 @@ import kotlinx.coroutines.launch
 
 internal fun shouldResumeLevel(selectedLevel: LevelRef, continueLevelRef: LevelRef?): Boolean =
     selectedLevel == continueLevelRef
+
+internal fun shouldShowEnglishWordsNotice(gameId: String, languageCode: String): Boolean =
+    languageCode != "en" && gameId in ENGLISH_WORD_GAME_IDS
+
+private val ENGLISH_WORD_GAME_IDS = setOf("wordsearch", "hangman")
 
 @Composable
 fun GameScreenRoute(
@@ -131,6 +137,14 @@ fun GameScreen(
                 if (state.isLoading) {
                     CircularProgressIndicator()
                 } else {
+                    val languageCode = requireNotNull(LocalConfiguration.current.locales[0]).language
+                    if (shouldShowEnglishWordsNotice(state.gameId, languageCode)) {
+                        Text(
+                            stringResource(R.string.word_games_english_notice),
+                            color = colors.mutedInk,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                     (gameDescriptorResource(state.gameId) ?: state.coachLineResourceId)?.let { ruleLine ->
                         Text(stringResource(ruleLine), color = colors.mutedInk, style = MaterialTheme.typography.bodyMedium)
                     }
