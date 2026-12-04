@@ -30,7 +30,9 @@ class SolvingModelsTest {
         assertEquals(listOf(Cell(0)), hint.cells)
         assertEquals(moves, hint.moves)
         assertThrows(IllegalArgumentException::class.java) { hint.copy(cells = emptyList()) }
-        assertThrows(IllegalArgumentException::class.java) { hint.copy(explanation = " ") }
+        assertThrows(IllegalArgumentException::class.java) {
+            hint.copy(message = HintText(RawEnglish(" ")))
+        }
         assertThrows(IllegalArgumentException::class.java) { hint.copy(moves = emptyList()) }
     }
 

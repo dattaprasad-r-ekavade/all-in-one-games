@@ -2,7 +2,9 @@ package com.datathecodie.witgrid.engine.binary
 
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
+import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.Mark
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Pack
@@ -97,7 +99,14 @@ object BinaryTechniqueSolver {
                     return hint(
                         BinaryTechniques.PAIR_CAP,
                         listOf(Cell(indices[start]), Cell(indices[start + 1]), Cell(indices[start + 2])),
-                        "${line.label(lineNumber)} has a pair of ${repeated.label()} symbols, so the adjacent cell must be ${repeated.opposite().label()}.",
+                        HintText(
+                            BinaryHintKey.PAIR_CAP,
+                            listOf(
+                                HintArg.Nested(line.labelText(lineNumber)),
+                                HintArg.Nested(repeated.labelText()),
+                                HintArg.Nested(repeated.opposite().labelText()),
+                            ),
+                        ),
                         listOf(setSymbol(target, repeated.opposite())),
                     )
                 }
@@ -119,7 +128,14 @@ object BinaryTechniqueSolver {
                     return hint(
                         BinaryTechniques.GAP_FILL,
                         listOf(Cell(indices[start]), target, Cell(indices[start + 2])),
-                        "${line.label(lineNumber)} has two ${first.label()} symbols around one empty cell, so the middle must be ${first.opposite().label()}.",
+                        HintText(
+                            BinaryHintKey.GAP_FILL,
+                            listOf(
+                                HintArg.Nested(line.labelText(lineNumber)),
+                                HintArg.Nested(first.labelText()),
+                                HintArg.Nested(first.opposite().labelText()),
+                            ),
+                        ),
                         listOf(setSymbol(target, first.opposite())),
                     )
                 }
@@ -145,7 +161,15 @@ object BinaryTechniqueSolver {
                 return hint(
                     BinaryTechniques.COUNT_COMPLETION,
                     indices.map(::Cell),
-                    "${line.label(lineNumber)} already has ${half} ${completed.opposite().label()} symbols, so every empty cell must be ${completed.label()}.",
+                    HintText(
+                        BinaryHintKey.COUNT_COMPLETION,
+                        listOf(
+                            HintArg.Nested(line.labelText(lineNumber)),
+                            HintArg.Number(half),
+                            HintArg.Nested(completed.opposite().labelText()),
+                            HintArg.Nested(completed.labelText()),
+                        ),
+                    ),
                     targets.map { setSymbol(Cell(it), completed) },
                 )
             }
@@ -181,7 +205,14 @@ object BinaryTechniqueSolver {
                     return hint(
                         BinaryTechniques.LINE_COMPARISON,
                         listOf(Cell(reference[firstOffset]), firstCell, Cell(reference[secondOffset]), secondCell),
-                        "${direction.label(partialNumber)} matches ${direction.label(referenceNumber)} except at ${direction.positionsLabel(firstOffset, secondOffset)}, so its empty cells must use the opposite order to keep lines distinct.",
+                        HintText(
+                            BinaryHintKey.LINE_COMPARISON,
+                            listOf(
+                                HintArg.Nested(direction.labelText(partialNumber)),
+                                HintArg.Nested(direction.labelText(referenceNumber)),
+                                HintArg.Nested(direction.positionsText(firstOffset, secondOffset)),
+                            ),
+                        ),
                         listOf(
                             setSymbol(firstCell, referenceFirst.opposite()),
                             setSymbol(secondCell, referenceSecond.opposite()),
@@ -196,12 +227,12 @@ object BinaryTechniqueSolver {
     private fun hint(
         technique: Technique,
         cells: List<Cell>,
-        explanation: String,
+        message: HintText,
         moves: List<Move>,
     ): HintStep = HintStep(
         technique = technique,
         cells = immutableList(cells),
-        explanation = explanation,
+        message = message,
         moves = immutableList(moves),
     )
 
@@ -219,17 +250,20 @@ object BinaryTechniqueSolver {
         LineDirection.COLUMN -> (0 until size).map { row -> row * size + lineNumber }
     }
 
-    private fun LineDirection.label(lineNumber: Int): String =
-        "${if (this == LineDirection.ROW) "Row" else "Column"} ${lineNumber + 1}"
+    private fun LineDirection.labelText(lineNumber: Int): HintText = HintText(
+        if (this == LineDirection.ROW) BinaryHintKey.ROW_LABEL else BinaryHintKey.COLUMN_LABEL,
+        listOf(HintArg.Number(lineNumber + 1)),
+    )
 
-    private fun LineDirection.positionsLabel(first: Int, second: Int): String =
-        if (this == LineDirection.ROW) "columns ${first + 1} and ${second + 1}"
-        else "rows ${first + 1} and ${second + 1}"
+    private fun LineDirection.positionsText(first: Int, second: Int): HintText = HintText(
+        if (this == LineDirection.ROW) BinaryHintKey.COLUMN_POSITIONS else BinaryHintKey.ROW_POSITIONS,
+        listOf(HintArg.Number(first + 1), HintArg.Number(second + 1)),
+    )
 
-    private fun BinarySymbol.label(): String = when (this) {
-        BinarySymbol.A -> "A"
-        BinarySymbol.B -> "B"
-        BinarySymbol.EMPTY -> "an empty"
+    private fun BinarySymbol.labelText(): HintText = when (this) {
+        BinarySymbol.A -> HintText(BinaryHintKey.SYMBOL_A)
+        BinarySymbol.B -> HintText(BinaryHintKey.SYMBOL_B)
+        BinarySymbol.EMPTY -> HintText(BinaryHintKey.SYMBOL_EMPTY)
     }
 
     private fun BinarySymbol.opposite(): BinarySymbol = when (this) {

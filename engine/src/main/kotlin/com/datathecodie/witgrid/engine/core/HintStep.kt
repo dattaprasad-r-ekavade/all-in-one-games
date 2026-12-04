@@ -8,12 +8,23 @@ package com.datathecodie.witgrid.engine.core
 data class HintStep(
     val technique: Technique,
     val cells: List<Cell>,
-    val explanation: String,
+    val message: HintText,
     val moves: List<Move>,
 ) {
+    /** Legacy path for solvers that have not migrated to keyed hint templates yet. */
+    constructor(
+        technique: Technique,
+        cells: List<Cell>,
+        explanation: String,
+        moves: List<Move>,
+    ) : this(technique, cells, HintText(RawEnglish(explanation)), moves)
+
+    val explanation: String
+        get() = message.english()
+
     init {
         require(cells.isNotEmpty()) { "A hint must highlight its evidence" }
-        require(explanation.isNotBlank()) { "A hint must explain its deduction" }
+        require(message.english().isNotBlank()) { "A hint must explain its deduction" }
         require(moves.isNotEmpty()) { "A hint must make progress" }
     }
 }

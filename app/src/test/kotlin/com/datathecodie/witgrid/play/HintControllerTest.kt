@@ -2,8 +2,10 @@ package com.datathecodie.witgrid.play
 
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.Mark
 import com.datathecodie.witgrid.engine.core.Move
+import com.datathecodie.witgrid.engine.core.RawEnglish
 import com.datathecodie.witgrid.engine.core.Technique
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
@@ -246,7 +248,7 @@ class HintControllerTest {
             val firstStarted = CompletableDeferred<Unit>()
             val firstCancelled = CompletableDeferred<Unit>()
             val releaseSecond = CompletableDeferred<Unit>()
-            val stepTwo = sampleStep().copy(explanation = "Second hint.")
+            val stepTwo = sampleStep().copy(message = HintText(RawEnglish("Second hint.")))
             val session = HintSession<HintUi, String>(
                 searchScope = scope,
                 persistenceScope = scope,
