@@ -2,12 +2,13 @@
 
 Updated 04 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**241 of 257 task cards are done, 0 are in progress or review, and 41 of 41 games are playable.**
+**241 of 258 task cards are done, 1 are in progress or review, and 41 of 41 games are playable.**
 
 ```mermaid
 pie showData
-    title Task cards (257)
+    title Task cards (258)
     "Done" : 241
+    "In progress or review" : 1
     "Not started" : 16
 ```
 
@@ -16,14 +17,14 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ███████████████████░  94 %  (241 of 257 done)
+All tasks                         ███████████████████░  93 %  (241 of 258 done, 1 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ████████████████████ 100 %  (27 of 27 done)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ███████████████████░  93 %  (14 of 15 done)
-UX pass — owner feedback          ████████████████████ 100 %  (50 of 50 done)
+UX pass — owner feedback          ████████████████████  98 %  (50 of 51 done, 1 in progress)
 App translations                  ████████████░░░░░░░░  60 %  (6 of 10 done)
 
 Games playable                    ████████████████████ 100 %  (41 of 41 ready)
@@ -83,6 +84,7 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 1 — Solo games | H9 | Hand-test Wave 1 games | Human | Wave 1 xC cards | todo |
 | Wave 2 — Against the computer | H10 | Hand-test Wave 2 games | Human | Wave 2 xC cards | todo |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
+| UX pass — owner feedback | BAN2 | Play screen reserves the banner height from puzzle start (portrait, online, not Premium) so the board never moves; no play banner in landscape (plan 8.1a) | Codex | BAN1b | review (branch task/BAN2, includes task/LOC2D; code only: PC 2 compiles and merges) |
 | App translations | LOC3 | German and Japanese | Codex | LOC2 | todo |
 | App translations | LOC4 | French and Korean | Codex | LOC3 | todo |
 | App translations | LOC5 | Spanish and Brazilian Portuguese | Codex | LOC3 | todo |
