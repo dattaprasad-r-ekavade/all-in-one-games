@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_sliding">Sliding Puzzle</string>
+    <string name="intro_coach_sliding">빈칸으로 타일을 밀어 옮기세요.</string>
+    <string name="play_rules_sliding">빈칸 옆에 있는 타일을 탭해 밀어 넣으세요. 왼쪽 위 1번부터 순서대로 배열되고 오른쪽 아래가 빈칸이 되면 승리해요. 쉬움은 3×3, 보통은 4×4, 어려움은 5×5, 전문가는 6×6 크기예요. 어려운 팩일수록 처음 배치가 완성 순서에서 더 멀리 섞여 있어요. 이 레벨은 실패할 수 없으므로 계속하기를 사용하지 않아요.</string>
+    <string name="sliding_cell_accessibility">%1$d행 %2$d열, %3$s, %4$s</string>
+    <string name="sliding_cell_blank">빈칸</string>
+    <string name="sliding_cell_tile">%1$d번 타일</string>
+    <string name="sliding_cell_movable">이동 가능</string>
+    <string name="sliding_cell_not_movable">이동 불가</string>
+</resources>

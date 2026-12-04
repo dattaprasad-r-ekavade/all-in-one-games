@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_minesweeper">Minesweeper</string>
+    <string name="intro_coach_minesweeper">덮인 칸을 탭해 여세요. 처음 열리는 구역은 안전해요.</string>
+    <string name="play_rules_minesweeper">열기/깃발 모드로 탭할 때 칸을 열지 깃발을 전환할지 선택하세요. 길게 눌러도 깃발을 전환할 수 있어요. 숫자는 그 칸과 맞닿은 지뢰의 개수를 뜻해요. 각 레벨은 안전한 구역부터 시작하며 추측 없이 논리로 보드를 모두 열 수 있어요. 쉬움은 8×8에 지뢰 10개, 보통은 12×12에 25개, 어려움은 16×16에 45개, 전문가는 16×24에 80개예요. 모든 안전한 칸을 열면 승리해요. 지뢰를 열면 실패해요. 계속하기는 그 지뢰에 깃발을 꽂고 플레이를 이어가요.</string>
+    <string name="minesweeper_mode_dig">칸 열기</string>
+    <string name="minesweeper_mode_flag">깃발 놓기</string>
+</resources>

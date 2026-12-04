@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_wordsearch">Word Search</string>
+    <string name="intro_coach_wordsearch">Glissez de la première lettre d\'un mot jusqu\'à sa dernière.</string>
+    <string name="play_rules_wordsearch">Trouvez chaque mot de la liste en glissant de sa première lettre à sa dernière, ou en touchant ces deux cases. Le trait s\'aligne sur la direction la plus proche autorisée par ce pack et reste sur la grille. Un trait qui ne correspond à aucun mot de la liste disparaît sans pénalité, et un mot trouvé garde son trait et est barré dans la liste. Facile est en 8×8 avec 5 mots vers la droite ou le bas. Moyen est en 10×10 avec 7 mots et ajoute les deux diagonales vers le bas. Difficile est en 12×12 avec 9 mots et autorise aussi la gauche et le haut. Expert est en 14×14 avec 11 mots dans les huit directions. Vous gagnez quand tous les mots sont trouvés, et il n\'y a pas d\'échec, donc Continuer ne s\'applique pas.</string>
+    <string name="wordsearch_cell_found">%1$s, ligne %2$d, colonne %3$d, trouvé</string>
+    <string name="wordsearch_cell_not_found">%1$s, ligne %2$d, colonne %3$d, non trouvé</string>
+    <string name="wordsearch_word_found">%1$s, trouvé</string>
+    <string name="wordsearch_word_not_found">%1$s, non trouvé</string>
+</resources>

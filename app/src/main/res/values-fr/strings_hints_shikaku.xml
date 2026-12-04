@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hint_shikaku_single">L\'indice %1$s n\'a qu\'un seul rectangle possible, attribuez ses cases restantes au rectangle %1$s.</string>
+    <string name="hint_shikaku_reachability">La case %1$s ne peut être atteinte que par l\'indice %2$s, attribuez-la au rectangle %2$s.</string>
+    <string name="hint_shikaku_overlap">Chaque rectangle possible pour l\'indice %1$s couvre %2$s, attribuez cette case au rectangle %1$s.</string>
+    <string name="hint_technique_shikaku_single_fitting_rectangle">Rectangle unique possible</string>
+    <string name="hint_technique_shikaku_cell_reachability">Case accessible par un seul indice</string>
+    <string name="hint_technique_shikaku_placement_overlap">Chevauchement de tous les placements</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_blockescape">Block Escape</string>
+    <string name="intro_coach_blockescape">Faites glisser le bloc marqué vers la sortie à droite.</string>
+    <string name="play_rules_blockescape">Faites glisser un bloc d\'autant de cases que vous voulez le long de sa ligne ou colonne, jusqu\'au bloc suivant ou au bord. Le bloc marqué est horizontal et sort par l\'ouverture de sa ligne. Facile, Moyen et Difficile utilisent un plateau 6×6, et Expert utilise 7×7. La solution la plus courte compte 4 ou 5 coups en Facile, 6 à 8 en Moyen, 9 à 12 en Difficile et 13 à 24 en Expert. Le niveau ne peut pas échouer, Continuer n\'est donc pas utilisé.</string>
+    <string name="blockescape_action_move_left">Déplacer à gauche</string>
+    <string name="blockescape_action_move_right">Déplacer à droite</string>
+    <string name="blockescape_action_move_up">Déplacer vers le haut</string>
+    <string name="blockescape_action_move_down">Déplacer vers le bas</string>
+</resources>

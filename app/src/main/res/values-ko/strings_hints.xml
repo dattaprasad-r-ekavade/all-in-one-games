@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hint_nutsbolts">볼트 %1$d의 맨 위 너트들을 볼트 %2$d(으)로 옮기세요.</string>
+    <string name="hint_minesweeper_open">%1$d행 %2$d열은 안전해요. 여세요.</string>
+    <string name="hint_minesweeper_flag">%1$d행 %2$d열은 지뢰예요. 깃발을 꽂으세요.</string>
+    <string name="hint_memory">%1$d행 %2$d열의 카드를 뒤집으세요.</string>
+    <string name="hint_sliding">%1$d번 타일을 밀어 옮기세요.</string>
+    <string name="hint_move_card">%2$s %1$s 카드를 %3$d열에서 %4$d열로 옮기세요.</string>
+    <string name="hint_move_run">%2$s %1$s부터 이어지는 줄을 %3$d열에서 %4$d열로 옮기세요.</string>
+    <string name="hint_spider_deal">스톡에서 새 줄을 돌리세요.</string>
+    <string name="hint_freecell_park">%1$d열의 맨 위 카드를 표시된 프리셀에 두세요.</string>
+    <string name="hint_freecell_column_up">%1$d열의 맨 위 카드를 기초 영역으로 옮기세요.</string>
+    <string name="hint_freecell_unpark">프리셀 %1$d의 카드를 %2$d열로 옮기세요.</string>
+    <string name="hint_freecell_cell_up">프리셀 %1$d의 카드를 기초 영역으로 옮기세요.</string>
+    <string name="hint_freecell_cells">프리셀 %1$d의 카드를 프리셀 %2$d(으)로 옮기세요.</string>
+    <string name="hint_blockescape_left">표시된 블록을 왼쪽으로 미세요. 칸 수: %1$d.</string>
+    <string name="hint_blockescape_right">표시된 블록을 오른쪽으로 미세요. 칸 수: %1$d.</string>
+    <string name="hint_blockescape_up">표시된 블록을 위로 미세요. 칸 수: %1$d.</string>
+    <string name="hint_blockescape_down">표시된 블록을 아래로 미세요. 칸 수: %1$d.</string>
+    <string name="hint_blockescape_exit">표시된 블록을 출구 밖으로 밀어 빼내세요.</string>
+    <string name="hint_yatzy_score">%1$s 항목에 점수를 기록하세요.</string>
+    <string name="hint_yatzy_roll_all">주사위 5개를 모두 굴리세요.</string>
+    <string name="hint_yatzy_keep">%1$s을(를) 남기고 나머지 주사위를 굴리세요.</string>
+    <string name="hint_wordsearch">%2$d행 %3$d열부터 %4$d행 %5$d열까지 %1$s을(를) 찾으세요.</string>
+    <string name="hint_hangman">글자 %1$s을(를) 고르세요.</string>
+    <string name="hint_sentence">%1$s.</string>
+</resources>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Explains a single building forced by a visibility clue of one. -->
+    <string name="hint_skyscrapers_edge_one">%3$s의 %2$s 가장자리 단서가 %1$s이므로 %4$s은(는) 건물 %5$s여야 해요.</string>
+    <!-- Explains an ordered line forced by a maximum visibility clue. -->
+    <string name="hint_skyscrapers_edge_max">%3$s의 %2$s 가장자리 단서가 %1$s이므로 건물이 순서대로 높아져야 해 %4$s은(는) %5$s여야 해요.</string>
+    <!-- Names the top edge of a grid. -->
+    <string name="hint_skyscrapers_top_edge">위쪽</string>
+    <!-- Names the bottom edge of a grid. -->
+    <string name="hint_skyscrapers_bottom_edge">아래쪽</string>
+    <!-- Names the left edge of a grid. -->
+    <string name="hint_skyscrapers_left_edge">왼쪽</string>
+    <!-- Names the right edge of a grid. -->
+    <string name="hint_skyscrapers_right_edge">오른쪽</string>
+    <!-- Identifies a numbered row. -->
+    <string name="hint_skyscrapers_row_label">%1$s행</string>
+    <!-- Identifies a numbered column. -->
+    <string name="hint_skyscrapers_column_label">%1$s열</string>
+    <!-- Identifies a cell using the solver's compact coordinate notation. -->
+    <string name="hint_skyscrapers_cell_label">r%1$sc%2$s</string>
+    <!-- Explains a value that is the sole candidate in its cell. -->
+    <string name="hint_skyscrapers_naked_single">%2$s에는 건물 %1$s만 들어갈 수 있어요.</string>
+    <!-- Explains a value that has only one possible cell in its row or column. -->
+    <string name="hint_skyscrapers_hidden_single">%2$s에서 건물 %1$s은(는) 한 칸에만 들어갈 수 있어요: %3$s.</string>
+    <!-- Gives a lower-case height bound reason for combining deductions. -->
+    <string name="hint_skyscrapers_height_clue_reason">%3$s의 %2$s 가장자리 단서 %1$s은(는) 보이는 건물이 최소 %1$s개 필요하므로 %4$s은(는) %5$s을(를) 넘을 수 없어요</string>
+    <!-- Gives a capitalized height bound reason at the start of an explanation. -->
+    <string name="hint_skyscrapers_height_clue_reason_capitalized">%3$s의 %2$s 가장자리 단서 %1$s은(는) 보이는 건물이 최소 %1$s개 필요하므로 %4$s은(는) %5$s을(를) 넘을 수 없어요</string>
+    <!-- Explains candidate eliminations checked against a line's visibility clues. -->
+    <string name="hint_skyscrapers_permutation_reason">%2$s의 %1$s을(를) 남은 후보와 대조하면 %3$s이(가) 제외돼요</string>
+    <!-- Capitalized form used when the permutation deduction starts an explanation. -->
+    <string name="hint_skyscrapers_permutation_reason_capitalized">%2$s의 %1$s을(를) 남은 후보와 대조하면 %3$s이(가) 제외돼요</string>
+    <!-- Names an edge clue and its value. -->
+    <string name="hint_skyscrapers_clue_label">%1$s 단서 %2$s</string>
+    <!-- Names a candidate height ruled out at a cell. -->
+    <string name="hint_skyscrapers_ruled_out_height">%2$s의 %1$s</string>
+    <!-- Joins alternative building heights. -->
+    <string name="hint_skyscrapers_height_or">%1$s 또는 %2$s</string>
+    <!-- Joins multiple ruled out candidates. -->
+    <string name="hint_skyscrapers_list_comma">%1$s, %2$s</string>
+    <!-- Joins the two visibility clues for a line. -->
+    <string name="hint_skyscrapers_list_and">%1$s, %2$s</string>
+    <!-- Joins multiple deductions in a single explanation. -->
+    <string name="hint_skyscrapers_list_semicolon_and">%1$s. 또한 %2$s</string>
+    <!-- Completes an explanation after one height bound deduction. -->
+    <string name="hint_skyscrapers_height_final_one">%1$s. %2$s.</string>
+    <!-- Completes an explanation after several height bound deductions. -->
+    <string name="hint_skyscrapers_height_final_many">%1$s. 또한 %2$s. %3$s.</string>
+    <!-- Describes the conclusion of a naked single deduction. -->
+    <string name="hint_skyscrapers_conclusion_fragment">그러면 %1$s에는 건물 %2$s만 남아요</string>
+    <!-- Describes the conclusion of a hidden single deduction. -->
+    <string name="hint_skyscrapers_hidden_conclusion_fragment">그러면 %3$s에서 건물 %2$s이(가) 들어갈 수 있는 곳은 %1$s만 남아요</string>
+    <!-- Inserts a formatted number into a nested hint fragment. -->
+    <string name="hint_skyscrapers_number">%1$s</string>
+    <!-- Names the technique for direct placements forced by edge clues. -->
+    <string name="hint_technique_skyscrapers_clue_1_and_n">가장자리 단서 1과 n</string>
+    <!-- Names the technique for a cell with only one possible building height. -->
+    <string name="hint_technique_skyscrapers_naked_single">단일 후보</string>
+    <!-- Names the technique for a building height with only one possible cell. -->
+    <string name="hint_technique_skyscrapers_hidden_single">유일한 칸</string>
+    <!-- Names the technique for eliminations from visibility clue height limits. -->
+    <string name="hint_technique_skyscrapers_height_bounds">단서 기반 높이 상한</string>
+</resources>

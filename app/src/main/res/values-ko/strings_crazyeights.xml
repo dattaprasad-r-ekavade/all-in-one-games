@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_coach_crazyeights">버린 카드 더미 맨 위 카드와 무늬 또는 숫자가 같은 카드를 내거나, 낼 카드가 없으면 뽑으세요.</string>
+    <string name="play_rules_crazyeights_match">
+        카드 7장으로 시작해 버린 카드 더미의 현재 무늬, 숫자 또는 액션에 맞춰 카드를 내세요.
+        8과 프리즘 카드는 어떤 카드 위에든 낼 수 있으며 다음 무늬를 선택할 수 있어요.
+        코멧은 다음 플레이어를 건너뛰고, 미러는 진행 방향을 뒤집으며, 톨은 다음 플레이어가 가능하면 카드 2장을 뽑고 한 차례를 쉬게 해요.
+        낼 수 없으면 카드 1장을 뽑고 차례를 마치며, 더미가 다 떨어지면 이전 버린 카드를 다시 섞어 쓰고, 뽑을 카드도 없으면 패스해요.
+        손패를 가장 먼저 비우는 플레이어가 승리하고 나머지는 모두 패배해요.
+        총 300회의 행동에 도달하면 손패가 가장 적은 플레이어가 승리하고, 최소 장수가 같으면 그 플레이어들끼리 무승부가 되며 나머지는 패배해요. 그전에 4번 연속 패스가 나오면 매치는 무승부가 돼요.
+        쉬움은 가장 적게 탐색해 약한 수를 자주 고르고, 보통과 어려움은 점점 더 많이 탐색해 약한 수를 덜 고르며, 전문가는 가장 많이 탐색해 최선의 수를 골라요.
+        패배하면 레벨에 실패하며 계속하기로 마지막 선택으로 돌아갈 수 있어요.
+    </string>
+    <string name="crazyeights_hint_draw">카드 뽑기</string>
+    <string name="crazyeights_hint_pass">패스</string>
+    <string name="crazyeights_hint_card">%2$s %1$s 카드를 내세요</string>
+    <string name="crazyeights_hint_wild">%2$s %1$s 카드를 내고 %3$s을(를) 선언하세요</string>
+    <string name="crazyeights_hint_wild_unsuited">%1$s 카드를 내고 %2$s을(를) 선언하세요</string>
+    <string name="crazyeights_stock_draw">뽑기 더미, %1$d장</string>
+    <string name="crazyeights_stock_pass">패스</string>
+    <string name="crazyeights_stock_action_draw">뽑기 · %1$d</string>
+    <string name="crazyeights_turn_you">내 차례</string>
+    <string name="crazyeights_turn_player">플레이어 %1$d의 차례</string>
+    <string name="crazyeights_direction_clockwise">시계 방향</string>
+    <string name="crazyeights_direction_counterclockwise">반시계 방향</string>
+    <string name="crazyeights_turn_direction">%1$s · %2$s</string>
+    <string name="crazyeights_opponent_hand_count">플레이어 %1$d · %2$d장</string>
+    <string name="crazyeights_active_suit">선언된 무늬, %1$s</string>
+    <string name="crazyeights_discard_accessibility">%1$s, 선언된 무늬 %2$s</string>
+    <string name="crazyeights_wild_suit">와일드</string>
+</resources>

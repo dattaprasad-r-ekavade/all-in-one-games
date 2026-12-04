@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Translator: Direct placement from a single remaining candidate. -->
+    <string name="hint_futoshiki_naked_single">%2$s에는 숫자 %1$s만 들어갈 수 있어요.</string>
+    <!-- Translator: A digit has only one possible cell in the named row or column. -->
+    <string name="hint_futoshiki_hidden_single">%2$s에서 숫자 %1$s은(는) 한 칸에만 들어갈 수 있어요: %3$s.</string>
+    <!-- Translator: Conclusion phrase used after one or more deductions. -->
+    <string name="hint_futoshiki_naked_conclusion">그러면 %1$s에는 숫자 %2$s만 남아요</string>
+    <!-- Translator: Conclusion phrase used after one or more deductions. -->
+    <string name="hint_futoshiki_hidden_conclusion">그러면 %3$s에서 숫자 %2$s가 들어갈 수 있는 곳은 %1$s만 남아요</string>
+    <!-- Translator: Combines prior deductions with the final placement conclusion. -->
+    <string name="hint_futoshiki_multi_conclusion">%1$s. %2$s.</string>
+    <!-- Translator: The left cell is constrained by a less-than sign to be below the board maximum. -->
+    <string name="hint_futoshiki_sign_bounds_less">%1$s은(는) %2$s보다 작으므로 %3$s이(가) 될 수 없어요</string>
+    <!-- Translator: The right cell is constrained by a greater-than sign to be above the board minimum. -->
+    <string name="hint_futoshiki_sign_bounds_greater">%1$s은(는) %2$s보다 크므로 %3$s이(가) 될 수 없어요</string>
+    <!-- Translator: A given value on the greater cell removes one candidate from the lesser cell. -->
+    <string name="hint_futoshiki_sign_chain_less_single_given">%1$s은(는) %2$s(%3$s)보다 작으므로 %1$s에서 숫자 %4$s가 제거돼요</string>
+    <!-- Translator: The maximum candidate on the greater cell removes one candidate from the lesser cell. -->
+    <string name="hint_futoshiki_sign_chain_less_single_max">%1$s은(는) 최대 후보가 %3$s인 %2$s보다 작으므로 %1$s에서 숫자 %4$s가 제거돼요</string>
+    <!-- Translator: A given value on the greater cell removes multiple candidates from the lesser cell. -->
+    <string name="hint_futoshiki_sign_chain_less_multiple_given">%1$s은(는) %2$s(%3$s)보다 작으므로 %1$s에서 숫자 %4$s가 제거돼요</string>
+    <!-- Translator: The maximum candidate on the greater cell removes multiple candidates from the lesser cell. -->
+    <string name="hint_futoshiki_sign_chain_less_multiple_max">%1$s은(는) 최대 후보가 %3$s인 %2$s보다 작으므로 %1$s에서 숫자 %4$s가 제거돼요</string>
+    <!-- Translator: A given value on the lesser cell removes one candidate from the greater cell. -->
+    <string name="hint_futoshiki_sign_chain_greater_single_given">%1$s은(는) %2$s(%3$s)보다 크므로 %1$s에서 숫자 %4$s가 제거돼요</string>
+    <!-- Translator: The minimum candidate on the lesser cell removes one candidate from the greater cell. -->
+    <string name="hint_futoshiki_sign_chain_greater_single_min">%1$s은(는) 최소 후보가 %3$s인 %2$s보다 크므로 %1$s에서 숫자 %4$s가 제거돼요</string>
+    <!-- Translator: A given value on the lesser cell removes multiple candidates from the greater cell. -->
+    <string name="hint_futoshiki_sign_chain_greater_multiple_given">%1$s은(는) %2$s(%3$s)보다 크므로 %1$s에서 숫자 %4$s가 제거돼요</string>
+    <!-- Translator: The minimum candidate on the lesser cell removes multiple candidates from the greater cell. -->
+    <string name="hint_futoshiki_sign_chain_greater_multiple_min">%1$s은(는) 최소 후보가 %3$s인 %2$s보다 크므로 %1$s에서 숫자 %4$s가 제거돼요</string>
+    <!-- Translator: Two cells in a row or column share exactly two candidates. -->
+    <string name="hint_futoshiki_naked_pair">%1$s과(와) %2$s이(가) %3$s에서 드러난 쌍을 이루므로 해당 줄의 다른 칸에서 숫자 %4$s가 제거돼요</string>
+    <!-- Translator: Label for a numbered row. -->
+    <string name="hint_futoshiki_row_label">%1$s행</string>
+    <!-- Translator: Label for a numbered column. -->
+    <string name="hint_futoshiki_column_label">%1$s열</string>
+    <!-- Translator: A digit value in a list of removed candidates. -->
+    <string name="hint_futoshiki_digit">%1$s</string>
+    <!-- Translator: Cell coordinate shorthand, where the first number is the row and the second is the column. -->
+    <string name="hint_futoshiki_cell_reference">r%1$sc%2$s</string>
+    <!-- Translator: Joins values in a candidate digit list. -->
+    <string name="hint_futoshiki_list_and">%1$s, %2$s</string>
+    <!-- Translator: Joins successive deduction clauses in one hint sentence. -->
+    <string name="hint_futoshiki_deduction_joiner">%1$s. 또한 %2$s</string>
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_futoshiki_naked_single">단일 후보</string>
+    <string name="hint_technique_futoshiki_hidden_single">유일한 칸</string>
+    <string name="hint_technique_futoshiki_sign_bounds">부등호 범위</string>
+    <string name="hint_technique_futoshiki_sign_chains">부등호 연쇄</string>
+    <string name="hint_technique_futoshiki_naked_pair">드러난 쌍</string>
+</resources>

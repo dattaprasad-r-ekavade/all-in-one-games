@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_chess">Chess</string>
+    <string name="intro_coach_chess">Touchez une pièce blanche, puis touchez sa case d\'arrivée.</string>
+    <string name="play_rules_chess">Vous jouez les blancs. Touchez une pièce, puis une case légale. Les coups standards s\'appliquent, y compris le roque, et un pion qui atteint la dernière rangée devient une dame. Vous gagnez par échec et mat, vous perdez si vous êtes mat, et la partie est nulle en cas de pat, de cinquante coups sans mouvement de pion ni capture, de triple répétition ou de matériel insuffisant pour mater. Facile analyse peu de positions et joue souvent un coup faible, Moyen s\'affaiblit environ la moitié du temps, Difficile rarement, et Expert joue toujours son meilleur coup. Une défaite fait échouer la partie : Continuer vous ramène à votre dernier choix après une pub récompensée, ou gratuitement avec Premium, et Recommencer est gratuit.</string>
+    <string name="chess_king_in_check">en échec</string>
+</resources>

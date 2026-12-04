@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_mancala">Mancala</string>
+    <string name="intro_coach_mancala">내 쪽 홈을 탭해 씨앗을 뿌리세요.</string>
+    <string name="play_rules_mancala">
+        내 쪽 6개 홈에 각각 씨앗 4개씩 두고 시작해요.
+        씨앗이 들어 있는 내 홈 하나를 탭해 컴퓨터의 저장소를 건너뛰며 반시계 방향으로 씨앗을 하나씩 뿌리세요.
+        마지막 씨앗이 내 저장소에 들어가면 한 차례를 더 해요.
+        마지막 씨앗이 내 쪽 빈 홈에 떨어졌을 때 맞은편 홈에 씨앗이 있으면, 그 씨앗과 맞은편 씨앗을 모두 내 저장소로 옮겨요.
+        어느 한쪽의 씨앗이 모두 비면 반대쪽은 남은 씨앗을 모두 자신의 저장소에 넣고, 합계가 더 큰 쪽이 승리하며 같으면 무승부가 돼요.
+        쉬움에서는 컴퓨터가 가장 얕게 내다보며 약한 수를 자주 골라요.
+        보통은 더 멀리 내다보며 약한 수를 덜 고르고, 어려움은 더 멀리 내다보며 드물게 약한 수를 고르며, 전문가는 가장 멀리 내다보고 항상 찾은 최선의 수를 골라요.
+        패배하면 레벨에 실패하며, 무료로 다시 시작하거나 보유 크레딧, 보상형 광고 또는 Premium으로 계속하기를 사용해 마지막 선택으로 돌아갈 수 있어요.
+    </string>
+    <string name="mancala_hint_sow">내 쪽 %1$d번 홈의 씨앗을 뿌리세요.</string>
+    <string name="mancala_store_you">나</string>
+    <string name="mancala_store_computer">컴퓨터</string>
+    <string name="mancala_store_accessibility">%1$s 저장소, 씨앗 %2$d개</string>
+</resources>

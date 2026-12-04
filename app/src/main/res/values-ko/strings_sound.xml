@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_sound_section">사운드</string>
+    <string name="settings_sound_effects">효과음</string>
+    <string name="settings_effects_volume">효과음 음량</string>
+    <string name="settings_music">배경 음악</string>
+    <string name="settings_music_volume">음악 음량</string>
+</resources>

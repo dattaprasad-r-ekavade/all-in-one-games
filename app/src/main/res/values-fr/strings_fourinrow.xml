@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_fourinrow">Four in a Row</string>
+    <string name="intro_coach_fourinrow">Touchez une colonne pour déposer votre premier jeton.</string>
+    <string name="play_rules_fourinrow">
+        Déposez tour à tour un jeton dans n\'importe quelle colonne ouverte du plateau, qui compte sept colonnes et six lignes.
+        Chaque jeton tombe jusqu\'à l\'espace libre le plus bas de sa colonne.
+        Le premier à aligner quatre jetons horizontalement, verticalement ou en diagonale gagne, et un plateau plein sans gagnant fait match nul.
+        En Facile, l\'ordinateur anticipe le moins et choisit souvent un coup faible.
+        Moyen anticipe plus et choisit moins souvent des coups faibles, Difficile anticipe encore plus et en choisit rarement, et Expert anticipe le plus loin et choisit toujours le meilleur coup trouvé.
+        Une défaite fait échouer le niveau, et vous pouvez recommencer gratuitement ou utiliser Continuer avec un crédit en réserve, une pub récompensée ou Premium pour revenir à votre dernier choix.
+    </string>
+    <string name="fourinrow_hint_drop">Déposez un jeton dans la colonne %1$d.</string>
+    <string name="fourinrow_owner_you">Vous</string>
+    <string name="fourinrow_owner_computer">Ordinateur</string>
+    <string name="fourinrow_column_empty">vide</string>
+    <string name="fourinrow_column_full">pleine</string>
+    <string name="fourinrow_column_has_space">a de la place</string>
+    <string name="fourinrow_column_accessibility">Colonne %1$d. De bas en haut : %2$s. %3$s.</string>
+</resources>

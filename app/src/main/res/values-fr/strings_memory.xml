@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_memory">Memory Pairs</string>
+    <string name="intro_coach_memory">Retournez deux cartes. Une paire identique reste face visible.</string>
+    <string name="play_rules_memory">Retournez les cartes une à une. Deux cartes face visible identiques restent retournées, et deux cartes différentes se retournent au toucher suivant. Les images sont des formes et des couleurs. Facile est en 4×4 et Moyen en 4×6, sans limite de coups. Difficile est en 5×6 avec 36 retournements autorisés, et Expert en 6×6 avec 42. Vous gagnez quand toutes les paires sont trouvées. Utiliser le dernier coup autorisé sans gagner fait échouer le niveau. Continuer ajoute cinq coups supplémentaires.</string>
+    <string name="memory_card_matched_accessibility_label">Carte %1$d, symbole %2$d, associée</string>
+    <string name="memory_card_face_up_accessibility_label">Carte %1$d, symbole %2$d, face visible</string>
+    <string name="memory_card_face_down_accessibility_label">Carte %1$d, face cachée</string>
+</resources>

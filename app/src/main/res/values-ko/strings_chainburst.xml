@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chainburst_cell_accessibility_label">%1$d행 %2$d열, %3$s, 구슬 %4$d개</string>
+    <string name="chainburst_owner_empty">비어 있음</string>
+    <string name="chainburst_owner_human">플레이어 소유</string>
+    <string name="chainburst_owner_computer">컴퓨터 소유</string>
+    <string name="chainburst_legend_you">나</string>
+    <string name="chainburst_legend_computer">컴퓨터</string>
+    <string name="game_chainburst">Chain Burst</string>
+    <string name="intro_coach_chainburst">빈 칸을 탭해 첫 구슬을 놓으세요.</string>
+    <string name="play_rules_chainburst">6×6 격자에서 빈 칸이나 내 칸을 탭해 구슬을 하나 추가하세요. 구슬 개수가 인접 칸 수(모서리 2개, 가장자리 3개, 가운데 4개)에 도달하면 칸이 폭발해요. 폭발하면 각 인접 칸에 구슬 1개씩이 퍼지며 그 칸들이 내 색으로 바뀌어요. 양쪽 모두 한 번 이상 둔 뒤 내 구슬만 남으면 승리하고, 컴퓨터 구슬만 남으면 패배해요. 무승부는 없어요. 쉬움은 적은 수만 탐색해 보통 약한 수를 두고, 보통은 절반 정도 약한 수를 두며, 어려움은 드물게 약한 수를 두고, 전문가는 항상 최선의 수를 둬요. 패배하면 매치에 실패해요. 계속하기는 보상형 광고를 시청하거나 Premium으로 무료로 마지막 선택으로 돌아갈 수 있고, 다시 시작은 무료예요.</string>
+</resources>

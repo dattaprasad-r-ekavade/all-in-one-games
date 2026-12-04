@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Translation: Direct hint for a cell with one remaining candidate. -->
+    <string name="hint_minisudoku_naked_single">%2$s에는 숫자 %1$s만 들어갈 수 있어요.</string>
+    <!-- Translation: Direct hint for a digit with one possible cell in a unit. -->
+    <string name="hint_minisudoku_hidden_single">%2$s에서 숫자 %1$s은(는) 한 칸에만 들어갈 수 있어요: %3$s.</string>
+    <!-- Translation: Final placement conclusion after a naked single deduction. -->
+    <string name="hint_minisudoku_naked_conclusion">그러면 %1$s에는 숫자 %2$s만 남아요</string>
+    <!-- Translation: Final placement conclusion after a hidden single deduction. -->
+    <string name="hint_minisudoku_hidden_conclusion">그러면 %3$s에서 숫자 %2$s가 들어갈 수 있는 곳은 %1$s만 남아요</string>
+    <!-- Translation: Combines candidate eliminations with the resulting placement. -->
+    <string name="hint_minisudoku_multi_deduction_conclusion">%1$s. %2$s.</string>
+    <!-- Translation: Joins successive candidate eliminations in a multi-step hint. -->
+    <string name="hint_minisudoku_deduction_joiner">%1$s. 또한 %2$s</string>
+    <!-- Translation: Locked candidate deduction from a box into a row. -->
+    <string name="hint_minisudoku_locked_box_row">상자 %2$s의 숫자 %1$s은(는) %3$s행에만 놓을 수 있으므로 그 행의 다른 칸에서 제거돼요</string>
+    <!-- Translation: Locked candidate deduction from a box into a column. -->
+    <string name="hint_minisudoku_locked_box_column">상자 %2$s의 숫자 %1$s은(는) %3$s열에만 놓을 수 있으므로 그 열의 다른 칸에서 제거돼요</string>
+    <!-- Translation: Locked candidate deduction from a row or column into a box. -->
+    <string name="hint_minisudoku_locked_line_box">%2$s의 숫자 %1$s은(는) 상자 %3$s에만 놓을 수 있으므로 그 상자의 다른 칸에서 제거돼요</string>
+    <!-- Translation: Naked pair deduction; the two cells and digits are listed in the sentence. -->
+    <string name="hint_minisudoku_naked_pair">%1$s과(와) %2$s이(가) %3$s에서 드러난 쌍을 이루므로 해당 구역의 다른 칸에서 숫자 %4$s가 제거돼요</string>
+    <!-- Translation: Lowercase label for a numbered row. -->
+    <string name="hint_minisudoku_row_label">%1$s행</string>
+    <!-- Translation: Lowercase label for a numbered column. -->
+    <string name="hint_minisudoku_column_label">%1$s열</string>
+    <!-- Translation: Lowercase label for a numbered box. -->
+    <string name="hint_minisudoku_box_label">상자 %1$s</string>
+    <!-- Translation: Two candidate digits joined in a list. -->
+    <string name="hint_minisudoku_two_digits">%1$s, %2$s</string>
+    <!-- Translation: Compact row and column coordinate used in deduction explanations. -->
+    <string name="hint_minisudoku_cell_reference">r%1$sc%2$s</string>
+
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_minisudoku_naked_single">단일 후보</string>
+    <string name="hint_technique_minisudoku_hidden_single">유일한 칸</string>
+    <string name="hint_technique_minisudoku_locked_candidates">잠긴 후보</string>
+    <string name="hint_technique_minisudoku_naked_pair">드러난 쌍</string>
+</resources>

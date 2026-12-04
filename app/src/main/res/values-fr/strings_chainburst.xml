@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chainburst_cell_accessibility_label">Ligne %1$d, colonne %2$d, %3$s, %4$d orbes</string>
+    <string name="chainburst_owner_empty">vide</string>
+    <string name="chainburst_owner_human">à vous</string>
+    <string name="chainburst_owner_computer">à l\'ordinateur</string>
+    <string name="chainburst_legend_you">Vous</string>
+    <string name="chainburst_legend_computer">Ordinateur</string>
+    <string name="game_chainburst">Chain Burst</string>
+    <string name="intro_coach_chainburst">Touchez une case vide pour placer votre premier orbe.</string>
+    <string name="play_rules_chainburst">Sur une grille 6×6, touchez une case vide ou l\'une des vôtres pour ajouter un orbe. Une case explose quand ses orbes atteignent son nombre de voisins : deux dans un coin, trois sur un bord et quatre au milieu. Une explosion envoie un orbe à chaque voisin et convertit ces cases à votre couleur. Vous gagnez quand il ne reste que vos orbes après que les deux joueurs ont joué, et vous perdez quand il ne reste que ceux de l\'ordinateur. Pas de match nul. Facile analyse peu de positions et joue souvent un coup faible, Moyen s\'affaiblit environ la moitié du temps, Difficile rarement, et Expert joue toujours son meilleur coup. Une défaite fait échouer la partie : Continuer vous ramène à votre dernier choix après une pub récompensée, ou gratuitement avec Premium, et Recommencer est gratuit.</string>
+</resources>

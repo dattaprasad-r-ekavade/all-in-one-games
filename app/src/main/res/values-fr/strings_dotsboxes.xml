@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_dotsboxes">Dots and Boxes</string>
+    <string name="intro_coach_dotsboxes">Touchez entre deux points voisins pour tracer une ligne.</string>
+    <string name="play_rules_dotsboxes">
+        Tracez une ligne horizontale ou verticale entre deux points voisins à chaque coup.
+        Si vous tracez le dernier côté d\'un carré, remportez chaque carré fermé et rejouez.
+        Facile comporte 4×4 carrés, Moyen et Difficile 5×5, et Expert 6×6.
+        Quand tous les carrés sont pris, celui qui en a le plus gagne, et les scores égaux font match nul.
+        En Facile, l\'ordinateur anticipe le moins et choisit souvent un coup faible.
+        Moyen anticipe plus et choisit moins souvent des coups faibles, Difficile anticipe encore plus et en choisit rarement, et Expert anticipe le plus loin et choisit toujours le meilleur coup trouvé.
+        Une défaite fait échouer le niveau, et vous pouvez recommencer gratuitement ou utiliser Continuer avec un crédit en réserve, une pub récompensée ou Premium pour revenir à votre dernier choix.
+    </string>
+</resources>
