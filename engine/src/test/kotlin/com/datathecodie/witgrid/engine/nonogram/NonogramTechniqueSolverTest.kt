@@ -19,6 +19,7 @@ class NonogramTechniqueSolverTest {
 
         assertEquals("overlap", step.technique.id)
         assertEquals(listOf(Move.SetMark(Cell(2), Mark.FILLED)), step.moves)
+        assertEquals("Every placement of the runs in Row 1 fills columns 3, so the overlap must be filled.", step.explanation)
         assertOneSentence(step.explanation)
     }
 

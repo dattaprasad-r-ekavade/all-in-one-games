@@ -61,6 +61,13 @@ class HintTextResolver(
             "minisudoku" to miniSudokuHintRegistry,
             "killersudoku" to killerSudokuHintRegistry,
             "futoshiki" to futoshikiHintRegistry,
+            "crowns" to crownsHintRegistry,
+            "mosaic" to mosaicHintRegistry,
+            "nonogram" to nonogramHintRegistry,
+            "path" to pathHintRegistry,
+            "shikaku" to shikakuHintRegistry,
+            "skyscrapers" to skyscrapersHintRegistry,
+            "tactics" to tacticsHintRegistry,
         )
 
         val DEFAULT_TECHNIQUE_REGISTRIES: List<Map<Technique, Int>> = listOf(
@@ -69,6 +76,13 @@ class HintTextResolver(
             miniSudokuTechniqueNames,
             killerSudokuTechniqueNames,
             futoshikiTechniqueNames,
+            crownsTechniqueNames,
+            mosaicTechniqueNames,
+            nonogramTechniqueNames,
+            pathTechniqueNames,
+            shikakuTechniqueNames,
+            skyscrapersTechniqueNames,
+            tacticsTechniqueNames,
         )
     }
 }

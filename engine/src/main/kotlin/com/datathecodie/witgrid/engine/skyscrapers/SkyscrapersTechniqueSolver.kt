@@ -2,7 +2,9 @@ package com.datathecodie.witgrid.engine.skyscrapers
 
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
+import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Technique
 import java.util.ArrayList
@@ -44,7 +46,7 @@ object SkyscrapersTechniqueSolver {
             return HintStep(
                 technique = SkyscrapersTechniques.NAKED_SINGLE,
                 cells = immutableList(listOf(Cell(forced.cell))),
-                explanation = forced.directExplanation,
+                message = forced.directExplanation,
                 moves = immutableList(listOf(Move.SetDigit(Cell(forced.cell), forced.digit))),
             )
         }
@@ -52,13 +54,13 @@ object SkyscrapersTechniqueSolver {
             return HintStep(
                 technique = SkyscrapersTechniques.HIDDEN_SINGLE,
                 cells = immutableList(forced.evidenceCells.map(::Cell)),
-                explanation = forced.directExplanation,
+                message = forced.directExplanation,
                 moves = immutableList(listOf(Move.SetDigit(Cell(forced.cell), forced.digit))),
             )
         }
 
         // 4. Height bounds eliminations
-        val deductions = ArrayList<String>()
+        val deductions = ArrayList<CandidateReason>()
         val evidence = linkedSetOf<Int>()
         while (true) {
             val elimination = findHeightBoundsElimination(puzzle, state.digits, candidates)
@@ -79,17 +81,28 @@ object SkyscrapersTechniqueSolver {
             val forced = forcedPlacement(puzzle, state.digits, candidates)
                 ?: hiddenPlacement(puzzle, state.digits, candidates)
             if (forced != null) {
-                val firstReason = deductions.first().replaceFirstChar { it.uppercaseChar() }
-                val allReasons = if (deductions.size == 1) {
-                    firstReason
+                val explanation = if (deductions.size == 1) {
+                    HintText(
+                        SkyscrapersHintKey.HEIGHT_FINAL_ONE,
+                        listOf(
+                            HintArg.Nested(deductions.first().capitalized),
+                            HintArg.Nested(forced.conclusionFragment),
+                        ),
+                    )
                 } else {
-                    firstReason + "; and " + deductions.drop(1).joinToString("; and ")
+                    HintText(
+                        SkyscrapersHintKey.HEIGHT_FINAL_MANY,
+                        listOf(
+                            HintArg.Nested(deductions.first().capitalized),
+                            HintArg.Nested(joined(deductions.drop(1).map { it.reason }, SkyscrapersHintKey.LIST_SEMICOLON_AND)),
+                            HintArg.Nested(forced.conclusionFragment),
+                        ),
+                    )
                 }
-                val explanation = "$allReasons; this leaves ${forced.conclusionFragment.removePrefix("this leaves ")}."
                 return HintStep(
                     technique = SkyscrapersTechniques.HEIGHT_BOUNDS,
                     cells = immutableList((evidence + forced.cell).distinct().map(::Cell)),
-                    explanation = explanation,
+                    message = explanation,
                     moves = immutableList(listOf(Move.SetDigit(Cell(forced.cell), forced.digit))),
                 )
             }
@@ -162,7 +175,7 @@ object SkyscrapersTechniqueSolver {
                         Cell(index),
                         size,
                         SkyscrapersTechniques.CLUE_1_AND_N,
-                        "Clue 1 on the top edge of column ${col + 1} means ${cellName(index, size)} must be building $size.",
+                        edgeHint(1, SkyscrapersHintKey.TOP_EDGE, line(false, col + 1), index, size, size, true),
                     )
                 }
             } else if (clue == size) {
@@ -174,7 +187,7 @@ object SkyscrapersTechniqueSolver {
                             Cell(index),
                             digit,
                             SkyscrapersTechniques.CLUE_1_AND_N,
-                            "Clue $size on the top edge of column ${col + 1} means buildings must increase in order, so ${cellName(index, size)} must be $digit.",
+                            edgeHint(size, SkyscrapersHintKey.TOP_EDGE, line(false, col + 1), index, digit, size),
                         )
                     }
                 }
@@ -191,7 +204,7 @@ object SkyscrapersTechniqueSolver {
                         Cell(index),
                         size,
                         SkyscrapersTechniques.CLUE_1_AND_N,
-                        "Clue 1 on the bottom edge of column ${col + 1} means ${cellName(index, size)} must be building $size.",
+                        edgeHint(1, SkyscrapersHintKey.BOTTOM_EDGE, line(false, col + 1), index, size, size, true),
                     )
                 }
             } else if (clue == size) {
@@ -204,7 +217,7 @@ object SkyscrapersTechniqueSolver {
                             Cell(index),
                             digit,
                             SkyscrapersTechniques.CLUE_1_AND_N,
-                            "Clue $size on the bottom edge of column ${col + 1} means buildings must increase in order, so ${cellName(index, size)} must be $digit.",
+                            edgeHint(size, SkyscrapersHintKey.BOTTOM_EDGE, line(false, col + 1), index, digit, size),
                         )
                     }
                 }
@@ -221,7 +234,7 @@ object SkyscrapersTechniqueSolver {
                         Cell(index),
                         size,
                         SkyscrapersTechniques.CLUE_1_AND_N,
-                        "Clue 1 on the left edge of row ${row + 1} means ${cellName(index, size)} must be building $size.",
+                        edgeHint(1, SkyscrapersHintKey.LEFT_EDGE, line(true, row + 1), index, size, size, true),
                     )
                 }
             } else if (clue == size) {
@@ -233,7 +246,7 @@ object SkyscrapersTechniqueSolver {
                             Cell(index),
                             digit,
                             SkyscrapersTechniques.CLUE_1_AND_N,
-                            "Clue $size on the left edge of row ${row + 1} means buildings must increase in order, so ${cellName(index, size)} must be $digit.",
+                            edgeHint(size, SkyscrapersHintKey.LEFT_EDGE, line(true, row + 1), index, digit, size),
                         )
                     }
                 }
@@ -250,7 +263,7 @@ object SkyscrapersTechniqueSolver {
                         Cell(index),
                         size,
                         SkyscrapersTechniques.CLUE_1_AND_N,
-                        "Clue 1 on the right edge of row ${row + 1} means ${cellName(index, size)} must be building $size.",
+                        edgeHint(1, SkyscrapersHintKey.RIGHT_EDGE, line(true, row + 1), index, size, size, true),
                     )
                 }
             } else if (clue == size) {
@@ -263,7 +276,7 @@ object SkyscrapersTechniqueSolver {
                             Cell(index),
                             digit,
                             SkyscrapersTechniques.CLUE_1_AND_N,
-                            "Clue $size on the right edge of row ${row + 1} means buildings must increase in order, so ${cellName(index, size)} must be $digit.",
+                            edgeHint(size, SkyscrapersHintKey.RIGHT_EDGE, line(true, row + 1), index, digit, size),
                         )
                     }
                 }
@@ -277,11 +290,11 @@ object SkyscrapersTechniqueSolver {
         cell: Cell,
         digit: Int,
         technique: Technique,
-        explanation: String,
+        message: HintText,
     ): HintStep = HintStep(
         technique = technique,
         cells = immutableList(listOf(cell)),
-        explanation = explanation,
+        message = message,
         moves = immutableList(listOf(Move.SetDigit(cell, digit))),
     )
 
@@ -297,8 +310,14 @@ object SkyscrapersTechniqueSolver {
             return ForcedPlacement(
                 cell = index,
                 digit = digit,
-                directExplanation = "Only building $digit fits ${cellName(index, size)}.",
-                conclusionFragment = "this leaves ${cellName(index, size)} with only building $digit",
+                directExplanation = HintText(
+                    SkyscrapersHintKey.NAKED_SINGLE,
+                    listOf(HintArg.Number(digit), cell(index, size)),
+                ),
+                conclusionFragment = HintText(
+                    SkyscrapersHintKey.CONCLUSION_FRAGMENT,
+                    listOf(cell(index, size), HintArg.Number(digit)),
+                ),
                 evidenceCells = listOf(index),
             )
         }
@@ -320,8 +339,14 @@ object SkyscrapersTechniqueSolver {
                 return ForcedPlacement(
                     cell = index,
                     digit = digit,
-                    directExplanation = "Building $digit can go in only one cell in ${unit.label}: ${cellName(index, size)}.",
-                    conclusionFragment = "this leaves ${cellName(index, size)} as the only place for building $digit in ${unit.label}",
+                    directExplanation = HintText(
+                        SkyscrapersHintKey.HIDDEN_SINGLE,
+                        listOf(HintArg.Number(digit), HintArg.Nested(unit.label), cell(index, size)),
+                    ),
+                    conclusionFragment = HintText(
+                        SkyscrapersHintKey.HIDDEN_CONCLUSION_FRAGMENT,
+                        listOf(cell(index, size), HintArg.Number(digit), HintArg.Nested(unit.label)),
+                    ),
                     evidenceCells = unit.cells,
                 )
             }
@@ -351,7 +376,7 @@ object SkyscrapersTechniqueSolver {
                             return CandidateElimination(
                                 removals = mapOf(cell to toRemove),
                                 evidence = (0..row).map { it * size + col },
-                                reason = "clue $clue on the top edge of column ${col + 1} requires at least $clue visible buildings, so ${cellName(cell, size)} cannot exceed $maxHeight",
+                                reason = heightReason(clue, SkyscrapersHintKey.TOP_EDGE, line(false, col + 1), cell, maxHeight, size),
                             )
                         }
                     }
@@ -373,7 +398,7 @@ object SkyscrapersTechniqueSolver {
                             return CandidateElimination(
                                 removals = mapOf(cell to toRemove),
                                 evidence = (row until size).map { it * size + col },
-                                reason = "clue $clue on the bottom edge of column ${col + 1} requires at least $clue visible buildings, so ${cellName(cell, size)} cannot exceed $maxHeight",
+                                reason = heightReason(clue, SkyscrapersHintKey.BOTTOM_EDGE, line(false, col + 1), cell, maxHeight, size),
                             )
                         }
                     }
@@ -394,7 +419,7 @@ object SkyscrapersTechniqueSolver {
                             return CandidateElimination(
                                 removals = mapOf(cell to toRemove),
                                 evidence = (0..col).map { row * size + it },
-                                reason = "clue $clue on the left edge of row ${row + 1} requires at least $clue visible buildings, so ${cellName(cell, size)} cannot exceed $maxHeight",
+                                reason = heightReason(clue, SkyscrapersHintKey.LEFT_EDGE, line(true, row + 1), cell, maxHeight, size),
                             )
                         }
                     }
@@ -416,7 +441,7 @@ object SkyscrapersTechniqueSolver {
                             return CandidateElimination(
                                 removals = mapOf(cell to toRemove),
                                 evidence = (col until size).map { row * size + it },
-                                reason = "clue $clue on the right edge of row ${row + 1} requires at least $clue visible buildings, so ${cellName(cell, size)} cannot exceed $maxHeight",
+                                reason = heightReason(clue, SkyscrapersHintKey.RIGHT_EDGE, line(true, row + 1), cell, maxHeight, size),
                             )
                         }
                     }
@@ -473,7 +498,9 @@ object SkyscrapersTechniqueSolver {
                     removals = removals,
                     evidence = (0 until size).map { r * size + it },
                     reason = permutationReason(
-                        removals, size, "row ${r + 1}", "left", leftClue, "right", rightClue,
+                        removals, size, line(true, r + 1),
+                        SkyscrapersHintKey.LEFT_EDGE, leftClue,
+                        SkyscrapersHintKey.RIGHT_EDGE, rightClue,
                     ),
                 )
             }
@@ -525,7 +552,9 @@ object SkyscrapersTechniqueSolver {
                     removals = removals,
                     evidence = (0 until size).map { it * size + c },
                     reason = permutationReason(
-                        removals, size, "column ${c + 1}", "top", topClue, "bottom", bottomClue,
+                        removals, size, line(false, c + 1),
+                        SkyscrapersHintKey.TOP_EDGE, topClue,
+                        SkyscrapersHintKey.BOTTOM_EDGE, bottomClue,
                     ),
                 )
             }
@@ -537,29 +566,118 @@ object SkyscrapersTechniqueSolver {
     private fun permutationReason(
         removals: Map<Int, Int>,
         size: Int,
-        line: String,
-        firstEdge: String,
+        line: HintText,
+        firstEdge: SkyscrapersHintKey,
         firstClue: Int?,
-        secondEdge: String,
+        secondEdge: SkyscrapersHintKey,
         secondClue: Int?,
-    ): String {
+    ): CandidateReason {
         val clues = listOfNotNull(
-            firstClue?.let { "the $firstEdge clue $it" },
-            secondClue?.let { "the $secondEdge clue $it" },
-        ).joinToString(" and ")
-        val ruledOut = removals.entries.joinToString(", ") { (cell, mask) ->
+            firstClue?.let { clueLabel(firstEdge, it) },
+            secondClue?.let { clueLabel(secondEdge, it) },
+        )
+        val ruledOut = removals.entries.map { (cellIndex, mask) ->
             val heights = (1..size).filter { mask and (1 shl (it - 1)) != 0 }
-            "${heights.joinToString(" or ")} at ${cellName(cell, size)}"
+            HintText(
+                SkyscrapersHintKey.RULED_OUT_HEIGHT,
+                listOf(
+                    HintArg.Nested(joined(heights.map(::numberText), SkyscrapersHintKey.HEIGHT_OR)),
+                    cell(cellIndex, size),
+                ),
+            )
         }
-        return "checking $clues on $line against the remaining candidates rules out $ruledOut"
+        val arguments = listOf(
+            HintArg.Nested(joined(clues, SkyscrapersHintKey.LIST_AND)),
+            HintArg.Nested(line),
+            HintArg.Nested(joined(ruledOut, SkyscrapersHintKey.LIST_COMMA)),
+        )
+        return CandidateReason(
+            HintText(SkyscrapersHintKey.PERMUTATION_REASON, arguments),
+            HintText(SkyscrapersHintKey.PERMUTATION_REASON_CAPITALIZED, arguments),
+        )
+    }
+
+    private fun heightReason(
+        clue: Int,
+        edge: SkyscrapersHintKey,
+        line: HintText,
+        cellIndex: Int,
+        maximumHeight: Int,
+        size: Int,
+    ): CandidateReason {
+        val arguments = listOf(
+            HintArg.Number(clue),
+            HintArg.Nested(HintText(edge)),
+            HintArg.Nested(line),
+            cell(cellIndex, size),
+            HintArg.Number(maximumHeight),
+        )
+        return CandidateReason(
+            HintText(SkyscrapersHintKey.HEIGHT_CLUE_REASON, arguments),
+            HintText(SkyscrapersHintKey.HEIGHT_CLUE_REASON_CAPITALIZED, arguments),
+        )
+    }
+
+    private fun line(isRow: Boolean, number: Int): HintText = HintText(
+        if (isRow) SkyscrapersHintKey.ROW_LABEL else SkyscrapersHintKey.COLUMN_LABEL,
+        listOf(HintArg.Number(number)),
+    )
+
+    private fun numberText(number: Int): HintText = HintText(
+        SkyscrapersHintKey.NUMBER,
+        listOf(HintArg.Number(number)),
+    )
+
+    private fun joined(parts: List<HintText>, key: SkyscrapersHintKey): HintText {
+        require(parts.isNotEmpty())
+        return parts.reduce { left, right ->
+            HintText(key, listOf(HintArg.Nested(left), HintArg.Nested(right)))
+        }
+    }
+
+    private fun clueLabel(edge: SkyscrapersHintKey, clue: Int): HintText = HintText(
+        SkyscrapersHintKey.CLUE_LABEL,
+        listOf(HintArg.Nested(HintText(edge)), HintArg.Number(clue)),
+    )
+
+    private fun edgeHint(
+        clue: Int,
+        edge: SkyscrapersHintKey,
+        line: HintText,
+        cellIndex: Int,
+        digit: Int,
+        size: Int,
+        buildingWord: Boolean = false,
+    ): HintText = if (buildingWord) {
+        HintText(
+            SkyscrapersHintKey.EDGE_ONE,
+            listOf(
+                HintArg.Number(clue),
+                HintArg.Nested(HintText(edge)),
+                HintArg.Nested(line),
+                cell(cellIndex, size),
+                HintArg.Number(digit),
+            ),
+        )
+    } else {
+        HintText(
+            SkyscrapersHintKey.EDGE_MAX,
+            listOf(
+                HintArg.Number(clue),
+                HintArg.Nested(HintText(edge)),
+                HintArg.Nested(line),
+                cell(cellIndex, size),
+                HintArg.Number(digit),
+            ),
+        )
     }
 
     private fun units(size: Int): List<SkyscrapersUnit> = buildList(2 * size) {
         for (row in 0 until size) {
-            add(SkyscrapersUnit("row ${row + 1}", (0 until size).map { row * size + it }))
+            add(SkyscrapersUnit(line(true, row + 1), (0 until size).map { row * size + it }))
         }
         for (col in 0 until size) {
-            add(SkyscrapersUnit("column ${col + 1}", (0 until size).map { it * size + col }))
+            add(SkyscrapersUnit(line(false, col + 1), (0 until size).map { it * size + col }))
         }
     }
 
@@ -600,8 +718,12 @@ object SkyscrapersTechniqueSolver {
         return visibleCount
     }
 
-    private fun cellName(index: Int, size: Int): String =
-        "r${index / size + 1}c${index % size + 1}"
+    private fun cell(index: Int, size: Int): HintArg = HintArg.Nested(
+        HintText(
+            SkyscrapersHintKey.CELL_LABEL,
+            listOf(HintArg.Number(index / size + 1), HintArg.Number(index % size + 1)),
+        ),
+    )
 
     private val PERMUTATIONS_BY_SIZE: Map<Int, List<IntArray>> =
         (4..7).associateWith { buildPermutations(it) }
@@ -631,16 +753,21 @@ object SkyscrapersTechniqueSolver {
     private data class ForcedPlacement(
         val cell: Int,
         val digit: Int,
-        val directExplanation: String,
-        val conclusionFragment: String,
+        val directExplanation: HintText,
+        val conclusionFragment: HintText,
         val evidenceCells: List<Int>,
     )
 
     private data class CandidateElimination(
         val removals: Map<Int, Int>,
         val evidence: List<Int>,
-        val reason: String,
+        val reason: CandidateReason,
     )
 
-    private data class SkyscrapersUnit(val label: String, val cells: List<Int>)
+    private data class SkyscrapersUnit(val label: HintText, val cells: List<Int>)
+
+    private data class CandidateReason(
+        val reason: HintText,
+        val capitalized: HintText = reason,
+    )
 }
