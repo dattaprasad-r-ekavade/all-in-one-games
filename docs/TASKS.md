@@ -213,8 +213,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | UX6J | Page fixes: Card games: play controls and piles | H | Codex | Claude | H12 | done |
 | H12 | Approve the UX0 findings and the UX5 removal list | Human | — | — | UX0 | done |
 | **App translations** |||||||
-| LOC1 | Offline language selection | M | Codex | Claude | — | review (branch task/LOC1, not compiled) |
-| LOC2 | Move remaining player-facing text into translation resources | H | Claude | Codex | LOC1 | todo |
+| LOC1 | Offline language selection | M | Codex | Claude | — | done (compiled and tested 4 Dec; device checks pending) |
+| LOC2 | Move remaining player-facing text into translation resources | H | Claude | Codex | LOC1 | ready |
 | LOC3 | German and Japanese | M | Codex | Claude | LOC2 | todo |
 | LOC4 | French and Korean | M | Codex | Claude | LOC3 | todo |
 | LOC5 | Spanish and Brazilian Portuguese | M | Codex | Claude | LOC3 | todo |
