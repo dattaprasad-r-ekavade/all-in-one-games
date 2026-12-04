@@ -1,4 +1,9 @@
 <resources>
+    <!-- Technique names shown as the title of a Binary hint. -->
+    <string name="hint_technique_binary_pair_cap">Pair cap</string>
+    <string name="hint_technique_binary_gap_fill">Gap fill</string>
+    <string name="hint_technique_binary_count_completion">Count completion</string>
+    <string name="hint_technique_binary_line_comparison">Row and column comparison</string>
     <!-- A matching pair at a line edge forces the adjacent symbol to be the opposite one. -->
     <string name="hint_binary_pair_cap">%1$s has a pair of %2$s symbols, so the adjacent cell must be %3$s.</string>
     <!-- Two matching symbols around a single empty cell force the opposite symbol in the gap. -->

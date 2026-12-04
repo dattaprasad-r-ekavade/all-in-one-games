@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Word Search and Secret Word puzzle content remains English in every app language. -->
+    <string name="word_games_english_notice">Puzzles in this game use English words.</string>
     <string name="hearts_opponent_label">Opponent %1$d</string>
     <string name="hearts_score_you">You</string>
     <string name="hearts_score_player">P%1$d</string>

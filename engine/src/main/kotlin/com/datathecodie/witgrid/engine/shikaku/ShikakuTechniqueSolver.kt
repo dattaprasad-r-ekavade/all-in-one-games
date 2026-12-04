@@ -3,6 +3,9 @@ package com.datathecodie.witgrid.engine.shikaku
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Grade
 import com.datathecodie.witgrid.engine.core.HintStep
+import com.datathecodie.witgrid.engine.core.HintArg
+import com.datathecodie.witgrid.engine.core.HintText
+import com.datathecodie.witgrid.engine.core.RawEnglish
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Technique
 import java.util.ArrayList
@@ -72,7 +75,7 @@ object ShikakuTechniqueSolver {
             return HintStep(
                 technique = ShikakuTechniques.SINGLE_FITTING_RECTANGLE,
                 cells = immutableList((listOf(clueCell) + placement.cells).distinct().sorted().map(::Cell)),
-                explanation = "Clue $rectangleId has only one fitting rectangle, so assign its remaining cells to rectangle $rectangleId.",
+                message = HintText(ShikakuHintKey.SINGLE, listOf(HintArg.Number(rectangleId))),
                 moves = immutableList(unfilledCells.map { Move.SetDigit(Cell(it), rectangleId) }),
             )
         }
@@ -106,7 +109,7 @@ object ShikakuTechniqueSolver {
             return HintStep(
                 technique = ShikakuTechniques.CELL_REACHABILITY,
                 cells = immutableList(listOf(clueCell, cell).distinct().map(::Cell)),
-                explanation = "Cell ${cellName(cell, puzzle.size)} can be reached only by clue $onlyRectangleId, so assign it to rectangle $onlyRectangleId.",
+                message = HintText(ShikakuHintKey.REACHABILITY, listOf(HintArg.Nested(HintText(RawEnglish(cellName(cell, puzzle.size)))), HintArg.Number(onlyRectangleId))),
                 moves = immutableList(listOf(Move.SetDigit(Cell(cell), onlyRectangleId))),
             )
         }
@@ -134,7 +137,10 @@ object ShikakuTechniqueSolver {
             return HintStep(
                 technique = ShikakuTechniques.PLACEMENT_OVERLAP,
                 cells = immutableList((listOf(clueCell) + evidenceCells).distinct().sorted().map(::Cell)),
-                explanation = "Every fitting rectangle for clue $rectangleId covers ${cellName(cell, puzzle.size)}, so assign it to rectangle $rectangleId.",
+                message = HintText(
+                    ShikakuHintKey.OVERLAP,
+                    listOf(HintArg.Number(rectangleId), HintArg.Nested(HintText(RawEnglish(cellName(cell, puzzle.size))))),
+                ),
                 moves = immutableList(listOf(Move.SetDigit(Cell(cell), rectangleId))),
             )
         }

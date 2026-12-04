@@ -53,6 +53,7 @@ internal fun PlaySudokuDigits(size: Int, digits: List<Int?>, actions: SudokuPlay
                 Modifier.padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                // Sudoku digits are numeric board symbols and stay as digits in every locale.
                 FittedBoardText(
                     digit.toString(),
                     style = MaterialTheme.typography.titleLarge,

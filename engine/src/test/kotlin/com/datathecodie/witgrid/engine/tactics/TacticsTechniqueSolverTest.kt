@@ -65,6 +65,12 @@ class TacticsTechniqueSolverTest {
             )
             val step = requireNotNull(TacticsEngine.nextStep(puzzle, TacticsEngine.initialState(puzzle)))
             assertEquals(technique, step.technique)
+            val expectedExplanation = when (technique) {
+                TacticsTechniques.ARABIAN_MATE -> "The rook on h7 delivers Arabian mate, protected by the knight that also cuts off the corner escape."
+                TacticsTechniques.ANASTASIA_MATE -> "The rook on h1 delivers Anastasia's mate because the knight and pawn seal the neighbouring file."
+                else -> error("Unexpected mating pattern fixture")
+            }
+            assertEquals(expectedExplanation, step.explanation)
             assertTrue(step.explanation.contains(technique.displayName))
             assertTechniqueSolves(TacticsEngine, puzzle)
         }
