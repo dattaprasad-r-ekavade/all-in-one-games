@@ -1,4 +1,35 @@
 <resources>
+    <!-- Translation: Direct hint for a cell with one remaining candidate. -->
+    <string name="hint_minisudoku_naked_single">Only digit %1$s fits %2$s.</string>
+    <!-- Translation: Direct hint for a digit with one possible cell in a unit. -->
+    <string name="hint_minisudoku_hidden_single">Digit %1$s can go in only one cell in %2$s: %3$s.</string>
+    <!-- Translation: Final placement conclusion after a naked single deduction. -->
+    <string name="hint_minisudoku_naked_conclusion">this leaves %1$s with only digit %2$s</string>
+    <!-- Translation: Final placement conclusion after a hidden single deduction. -->
+    <string name="hint_minisudoku_hidden_conclusion">this leaves %1$s as the only place for digit %2$s in %3$s</string>
+    <!-- Translation: Combines candidate eliminations with the resulting placement. -->
+    <string name="hint_minisudoku_multi_deduction_conclusion">%1$s; %2$s.</string>
+    <!-- Translation: Joins successive candidate eliminations in a multi-step hint. -->
+    <string name="hint_minisudoku_deduction_joiner">%1$s; and %2$s</string>
+    <!-- Translation: Locked candidate deduction from a box into a row. -->
+    <string name="hint_minisudoku_locked_box_row">digit %1$s in box %2$s is confined to row %3$s, so it is removed from the other cells in that row</string>
+    <!-- Translation: Locked candidate deduction from a box into a column. -->
+    <string name="hint_minisudoku_locked_box_column">digit %1$s in box %2$s is confined to column %3$s, so it is removed from the other cells in that column</string>
+    <!-- Translation: Locked candidate deduction from a row or column into a box. -->
+    <string name="hint_minisudoku_locked_line_box">digit %1$s in %2$s is confined to box %3$s, so it is removed from the other cells in that box</string>
+    <!-- Translation: Naked pair deduction; the two cells and digits are listed in the sentence. -->
+    <string name="hint_minisudoku_naked_pair">%1$s and %2$s form a naked pair in %3$s, so digits %4$s are removed from the other cells in that unit</string>
+    <!-- Translation: Lowercase label for a numbered row. -->
+    <string name="hint_minisudoku_row_label">row %1$s</string>
+    <!-- Translation: Lowercase label for a numbered column. -->
+    <string name="hint_minisudoku_column_label">column %1$s</string>
+    <!-- Translation: Lowercase label for a numbered box. -->
+    <string name="hint_minisudoku_box_label">box %1$s</string>
+    <!-- Translation: Two candidate digits joined in a list. -->
+    <string name="hint_minisudoku_two_digits">%1$s and %2$s</string>
+    <!-- Translation: Compact row and column coordinate used in deduction explanations. -->
+    <string name="hint_minisudoku_cell_reference">r%1$sc%2$s</string>
+
     <!-- Technique names shown as hint dialog titles. -->
     <string name="hint_technique_minisudoku_naked_single">Naked single</string>
     <string name="hint_technique_minisudoku_hidden_single">Hidden single</string>
