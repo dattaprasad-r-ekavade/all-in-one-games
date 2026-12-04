@@ -902,7 +902,7 @@ private fun HintDialog(
     }
 }
 
-internal fun formatDuration(milliseconds: Long, locale: Locale): String {
+internal fun formatDuration(milliseconds: Long, locale: Locale = Locale.getDefault()): String {
     val seconds = milliseconds.coerceAtLeast(0L) / MILLIS_PER_SECOND
     return String.format(
         locale,
