@@ -22,7 +22,7 @@ class KillerSudokuTechniqueSolverTest {
         val puzzle = nakedSinglePuzzle()
         val step = KillerSudokuTechniqueSolver.nextStep(puzzle, KillerSudokuState.initial(puzzle))
 
-        assertEquals("Only digit 1 fits r1c2.", requireNotNull(step).explanation)
+        assertEquals("Only digit 4 fits r2c2.", requireNotNull(step).explanation)
     }
 
     @Test

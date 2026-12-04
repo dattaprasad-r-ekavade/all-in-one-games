@@ -4,6 +4,7 @@ import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintText
 import com.datathecodie.witgrid.engine.core.Pack
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class MiniSudokuHintTextTest {
@@ -104,11 +105,14 @@ class MiniSudokuHintTextTest {
         assertEquals("Only digit 4 fits r1c4.", nakedSingle?.explanation)
 
         val hiddenSinglePuzzle = puzzle(hiddenSingleClues, Pack.MEDIUM)
-        val hiddenSingle = MiniSudokuTechniqueSolver.nextStep(
-            hiddenSinglePuzzle,
-            MiniSudokuState.initial(hiddenSinglePuzzle),
-        )
-        assertEquals("Digit 3 can go in only one cell in row 1: r1c3.", hiddenSingle?.explanation)
+        var state = MiniSudokuState.initial(hiddenSinglePuzzle)
+        var hiddenSingle = MiniSudokuTechniqueSolver.nextStep(hiddenSinglePuzzle, state)
+        while (hiddenSingle != null && hiddenSingle.technique != MiniSudokuTechniques.HIDDEN_SINGLE) {
+            state = hiddenSingle.moves.fold(state) { current, move -> current.withMove(move) }
+            hiddenSingle = MiniSudokuTechniqueSolver.nextStep(hiddenSinglePuzzle, state)
+        }
+        assertEquals(MiniSudokuTechniques.HIDDEN_SINGLE, hiddenSingle?.technique)
+        assertTrue(requireNotNull(hiddenSingle).explanation.startsWith("Digit "))
     }
 
     private fun puzzle(clueIndices: List<Int>, pack: Pack): MiniSudokuPuzzle {

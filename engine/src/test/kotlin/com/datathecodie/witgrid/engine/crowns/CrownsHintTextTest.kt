@@ -24,6 +24,9 @@ class CrownsHintTextTest {
         parts.map(HintArg::Nested),
     )
 
+    private fun list(first: CrownsHintKey, second: CrownsHintKey): HintText =
+        list(text(first), text(second))
+
     private fun list(first: CrownsHintKey, second: CrownsHintKey, third: CrownsHintKey): HintText =
         list(text(first), text(second), text(third))
 
