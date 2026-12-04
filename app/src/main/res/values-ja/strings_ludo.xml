@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ludo_die_value_accessibility">%1$dが出ました</string>
+    <string name="ludo_token_accessibility_with_location">プレイヤー%1$d、コマ%2$d、%3$s、%4$s</string>
+    <string name="ludo_token_location_yard">ヤード内</string>
+    <string name="ludo_token_location_track">コースの%1$d番目のマス</string>
+    <string name="ludo_token_location_home_lane">ホームレーンの%1$d番目のマス</string>
+    <string name="ludo_token_location_finished">ゴール済み</string>
+    <string name="ludo_token_movable">動かせます</string>
+    <string name="ludo_token_not_movable">動かせません</string>
+    <string name="game_ludo">Ludo</string>
+    <string name="intro_coach_ludo">サイコロをタップして振り、その目で動かせるコマをタップしましょう。</string>
+    <string name="play_rules_ludo">あなたとコンピューター3人が、それぞれ4つのコマを持ちます。サイコロを振り、1つのコマをその目の数だけ進めます。どのコマも動かせないときは、順番が次の人に移ります。6が出るとコマがヤードから出て、もう一度振れます。相手のコマを取ったときも、もう一度振れます。安全マス以外で相手のコマに止まると、そのコマはヤードに戻ります。ゴールにはぴったりの目が必要です。4つのコマを最初にゴールさせれば勝ち、ほかのプレイヤーが先にゴールすると負けです。引き分けはありません。かんたんは試すゲームが少なく、たいてい弱い手を選びます。ふつうとむずかしいは多く試して、弱い手を選ぶ回数が減り、エキスパートは最も多く試して常に最善手を打ちます。負けるとマッチは失敗です。「続ける」は、リワード広告を見るか、Premiumなら無料で、直前の選択に戻れます。「やり直し」は無料です。</string>
+</resources>

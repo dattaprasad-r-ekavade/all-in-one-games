@@ -1,0 +1,6 @@
+<resources>
+    <string name="game_nutsbolts">Nuts &amp; Bolts</string>
+    <string name="intro_coach_nutsbolts">ボルトをタップし、別のボルトをタップして、上にある同じ色のナットを移しましょう。</string>
+    <string name="nutsbolts_region_accessibility">領域%1$s</string>
+    <string name="play_rules_nutsbolts">ボルトには色付きのナットが通っています。ボルトをタップし、別のボルトをタップすると、1色の一番上のナットのかたまりを、一番上が同じ色のボルトか空のボルトに移せます。すべてのボルトが空か1色だけになれば勝ちです。1色が複数のボルトにまたがってもかまいません。かんたんはボルト4本、ふつうは6本で、それぞれナット4個です。むずかしいはボルト8本、エキスパートは10本で、それぞれナット5個です。動かせる手がなくなるか、勝てなくなると失敗です。「続ける」で空のボルトが1本増えます。</string>
+</resources>

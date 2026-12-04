@@ -1,0 +1,19 @@
+<resources>
+    <string name="reversi_pass">パス</string>
+    <string name="reversi_square_accessibility">%1$d行%2$d列、%3$s</string>
+    <string name="reversi_square_empty">空</string>
+    <string name="reversi_square_empty_legal_move">空、置けるマス</string>
+    <string name="reversi_square_black_disc">黒のディスク</string>
+    <string name="reversi_square_white_disc">白のディスク</string>
+    <string name="game_reversi">Reversi</string>
+    <string name="intro_coach_reversi">黒のディスクで白のディスクをひっくり返せる、空のマスをタップしましょう。</string>
+    <string name="play_rules_reversi">
+        あなたは黒で、先手です。8×8の盤面の中央に4枚のディスクを置いて始めます。
+        空のマスにディスクを置き、相手のディスクが切れ目なく並んだ列を自分のディスク2枚ではさむと、はさんだディスクが自分の色にひっくり返ります。
+        置ける場所がないときはパスします。
+        どちらも置けなくなったら、ディスクが多いほうが勝ちで、同数なら引き分けです。
+        かんたんでは、コンピューターの先読みが最も浅く、弱い手をよく選びます。
+        ふつうはもう少し先を読んで弱い手を選ぶ回数が減り、むずかしいはさらに先を読んでめったに弱い手を選びません。エキスパートは最も先まで読み、見つけた最善手を必ず選びます。
+        負けるとレベルは失敗です。無料でやり直すか、保存したクレジット、リワード広告、Premiumのいずれかで「続ける」を使って直前の選択に戻れます。
+    </string>
+</resources>

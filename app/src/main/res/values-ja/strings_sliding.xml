@@ -1,0 +1,10 @@
+<resources>
+    <string name="game_sliding">Sliding Puzzle</string>
+    <string name="intro_coach_sliding">タイルを空のマスにスライドしましょう。</string>
+    <string name="play_rules_sliding">空のマスの隣にあるタイルをタップすると、そこにスライドします。左上の1から順にタイルが並び、空のマスが右下に来れば勝ちです。かんたんは3×3、ふつうは4×4、むずかしいは5×5、エキスパートは6×6です。難しいパックほど、並び順から遠い状態で始まります。このレベルは失敗しないので、「続ける」は使いません。</string>
+    <string name="sliding_cell_accessibility">%1$d行%2$d列、%3$s、%4$s</string>
+    <string name="sliding_cell_blank">空</string>
+    <string name="sliding_cell_tile">タイル%1$d</string>
+    <string name="sliding_cell_movable">動かせます</string>
+    <string name="sliding_cell_not_movable">動かせません</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="continue_rewarded_nutsbolts">広告を見て、空のボルトを1本追加して続ける</string>
+    <string name="continue_premium_nutsbolts">Premiumで、空のボルトを1本追加して続ける</string>
+    <string name="continue_credit_nutsbolts">保存したクレジットで、空のボルトを1本追加して続ける</string>
+    <string name="continue_explanation_nutsbolts">空のボルトを1本追加して続けるか、新しい盤面で最初からやり直せます。</string>
+    <string name="continue_rewarded_minesweeper">広告を見て、開けた地雷に旗を立てて続ける</string>
+    <string name="continue_premium_minesweeper">Premiumで、開けた地雷に旗を立てて続ける</string>
+    <string name="continue_credit_minesweeper">保存したクレジットで、開けた地雷に旗を立てて続ける</string>
+    <string name="continue_explanation_minesweeper">開けた地雷に旗を立てて続けるか、新しい盤面で最初からやり直せます。</string>
+    <string name="continue_rewarded_numbermerge">広告を見て、小さいタイル2枚を取り除いて続ける</string>
+    <string name="continue_premium_numbermerge">Premiumで、小さいタイル2枚を取り除いて続ける</string>
+    <string name="continue_credit_numbermerge">保存したクレジットで、小さいタイル2枚を取り除いて続ける</string>
+    <string name="continue_explanation_numbermerge">小さいタイル2枚を取り除いて続けるか、新しい盤面で最初からやり直せます。</string>
+    <string name="continue_rewarded_yatzy">広告を見て、振り直しを1回追加して続ける</string>
+    <string name="continue_premium_yatzy">Premiumで、振り直しを1回追加して続ける</string>
+    <string name="continue_credit_yatzy">保存したクレジットで、振り直しを1回追加して続ける</string>
+    <string name="continue_explanation_yatzy">振り直しを1回追加して続けるか、新しい盤面で最初からやり直せます。</string>
+    <string name="continue_rewarded_memory">広告を見て、めくれる回数を5回追加して続ける</string>
+    <string name="continue_premium_memory">Premiumで、めくれる回数を5回追加して続ける</string>
+    <string name="continue_credit_memory">保存したクレジットで、めくれる回数を5回追加して続ける</string>
+    <string name="continue_explanation_memory">めくれる回数を5回追加して続けるか、新しい盤面で最初からやり直せます。</string>
+    <string name="continue_rewarded_hangman">広告を見て、まちがえられる回数を1回追加して続ける</string>
+    <string name="continue_premium_hangman">Premiumで、まちがえられる回数を1回追加して続ける</string>
+    <string name="continue_credit_hangman">保存したクレジットで、まちがえられる回数を1回追加して続ける</string>
+    <string name="continue_explanation_hangman">まちがえられる回数を1回追加して続けるか、新しい盤面で最初からやり直せます。</string>
+</resources>

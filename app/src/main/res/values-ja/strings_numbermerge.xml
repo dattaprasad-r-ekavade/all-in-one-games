@@ -1,0 +1,12 @@
+<resources>
+    <string name="game_numbermerge">Number Merge</string>
+    <string name="intro_coach_numbermerge">スワイプして、同じ数字のタイル2枚を合体させましょう。</string>
+    <string name="play_rules_numbermerge">スワイプすると、すべてのタイルがその端に向かってスライドします。同じ数字のタイルがぶつかると、1つ上の数字のタイルに合体します。スワイプのたびに、空いているマスに2（ときどき4）が1つ追加されます。同じレベルでは、いつも同じタイルが追加されます。レベルはタイル2枚から始まります。かんたんは5×5の盤面で目標256、ふつうは4×4の盤面で512、むずかしいは1024、エキスパートは4096です。どれかのタイルが目標に届けば勝ちです。どのスワイプでもタイルが動かなくなると失敗です。「続ける」で小さいタイル2枚が取り除かれます。</string>
+    <string name="numbermerge_cell_accessibility">%1$d行%2$d列、%3$s</string>
+    <string name="numbermerge_cell_empty">空</string>
+    <string name="numbermerge_cell_value">%1$d</string>
+    <string name="numbermerge_swipe_left">左にスワイプ</string>
+    <string name="numbermerge_swipe_right">右にスワイプ</string>
+    <string name="numbermerge_swipe_up">上にスワイプ</string>
+    <string name="numbermerge_swipe_down">下にスワイプ</string>
+</resources>

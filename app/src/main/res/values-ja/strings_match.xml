@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="match_result">マッチの結果</string>
+    <string name="match_won">勝ち</string>
+    <string name="match_lost">負け</string>
+    <string name="match_draw">引き分け</string>
+    <string name="match_stats_wins">勝ち</string>
+    <string name="match_stats_losses">負け</string>
+    <string name="match_stats_draws">引き分け</string>
+    <string name="match_your_turn">あなたの番</string>
+    <string name="match_computers_turn">コンピューターの番</string>
+    <string name="match_pill_you">あなた</string>
+    <string name="match_pill_computer">コンピューター</string>
+    <string name="match_pill_vs">対</string>
+    <string name="match_computer_thinking">コンピューターが考え中…</string>
+    <string name="match_computer_moved">コンピューターの手：%1$s</string>
+    <string name="match_dots_scores">あなた：%1$d    コンピューター：%2$d</string>
+    <string name="match_restart_message">このマッチを最初からやり直しますか？</string>
+    <string name="match_failed_explanation">直前の選択に戻るか、マッチをやり直せます。</string>
+    <string name="match_continue_rewarded">広告を見て、直前の選択に戻る</string>
+    <string name="match_continue_credit">保存したターンクレジットで続ける</string>
+    <string name="match_retry">もう一度</string>
+</resources>

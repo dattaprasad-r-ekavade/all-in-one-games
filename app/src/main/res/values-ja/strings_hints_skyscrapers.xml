@@ -1,0 +1,62 @@
+<resources>
+    <!-- Explains a single building forced by a visibility clue of one. -->
+    <string name="hint_skyscrapers_edge_one">%3$sの%2$s端にあるヒント%1$sは、%4$sがビル%5$sでなければならないという意味です。</string>
+    <!-- Explains an ordered line forced by a maximum visibility clue. -->
+    <string name="hint_skyscrapers_edge_max">%3$sの%2$s端にあるヒント%1$sは、ビルが順に高くなるという意味なので、%4$sは%5$sです。</string>
+    <!-- Names the top edge of a grid. -->
+    <string name="hint_skyscrapers_top_edge">上</string>
+    <!-- Names the bottom edge of a grid. -->
+    <string name="hint_skyscrapers_bottom_edge">下</string>
+    <!-- Names the left edge of a grid. -->
+    <string name="hint_skyscrapers_left_edge">左</string>
+    <!-- Names the right edge of a grid. -->
+    <string name="hint_skyscrapers_right_edge">右</string>
+    <!-- Identifies a numbered row. -->
+    <string name="hint_skyscrapers_row_label">%1$s行目</string>
+    <!-- Identifies a numbered column. -->
+    <string name="hint_skyscrapers_column_label">%1$s列目</string>
+    <!-- Identifies a cell using the solver's compact coordinate notation. -->
+    <string name="hint_skyscrapers_cell_label">r%1$sc%2$s</string>
+    <!-- Explains a value that is the sole candidate in its cell. -->
+    <string name="hint_skyscrapers_naked_single">%2$sに入るのはビル%1$sだけです。</string>
+    <!-- Explains a value that has only one possible cell in its row or column. -->
+    <string name="hint_skyscrapers_hidden_single">%2$sでビル%1$sを置けるマスは1つだけです：%3$s。</string>
+    <!-- Gives a lower-case height bound reason for combining deductions. -->
+    <string name="hint_skyscrapers_height_clue_reason">%3$sの%2$s端にあるヒント%1$sは、少なくとも%1$s棟が見える必要があるので、%4$sは%5$sを超えられません</string>
+    <!-- Gives a capitalized height bound reason at the start of an explanation. -->
+    <string name="hint_skyscrapers_height_clue_reason_capitalized">%3$sの%2$s端にあるヒント%1$sは、少なくとも%1$s棟が見える必要があるので、%4$sは%5$sを超えられません</string>
+    <!-- Explains candidate eliminations checked against a line's visibility clues. -->
+    <string name="hint_skyscrapers_permutation_reason">%2$sの%1$sを残りの候補と照らし合わせると、%3$sが除外されます</string>
+    <!-- Capitalized form used when the permutation deduction starts an explanation. -->
+    <string name="hint_skyscrapers_permutation_reason_capitalized">%2$sの%1$sを残りの候補と照らし合わせると、%3$sが除外されます</string>
+    <!-- Names an edge clue and its value. -->
+    <string name="hint_skyscrapers_clue_label">%1$s側のヒント%2$s</string>
+    <!-- Names a candidate height ruled out at a cell. -->
+    <string name="hint_skyscrapers_ruled_out_height">%2$sの%1$s</string>
+    <!-- Joins alternative building heights. -->
+    <string name="hint_skyscrapers_height_or">%1$sか%2$s</string>
+    <!-- Joins multiple ruled out candidates. -->
+    <string name="hint_skyscrapers_list_comma">%1$s、%2$s</string>
+    <!-- Joins the two visibility clues for a line. -->
+    <string name="hint_skyscrapers_list_and">%1$sと%2$s</string>
+    <!-- Joins multiple deductions in a single explanation. -->
+    <string name="hint_skyscrapers_list_semicolon_and">%1$s。また、%2$s</string>
+    <!-- Completes an explanation after one height bound deduction. -->
+    <string name="hint_skyscrapers_height_final_one">%1$s。%2$s。</string>
+    <!-- Completes an explanation after several height bound deductions. -->
+    <string name="hint_skyscrapers_height_final_many">%1$s。また、%2$s。%3$s。</string>
+    <!-- Describes the conclusion of a naked single deduction. -->
+    <string name="hint_skyscrapers_conclusion_fragment">これで%1$sに入るビルは%2$sだけになります</string>
+    <!-- Describes the conclusion of a hidden single deduction. -->
+    <string name="hint_skyscrapers_hidden_conclusion_fragment">これで%3$sでビル%2$sを置けるのは%1$sだけになります</string>
+    <!-- Inserts a formatted number into a nested hint fragment. -->
+    <string name="hint_skyscrapers_number">%1$s</string>
+    <!-- Names the technique for direct placements forced by edge clues. -->
+    <string name="hint_technique_skyscrapers_clue_1_and_n">端のヒント1とn</string>
+    <!-- Names the technique for a cell with only one possible building height. -->
+    <string name="hint_technique_skyscrapers_naked_single">候補が1つ</string>
+    <!-- Names the technique for a building height with only one possible cell. -->
+    <string name="hint_technique_skyscrapers_hidden_single">入る場所が1つ</string>
+    <!-- Names the technique for eliminations from visibility clue height limits. -->
+    <string name="hint_technique_skyscrapers_height_bounds">ヒントからの高さの上限</string>
+</resources>

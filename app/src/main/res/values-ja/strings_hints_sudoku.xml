@@ -1,0 +1,51 @@
+<resources>
+    <!-- Translation: Naked single hint sentence. -->
+    <string name="hint_sudoku_naked_single">%2$sに入るのは数字%1$sだけです。</string>
+    <!-- Translation: Hidden single hint sentence. -->
+    <string name="hint_sudoku_hidden_single">%2$sで数字%1$sを入れられるマスは1つだけです：%3$s。</string>
+    <!-- Translation: Conclusion after a naked single in a multi-step hint. -->
+    <string name="hint_sudoku_naked_conclusion">これで%1$sに入る数字は%2$sだけになります</string>
+    <!-- Translation: Conclusion after a hidden single in a multi-step hint. -->
+    <string name="hint_sudoku_hidden_conclusion">これで%3$sで数字%2$sを入れられるのは%1$sだけになります</string>
+    <!-- Translation: Combines earlier deductions with the final placement. -->
+    <string name="hint_sudoku_multi_deduction_conclusion">%1$s。%2$s。</string>
+    <!-- Translation: Locked candidate deduction from a box into a row. -->
+    <string name="hint_sudoku_locked_box_row">ボックス%2$sの数字%1$sは%3$s行目に限られるので、その行のほかのマスから取り除かれます</string>
+    <!-- Translation: Locked candidate deduction from a box into a column. -->
+    <string name="hint_sudoku_locked_box_column">ボックス%2$sの数字%1$sは%3$s列目に限られるので、その列のほかのマスから取り除かれます</string>
+    <!-- Translation: Locked candidate deduction from a row or column into a box. -->
+    <string name="hint_sudoku_locked_line_box">%2$sの数字%1$sはボックス%3$sに限られるので、そのボックスのほかのマスから取り除かれます</string>
+    <!-- Translation: Naked pair deduction. -->
+    <string name="hint_sudoku_naked_pair">%1$sと%2$sは%3$sでペアになるので、その範囲のほかのマスから数字%4$sが取り除かれます</string>
+    <!-- Translation: Hidden pair deduction. -->
+    <string name="hint_sudoku_hidden_pair">%3$sで数字%1$sと%2$sは%4$sと%5$sにしか入らないペアになるので、それらのマスからほかの候補が取り除かれます</string>
+    <!-- Translation: Naked triple deduction. -->
+    <string name="hint_sudoku_naked_triple">%1$s、%2$s、%3$sは%4$sでトリプルになるので、その範囲のほかのマスから数字%5$sが取り除かれます</string>
+    <!-- Translation: X-Wing deduction, where the two directions are rows and columns. -->
+    <string name="hint_sudoku_x_wing">数字%1$sは、%3$sと%4$s%2$sの%6$sと%7$s%5$sでXウィングになるので、その%5$sのほかのマスから取り除かれます</string>
+    <!-- Translation: Lowercase label for a numbered row. -->
+    <string name="hint_sudoku_row_label">%1$s行目</string>
+    <!-- Translation: Lowercase label for a numbered column. -->
+    <string name="hint_sudoku_column_label">%1$s列目</string>
+    <!-- Translation: Lowercase label for a numbered box. -->
+    <string name="hint_sudoku_box_label">ボックス%1$s</string>
+    <!-- Translation: Two candidate digits joined in a list. -->
+    <string name="hint_sudoku_two_digits">%1$s、%2$s</string>
+    <!-- Translation: Three candidate digits joined in a list. -->
+    <string name="hint_sudoku_triple_digits">%1$s、%2$s、%3$s</string>
+    <!-- Translation: Plural label used by X-Wing hints. -->
+    <string name="hint_sudoku_rows_label">行</string>
+    <!-- Translation: Plural label used by X-Wing hints. -->
+    <string name="hint_sudoku_columns_label">列</string>
+    <!-- Translation: Compact row and column coordinate used in deduction explanations. -->
+    <string name="hint_sudoku_cell_reference">r%1$sc%2$s</string>
+
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_sudoku_naked_single">候補が1つ</string>
+    <string name="hint_technique_sudoku_hidden_single">入る場所が1つ</string>
+    <string name="hint_technique_sudoku_locked_candidates">候補の固定</string>
+    <string name="hint_technique_sudoku_naked_pair">ペアの候補</string>
+    <string name="hint_technique_sudoku_hidden_pair">隠れたペア</string>
+    <string name="hint_technique_sudoku_naked_triple">トリプルの候補</string>
+    <string name="hint_technique_sudoku_x_wing">Xウィング</string>
+</resources>
