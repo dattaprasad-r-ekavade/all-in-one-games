@@ -11,6 +11,9 @@ interface BannerAdLoader {
     /** True once consent allows ads and the SDK is initialised; a load before that fails quietly. */
     val ready: StateFlow<Boolean>
 
+    /** Adaptive banner height for the current orientation, limited to the reserved slot maximum. */
+    fun reservedHeightDp(activity: Activity, widthDp: Int): Int
+
     /** Callbacks arrive on the main thread. Never throws: a load that cannot start calls [onFailed]. */
     fun load(
         activity: Activity,

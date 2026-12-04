@@ -31,14 +31,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -54,6 +57,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.domain.config.ConfigKeys
+import com.datathecodie.witgrid.domain.config.DefaultConfig
+import com.datathecodie.witgrid.domain.monetisation.BannerReservationPolicy
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.MatchGameModule
@@ -66,6 +73,7 @@ import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -106,9 +114,31 @@ internal fun PlayScreenLayout(
         }
     }
     val boardMessage = visibleTransientMessage ?: statusMessage
+    val context = LocalContext.current
+    val app = context.applicationContext as? WitgridApp
+    // StateFlow overload: the first frame already sees the real connectivity, not a placeholder false.
+    val onlineFlow = app?.bannerAdLoader?.online ?: remember { MutableStateFlow(false) }
+    val online by onlineFlow.collectAsState()
+    val playerData = app?.playerDataRepository?.playerData?.collectAsState(initial = null)?.value
+    val isPremium = playerData?.premiumEnabled ?: false
+    // Premium comes from DataStore and is unknown for the first frames; deciding then would reserve for Premium players.
+    val premiumKnown = app == null || playerData != null
+    val bannersEnabled = DefaultConfig.boolean(ConfigKeys.BANNER_ENABLED)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = isLandscapeLayout(maxWidth, maxHeight)
         val screenHeight = maxHeight
+        // null until decided; then fixed for this level (rotation and recomposition keep it, a new level re-decides).
+        var reserveBannerForPuzzle by rememberSaveable(levelRef) { mutableStateOf<Boolean?>(null) }
+        LaunchedEffect(levelRef, premiumKnown) {
+            if (premiumKnown && reserveBannerForPuzzle == null) {
+                reserveBannerForPuzzle = BannerReservationPolicy.shouldReserve(
+                    enabled = bannersEnabled,
+                    premium = isPremium,
+                    online = online,
+                    landscape = landscape,
+                )
+            }
+        }
         Scaffold(
             containerColor = colors.paper,
             contentColor = colors.ink,
@@ -134,8 +164,10 @@ internal fun PlayScreenLayout(
                             hintOperationPending = hintOperationPending,
                             modeTools = modeTools,
                         )
+                        if (reserveBannerForPuzzle == true) {
+                            BannerSlot(premiumEnabled = isPremium, reserveSpace = true)
+                        }
                     }
-                    BannerSlot()
                 }
             },
         ) { padding ->
@@ -238,7 +270,16 @@ internal fun PlayScreenLayout(
                 )
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { restartVisible = false; onRestart() }) {
+                androidx.compose.material3.TextButton(onClick = {
+                    restartVisible = false
+                    reserveBannerForPuzzle = BannerReservationPolicy.shouldReserve(
+                        enabled = bannersEnabled,
+                        premium = isPremium,
+                        online = online,
+                        landscape = landscape,
+                    )
+                    onRestart()
+                }) {
                     Text(stringResource(R.string.button_restart))
                 }
             },

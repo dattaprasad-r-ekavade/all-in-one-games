@@ -11,6 +11,8 @@ class FakeBannerAdLoader : BannerAdLoader {
     override val online = mutableOnline.asStateFlow()
     override val ready = MutableStateFlow(false).asStateFlow()
 
+    override fun reservedHeightDp(activity: Activity, widthDp: Int): Int = FAKE_RESERVED_HEIGHT_DP
+
     override fun load(
         activity: Activity,
         widthDp: Int,
@@ -23,5 +25,9 @@ class FakeBannerAdLoader : BannerAdLoader {
 
     fun setOnline(value: Boolean) {
         mutableOnline.value = value
+    }
+
+    private companion object {
+        const val FAKE_RESERVED_HEIGHT_DP = 56
     }
 }
