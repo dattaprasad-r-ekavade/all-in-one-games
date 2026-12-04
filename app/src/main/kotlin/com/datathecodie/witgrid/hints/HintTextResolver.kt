@@ -69,7 +69,7 @@ class HintTextResolver(
 }
 
 /** Android resource and locale adapter for [HintTextResolver]. */
-class AndroidHintTextResources(context: Context) : HintTextResources {
+class AndroidHintTextResources(private val context: Context) : HintTextResources {
     private val locale: Locale = context.resources.configuration.locales[0]
 
     override fun getString(resourceId: Int, vararg arguments: String): String =

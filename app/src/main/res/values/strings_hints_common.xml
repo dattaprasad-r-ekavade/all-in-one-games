@@ -2,5 +2,5 @@
     <!-- A zero-based engine cell is shown to players with one-based row and column numbers. -->
     <string name="hint_common_cell">row %1$s, column %2$s</string>
     <!-- Separates multiple independent hint details when a sentence lists them together. -->
-    <string name="hint_common_joiner">; and </string>
+    <string name="hint_common_joiner">"; and "</string>
 </resources>

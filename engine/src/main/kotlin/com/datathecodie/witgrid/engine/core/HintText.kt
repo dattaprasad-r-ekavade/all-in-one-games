@@ -28,7 +28,7 @@ enum class CommonHintKey(
     override val id: String,
     override val english: String,
 ) : HintKey {
-    CELL("hint_common_cell", "row %1$s, column %2$s"),
+    CELL("hint_common_cell", "row %1\$s, column %2\$s"),
     JOINER("hint_common_joiner", "; and "),
 }
 
@@ -57,7 +57,8 @@ data class HintText(
     }
 
     private companion object {
-        val POSITIONAL_PLACEHOLDER = Regex("""%([1-9][0-9]*)\$s""")
+        // Matches "%1$s": the "$" must reach the regex escaped, so the Kotlin string holds "\\\$".
+        val POSITIONAL_PLACEHOLDER = Regex("%([1-9][0-9]*)\\\$s")
     }
 }
 
