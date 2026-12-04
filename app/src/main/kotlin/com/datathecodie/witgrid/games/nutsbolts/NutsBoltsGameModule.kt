@@ -13,7 +13,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object NutsBoltsGameModule : PlayGameModule<NutsBoltsPuzzle, NutsBoltsState, NutsBoltsAction> by EnginePlayGameModule(
     engine = NutsBoltsEngine,
     puzzleOf = NutsBoltsState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.SORT_AND_MOVE,
     interstitialRule = { 2 },
 ) {

@@ -1,15 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_fourinrow">Four in a Row</string>
-    <string name="intro_coach_fourinrow">열을 탭해 첫 번째 디스크를 떨어뜨리세요.</string>
-    <string name="play_rules_fourinrow">
-        가로 7열, 세로 6행으로 이루어진 보드의 빈 열에 번갈아 디스크를 떨어뜨리세요.
-        각 디스크는 해당 열의 가장 아래 빈칸으로 떨어져요.
-        가로, 세로 또는 대각선으로 먼저 4개를 일렬로 만들면 승리하고, 승자 없이 보드가 가득 차면 무승부가 돼요.
-        쉬움에서는 컴퓨터가 가장 얕게 내다보며 약한 수를 자주 골라요.
-        보통은 더 멀리 내다보며 약한 수를 덜 고르고, 어려움은 더 멀리 내다보며 드물게 약한 수를 고르며, 전문가는 가장 멀리 내다보고 항상 찾은 최선의 수를 골라요.
-        패배하면 레벨에 실패하며, 무료로 다시 시작하거나 보유 크레딧, 보상형 광고 또는 Premium으로 계속하기를 사용해 마지막 선택으로 돌아갈 수 있어요.
-    </string>
     <string name="fourinrow_hint_drop">%1$d열에 디스크를 떨어뜨리세요.</string>
     <string name="fourinrow_owner_you">나</string>
     <string name="fourinrow_owner_computer">컴퓨터</string>

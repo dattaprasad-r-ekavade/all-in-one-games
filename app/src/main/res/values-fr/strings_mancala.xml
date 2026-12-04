@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_mancala">Mancala</string>
-    <string name="intro_coach_mancala">Touchez une case de votre côté pour semer ses graines.</string>
-    <string name="play_rules_mancala">
-        Commencez avec quatre graines dans chacune de vos six cases.
-        Touchez l\'une de vos cases non vides pour semer ses graines une par une dans le sens antihoraire, en sautant le grenier de l\'ordinateur.
-        Rejouez si votre dernière graine tombe dans votre grenier.
-        Si la dernière graine tombe dans une de vos cases vides en face d\'une case contenant des graines, déplacez cette graine et les graines d\'en face dans votre grenier.
-        Quand un côté n\'a plus de graines, l\'autre côté place ses graines restantes dans son grenier ; le total le plus élevé gagne et les totaux égaux font match nul.
-        En Facile, l\'ordinateur anticipe le moins et choisit souvent un coup faible.
-        Moyen anticipe plus et choisit moins souvent des coups faibles, Difficile anticipe encore plus et en choisit rarement, et Expert anticipe le plus loin et choisit toujours le meilleur coup trouvé.
-        Une défaite fait échouer le niveau, et vous pouvez recommencer gratuitement ou utiliser Continuer avec un crédit en réserve, une pub récompensée ou Premium pour revenir à votre dernier choix.
-    </string>
     <string name="mancala_hint_sow">Semez les graines de la case %1$d de votre côté.</string>
     <string name="mancala_store_you">Vous</string>
     <string name="mancala_store_computer">Ordinateur</string>

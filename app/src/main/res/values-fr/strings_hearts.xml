@@ -9,17 +9,6 @@
     <string name="cards_seat_opponent_right">Adv. droite</string>
     <string name="cards_trick_card_accessibility">%1$s a joué %2$s</string>
     <string name="game_hearts">Hearts</string>
-    <string name="intro_coach_hearts">Choisissez trois cartes à passer au joueur à votre gauche.</string>
-    <string name="play_rules_hearts">
-        Avec trois adversaires contrôlés par l\'ordinateur, passez trois cartes à gauche, à droite, puis en face lors des donnes successives, et gardez toutes vos cartes une donne sur quatre.
-        Entamez avec le deux de trèfle, fournissez la couleur demandée quand vous le pouvez, et remportez le pli si vous jouez la plus forte carte de la couleur demandée.
-        Évitez les cartes à points au premier pli si possible, et n\'entamez à cœur qu\'après qu\'un cœur a été joué ou si vous n\'avez que des cœurs.
-        Chaque cœur coûte un point et la dame de pique coûte 13 points.
-        Si vous prenez tous les points d\'une donne, chaque adversaire prend 26 points et vous en prenez zéro.
-        Dès que quelqu\'un atteint 100 points après une donne, le plus petit score gagne, une égalité au plus bas donne match nul pour ces joueurs, et les scores plus élevés perdent.
-        Facile analyse le moins et choisit souvent des coups faibles, Moyen et Difficile analysent davantage et s\'affaiblissent moins souvent, et Expert analyse le plus et choisit son meilleur coup.
-        Une défaite fait échouer le niveau, et Continuer vous ramène à votre dernier choix.
-    </string>
     <string name="hearts_pass_left">Passer 3 cartes à gauche</string>
     <string name="hearts_pass_right">Passer 3 cartes à droite</string>
     <string name="hearts_pass_across">Passer 3 cartes en face</string>

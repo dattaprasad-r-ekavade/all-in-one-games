@@ -12,13 +12,11 @@ import org.junit.jupiter.api.Test
 
 class SpiderGameModuleTest {
     @Test
-    fun usesTheExpectedEngineCategoryIntroAndInterstitialInterval() {
+    fun usesTheExpectedEngineCategoryAndInterstitialInterval() {
         val module = SpiderGameModule
-        val intro = puzzle("SP-INTRO-01")
         val regular = puzzle("SP-EASY-01")
         val bank = object : BankSource {
             override fun open(path: String) = when (path) {
-                "bank/spider-intro.txt" -> SpiderEngine.encodePuzzle(intro)
                 "bank/spider-easy.txt.gz" -> SpiderEngine.encodePuzzle(regular)
                 else -> error("Unexpected bank path: $path")
             }.byteInputStream()
@@ -29,16 +27,15 @@ class SpiderGameModuleTest {
         assertEquals(GameCategory.CARDS, module.category)
 
         val first = module.firstLevelRef(Pack.EASY, bank)
-        assertEquals("SP-INTRO-01", first.levelId)
-        assertEquals(R.string.intro_coach_spider, first.introCoachLineResourceId)
+        assertEquals("SP-EASY-01", first.levelId)
         val level = module.loadLevel(first, bank)
         assertEquals(104, level.size)
-        assertEquals(intro, level.puzzle)
+        assertEquals(regular, level.puzzle)
         assertEquals(1, module.levelsPerInterstitial(level))
 
         val next = requireNotNull(module.nextLevelRef(first, bank))
         assertEquals("SP-EASY-01", next.levelId)
-        assertEquals(1L, next.levelNumber)
+        assertEquals(2L, next.levelNumber)
         assertEquals(1, module.levelsPerInterstitial(module.loadLevel(next, bank)))
     }
 

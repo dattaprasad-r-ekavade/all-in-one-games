@@ -1,8 +1,6 @@
 <resources>
     <string name="game_memory">Memory Pairs</string>
-    <string name="intro_coach_memory">カードを2枚めくりましょう。同じ絵柄のペアは表向きのままになります。</string>
-    <string name="play_rules_memory">カードを1枚ずつめくります。表向きの2枚が同じなら、そのまま残ります。違うときは、次のタップで裏に戻ります。絵柄は形と色です。かんたんは4×4、ふつうは4×6で、めくる回数に制限はありません。むずかしいは5×6でカードをめくれるのは36回、エキスパートは6×6で42回です。すべてのペアをそろえれば勝ちです。そろえる前に最後のめくれる回数を使い切ると、レベルは失敗です。「続ける」でめくれる回数が5回増えます。</string>
-    <string name="memory_card_matched_accessibility_label">カード%1$d、シンボル%2$d、そろいました</string>
+<string name="memory_card_matched_accessibility_label">カード%1$d、シンボル%2$d、そろいました</string>
     <string name="memory_card_face_up_accessibility_label">カード%1$d、シンボル%2$d、表向き</string>
     <string name="memory_card_face_down_accessibility_label">カード%1$d、裏向き</string>
 </resources>

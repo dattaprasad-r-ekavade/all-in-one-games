@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_yatzy">Yatzy</string>
-    <string name="intro_coach_yatzy">Toque nos dados para segurá-los e depois role o restante.</string>
-    <string name="play_rules_yatzy">Role cinco dados até três vezes por turno, segurando quantos dados quiser entre as jogadas. Preencha uma caixa não usada por turno, marcando zero se os dados não servirem. Pontue dados iguais nas seis caixas numéricas ou use as nove caixas para pares, conjuntos, sequências, full house e chance. Cinco iguais valem 50, e 63 ou mais nas seis caixas numéricas rendem um bônus de 50 pontos. Com todas as 15 caixas preenchidas, você vence com 150 pontos no Fácil, 190 no Médio, 210 no Difícil e 250 no Especialista. Uma pontuação menor encerra o nível, e Continuar reabre sua última caixa e dá uma jogada extra.</string>
     <string name="yatzy_score_prompt">Jogada %1$d de %2$d · Marque uma categoria</string>
 </resources>

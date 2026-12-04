@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_sliding">Sliding Puzzle</string>
-    <string name="intro_coach_sliding">Deslize uma peça para a célula vazia.</string>
-    <string name="play_rules_sliding">Toque em uma peça ao lado da célula vazia para deslizá-la para dentro. Vença quando as peças ficarem em ordem a partir do 1 no canto superior esquerdo e a célula vazia ficar no canto inferior direito. Fácil é 3 por 3, Médio é 4 por 4, Difícil é 5 por 5 e Especialista é 6 por 6. Pacotes mais difíceis começam com as peças mais longe dessa ordem. O nível não pode ser perdido, portanto Continuar não é usado.</string>
     <string name="sliding_cell_accessibility">Linha %1$d, coluna %2$d, %3$s, %4$s</string>
     <string name="sliding_cell_blank">espaço vazio</string>
     <string name="sliding_cell_tile">peça %1$d</string>

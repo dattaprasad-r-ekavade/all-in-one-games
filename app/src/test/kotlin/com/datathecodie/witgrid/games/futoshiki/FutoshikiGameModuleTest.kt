@@ -15,13 +15,14 @@ import java.io.InputStream
 
 class FutoshikiGameModuleTest {
     @Test
-    fun registersFutoshikiWithGuidedIntroAndTwoLevelAdInterval() {
+    fun registersFutoshikiWithTwoLevelAdInterval() {
         val module = FutoshikiGameModule
-        val introLine = java.io.File("src/main/assets/bank/futoshiki-intro.txt").readText().trim()
+        val regularLine = java.util.zip.GZIPInputStream(
+            java.io.File("src/main/assets/bank/futoshiki-easy.txt.gz").inputStream(),
+        ).bufferedReader().readLine()
         val bank = FakeBankSource(
             mapOf(
-                "bank/futoshiki-intro.txt" to introLine,
-                "bank/futoshiki-easy.txt.gz" to introLine.replaceFirst("FU-INTRO-01", "FU-EASY-01"),
+                                "bank/futoshiki-easy.txt.gz" to regularLine,
             ),
         )
 
@@ -29,14 +30,12 @@ class FutoshikiGameModuleTest {
         assertTrue(Registry.engines.any { it.id == "futoshiki" })
 
         val firstReference = module.firstLevelRef(Pack.EASY, bank)
-        assertTrue(firstReference.isIntro)
-        assertEquals("FU-INTRO-01", firstReference.levelId)
-        assertEquals(R.string.intro_coach_futoshiki, firstReference.introCoachLineResourceId)
+        assertEquals(1L, firstReference.levelNumber)
 
-        val introLevel = module.loadLevel(firstReference, bank)
-        assertEquals(2, module.levelsPerInterstitial(introLevel))
-        assertEquals(5, introLevel.size)
-        assertNotNull(introLevel.puzzle)
+        val level = module.loadLevel(firstReference, bank)
+        assertEquals(2, module.levelsPerInterstitial(level))
+        assertEquals(5, level.size)
+        assertNotNull(level.puzzle)
     }
 
     private class FakeBankSource(private val files: Map<String, String>) : BankSource {

@@ -33,6 +33,7 @@ import com.datathecodie.witgrid.ui.screens.home.HomeGameProgress
 import com.datathecodie.witgrid.ui.screens.home.HomeScreen
 import com.datathecodie.witgrid.ui.screens.home.HomeUiState
 import com.datathecodie.witgrid.ui.screens.play.PlayScreenLayout
+import com.datathecodie.witgrid.ui.screens.play.firstLevelTipResource
 import com.datathecodie.witgrid.ui.screens.result.ResultScreen
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
@@ -188,7 +189,7 @@ private fun SampleMiniSudokuPlayScreen() {
         gameId = "minisudoku",
         levelId = puzzle.id,
         pack = Pack.EASY,
-        introCoachLineResourceId = R.string.intro_coach_minisudoku,
+        levelNumber = 1L,
     )
     MiniSudokuBoard(state, onMoves = {}, onUndo = {}) { board, controls ->
         PreviewPlayLayout(levelRef, board, controls)
@@ -211,14 +212,14 @@ private fun PreviewPlayLayout(
     board: @Composable () -> Unit,
     controls: @Composable () -> Unit,
 ) {
-    val coachLine = levelRef.introCoachLineResourceId?.let { resourceId -> stringResource(resourceId) }
+    val tip = firstLevelTipResource(levelRef)?.let { resourceId -> stringResource(resourceId) }
     PlayScreenLayout(
         levelRef = levelRef,
         elapsedTimeMillis = 125_000,
         canUndo = true,
         canRedo = false,
         saveFailed = false,
-        introCoachLine = coachLine,
+        firstLevelTip = tip,
         statusMessage = null,
         hintOperationPending = false,
         board = board,
@@ -232,9 +233,8 @@ private fun PreviewPlayLayout(
 
 private fun sampleLevel() = LevelRef(
     gameId = "crowns",
-    levelId = "CR-INTRO-01",
+    levelId = "CR-EASY-163",
     pack = Pack.EASY,
-    introCoachLineResourceId = R.string.intro_coach_crowns,
     levelNumber = 163,
 )
 

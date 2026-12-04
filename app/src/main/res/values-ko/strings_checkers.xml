@@ -7,6 +7,4 @@
     <string name="checkers_computer_man">컴퓨터 말</string>
     <string name="checkers_computer_king">컴퓨터 킹</string>
     <string name="game_checkers">Checkers</string>
-    <string name="intro_coach_checkers">어두운 칸에서 말을 대각선으로 이동하고, 잡을 수 있을 때는 뛰어넘으세요.</string>
-    <string name="play_rules_checkers">어두운 칸에서만 진행해요. 일반 말은 대각선 앞쪽으로 한 칸 이동하며, 반대쪽 끝에 도달하면 앞뒤로 한 칸씩 움직일 수 있는 킹이 돼요. 상대 말을 잡을 수 있으면 반드시 잡아야 하며 같은 말로 연속해서 잡을 수 있지만, 일반 말이 킹이 되면 차례가 끝나요. 컴퓨터가 둘 수 있는 합법적인 수가 없으면 승리하고, 내가 둘 수 있는 수가 없으면 패배해요. 잡기나 일반 말의 이동 없이 연속으로 킹이 80회 이동하면 무승부가 돼요. 쉬움은 적은 수만 탐색해 보통 약한 수를 두고, 보통은 절반 정도 약한 수를 두며, 어려움은 드물게 약한 수를 두고, 전문가는 항상 가장 깊이 탐색한 최선의 수를 둬요. 패배하면 매치에 실패해요. 계속하기는 보상형 광고를 시청하거나 Premium으로 무료로 마지막 선택으로 돌아갈 수 있고, 다시 시작은 무료예요.</string>
 </resources>

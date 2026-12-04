@@ -9,17 +9,6 @@
     <string name="cards_seat_opponent_right">오른쪽 상대</string>
     <string name="cards_trick_card_accessibility">%1$s이(가) %2$s을(를) 냄</string>
     <string name="game_hearts">Hearts</string>
-    <string name="intro_coach_hearts">왼쪽 플레이어에게 넘길 카드 3장을 고르세요.</string>
-    <string name="play_rules_hearts">
-        컴퓨터 상대 3명과 함께하며, 연속된 핸드마다 카드 3장을 왼쪽, 오른쪽, 맞은편 순서로 넘기고 네 번째 핸드마다 카드를 넘기지 않고 그대로 가져요.
-        클로버 2로 첫 트릭을 시작하고, 가능하면 같은 무늬를 따라 내며, 처음 낸 무늬의 가장 높은 카드를 내면 트릭을 가져가요.
-        첫 트릭에서는 가능하면 점수 카드를 피하고, 하트는 하트가 한 번 나온 뒤거나 손에 하트만 있을 때만 처음 낼 수 있어요.
-        하트는 한 장당 1점이고 스페이드 퀸은 13점이에요.
-        한 핸드의 점수 카드를 모두 가져가면 각 상대가 26점을 받고 나는 0점을 받아요.
-        핸드 종료 후 누군가 100점에 도달하면 점수가 가장 낮은 쪽이 승리하고, 최저점이 동점이면 해당 플레이어들끼리 무승부가 되며 점수가 더 높은 쪽은 패배해요.
-        쉬움은 가장 적게 탐색해 약한 수를 자주 고르고, 보통과 어려움은 점점 더 많이 탐색해 약한 수를 덜 고르며, 전문가는 가장 많이 탐색해 최선의 수를 골라요.
-        패배하면 레벨에 실패하며 계속하기로 마지막 선택으로 돌아갈 수 있어요.
-    </string>
     <string name="hearts_pass_left">왼쪽으로 카드 3장 넘기기</string>
     <string name="hearts_pass_right">오른쪽으로 카드 3장 넘기기</string>
     <string name="hearts_pass_across">맞은편으로 카드 3장 넘기기</string>

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_freecell">FreeCell</string>
-    <string name="intro_coach_freecell">Déplacez un as vers sa pile de base, ou utilisez une cellule libre pour en découvrir un.</string>
-    <string name="play_rules_freecell">Toutes les cartes commencent face visible sur huit colonnes. Empilez en ordre décroissant en alternant rouge et noir, ou utilisez une colonne vide, et servez-vous des quatre cellules libres pour y déposer une carte chacune. Ne déplacez une suite que s\'il y a assez de cellules et de colonnes vides pour déplacer ses cartes une par une. Montez les quatre piles de base par couleur de l\'as au roi pour gagner. Facile propose des solutions plus courtes avec une cellule libre de réserve, tandis que Moyen peut être plus long ou utiliser chaque cellule libre. Difficile et Expert utilisent toutes les cellules libres à un moment, Expert demandant plus de coups. S\'il ne reste aucun coup autre que déplacer toute une pile vers une colonne vide, la donne échoue. Continuer offre une annulation supplémentaire.</string>
     <string name="freecell_select_suffix">Sélectionner %1$s</string>
 </resources>

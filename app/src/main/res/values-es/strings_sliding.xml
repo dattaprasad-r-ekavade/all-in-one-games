@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_sliding">Sliding Puzzle</string>
-    <string name="intro_coach_sliding">Desliza una ficha hacia la celda vacía.</string>
-    <string name="play_rules_sliding">Toca una ficha junto a la celda vacía para deslizarla dentro. Ganas cuando las fichas quedan en orden desde el 1 arriba a la izquierda y la celda vacía queda abajo a la derecha. Fácil es de 3 por 3, Medio de 4 por 4, Difícil de 5 por 5 y Experto de 6 por 6. Los paquetes más difíciles empiezan con las fichas más alejadas de ese orden. El nivel no puede fallar, por lo que no se usa Continuar.</string>
     <string name="sliding_cell_accessibility">Fila %1$d, columna %2$d, %3$s, %4$s</string>
     <string name="sliding_cell_blank">espacio vacío</string>
     <string name="sliding_cell_tile">ficha %1$d</string>

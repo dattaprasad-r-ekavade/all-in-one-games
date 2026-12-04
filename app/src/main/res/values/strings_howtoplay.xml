@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Translator: Goal for Pet Crowns. -->
+    <string name="htp_crowns_goal">Place one crown in every row, column and region without touching.</string>
+    <!-- Translator: Step 1 for Pet Crowns. -->
+    <string name="htp_crowns_step_1">Tap once for an X, twice for a crown, and a third time to clear.</string>
+    <!-- Translator: Step 2 for Pet Crowns. -->
+    <string name="htp_crowns_step_2">Drag across cells to mark X; long press clears a cell.</string>
+    <!-- Translator: Step 3 for Pet Crowns. -->
+    <string name="htp_crowns_step_3">Rows, columns and regions can each hold only one crown.</string>
+    <!-- Translator: Step 4 for Pet Crowns. -->
+    <string name="htp_crowns_step_4">Crowns cannot touch, even diagonally.</string>
+    <!-- Translator: Step 5 for Pet Crowns. -->
+    <string name="htp_crowns_step_5">Start with a row or region that has few open cells.</string>
+    <!-- Translator: Goal for Binary. -->
+    <string name="htp_binary_goal">Fill the grid with dots and rings while following every rule.</string>
+    <!-- Translator: Step 1 for Binary. -->
+    <string name="htp_binary_step_1">Tap a cell to cycle its mark; long press to clear it.</string>
+    <!-- Translator: Step 2 for Binary. -->
+    <string name="htp_binary_step_2">Each row and column has equal dots and rings, and no three alike side by side.</string>
+    <!-- Translator: Step 3 for Binary. -->
+    <string name="htp_binary_step_3">Rows and columns must also be unique.</string>
+    <!-- Translator: Step 4 for Binary. -->
+    <string name="htp_binary_step_4">Finish a line once it has half its cells of one symbol.</string>
+    <!-- Translator: Goal for Nonogram. -->
+    <string name="htp_nonogram_goal">Reveal the pattern by matching the run clues.</string>
+    <!-- Translator: Step 1 for Nonogram. -->
+    <string name="htp_nonogram_step_1">Tap to fill a cell; switch to X mode to mark an empty cell.</string>
+    <!-- Translator: Step 2 for Nonogram. -->
+    <string name="htp_nonogram_step_2">Numbers show the lengths of filled runs in each row and column.</string>
+    <!-- Translator: Step 3 for Nonogram. -->
+    <string name="htp_nonogram_step_3">Begin with a clue whose runs nearly fill its line.</string>
+    <!-- Translator: Goal for Mini Sudoku. -->
+    <string name="htp_minisudoku_goal">Fill every row, column and box with digits one to six.</string>
+    <!-- Translator: Step 1 for Mini Sudoku. -->
+    <string name="htp_minisudoku_step_1">Select a cell, then tap a digit to enter it.</string>
+    <!-- Translator: Step 2 for Mini Sudoku. -->
+    <string name="htp_minisudoku_step_2">Each digit appears once in every row, column and 2 by 3 box.</string>
+    <!-- Translator: Step 3 for Mini Sudoku. -->
+    <string name="htp_minisudoku_step_3">Look for a cell with only one possible digit.</string>
+    <!-- Translator: Goal for Sudoku. -->
+    <string name="htp_sudoku_goal">Fill every row, column and box with digits one to nine.</string>
+    <!-- Translator: Step 1 for Sudoku. -->
+    <string name="htp_sudoku_step_1">Select a cell, then tap a digit to enter it.</string>
+    <!-- Translator: Step 2 for Sudoku. -->
+    <string name="htp_sudoku_step_2">Each digit appears once in every row, column and 3 by 3 box.</string>
+    <!-- Translator: Step 3 for Sudoku. -->
+    <string name="htp_sudoku_step_3">Look for a cell with only one possible digit.</string>
+    <!-- Translator: Goal for Towers. -->
+    <string name="htp_skyscrapers_goal">Place building heights so every edge clue sees its count.</string>
+    <!-- Translator: Step 1 for Towers. -->
+    <string name="htp_skyscrapers_step_1">Select a cell, then tap a height to enter it.</string>
+    <!-- Translator: Step 2 for Towers. -->
+    <string name="htp_skyscrapers_step_2">Each height appears once in every row and column.</string>
+    <!-- Translator: Step 3 for Towers. -->
+    <string name="htp_skyscrapers_step_3">An edge clue counts buildings visible from that side.</string>
+    <!-- Translator: Goal for Futoshiki. -->
+    <string name="htp_futoshiki_goal">Fill the grid so rows, columns and inequality clues all fit.</string>
+    <!-- Translator: Step 1 for Futoshiki. -->
+    <string name="htp_futoshiki_step_1">Select a cell, then tap a digit to enter it.</string>
+    <!-- Translator: Step 2 for Futoshiki. -->
+    <string name="htp_futoshiki_step_2">Use each digit once in every row and column.</string>
+    <!-- Translator: Step 3 for Futoshiki. -->
+    <string name="htp_futoshiki_step_3">The smaller value goes on the pointed side of each sign.</string>
+    <!-- Translator: Goal for Number Link. -->
+    <string name="htp_path_goal">Connect matching numbers with paths that fill the board.</string>
+    <!-- Translator: Step 1 for Number Link. -->
+    <string name="htp_path_step_1">Drag from a number through adjacent cells to its match.</string>
+    <!-- Translator: Step 2 for Number Link. -->
+    <string name="htp_path_step_2">Paths cannot branch, cross or touch themselves.</string>
+    <!-- Translator: Step 3 for Number Link. -->
+    <string name="htp_path_step_3">Leave no open cells when every pair is connected.</string>
+    <!-- Translator: Goal for Killer Sudoku. -->
+    <string name="htp_killersudoku_goal">Solve Sudoku while meeting each outlined cage sum.</string>
+    <!-- Translator: Step 1 for Killer Sudoku. -->
+    <string name="htp_killersudoku_step_1">Select a cell, then tap a digit to enter it.</string>
+    <!-- Translator: Step 2 for Killer Sudoku. -->
+    <string name="htp_killersudoku_step_2">Digits cannot repeat in a row, column, box or cage.</string>
+    <!-- Translator: Step 3 for Killer Sudoku. -->
+    <string name="htp_killersudoku_step_3">Cage digits must add up to the sum shown in its corner.</string>
+    <!-- Translator: Step 4 for Killer Sudoku. -->
+    <string name="htp_killersudoku_step_4">Start with a cage whose sum leaves few possible digits.</string>
+    <!-- Translator: Goal for Mosaic. -->
+    <string name="htp_mosaic_goal">Fill cells so every number matches the filled cells around it.</string>
+    <!-- Translator: Step 1 for Mosaic. -->
+    <string name="htp_mosaic_step_1">Choose Fill or X mode, then tap or drag across cells; long press clears.</string>
+    <!-- Translator: Step 2 for Mosaic. -->
+    <string name="htp_mosaic_step_2">A number counts filled cells in its 3 by 3 area, including its own cell.</string>
+    <!-- Translator: Step 3 for Mosaic. -->
+    <string name="htp_mosaic_step_3">Start with 0 and 9 clues; they decide every cell around them.</string>
+    <!-- Translator: Goal for Chess Puzzles. -->
+    <string name="htp_tactics_goal">Find the forced checkmate in one, two or three moves.</string>
+    <!-- Translator: Step 1 for Chess Puzzles. -->
+    <string name="htp_tactics_step_1">Tap one of your pieces, then tap its destination square.</string>
+    <!-- Translator: Step 2 for Chess Puzzles. -->
+    <string name="htp_tactics_step_2">The computer replies after each move; the puzzle ends when you checkmate.</string>
+    <!-- Translator: Step 3 for Chess Puzzles. -->
+    <string name="htp_tactics_step_3">Look for checks and captures before choosing a move.</string>
+    <!-- Translator: Goal for Colour Sort. -->
+    <string name="htp_coloursort_goal">Sort the tubes so each is empty or holds one colour.</string>
+    <!-- Translator: Step 1 for Colour Sort. -->
+    <string name="htp_coloursort_step_1">Tap a tube, then another tube to pour its top colour.</string>
+    <!-- Translator: Step 2 for Colour Sort. -->
+    <string name="htp_coloursort_step_2">The destination must be empty or have the same top colour and space.</string>
+    <!-- Translator: Step 3 for Colour Sort. -->
+    <string name="htp_coloursort_step_3">Leave room in an empty tube to help separate colours.</string>
+    <!-- Translator: Goal for Arrows. -->
+    <string name="htp_arrows_goal">Clear the board by sliding every arrow off the edge.</string>
+    <!-- Translator: Step 1 for Arrows. -->
+    <string name="htp_arrows_step_1">Tap an arrow to slide it off the board in its direction.</string>
+    <!-- Translator: Step 2 for Arrows. -->
+    <string name="htp_arrows_step_2">An arrow moves only when every cell along its path is empty.</string>
+    <!-- Translator: Step 3 for Arrows. -->
+    <string name="htp_arrows_step_3">A blocked arrow costs a life; three mistakes end the level.</string>
+    <!-- Translator: Goal for Solitaire. -->
+    <string name="htp_klondike_goal">Move all cards to the four foundations, from ace to king.</string>
+    <!-- Translator: Step 1 for Solitaire. -->
+    <string name="htp_klondike_step_1">Tap the stock to draw, or tap a card then a legal pile.</string>
+    <!-- Translator: Step 2 for Solitaire. -->
+    <string name="htp_klondike_step_2">Build tableau columns down in alternating colours.</string>
+    <!-- Translator: Step 3 for Solitaire. -->
+    <string name="htp_klondike_step_3">Move an ace to a foundation when one becomes available.</string>
+    <!-- Translator: Goal for Block Escape. -->
+    <string name="htp_blockescape_goal">Slide the marked block through the opening.</string>
+    <!-- Translator: Step 1 for Block Escape. -->
+    <string name="htp_blockescape_step_1">Drag a block along its length: long side to side, tall up and down.</string>
+    <!-- Translator: Step 2 for Block Escape. -->
+    <string name="htp_blockescape_step_2">Blocks cannot pass through others; a quick flick slides a block as far as it can go.</string>
+    <!-- Translator: Step 3 for Block Escape. -->
+    <string name="htp_blockescape_step_3">Clear a path across the marked block\'s row to the exit.</string>
+    <!-- Translator: Goal for FreeCell. -->
+    <string name="htp_freecell_goal">Move every card to its suit foundation, ace through king.</string>
+    <!-- Translator: Step 1 for FreeCell. -->
+    <string name="htp_freecell_step_1">Tap a card or run, then tap a legal destination pile to move it.</string>
+    <!-- Translator: Step 2 for FreeCell. -->
+    <string name="htp_freecell_step_2">Build down in alternating colours; each free cell holds one card.</string>
+    <!-- Translator: Step 3 for FreeCell. -->
+    <string name="htp_freecell_step_3">Move a run only when free cells and columns allow each card to move.</string>
+    <!-- Translator: Step 4 for FreeCell. -->
+    <string name="htp_freecell_step_4">Keep free cells and columns empty to make longer runs movable.</string>
+    <!-- Translator: Goal for Secret Word. -->
+    <string name="htp_hangman_goal">Reveal the hidden word before all six candles burn out.</string>
+    <!-- Translator: Step 1 for Secret Word. -->
+    <string name="htp_hangman_step_1">Choose a letter; a correct guess fills every matching blank.</string>
+    <!-- Translator: Step 2 for Secret Word. -->
+    <string name="htp_hangman_step_2">Each wrong letter burns one candle; six wrong guesses end the level.</string>
+    <!-- Translator: Step 3 for Secret Word. -->
+    <string name="htp_hangman_step_3">Try common vowels first, then use the revealed pattern.</string>
+    <!-- Translator: Goal for Maze Paint. -->
+    <string name="htp_mazepaint_goal">Paint every open cell by rolling the ball across it.</string>
+    <!-- Translator: Step 1 for Maze Paint. -->
+    <string name="htp_mazepaint_step_1">Swipe in a direction; the ball rolls until a wall or edge stops it.</string>
+    <!-- Translator: Step 2 for Maze Paint. -->
+    <string name="htp_mazepaint_step_2">Every open cell the ball crosses is painted.</string>
+    <!-- Translator: Step 3 for Maze Paint. -->
+    <string name="htp_mazepaint_step_3">Plan each stop so the next roll reaches unpainted cells.</string>
+    <!-- Translator: Goal for Memory Pairs. -->
+    <string name="htp_memory_goal">Find every matching pair of cards.</string>
+    <!-- Translator: Step 1 for Memory Pairs. -->
+    <string name="htp_memory_step_1">Tap two cards to reveal their shapes and colours.</string>
+    <!-- Translator: Step 2 for Memory Pairs. -->
+    <string name="htp_memory_step_2">A matching pair stays face up; a mismatch turns back on your next tap.</string>
+    <!-- Translator: Step 3 for Memory Pairs. -->
+    <string name="htp_memory_step_3">On Hard and Expert, find every pair before you run out of flips.</string>
+    <!-- Translator: Step 4 for Memory Pairs. -->
+    <string name="htp_memory_step_4">Remember each card\'s position to find pairs with fewer flips.</string>
+    <!-- Translator: Goal for Minesweeper. -->
+    <string name="htp_minesweeper_goal">Open every safe cell without digging up a mine.</string>
+    <!-- Translator: Step 1 for Minesweeper. -->
+    <string name="htp_minesweeper_step_1">Choose Open cells or Place flags, then tap a cell; long press also flags.</string>
+    <!-- Translator: Step 2 for Minesweeper. -->
+    <string name="htp_minesweeper_step_2">A number counts mines touching that cell, including diagonals.</string>
+    <!-- Translator: Step 3 for Minesweeper. -->
+    <string name="htp_minesweeper_step_3">Compare nearby numbers to deduce safe cells and mine locations.</string>
+    <!-- Translator: Goal for Number Merge. -->
+    <string name="htp_numbermerge_goal">Merge tiles until one reaches the level\'s target value.</string>
+    <!-- Translator: Step 1 for Number Merge. -->
+    <string name="htp_numbermerge_step_1">Swipe to slide every tile toward one edge.</string>
+    <!-- Translator: Step 2 for Number Merge. -->
+    <string name="htp_numbermerge_step_2">Equal tiles merge into the next value; a new tile appears after a move.</string>
+    <!-- Translator: Step 3 for Number Merge. -->
+    <string name="htp_numbermerge_step_3">Keep tiles grouped by value and leave room for new tiles.</string>
+    <!-- Translator: Goal for Nuts and Bolts. -->
+    <string name="htp_nutsbolts_goal">Sort the nuts so each bolt is empty or holds one colour.</string>
+    <!-- Translator: Step 1 for Nuts and Bolts. -->
+    <string name="htp_nutsbolts_step_1">Tap a bolt, then another to move the top run of one colour.</string>
+    <!-- Translator: Step 2 for Nuts and Bolts. -->
+    <string name="htp_nutsbolts_step_2">Move onto an empty bolt, or one with the same top colour and room left.</string>
+    <!-- Translator: Step 3 for Nuts and Bolts. -->
+    <string name="htp_nutsbolts_step_3">Keep an empty bolt free to separate colours.</string>
+    <!-- Translator: Goal for Shikaku. -->
+    <string name="htp_shikaku_goal">Divide the grid into rectangles that match every clue.</string>
+    <!-- Translator: Step 1 for Shikaku. -->
+    <string name="htp_shikaku_step_1">Drag across cells to draw a rectangle around one clue.</string>
+    <!-- Translator: Step 2 for Shikaku. -->
+    <string name="htp_shikaku_step_2">Each rectangle\'s area must equal its clue and contain no other clue.</string>
+    <!-- Translator: Step 3 for Shikaku. -->
+    <string name="htp_shikaku_step_3">Cover the whole grid without gaps or overlaps.</string>
+    <!-- Translator: Goal for Sliding Puzzle. -->
+    <string name="htp_sliding_goal">Put the numbered tiles in order with the empty space last.</string>
+    <!-- Translator: Step 1 for Sliding Puzzle. -->
+    <string name="htp_sliding_step_1">Tap a tile beside the empty space to slide it into that space.</string>
+    <!-- Translator: Step 2 for Sliding Puzzle. -->
+    <string name="htp_sliding_step_2">Arrange tiles from 1 at the top left in reading order.</string>
+    <!-- Translator: Step 3 for Sliding Puzzle. -->
+    <string name="htp_sliding_step_3">Work one row at a time and keep the empty space nearby.</string>
+    <!-- Translator: Goal for Spider Solitaire. -->
+    <string name="htp_spider_goal">Clear all eight king-to-ace runs of the same suit.</string>
+    <!-- Translator: Step 1 for Spider Solitaire. -->
+    <string name="htp_spider_step_1">Build cards down by rank; any suit can follow another.</string>
+    <!-- Translator: Step 2 for Spider Solitaire. -->
+    <string name="htp_spider_step_2">Move a group only when its face-up cards form one same-suit run.</string>
+    <!-- Translator: Step 3 for Spider Solitaire. -->
+    <string name="htp_spider_step_3">Deal from the stock only when every column has a card.</string>
+    <!-- Translator: Step 4 for Spider Solitaire. -->
+    <string name="htp_spider_step_4">Expose hidden cards and build same-suit runs to clear them.</string>
+    <!-- Translator: Goal for Word Search. -->
+    <string name="htp_wordsearch_goal">Find every listed word in the letter grid.</string>
+    <!-- Translator: Step 1 for Word Search. -->
+    <string name="htp_wordsearch_step_1">Drag from a word\'s first letter to its last, or tap both cells.</string>
+    <!-- Translator: Step 2 for Word Search. -->
+    <string name="htp_wordsearch_step_2">Lines snap to allowed directions; an unlisted word clears without penalty.</string>
+    <!-- Translator: Step 3 for Word Search. -->
+    <string name="htp_wordsearch_step_3">Found words keep their line and are crossed out in the list.</string>
+    <!-- Translator: Goal for Yatzy. -->
+    <string name="htp_yatzy_goal">Fill all 15 score boxes and reach your pack\'s target score.</string>
+    <!-- Translator: Step 1 for Yatzy. -->
+    <string name="htp_yatzy_step_1">Roll five dice up to three times, keeping any dice between rolls.</string>
+    <!-- Translator: Step 2 for Yatzy. -->
+    <string name="htp_yatzy_step_2">After rolling, choose one unused box; dice that do not fit score zero.</string>
+    <!-- Translator: Step 3 for Yatzy. -->
+    <string name="htp_yatzy_step_3">Use number boxes for matching dice and other boxes for patterns.</string>
+    <!-- Translator: Step 4 for Yatzy. -->
+    <string name="htp_yatzy_step_4">Aim for 63 points in the six number boxes for a 50-point bonus.</string>
+    <!-- Translator: Goal for Chain Burst. -->
+    <string name="htp_chainburst_goal">Be the last player with orbs on the board.</string>
+    <!-- Translator: Step 1 for Chain Burst. -->
+    <string name="htp_chainburst_step_1">On your turn, tap an empty cell or one of your own cells.</string>
+    <!-- Translator: Step 2 for Chain Burst. -->
+    <string name="htp_chainburst_step_2">A full cell bursts into neighbours, changing them to your colour.</string>
+    <!-- Translator: Step 3 for Chain Burst. -->
+    <string name="htp_chainburst_step_3">Build near corners and edges; each bursts with fewer orbs.</string>
+    <!-- Translator: Goal for Checkers. -->
+    <string name="htp_checkers_goal">Capture or block the computer\'s pieces to win the match.</string>
+    <!-- Translator: Step 1 for Checkers. -->
+    <string name="htp_checkers_step_1">Tap a piece, then a diagonal square; men move forward, kings both ways.</string>
+    <!-- Translator: Step 2 for Checkers. -->
+    <string name="htp_checkers_step_2">If a capture is possible, you must jump; keep jumping with that piece.</string>
+    <!-- Translator: Step 3 for Checkers. -->
+    <string name="htp_checkers_step_3">A man reaching the far row becomes a king; crowning ends your turn.</string>
+    <!-- Translator: Step 4 for Checkers. -->
+    <string name="htp_checkers_step_4">The match draws after 80 king moves with no capture or man move.</string>
+    <!-- Translator: Step 5 for Checkers. -->
+    <string name="htp_checkers_step_5">Keep pieces together so they protect one another.</string>
+    <!-- Translator: Goal for Chess. -->
+    <string name="htp_chess_goal">Checkmate the computer\'s king to win the match.</string>
+    <!-- Translator: Step 1 for Chess. -->
+    <string name="htp_chess_step_1">You play white: tap a piece, then a legal destination square.</string>
+    <!-- Translator: Step 2 for Chess. -->
+    <string name="htp_chess_step_2">Use standard moves, including castling; a pawn on the last rank becomes a queen.</string>
+    <!-- Translator: Step 3 for Chess. -->
+    <string name="htp_chess_step_3">Checkmate wins; stalemate or a third occurrence of a position draws.</string>
+    <!-- Translator: Step 4 for Chess. -->
+    <string name="htp_chess_step_4">50 moves without a pawn move or capture, or too little material, also draw.</string>
+    <!-- Translator: Step 5 for Chess. -->
+    <string name="htp_chess_step_5">Look for checks and safe captures before moving.</string>
+    <!-- Translator: Goal for Crazy Eights. -->
+    <string name="htp_crazyeights_goal">Empty your hand first, or finish with the fewest cards.</string>
+    <!-- Translator: Step 1 for Crazy Eights. -->
+    <string name="htp_crazyeights_step_1">Play a card matching the top card\'s suit, rank or action; otherwise draw.</string>
+    <!-- Translator: Step 2 for Crazy Eights. -->
+    <string name="htp_crazyeights_step_2">Eights and Prism cards play anytime; choose the next suit.</string>
+    <!-- Translator: Step 3 for Crazy Eights. -->
+    <string name="htp_crazyeights_step_3">Comet skips; Mirror reverses; Toll makes the next player draw two and miss a turn.</string>
+    <!-- Translator: Step 4 for Crazy Eights. -->
+    <string name="htp_crazyeights_step_4">Save flexible cards for a turn when no regular card fits.</string>
+    <!-- Translator: Goal for Dominoes. -->
+    <string name="htp_dominoes_goal">Empty your hand first, or have fewer dots when play is blocked.</string>
+    <!-- Translator: Step 1 for Dominoes. -->
+    <string name="htp_dominoes_step_1">Match one end of your tile to either open end of the chain.</string>
+    <!-- Translator: Step 2 for Dominoes. -->
+    <string name="htp_dominoes_step_2">Draw until a tile fits; if none fits after the pile ends, pass.</string>
+    <!-- Translator: Step 3 for Dominoes. -->
+    <string name="htp_dominoes_step_3">Watch which dots the computer needs and keep useful matching tiles.</string>
+    <!-- Translator: Goal for Dots and Boxes. -->
+    <string name="htp_dotsboxes_goal">Claim more boxes than the computer by drawing their final sides.</string>
+    <!-- Translator: Step 1 for Dots and Boxes. -->
+    <string name="htp_dotsboxes_step_1">Tap a gap between neighbouring dots to draw one line.</string>
+    <!-- Translator: Step 2 for Dots and Boxes. -->
+    <string name="htp_dotsboxes_step_2">Closing a box claims it for you and gives you another move.</string>
+    <!-- Translator: Step 3 for Dots and Boxes. -->
+    <string name="htp_dotsboxes_step_3">Avoid leaving a box with only one side missing.</string>
+    <!-- Translator: Goal for Four in a Row. -->
+    <string name="htp_fourinrow_goal">Make a line of four before the computer does.</string>
+    <!-- Translator: Step 1 for Four in a Row. -->
+    <string name="htp_fourinrow_step_1">Tap an open column; your disc falls to its lowest space.</string>
+    <!-- Translator: Step 2 for Four in a Row. -->
+    <string name="htp_fourinrow_step_2">A line across, down or diagonally wins; a full board can draw.</string>
+    <!-- Translator: Step 3 for Four in a Row. -->
+    <string name="htp_fourinrow_step_3">Block an immediate threat while building your own line.</string>
+    <!-- Translator: Goal for Hearts. -->
+    <string name="htp_hearts_goal">Finish with the lowest score when a player reaches 100.</string>
+    <!-- Translator: Step 1 for Hearts. -->
+    <string name="htp_hearts_step_1">Pass as shown, then follow suit if able; the first trick leads with two of clubs.</string>
+    <!-- Translator: Step 2 for Hearts. -->
+    <string name="htp_hearts_step_2">The highest card of the led suit takes the trick and its points.</string>
+    <!-- Translator: Step 3 for Hearts. -->
+    <string name="htp_hearts_step_3">Each heart costs one point; the queen of spades costs thirteen.</string>
+    <!-- Translator: Step 4 for Hearts. -->
+    <string name="htp_hearts_step_4">Lead hearts only after one is played, or if you hold only hearts.</string>
+    <!-- Translator: Step 5 for Hearts. -->
+    <string name="htp_hearts_step_5">Avoid points, or take every point card to score zero this hand.</string>
+    <!-- Translator: Goal for Ludo. -->
+    <string name="htp_ludo_goal">Get all four of your tokens home before the other players.</string>
+    <!-- Translator: Step 1 for Ludo. -->
+    <string name="htp_ludo_step_1">Roll, then move one token by the number shown; a six can leave the yard.</string>
+    <!-- Translator: Step 2 for Ludo. -->
+    <string name="htp_ludo_step_2">A six or a capture gives you another roll; safe squares protect tokens.</string>
+    <!-- Translator: Step 3 for Ludo. -->
+    <string name="htp_ludo_step_3">Land exactly on the finish; another player finishing first means you lose.</string>
+    <!-- Translator: Step 4 for Ludo. -->
+    <string name="htp_ludo_step_4">Keep more than one token out of the yard to have choices.</string>
+    <!-- Translator: Goal for Mancala. -->
+    <string name="htp_mancala_goal">Collect more seeds in your store than the computer.</string>
+    <!-- Translator: Step 1 for Mancala. -->
+    <string name="htp_mancala_step_1">Tap a pit; sow counterclockwise, skipping the computer\'s store.</string>
+    <!-- Translator: Step 2 for Mancala. -->
+    <string name="htp_mancala_step_2">Land your last seed in your store for another turn.</string>
+    <!-- Translator: Step 3 for Mancala. -->
+    <string name="htp_mancala_step_3">Land in an empty pit on your side to capture the seeds opposite it.</string>
+    <!-- Translator: Goal for Reversi. -->
+    <string name="htp_reversi_goal">Finish with more discs than the computer to win.</string>
+    <!-- Translator: Step 1 for Reversi. -->
+    <string name="htp_reversi_step_1">Place a disc to trap a line of computer discs between your discs.</string>
+    <!-- Translator: Step 2 for Reversi. -->
+    <string name="htp_reversi_step_2">Trapped discs flip to your colour; pass if you have no legal move.</string>
+    <!-- Translator: Step 3 for Reversi. -->
+    <string name="htp_reversi_step_3">Corners are hard to flip, so claim them when you can.</string>
+    <!-- Translator: Goal for Sea Battle. -->
+    <string name="htp_seabattle_goal">Sink every computer ship before it sinks yours.</string>
+    <!-- Translator: Step 1 for Sea Battle. -->
+    <string name="htp_seabattle_step_1">Tap Place fleet to set your ships, then take turns firing at one cell.</string>
+    <!-- Translator: Step 2 for Sea Battle. -->
+    <string name="htp_seabattle_step_2">You win by hitting every ship cell; losing your fleet loses the match.</string>
+    <!-- Translator: Step 3 for Sea Battle. -->
+    <string name="htp_seabattle_step_3">After a hit, try nearby cells to locate the rest of that ship.</string>
+    <!-- Translator: Goal for Spades. -->
+    <string name="htp_spades_goal">Lead in points when a team reaches 200 or falls to minus 200.</string>
+    <!-- Translator: Step 1 for Spades. -->
+    <string name="htp_spades_step_1">Bid how many tricks you will take; your bid adds to your partner\'s.</string>
+    <!-- Translator: Step 2 for Spades. -->
+    <string name="htp_spades_step_2">Two of clubs leads; follow suit if able; the highest spade or led card wins.</string>
+    <!-- Translator: Step 3 for Spades. -->
+    <string name="htp_spades_step_3">Bids earn or lose 10 points per trick; extra tricks add bags, ten cost 100.</string>
+    <!-- Translator: Step 4 for Spades. -->
+    <string name="htp_spades_step_4">Bid zero only when you expect to take no tricks.</string>
+    <!-- Translator: Goal for Tic-Tac-Toe. -->
+    <string name="htp_tictactoe_goal">Make a line of your marks before the computer does.</string>
+    <!-- Translator: Step 1 for Tic-Tac-Toe. -->
+    <string name="htp_tictactoe_step_1">Take turns placing a mark in an empty square.</string>
+    <!-- Translator: Step 2 for Tic-Tac-Toe. -->
+    <string name="htp_tictactoe_step_2">A line across, down or diagonally wins; a full board can draw.</string>
+    <!-- Translator: Step 3 for Tic-Tac-Toe. -->
+    <string name="htp_tictactoe_step_3">Easy: 3 in a row on 3 by 3. Medium: 4 on 5 by 5. Hard and Expert: 5 on 7 by 7.</string>
+    <!-- Translator: Step 4 for Tic-Tac-Toe. -->
+    <string name="htp_tictactoe_step_4">Block the computer\'s open line while creating one of your own.</string>
+    <!-- Translator: Family line for logic puzzle games. -->
+    <string name="htp_family_logic">Every puzzle has exactly one solution, and you never need to guess.</string>
+    <!-- Translator: Family line for computer match games. -->
+    <string name="htp_family_match">The pack sets how strong the computer plays: Easy, Medium, Hard or Expert.</string>
+    <!-- Translator: Button that dismisses the How to play sheet. -->
+    <string name="htp_play">Play</string>
+</resources>

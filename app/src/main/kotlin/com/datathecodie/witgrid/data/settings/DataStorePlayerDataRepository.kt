@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -94,6 +95,7 @@ class DataStorePlayerDataRepository(
             processedRewardGrantIds = monetisation.processedRewardGrantIds,
             processedContinueTransactionIds = monetisation.processedContinueTransactionIds,
             recordedMatchCompletions = monetisation.recordedMatchCompletions,
+            howToPlaySeen = preferences[HOW_TO_PLAY_SEEN] ?: emptySet(),
             levelsSinceLastInterstitial = monetisation.levelsSinceLastInterstitial,
             lastInterstitialShownEpochMillis = monetisation.lastInterstitialShownEpochMillis,
             hasStartedAppSession = monetisation.hasStartedAppSession,
@@ -186,6 +188,17 @@ class DataStorePlayerDataRepository(
     override suspend fun setRewardBalance(type: RewardType, balance: Int) {
         require(balance >= 0) { "Reward balance must not be negative" }
         dataStore.edit { preferences -> preferences[rewardBalanceKey(type)] = balance }
+    }
+
+    override suspend fun markHowToPlaySeen(gameId: String) {
+        require(gameId.isNotBlank()) { "Game ID must not be blank" }
+        dataStore.edit { preferences ->
+            preferences[HOW_TO_PLAY_SEEN] = preferences[HOW_TO_PLAY_SEEN].orEmpty() + gameId
+        }
+    }
+
+    override suspend fun resetHowToPlaySeen() {
+        dataStore.edit { preferences -> preferences[HOW_TO_PLAY_SEEN] = emptySet() }
     }
 
     override suspend fun updateMonetisationData(
@@ -350,6 +363,7 @@ class DataStorePlayerDataRepository(
             androidx.datastore.preferences.core.stringSetPreferencesKey("processed_continue_transaction_ids")
         val RECORDED_MATCH_COMPLETIONS =
             androidx.datastore.preferences.core.stringSetPreferencesKey("recorded_match_completions")
+        val HOW_TO_PLAY_SEEN = stringSetPreferencesKey("how_to_play_seen")
         val LAST_INTERSTITIAL_SHOWN_EPOCH_MILLIS = longPreferencesKey("last_interstitial_shown_epoch_millis")
         val HAS_STARTED_APP_SESSION = booleanPreferencesKey("has_started_app_session")
         val INTERSTITIAL_GAME_IDS = listOf("crowns", "binary", "nonogram", "minisudoku", "sudoku", "skyscrapers", "futoshiki", "path", "killersudoku", "arrows", "coloursort", "mosaic", "klondike", "tactics",

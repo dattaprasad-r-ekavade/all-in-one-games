@@ -278,7 +278,6 @@ internal fun FinishLevelLabel(level: LevelRef) {
 
 internal fun resultLevelLabelResource(level: LevelRef): Int? = when {
     level.daily -> R.string.result_daily_label
-    level.isIntro -> null
     else -> R.string.result_level_label
 }
 

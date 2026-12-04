@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_freecell">FreeCell</string>
-    <string name="intro_coach_freecell">エースを組み札に移すか、フリーセルを使ってエースを出しましょう。</string>
-    <string name="play_rules_freecell">カードはすべて表向きで、8列に並んで始まります。赤と黒を交互にして数字の大きい順に重ねるか、空の列を使います。4つのフリーセルには、カードを1枚ずつ置けます。カードの列を動かせるのは、空のセルと列が足りて、1枚ずつ動かせる場合だけです。4つのスートの組み札をエースからキングまで作れば勝ちです。かんたんは解く手数が短く、フリーセルに余裕があります。ふつうは手数が長くなったり、すべてのフリーセルを使ったりすることがあります。むずかしいとエキスパートは、途中ですべてのフリーセルを使い、エキスパートのほうが手数が多くなります。山ごと空の列に移す以外に動かせる手がなくなると、このゲームは失敗です。「続ける」で元に戻す回数が1回増えます。</string>
-    <string name="freecell_select_suffix">%1$sを選択</string>
+<string name="freecell_select_suffix">%1$sを選択</string>
 </resources>

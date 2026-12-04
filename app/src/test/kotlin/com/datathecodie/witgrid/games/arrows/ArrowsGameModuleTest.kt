@@ -18,11 +18,7 @@ class ArrowsGameModuleTest {
     @Test
     fun tapsHintArrowFromFixtureUntilClearWithZeroMistakes() {
         val bank = fakeBank()
-        val introRef = module.firstLevelRef(Pack.EASY, bank)
-        assertTrue(introRef.isIntro)
-        assertEquals("AR-INTRO-01", introRef.levelId)
-
-        val levelRef = module.levelRefs(Pack.EASY, bank)[1]
+        val levelRef = module.firstLevelRef(Pack.EASY, bank)
         val level = module.loadLevel(levelRef, bank)
         assertEquals("ar-easy-1", level.ref.levelId)
         assertEquals(2, module.levelsPerInterstitial(level))
@@ -58,7 +54,7 @@ class ArrowsGameModuleTest {
     @Test
     fun blockedTapAddsMistakeThroughGameModule() {
         val bank = fakeBank()
-        val level = module.loadLevel(module.levelRefs(Pack.EASY, bank)[1], bank)
+        val level = module.loadLevel(module.levelRefs(Pack.EASY, bank)[0], bank)
         val start = module.newState(level)
         val tap = ArrowsBoardInput.tapCell(start, ArrowsBoardFixtures.BLOCKED_CELL)
 
@@ -71,10 +67,8 @@ class ArrowsGameModuleTest {
     }
 
     private fun fakeBank(): FakeBankSource {
-        val introPuzzle = ArrowsBoardFixtures.easyPuzzle.copy(bankId = "AR-INTRO-01")
         return FakeBankSource(
             mapOf(
-                "bank/arrows-intro.txt" to ArrowsCodec.encodePuzzle(introPuzzle),
                 "bank/arrows-easy.txt.gz" to ArrowsCodec.encodePuzzle(ArrowsBoardFixtures.easyPuzzle),
             ),
         )

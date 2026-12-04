@@ -12,7 +12,6 @@ import com.datathecodie.witgrid.games.GameModule
 object PathGameModule : GameModule<PathPuzzle, PathState> by EngineGameModule(
     engine = PathEngine,
     puzzleOf = PathState::puzzle,
-    intro = Intro.definition,
     interstitialRule = { 2 },
 ) {
     @Composable

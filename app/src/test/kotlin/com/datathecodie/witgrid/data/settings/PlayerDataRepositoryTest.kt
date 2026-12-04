@@ -423,6 +423,27 @@ class PlayerDataRepositoryTest {
             directory.toFile().deleteRecursively()
         }
     }
+
+    @Test
+    fun howToPlaySeenGamesCanBeMarkedAndReset() = runBlocking {
+        val directory = Files.createTempDirectory("witgrid-how-to-play")
+        val file = directory.resolve("witgrid_settings.preferences_pb").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val repository = DataStorePlayerDataRepository(
+            PreferenceDataStoreFactory.create(scope = scope, produceFile = { file }),
+        )
+        try {
+            assertTrue(repository.playerData.first().howToPlaySeen.isEmpty())
+            repository.markHowToPlaySeen("crowns")
+            repository.markHowToPlaySeen("binary")
+            assertEquals(setOf("crowns", "binary"), repository.playerData.first().howToPlaySeen)
+            repository.resetHowToPlaySeen()
+            assertTrue(repository.playerData.first().howToPlaySeen.isEmpty())
+        } finally {
+            scope.cancel()
+            directory.toFile().deleteRecursively()
+        }
+    }
 }
 
 private fun repairableStreak(deadlineEpochMillis: Long) = StreakData(

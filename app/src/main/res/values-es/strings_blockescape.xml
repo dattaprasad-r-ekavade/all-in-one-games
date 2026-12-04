@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_blockescape">Block Escape</string>
-    <string name="intro_coach_blockescape">Desliza el bloque marcado hacia afuera por la abertura de la derecha.</string>
-    <string name="play_rules_blockescape">Desliza un bloque cualquier cantidad de celdas a lo largo de su fila o columna hasta el siguiente bloque o el borde. El bloque marcado es horizontal y sale por la abertura de su fila. Fácil, Medio y Difícil usan un tablero de 6 por 6, y Experto usa uno de 7 por 7. La solución más corta tiene 4 o 5 jugadas en Fácil, 6 a 8 en Medio, 9 a 12 en Difícil y 13 a 24 en Experto. El nivel no puede fallar, por lo que no se usa Continuar.</string>
     <string name="blockescape_action_move_left">Mover a la izquierda</string>
     <string name="blockescape_action_move_right">Mover a la derecha</string>
     <string name="blockescape_action_move_up">Mover arriba</string>

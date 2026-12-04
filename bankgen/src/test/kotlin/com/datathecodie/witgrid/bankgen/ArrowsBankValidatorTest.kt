@@ -77,29 +77,23 @@ class ArrowsBankValidatorTest {
     }
 
     @Test
-    fun validatorAcceptsMultipleClearingOrdersAndSmallEasyIntroPuzzle() {
-        val bankDirectory = temporaryDirectory.resolve("arrows-intro-and-pack")
+    fun validatorAcceptsMultipleClearingOrdersForAnEasyPuzzle() {
+        val bankDirectory = temporaryDirectory.resolve("arrows-pack")
         Files.createDirectories(bankDirectory)
 
         val multiOrderPayload = "..^..^....<...>.....v...."
         val multiOrderPuzzle = ArrowsEngine.decodePuzzle(
-            PlayBankLine("AR-INTRO-01", 5, multiOrderPayload, Pack.EASY, "d1").encode(),
+            PlayBankLine("AR-EASY-01", 5, multiOrderPayload, Pack.EASY, "d1").encode(),
         )
         assertFalse(ArrowsEngine.isLost(multiOrderPuzzle, ArrowsEngine.initialState(multiOrderPuzzle)))
         assertEquals(25, ArrowsCodec.encodeLayout(multiOrderPuzzle.initialArrows, 5).length)
-
-        Files.writeString(
-            bankDirectory.resolve("arrows-intro.txt"),
-            "${ArrowsEngine.encodePuzzle(multiOrderPuzzle)}\n",
-            Charsets.UTF_8,
-        )
 
         val service = BankgenService(registeredBankGames(), bankDirectory)
         val generatedPath = service.generate("arrows", Pack.EASY, 5, 777L)
         assertEquals(5, readGzip(generatedPath).size)
 
         val report = service.validateAll()
-        assertEquals(6, report.puzzleCount)
+        assertEquals(5, report.puzzleCount)
     }
 
     @Test

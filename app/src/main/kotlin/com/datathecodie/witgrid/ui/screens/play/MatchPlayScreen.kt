@@ -213,7 +213,7 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
         canUndo = false,
         canRedo = false,
         saveFailed = saveFailed || computerTurnFailed,
-        introCoachLine = levelRef.introCoachLineResourceId?.let { stringResource(it) },
+        firstLevelTip = null,
         statusMessage = null,
         transientMessage = when (hint) {
             MatchHint.Unavailable -> stringResource(R.string.hint_unavailable)
@@ -283,6 +283,9 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
             }
         },
         onBack = { persistence.scope.launch { leave() } },
+        onHowToPlayVisibilityChanged = { visible ->
+            persistence.scope.launch { if (visible) opened.pause() else opened.resume() }
+        },
         onRestart = { hint = null; perform { opened.restart() } },
         matchModule = module,
     )

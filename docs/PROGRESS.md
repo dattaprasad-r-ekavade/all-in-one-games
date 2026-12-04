@@ -2,13 +2,13 @@
 
 Updated 04 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**246 of 265 task cards are done, 5 are in progress or review, and 41 of 41 games are playable.**
+**250 of 265 task cards are done, 1 are in progress or review, and 41 of 41 games are playable.**
 
 ```mermaid
 pie showData
     title Task cards (265)
-    "Done" : 246
-    "In progress or review" : 5
+    "Done" : 250
+    "In progress or review" : 1
     "Not started" : 14
 ```
 
@@ -17,7 +17,7 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ███████████████████░  93 %  (246 of 265 done, 5 in progress)
+All tasks                         ███████████████████░  94 %  (250 of 265 done, 1 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ████████████████████ 100 %  (27 of 27 done)
@@ -26,7 +26,7 @@ Wave 2 — Against the computer     ██████████████�
 Wave 3 — Word games               ███████████████████░  93 %  (14 of 15 done)
 UX pass — owner feedback          ████████████████████  98 %  (52 of 53 done, 1 in progress)
 App translations                  ██████████████████░░  90 %  (9 of 10 done)
-How to play                       ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░   0 %  (0 of 5 done, 4 in progress)
+How to play                       ████████████████░░░░  80 %  (4 of 5 done)
 
 Games playable                    ████████████████████ 100 %  (41 of 41 ready)
 ```
@@ -87,11 +87,7 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
 | UX pass — owner feedback | TST1 | Bring the instrumented UI tests up to date (stale UX8/RN1/FIX10 assertions, board-grid text floor 8 sp, reminder dialog at 2.0x font) so the androidTest suite is green | Codex | — | active (merged into main, compiled; ExpansionSmokeTest passes, 37/54 androidTests pass, 17 failures remain — see SESSION_HANDOFF section 0 item 9) |
 | App translations | H13 | Translate the Play store listing into the six languages | Human | H0.1 | todo |
-| How to play | HTP1 | How to play sheet: content model, shown once per game, play-screen and game-page entry, Settings reset; content for the 14 launch games | Codex | — | review (PC 1 code done; PC 2 to build, branch task/HTP) |
-| How to play | HTP2 | How to play content for the other 27 games | Codex | HTP1 | review (PC 1 code done; PC 2 to build, branch task/HTP) |
-| How to play | INT1 | Remove the guided intro levels; Easy level 1 tip for nine logic grids; no New badge | Codex | HTP1 | review (PC 1 code done; PC 2 to build, branch task/HTP) |
-| How to play | HTPL | German, Japanese, French, Korean, Spanish and Brazilian Portuguese for the new How to play and tip strings | Claude | HTP2, INT1 | review (PC 1 done for all six languages; PC 2 to build, branch task/HTP) |
-| How to play | TST2 | androidTest suite green after INT1 (the 17 failures in the PC 2 note of 4 Dec, item 9) | Codex | INT1, TST1 | todo |
+| How to play | TST2 | androidTest suite green after INT1 (the 17 failures in the PC 2 note of 4 Dec, item 9) | Codex | INT1, TST1 | ready |
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11, H13.
 

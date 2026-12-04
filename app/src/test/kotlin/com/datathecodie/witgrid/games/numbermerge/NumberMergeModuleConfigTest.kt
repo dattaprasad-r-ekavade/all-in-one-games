@@ -19,10 +19,6 @@ class NumberMergeModuleConfigTest {
     fun sortAndMoveIntroAndAdEveryLevel() {
         assertEquals("numbermerge", NumberMergeGameModule.id)
         assertEquals(GameCategory.SORT_AND_MOVE, NumberMergeGameModule.category)
-        assertEquals("NM-INTRO-01", Intro.definition.levelId)
-        assertEquals(R.string.intro_coach_numbermerge, Intro.definition.coachLineResourceId)
-        assertNotEquals(R.string.game_numbermerge, R.string.intro_coach_numbermerge)
-        assertNotEquals(R.string.play_rules_numbermerge, R.string.game_numbermerge)
 
         val puzzle = NumberMergePuzzle(bankId = "nm-config", pack = Pack.EASY, difficulty = "d1", seed = 1L)
         val easy = GameLevel(

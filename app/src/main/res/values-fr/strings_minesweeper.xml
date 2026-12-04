@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_minesweeper">Minesweeper</string>
-    <string name="intro_coach_minesweeper">Touchez une case couverte pour l\'ouvrir. La première zone ouverte est sûre.</string>
-    <string name="play_rules_minesweeper">Utilisez Ouvrir / Drapeau pour choisir si un toucher ouvre une case ou place un drapeau ; un appui long active aussi le drapeau. Un chiffre indique combien de mines touchent cette case. Chaque niveau ouvre une zone sûre, et le plateau peut être résolu par déduction sans deviner. Facile est en 8×8 avec 10 mines, Moyen en 12×12 avec 25, Difficile en 16×16 avec 45, et Expert en 16×24 avec 80. Vous gagnez quand toutes les cases sûres sont ouvertes. Ouvrir une mine fait échouer le niveau. Continuer marque cette mine d\'un drapeau et la partie continue.</string>
     <string name="minesweeper_mode_dig">Ouvrir les cases</string>
     <string name="minesweeper_mode_flag">Poser des drapeaux</string>
 </resources>

@@ -7,6 +7,4 @@
     <string name="chainburst_legend_you">Você</string>
     <string name="chainburst_legend_computer">Computador</string>
     <string name="game_chainburst">Chain Burst</string>
-    <string name="intro_coach_chainburst">Toque em uma célula vazia para colocar seu primeiro orbe.</string>
-    <string name="play_rules_chainburst">Em uma grade 6 por 6, toque em uma célula vazia ou em uma das suas próprias células para adicionar um orbe. Uma célula explode quando seus orbes atingem a quantidade de vizinhas: dois em um canto, três em uma borda e quatro no meio. Uma explosão envia um orbe para cada vizinha e muda essas células para a sua cor. Você vence quando restam apenas seus orbes após ambos os jogadores jogarem, e perde quando restam apenas os orbes do computador. Não há empate. Fácil analisa poucas posições e geralmente faz uma jogada mais fraca, Médio enfraquece cerca de metade das vezes, Difícil enfraquece raramente e Especialista sempre joga seu melhor lance. Uma derrota encerra a partida: Continuar volta à sua última escolha após um anúncio premiado, ou gratuitamente com o Premium, e Reiniciar é grátis.</string>
 </resources>

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_wordsearch">Word Search</string>
-    <string name="intro_coach_wordsearch">단어의 첫 글자부터 마지막 글자까지 드래그하세요.</string>
-    <string name="play_rules_wordsearch">첫 글자부터 마지막 글자까지 드래그하거나 두 칸을 차례로 탭해 목록의 모든 단어를 찾으세요. 선은 이 팩에서 허용하는 가장 가까운 방향으로 맞춰지며 격자 안에 유지돼요. 목록에 없는 단어를 그으면 감점 없이 사라지고, 찾은 단어는 선이 남으며 목록에서 취소선이 그어져요. 쉬움은 8×8에 단어 5개(오른쪽·아래 방향), 보통은 10×10에 단어 7개(아래쪽 대각선 두 방향 추가), 어려움은 12×12에 단어 9개(왼쪽·위 방향 추가), 전문가는 14×14에 단어 11개(8방향 모두)예요. 모든 단어를 찾으면 승리하며 실패는 없으므로 계속하기를 사용하지 않아요.</string>
     <string name="wordsearch_cell_found">%1$s, %2$d행 %3$d열, 찾음</string>
     <string name="wordsearch_cell_not_found">%1$s, %2$d행 %3$d열, 아직 못 찾음</string>
     <string name="wordsearch_word_found">%1$s, 찾음</string>

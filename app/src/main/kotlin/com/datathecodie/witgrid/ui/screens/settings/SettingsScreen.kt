@@ -90,6 +90,7 @@ fun SettingsScreen(
     billingState: BillingUiState = BillingUiState(),
     onPurchasePremium: () -> Unit = {},
     onRestorePurchases: () -> Unit = {},
+    onResetHowToPlaySeen: suspend () -> Unit = {},
 ) {
     var editedSettings by remember { mutableStateOf(settings) }
     var pendingSettings by remember { mutableStateOf<AppSettings?>(null) }
@@ -99,6 +100,7 @@ fun SettingsScreen(
     var showReminder by remember { mutableStateOf(false) }
     var showLicences by remember { mutableStateOf(false) }
     var showLanguage by remember { mutableStateOf(false) }
+    var howToPlayResetDone by remember { mutableStateOf(false) }
     var licenceText by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val supportedLanguages = remember(context) { readSupportedLanguages(context) }
@@ -416,6 +418,20 @@ fun SettingsScreen(
                 }
                 SettingsDivider()
                 ListRow(stringResource(R.string.settings_licences), onClick = { licenceText = null; showLicences = true })
+                SettingsDivider()
+                ListRow(
+                    title = stringResource(R.string.settings_show_how_to_play_again),
+                    subtitle = stringResource(if (howToPlayResetDone) R.string.settings_show_how_to_play_again_done else R.string.settings_show_how_to_play_again_summary),
+                    onClick = {
+                        scope.launch {
+                            runCatching { onResetHowToPlaySeen() }.onSuccess { howToPlayResetDone = true }
+                                .onFailure { exception ->
+                                    if (exception is CancellationException) throw exception
+                                    actionError = R.string.settings_action_failed
+                                }
+                        }
+                    },
+                )
             }
             billingNoticeResource(billingState.notice)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
             (actionError ?: reminderActionMessage)?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }

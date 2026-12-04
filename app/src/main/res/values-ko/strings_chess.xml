@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_chess">Chess</string>
-    <string name="intro_coach_chess">백 기물을 탭한 다음 이동할 칸을 탭하세요.</string>
-    <string name="play_rules_chess">플레이어는 백을 잡아요. 기물을 탭한 다음 합법적인 칸을 탭하세요. 캐슬링을 포함한 표준 규칙이 적용되며, 마지막 줄에 도달한 폰은 퀸이 돼요. 체크메이트하면 승리하고, 체크메이트당하면 패배해요. 스테일메이트, 폰 이동이나 기물 잡기 없이 50수 진행, 같은 배치 3회 반복, 또는 메이트에 필요한 기물 부족 시 무승부가 돼요. 쉬움은 적은 수만 탐색해 보통 약한 수를 두고, 보통은 절반 정도 약한 수를 두며, 어려움은 드물게 약한 수를 두고, 전문가는 항상 가장 깊이 탐색한 최선의 수를 둬요. 패배하면 매치에 실패해요. 계속하기는 보상형 광고를 시청하거나 Premium으로 무료로 마지막 선택으로 돌아갈 수 있고, 다시 시작은 무료예요.</string>
     <string name="chess_king_in_check">체크 상태</string>
 </resources>

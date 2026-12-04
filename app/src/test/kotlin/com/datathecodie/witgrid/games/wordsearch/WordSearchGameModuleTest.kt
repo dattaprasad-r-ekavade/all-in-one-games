@@ -23,10 +23,6 @@ class WordSearchGameModuleTest {
         assertEquals("wordsearch", WordSearchGameModule.id)
         assertSame(WordSearchEngine, WordSearchGameModule.engine)
         assertEquals(GameCategory.LOGIC, WordSearchGameModule.category)
-        assertEquals("WS-INTRO-01", Intro.definition.levelId)
-        assertEquals(R.string.intro_coach_wordsearch, Intro.definition.coachLineResourceId)
-        assertNotEquals(R.string.game_wordsearch, R.string.intro_coach_wordsearch)
-        assertNotEquals(R.string.play_rules_wordsearch, R.string.game_wordsearch)
 
         val easy = puzzle(Pack.EASY)
         val expert = puzzle(Pack.EXPERT)

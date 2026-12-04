@@ -19,10 +19,6 @@ class SlidingModuleConfigTest {
     fun sortAndMoveIntroAndAdEverySecondLevel() {
         assertEquals("sliding", SlidingGameModule.id)
         assertEquals(GameCategory.SORT_AND_MOVE, SlidingGameModule.category)
-        assertEquals("SL-INTRO-01", Intro.definition.levelId)
-        assertEquals(R.string.intro_coach_sliding, Intro.definition.coachLineResourceId)
-        assertNotEquals(R.string.game_sliding, R.string.intro_coach_sliding)
-        assertNotEquals(R.string.play_rules_sliding, R.string.game_sliding)
 
         val easyPuzzle = solvedPuzzle(Pack.EASY, 3)
         val expertPuzzle = solvedPuzzle(Pack.EXPERT, 6)

@@ -1,13 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_tictactoe">Tic-Tac-Toe</string>
-    <string name="intro_coach_tictactoe">Tippe auf ein leeres Feld, um dein erstes X zu setzen.</string>
-    <string name="play_rules_tictactoe">
-        Setze abwechselnd mit dem Computer Zeichen auf leere Felder, du als X und der Computer als O.
-        Leicht braucht drei in einer Reihe auf einem Spielfeld von 3×3, Mittel braucht vier auf 5×5, und Schwer und Experte brauchen fünf auf 7×7.
-        Eine gerade Linie waagerecht, senkrecht oder diagonal gewinnt für den, der sie zuerst bildet, und ein volles Spielfeld ohne Gewinner ist ein Unentschieden.
-        Bei Leicht schaut der Computer am wenigsten voraus und wählt oft einen schwächeren Zug.
-        Mittel schaut weiter voraus und wählt seltener schwächere Züge, Schwer schaut noch weiter voraus und wählt selten schwächere Züge, und Experte schaut am weitesten voraus und wählt immer den besten Zug, den er findet.
-        Eine Niederlage beendet das Level, und du kannst kostenlos neu starten oder mit Weiterspielen per gespeichertem Guthaben, Belohnungswerbung oder Premium zu deiner letzten Wahl zurückkehren.
-    </string>
 </resources>

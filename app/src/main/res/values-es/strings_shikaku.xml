@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_shikaku">Shikaku</string>
-    <string name="intro_coach_shikaku">Arrastra un rectángulo alrededor de una pista cubriendo tantas celdas como indique su número.</string>
-    <string name="play_rules_shikaku">Arrastra para dividir toda la cuadrícula en rectángulos sin huecos ni superposiciones. Cada rectángulo debe contener exactamente una pista y su área en celdas debe ser igual a ese número. Fácil es de 7 por 7, Medio de 10 por 10, Difícil de 12 por 12 y Experto de 15 por 15. El límite de errores está desactivado de forma predeterminada. Si lo activas, tres errores fallan el nivel. Continuar te da un error permitido más y mantiene la cuadrícula como está.</string>
+    <string name="level_tip_shikaku">Arrastra un rectángulo alrededor de una pista cubriendo tantas celdas como indique su número.</string>
     <string name="shikaku_cell_clue_accessibility">Fila %1$d, columna %2$d, pista %3$d</string>
     <string name="shikaku_cell_assigned_accessibility">Fila %1$d, columna %2$d, rectángulo %3$d</string>
     <string name="shikaku_cell_empty_accessibility">Fila %1$d, columna %2$d, vacía</string>

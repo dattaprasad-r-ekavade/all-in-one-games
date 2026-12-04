@@ -170,7 +170,7 @@ class UtilityScreensTest {
     fun captureFiveScreensInLightDarkAndLargeText() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val bank = AssetBankSource(context.assets)
-        val ref = CrownsGameModule.levelRefs(Pack.EASY, bank).first { !it.isIntro }
+        val ref = CrownsGameModule.levelRefs(Pack.EASY, bank).first()
         val puzzle = CrownsGameModule.loadLevel(ref, bank).puzzle
         val solvedState = CrownsState(puzzle, List(puzzle.size * puzzle.size) { index ->
             if (index % puzzle.size == puzzle.solutionColumns[index / puzzle.size]) Mark.FILLED else Mark.EMPTY

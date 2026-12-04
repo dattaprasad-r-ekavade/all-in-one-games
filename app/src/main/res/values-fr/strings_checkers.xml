@@ -7,6 +7,4 @@
     <string name="checkers_computer_man">pion de l\'ordinateur</string>
     <string name="checkers_computer_king">dame de l\'ordinateur</string>
     <string name="game_checkers">Checkers</string>
-    <string name="intro_coach_checkers">Déplacez un pion en diagonale sur une case foncée, et sautez quand vous pouvez capturer.</string>
-    <string name="play_rules_checkers">Jouez sur les cases foncées. Les pions avancent d\'une case en diagonale, et un pion qui atteint la dernière rangée devient une dame qui se déplace d\'une case dans les deux sens. Si une capture est possible, vous devez la jouer et continuer de sauter avec la même pièce, mais un pion qui devient dame met fin au tour. Vous gagnez quand l\'ordinateur n\'a plus de coup légal, et vous perdez si vous n\'en avez plus. La partie est nulle après 80 coups de dame d\'affilée sans capture ni mouvement de pion. Facile analyse peu de positions et joue souvent un coup faible, Moyen s\'affaiblit environ la moitié du temps, Difficile rarement, et Expert joue toujours son meilleur coup. Une défaite fait échouer la partie : Continuer vous ramène à votre dernier choix après une pub récompensée, ou gratuitement avec Premium, et Recommencer est gratuit.</string>
 </resources>

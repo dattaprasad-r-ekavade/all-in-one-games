@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_seabattle">Sea Battle</string>
-    <string name="intro_coach_seabattle">Touchez Placer la flotte, puis tirez sur une case de la grille cible.</string>
-    <string name="play_rules_seabattle">Touchez Placer la flotte pour positionner vos navires de longueurs 5, 4, 3, 3 et 2 sur votre grille, puis tirez tour à tour sur une case de la grille cible. Vous gagnez quand vous touchez toutes les cases de la flotte adverse, et vous perdez quand l\'ordinateur touche toutes les vôtres. Pas de match nul. Facile tire presque au hasard, Moyen choisit encore beaucoup de tirs aléatoires, Difficile traque généralement autour des touches, et Expert vise toujours la case la plus probable. Une défaite fait échouer la partie : Continuer vous ramène à votre dernier choix après une pub récompensée, ou gratuitement avec Premium, et Recommencer est gratuit. L\'indice donne un tir de niveau Expert.</string>
 </resources>

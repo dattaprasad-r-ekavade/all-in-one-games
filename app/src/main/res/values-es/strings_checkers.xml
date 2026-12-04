@@ -7,6 +7,4 @@
     <string name="checkers_computer_man">ficha de la computadora</string>
     <string name="checkers_computer_king">dama de la computadora</string>
     <string name="game_checkers">Checkers</string>
-    <string name="intro_coach_checkers">Mueve una ficha en diagonal sobre una casilla oscura y salta cuando puedas capturar.</string>
-    <string name="play_rules_checkers">Juega sobre las casillas oscuras. Los peones avanzan un paso en diagonal hacia adelante, y un peón que llega a la fila opuesta se convierte en dama, que se mueve un paso en cualquier dirección diagonal. Si hay una captura posible debes hacerla, y sigues saltando con la misma ficha, aunque un peón que se convierte en dama termina su turno. Ganas cuando la computadora no tiene jugadas legales y pierdes cuando tú no tienes ninguna. La partida termina en empate tras 80 jugadas seguidas de damas sin capturas ni movimientos de peón. Fácil analiza pocas posiciones y suele jugar peor; Medio debilita su jugada cerca de la mitad de las veces; Difícil rara vez se debilita; y Experto siempre juega su mejor movimiento más profundo. Una derrota falla la partida: Continuar te devuelve a tu última elección tras un anuncio con recompensa, o gratis con Premium, y Reiniciar es gratis.</string>
 </resources>

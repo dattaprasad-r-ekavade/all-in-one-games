@@ -1,14 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_dotsboxes">Dots and Boxes</string>
-    <string name="intro_coach_dotsboxes">Tippe zwischen zwei benachbarte Punkte, um eine Linie zu ziehen.</string>
-    <string name="play_rules_dotsboxes">
-        Ziehe in jedem Zug eine waagerechte oder senkrechte Linie zwischen benachbarten Punkten.
-        Wenn du die letzte Seite eines Kästchens ziehst, gehören dir alle Kästchen, die du geschlossen hast, und du ziehst noch einmal.
-        Leicht hat 4×4 Kästchen, Mittel und Schwer haben 5×5, und Experte hat 6×6.
-        Sind alle Kästchen vergeben, gewinnt, wer mehr hat, und bei gleicher Anzahl gibt es ein Unentschieden.
-        Bei Leicht schaut der Computer am wenigsten voraus und wählt oft einen schwächeren Zug.
-        Mittel schaut weiter voraus und wählt seltener schwächere Züge, Schwer schaut noch weiter voraus und wählt selten schwächere Züge, und Experte schaut am weitesten voraus und wählt immer den besten Zug, den er findet.
-        Eine Niederlage beendet das Level, und du kannst kostenlos neu starten oder mit Weiterspielen per gespeichertem Guthaben, Belohnungswerbung oder Premium zu deiner letzten Wahl zurückkehren.
-    </string>
 </resources>

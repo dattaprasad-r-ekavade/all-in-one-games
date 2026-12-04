@@ -21,10 +21,6 @@ class BlockEscapeModuleConfigTest {
     fun sortAndMoveIntroAndAdEverySecondLevel() {
         assertEquals("blockescape", BlockEscapeGameModule.id)
         assertEquals(GameCategory.SORT_AND_MOVE, BlockEscapeGameModule.category)
-        assertEquals("BE-INTRO-01", Intro.definition.levelId)
-        assertEquals(R.string.intro_coach_blockescape, Intro.definition.coachLineResourceId)
-        assertNotEquals(R.string.game_blockescape, R.string.intro_coach_blockescape)
-        assertNotEquals(R.string.play_rules_blockescape, R.string.game_blockescape)
 
         assertEquals(2, BlockEscapeGameModule.levelsPerInterstitial(level(Pack.EASY, boardSize = 6)))
         assertEquals(2, BlockEscapeGameModule.levelsPerInterstitial(level(Pack.EXPERT, boardSize = 7)))

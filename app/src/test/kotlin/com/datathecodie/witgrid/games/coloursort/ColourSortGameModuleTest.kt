@@ -34,15 +34,13 @@ class ColourSortGameModuleTest {
                 emptyList(),
             ),
         )
-        val introPuzzle = fixture.copy(bankId = "CS-INTRO-01")
         val bank = FakeBankSource(
             mapOf(
-                "bank/coloursort-intro.txt" to ColourSortCodec.encodePuzzle(introPuzzle),
                 "bank/coloursort-easy.txt.gz" to ColourSortCodec.encodePuzzle(fixture),
             ),
         )
 
-        val levelRef = module.levelRefs(Pack.EASY, bank).first { !it.isIntro }
+        val levelRef = module.levelRefs(Pack.EASY, bank).first()
         val level = module.loadLevel(levelRef, bank)
         assertEquals(2, module.levelsPerInterstitial(level))
 

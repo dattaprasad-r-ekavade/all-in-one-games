@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_memory">Memory Pairs</string>
-    <string name="intro_coach_memory">Decke zwei Karten auf. Ein passendes Paar bleibt aufgedeckt.</string>
-    <string name="play_rules_memory">Decke die Karten nacheinander auf. Zwei aufgedeckte Karten, die zusammenpassen, bleiben offen, und ein Fehlpaar wird beim nächsten Tippen wieder umgedreht. Die Bilder sind Formen und Farben. Leicht ist 4 mal 4 und Mittel ist 4 mal 6, ohne Limit für Aufdeckungen. Schwer ist 5 mal 6 und erlaubt 36 Aufdeckungen, und Experte ist 6 mal 6 und erlaubt 42. Du gewinnst, wenn jedes Paar gefunden ist. Wer die letzte erlaubte Aufdeckung ohne Sieg nutzt, scheitert im Level. Weiterspielen fügt fünf zusätzliche Aufdeckungen hinzu.</string>
-    <string name="memory_card_matched_accessibility_label">Karte %1$d, Symbol %2$d, gefunden</string>
+<string name="memory_card_matched_accessibility_label">Karte %1$d, Symbol %2$d, gefunden</string>
     <string name="memory_card_face_up_accessibility_label">Karte %1$d, Symbol %2$d, aufgedeckt</string>
     <string name="memory_card_face_down_accessibility_label">Karte %1$d, verdeckt</string>
 </resources>

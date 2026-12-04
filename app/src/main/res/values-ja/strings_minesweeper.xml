@@ -1,7 +1,5 @@
 <resources>
     <string name="game_minesweeper">Minesweeper</string>
-    <string name="intro_coach_minesweeper">伏せられたマスをタップして開けましょう。最初に開く範囲は安全です。</string>
-    <string name="play_rules_minesweeper">「マスを開ける」と「旗を立てる」で、タップしたときにマスを開けるか旗を切り替えるかを選べます。長押しでも旗を切り替えられます。数字は、そのマスに接する地雷の数です。どのレベルも最初に安全な範囲が開き、推理だけで、運に頼らずに盤面をクリアできます。かんたんは8×8で地雷10個、ふつうは12×12で25個、むずかしいは16×16で45個、エキスパートは16×24で80個です。安全なマスをすべて開ければ勝ちです。地雷を開けると失敗です。「続ける」でその地雷に旗が立ち、ゲームを続けられます。</string>
-    <string name="minesweeper_mode_dig">マスを開ける</string>
+<string name="minesweeper_mode_dig">マスを開ける</string>
     <string name="minesweeper_mode_flag">旗を立てる</string>
 </resources>

@@ -12,7 +12,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object YatzyGameModule : PlayGameModule<YatzyPuzzle, YatzyState, YatzyAction> by EnginePlayGameModule(
     engine = YatzyEngine,
     puzzleOf = YatzyState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.BOARD,
     interstitialRule = { 1 },
 ) {

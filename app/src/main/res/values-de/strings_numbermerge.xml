@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_numbermerge">Number Merge</string>
-    <string name="intro_coach_numbermerge">Wische so, dass zwei gleiche Kacheln zusammenrutschen und verschmelzen.</string>
-    <string name="play_rules_numbermerge">Wische, um alle Kacheln zu diesem Rand zu schieben. Zwei gleiche Kacheln, die aufeinandertreffen, verschmelzen zu einer Kachel mit dem nächsten Wert. Jede Wischbewegung fügt dann eine 2, manchmal eine 4, in einem leeren Feld hinzu, und dasselbe Level fügt immer dieselben Kacheln hinzu. Ein Level beginnt mit zwei Kacheln. Leicht nutzt ein Spielfeld von 5 mal 5 und das Ziel 256, Mittel ein Spielfeld von 4 mal 4 und 512, Schwer 1024 und Experte 4096. Du gewinnst, wenn eine Kachel das Ziel erreicht. Das Level scheitert, wenn keine Wischbewegung mehr eine Kachel bewegen kann. Weiterspielen entfernt die zwei kleinsten Kacheln.</string>
-    <string name="numbermerge_cell_accessibility">Zeile %1$d, Spalte %2$d, %3$s</string>
+<string name="numbermerge_cell_accessibility">Zeile %1$d, Spalte %2$d, %3$s</string>
     <string name="numbermerge_cell_empty">leer</string>
     <string name="numbermerge_cell_value">%1$d</string>
     <string name="numbermerge_swipe_left">Nach links wischen</string>

@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_seabattle">Sea Battle</string>
-    <string name="intro_coach_seabattle">Toque em Posicionar frota e depois atire em uma célula da grade de ataque.</string>
-    <string name="play_rules_seabattle">Toque em Posicionar frota para colocar seus navios de tamanhos 5, 4, 3, 3 e 2 na sua grade, e depois alterne turnos atirando em uma célula da grade de ataque. Você vence quando acertar todas as células da frota do computador, e perde quando o computador fizer o mesmo com a sua. Não há empate. Fácil atira quase ao acaso, Médio ainda escolhe muitos tiros aleatórios, Difícil geralmente caça a partir dos acertos, e Especialista sempre mira na célula com maior probabilidade de conter um navio. Uma derrota encerra a partida: Continuar volta à sua última escolha após um anúncio premiado, ou gratuitamente com o Premium, e Reiniciar é grátis. A dica indica um tiro de nível Especialista.</string>
 </resources>

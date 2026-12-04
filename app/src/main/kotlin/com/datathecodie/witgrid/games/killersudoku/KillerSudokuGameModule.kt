@@ -12,7 +12,6 @@ import com.datathecodie.witgrid.games.GameModule
 object KillerSudokuGameModule : GameModule<KillerSudokuPuzzle, KillerSudokuState> by EngineGameModule(
     engine = KillerSudokuEngine,
     puzzleOf = KillerSudokuState::puzzle,
-    intro = Intro.definition,
     interstitialRule = { 1 },
 ) {
     @Composable

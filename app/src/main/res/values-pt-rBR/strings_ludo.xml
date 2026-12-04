@@ -9,6 +9,4 @@
     <string name="ludo_token_movable">pode mover</string>
     <string name="ludo_token_not_movable">não pode mover</string>
     <string name="game_ludo">Ludo</string>
-    <string name="intro_coach_ludo">Toque no dado para rolar e depois toque em um peão que possa usar esse resultado.</string>
-    <string name="play_rules_ludo">Você e três jogadores do computador têm quatro peões cada. Role o dado e mova um peão essa quantidade de casas. Se nenhum peão puder usar o resultado, a vez passa. Um seis tira um peão da base e dá outra jogada, assim como uma captura. Cair em um peão oponente fora de uma casa segura o manda de volta para a base, e um peão precisa de uma rolagem exata para chegar ao final. Você vence quando todos os seus quatro peões chegarem primeiro, e perde quando outro jogador terminar primeiro. Não há empate. Fácil testa poucas partidas de amostra e geralmente faz uma jogada mais fraca, Médio e Difícil testam mais e enfraquecem com menos frequência, e Especialista testa ao máximo e sempre faz sua melhor jogada. Uma derrota encerra a partida: Continuar volta à sua última escolha após um anúncio premiado, ou gratuitamente com o Premium, e Reiniciar é grátis.</string>
 </resources>

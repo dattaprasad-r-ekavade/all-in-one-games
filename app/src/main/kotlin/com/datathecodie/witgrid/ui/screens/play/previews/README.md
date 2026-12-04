@@ -4,7 +4,7 @@
 
 The four contact sheets group the 32 captures by width and font scale. Each sheet has light and dark rows and Crowns, Binary, Nonogram, Mini Sudoku columns. These review the U4 layout; U5 owns the board artwork.
 
-Additional instrumentation covers timer visibility, rules, restart, Mini Sudoku editing/notes through the play route, the full intro coach at font scales 1.0 and 2.0, and enlarged 48 dp cells with panning.
+Additional instrumentation covers timer visibility, rules, restart, Mini Sudoku editing/notes through the play route, the first-level tip at font scales 1.0 and 2.0, and enlarged 48 dp cells with panning.
 
 To recapture, build the debug and AndroidTest APKs, install them, run the matrix class with AndroidJUnitRunner, then export `cache/u4-play` with `adb exec-out run-as com.datathecodie.witgrid tar -cf - -C cache u4-play`. `make_sheets.py` performs the export and builds the sheets. It requires Pillow on the developer PC, with no application dependency.
 

@@ -82,8 +82,6 @@ internal fun dailySummary(dailyGameIds: List<String>, completedIds: Set<String>)
 
 internal fun shouldShowHomeStreak(currentDays: Int): Boolean = currentDays > 0
 
-internal fun isNewHomeGame(isIntro: Boolean): Boolean = isIntro
-
 @Composable
 fun HomeScreenRoute(
     gameIds: List<String>,
@@ -331,39 +329,19 @@ private fun DailyPuzzleRow(
 @Composable
 private fun GameTile(game: HomeGameProgress, modifier: Modifier, onSelectGame: (String) -> Unit) {
     val name = stringResource(gameNameResource(game.gameId))
-    val isNew = game.nextLevelRef?.isIntro?.let(::isNewHomeGame) == true
-    val accessibleName = stringResource(
-        if (isNew) R.string.home_game_accessibility_new else R.string.home_game_accessibility,
-        name,
-    )
+    val accessibleName = stringResource(R.string.home_game_accessibility, name)
     WitgridCard(
         modifier.semantics { contentDescription = accessibleName },
         onClick = { onSelectGame(game.gameId) },
         contentPadding = PaddingValues(0.dp),
     ) {
         Column {
-            Box {
-                GameBoardPreview(
-                    game.gameId,
-                    Modifier.fillMaxWidth().aspectRatio(1f).clip(
-                        RoundedCornerShape(topStart = 17.dp, topEnd = 17.dp),
-                    ),
-                )
-                if (isNew) {
-                    Surface(
-                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        color = WitgridTheme.colors.accent,
-                        contentColor = WitgridTheme.colors.onAccent,
-                    ) {
-                        Text(
-                            stringResource(R.string.home_game_new_badge),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).widthIn(min = 32.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    }
-                }
-            }
+            GameBoardPreview(
+                game.gameId,
+                Modifier.fillMaxWidth().aspectRatio(1f).clip(
+                    RoundedCornerShape(topStart = 17.dp, topEnd = 17.dp),
+                ),
+            )
             Text(
                 name,
                 modifier = Modifier.padding(start = 9.dp, top = 8.dp, end = 9.dp, bottom = 8.dp),

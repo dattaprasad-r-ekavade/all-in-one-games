@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_blockescape">Block Escape</string>
-    <string name="intro_coach_blockescape">印のついたブロックを右側のすき間からスライドして出しましょう。</string>
-    <string name="play_rules_blockescape">ブロックは、次のブロックか盤面の端まで、行または列に沿って好きなだけスライドできます。印のついたブロックは横向きで、同じ行の出口から外に出ます。かんたん、ふつう、むずかしいは6×6の盤面、エキスパートは7×7です。最短の手数は、かんたんで4〜5手、ふつうで6〜8手、むずかしいで9〜12手、エキスパートで13〜24手です。このレベルは失敗しないので、「続ける」は使いません。</string>
-    <string name="blockescape_action_move_left">左に動かす</string>
+<string name="blockescape_action_move_left">左に動かす</string>
     <string name="blockescape_action_move_right">右に動かす</string>
     <string name="blockescape_action_move_up">上に動かす</string>
     <string name="blockescape_action_move_down">下に動かす</string>

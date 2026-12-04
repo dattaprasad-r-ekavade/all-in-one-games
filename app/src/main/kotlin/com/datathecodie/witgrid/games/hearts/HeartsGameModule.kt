@@ -14,8 +14,6 @@ object HeartsGameModule : MatchGameModule<HeartsMatch, HeartsState, HeartsAction
     override val engine = HeartsEngine
     override val category = GameCategory.CARDS
     override val nameResourceId = R.string.game_hearts
-    override val rulesResourceId = R.string.play_rules_hearts
-    override val introCoachLineResourceId = R.string.intro_coach_hearts
 
     @Composable
     override fun Board(state: HeartsState, enabled: Boolean, suggestedAction: HeartsAction?, onAction: (HeartsAction) -> Unit) {

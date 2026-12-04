@@ -106,7 +106,7 @@ class PlayScreenLayoutTest {
     }
 
     @Test
-    fun headerUsesNumberedAndDailyLabelsAndOmitsIntroLabel() {
+    fun headerUsesNumberedAndDailyLabelsIncludingEasyOne() {
         assertEquals(
             PlayHeaderLevelLabel.Numbered(7L),
             playHeaderLevelLabel(LevelRef("binary", "BI-MEDIUM-007", Pack.MEDIUM, levelNumber = 7L)),
@@ -115,8 +115,9 @@ class PlayScreenLayoutTest {
             PlayHeaderLevelLabel.Daily,
             playHeaderLevelLabel(LevelRef("binary", "BI-DAILY-001", Pack.EASY, daily = true)),
         )
-        assertNull(
-            playHeaderLevelLabel(LevelRef("binary", "BI-INTRO-001", Pack.EASY, introCoachLineResourceId = 1)),
+        assertEquals(
+            PlayHeaderLevelLabel.Numbered(1L),
+            playHeaderLevelLabel(LevelRef("binary", "BI-EASY-001", Pack.EASY, levelNumber = 1L)),
         )
     }
 
@@ -157,32 +158,14 @@ class PlayScreenLayoutTest {
         assertEquals(R.string.pack_medium, packNameResource(Pack.MEDIUM))
         assertEquals(R.string.pack_hard, packNameResource(Pack.HARD))
         assertEquals(R.string.pack_expert, packNameResource(Pack.EXPERT))
-
-        assertEquals(R.string.play_rules_crowns, playRulesResource("crowns"))
-        assertEquals(R.string.play_rules_binary, playRulesResource("binary"))
-        assertEquals(R.string.play_rules_nonogram, playRulesResource("nonogram"))
-        assertEquals(R.string.play_rules_minisudoku, playRulesResource("minisudoku"))
-        assertEquals(R.string.play_rules_sudoku, playRulesResource("sudoku"))
-        assertEquals(R.string.play_rules_skyscrapers, playRulesResource("skyscrapers"))
-        assertEquals(R.string.play_rules_futoshiki, playRulesResource("futoshiki"))
         assertEquals(R.string.game_path, gameNameResource("path"))
-        assertEquals(R.string.play_rules_path, playRulesResource("path"))
         assertEquals(R.string.game_killersudoku, gameNameResource("killersudoku"))
-        assertEquals(R.string.play_rules_killersudoku, playRulesResource("killersudoku"))
         assertEquals(R.string.game_arrows, gameNameResource("arrows"))
-        assertEquals(R.string.play_rules_arrows, playRulesResource("arrows"))
         assertEquals(R.string.game_coloursort, gameNameResource("coloursort"))
-        assertEquals(R.string.play_rules_coloursort, playRulesResource("coloursort"))
         assertEquals(R.string.game_mosaic, gameNameResource("mosaic"))
-        assertEquals(R.string.play_rules_mosaic, playRulesResource("mosaic"))
         assertEquals(R.string.game_klondike, gameNameResource("klondike"))
-        assertEquals(R.string.play_rules_klondike, playRulesResource("klondike"))
         assertEquals(R.string.game_tactics, gameNameResource("tactics"))
-        assertEquals(R.string.play_rules_tactics, playRulesResource("tactics"))
         assertEquals(R.string.game_wordsearch, gameNameResource("wordsearch"))
-        assertEquals(R.string.play_rules_wordsearch, playRulesResource("wordsearch"))
         assertEquals(R.string.game_hangman, gameNameResource("hangman"))
-        assertEquals(R.string.play_rules_hangman, playRulesResource("hangman"))
-        assertEquals(R.string.play_rules_minisudoku, playRulesResource("unknown"))
     }
 }

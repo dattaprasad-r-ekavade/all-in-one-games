@@ -12,13 +12,11 @@ import org.junit.jupiter.api.Test
 
 class YatzyGameModuleTest {
     @Test
-    fun usesTheExpectedEngineCategoryIntroAndInterstitialInterval() {
+    fun usesTheExpectedEngineCategoryAndInterstitialInterval() {
         val module = YatzyGameModule
-        val intro = puzzle("YA-INTRO-01")
         val regular = puzzle("YA-EASY-01")
         val bank = object : BankSource {
             override fun open(path: String) = when (path) {
-                "bank/yatzy-intro.txt" -> YatzyEngine.encodePuzzle(intro)
                 "bank/yatzy-easy.txt.gz" -> YatzyEngine.encodePuzzle(regular)
                 else -> error("Unexpected bank path: $path")
             }.byteInputStream()
@@ -29,16 +27,15 @@ class YatzyGameModuleTest {
         assertEquals(GameCategory.BOARD, module.category)
 
         val first = module.firstLevelRef(Pack.EASY, bank)
-        assertEquals("YA-INTRO-01", first.levelId)
-        assertEquals(R.string.intro_coach_yatzy, first.introCoachLineResourceId)
+        assertEquals("YA-EASY-01", first.levelId)
         val level = module.loadLevel(first, bank)
         assertEquals(5, level.size)
-        assertEquals(intro, level.puzzle)
+        assertEquals(regular, level.puzzle)
         assertEquals(1, module.levelsPerInterstitial(level))
 
         val next = requireNotNull(module.nextLevelRef(first, bank))
         assertEquals("YA-EASY-01", next.levelId)
-        assertEquals(1L, next.levelNumber)
+        assertEquals(2L, next.levelNumber)
         assertEquals(1, module.levelsPerInterstitial(module.loadLevel(next, bank)))
     }
 

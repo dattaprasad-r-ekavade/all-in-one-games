@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_nutsbolts">Nuts &amp; Bolts</string>
-    <string name="intro_coach_nutsbolts">Toque em um parafuso e depois em outro para mover as porcas iguais do topo.</string>
     <string name="nutsbolts_region_accessibility">região %1$s</string>
-    <string name="play_rules_nutsbolts">Os parafusos contêm porcas coloridas. Toque em um parafuso e depois em outro para mover a sequência do topo de uma cor para um parafuso com a mesma cor no topo ou para um parafuso vazio. Você vence quando cada parafuso estiver vazio ou tiver uma única cor, e uma cor pode preencher mais de um parafuso. Fácil tem 4 parafusos e Médio tem 6, cada um comportando 4 porcas. Difícil tem 8 parafusos e Especialista tem 10, cada um comportando 5 porcas. Você perde quando não restar movimento ou não houver vitória possível. Continuar adiciona um parafuso vazio extra.</string>
 </resources>

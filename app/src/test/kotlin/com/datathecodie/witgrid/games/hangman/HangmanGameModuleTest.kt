@@ -22,10 +22,6 @@ class HangmanGameModuleTest {
         assertEquals("hangman", HangmanGameModule.id)
         assertSame(HangmanEngine, HangmanGameModule.engine)
         assertEquals(GameCategory.LOGIC, HangmanGameModule.category)
-        assertEquals("HM-INTRO-01", Intro.definition.levelId)
-        assertEquals(R.string.intro_coach_hangman, Intro.definition.coachLineResourceId)
-        assertNotEquals(R.string.game_hangman, R.string.intro_coach_hangman)
-        assertNotEquals(R.string.play_rules_hangman, R.string.game_hangman)
 
         val easy = level(Pack.EASY, "PEAR")
         val expert = level(Pack.EXPERT, "STRAWBERRY")

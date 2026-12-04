@@ -12,7 +12,6 @@ import com.datathecodie.witgrid.games.GameModule
 object FutoshikiGameModule : GameModule<FutoshikiPuzzle, FutoshikiState> by EngineGameModule(
     engine = FutoshikiEngine,
     puzzleOf = FutoshikiState::puzzle,
-    intro = Intro.definition,
     interstitialRule = { 2 },
 ) {
     @Composable

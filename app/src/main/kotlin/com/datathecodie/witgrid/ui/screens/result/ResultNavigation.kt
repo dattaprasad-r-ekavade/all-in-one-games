@@ -14,8 +14,7 @@ internal fun nextResultLevel(
     val pack = packLevels.filter {
         it.gameId == current.gameId && it.pack == current.pack && !it.daily
     }
-    val bankLevels = pack.filterNot { it.isIntro }
-    if (current.isIntro) return LevelRef.forLevel(1L, bankLevels)
+    val bankLevels = pack
     val index = bankLevels.indexOfFirst { it.levelId == current.levelId }
     require(index >= 0) { "Result level must belong to its pack" }
     return LevelRef.forLevel(Math.addExact(current.levelNumber ?: (index + 1L), 1L), bankLevels)
