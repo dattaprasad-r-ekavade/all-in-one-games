@@ -75,7 +75,7 @@
     <!-- Translator: Killer Sudoku hint sentence. -->
     <string name="hint_killersudoku_conclusion_hidden">damit ist %1$s der einzige Platz für die Ziffer %2$s in %3$s</string>
     <!-- Translator: Killer Sudoku hint sentence. -->
-    <string name="hint_killersudoku_chain">%1$s; damit bleibt %2$s übrig.</string>
+    <string name="hint_killersudoku_chain">%1$s; %2$s.</string>
     <!-- Translator: Killer Sudoku hint sentence. -->
     <string name="hint_killersudoku_chain_joiner">%1$s; und %2$s</string>
     <!-- Translator: Killer Sudoku hint sentence. -->
