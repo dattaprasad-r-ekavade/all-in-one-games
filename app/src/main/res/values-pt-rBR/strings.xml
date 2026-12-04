@@ -220,11 +220,11 @@
     <string name="level_tip_crowns">Coloque uma coroa em cada linha, coluna e região colorida; coroas nunca se tocam, nem na diagonal. Toque em uma célula vazia para marcar X, toque de novo para colocar uma coroa e mais uma vez para limpar.</string>
     <string name="level_tip_binary">Cada linha e coluna precisa de três de cada símbolo, e não pode haver três iguais seguidos.</string>
     <string name="level_tip_nonogram">Cada pista lista as sequências preenchidas em ordem; as sequências são separadas por pelo menos uma célula vazia.</string>
-    <string name="level_tip_skyscrapers">De cada borda, conte quantos prédios você consegue ver; prédios mais altos escondem os atrás deles.</string>
-    <string name="level_tip_futoshiki">Preencha cada linha e coluna com 1 a 5 uma vez. Siga os sinais entre células vizinhas.</string>
+    <string name="level_tip_skyscrapers">De cada borda, conte quantos prédios você consegue ver; prédios mais altos escondem os que estão atrás.</string>
+    <string name="level_tip_futoshiki">Preencha cada linha e coluna com os números de 1 a 5, sem repetir. Siga os sinais entre células vizinhas.</string>
     <string name="level_tip_path">Conecte cada par de números iguais, preenchendo todas as células abertas sem cruzar ou tocar outra parte do mesmo caminho.</string>
     <string name="level_tip_killersudoku">Cada linha, coluna e bloco 3 por 3 usa os dígitos de 1 a 9 uma vez; os dígitos em cada jaula tracejada não podem se repetir e devem somar o total da jaula.</string>
-    <string name="level_tip_mosaic">Um número indica quantas células preenchidas há nessa célula e nas suas vizinhas. Use o modo Preencher ou X até todas as pistas estarem certas.</string>
+    <string name="level_tip_mosaic">Um número indica quantas células preenchidas há nessa célula e nas suas vizinhas. Use Preencher ou Modo X até todas as pistas estarem certas.</string>
     <string name="reminder_notification_channel_name">Lembrete do desafio diário</string>
     <string name="reminder_notification_channel_description">Um lembrete no horário que você escolher.</string>
     <string name="reminder_notification_title">Seu desafio diário está pronto</string>
@@ -384,7 +384,7 @@
     <string name="settings_more">Mais</string>
     <string name="settings_show_how_to_play_again">Mostrar Como jogar novamente</string>
     <string name="settings_show_how_to_play_again_summary">Cada jogo mostra o Como jogar mais uma vez.</string>
-    <string name="settings_show_how_to_play_again_done">Pronto. Você verá na próxima vez que jogar cada jogo.</string>
+    <string name="settings_show_how_to_play_again_done">Pronto. Ele aparecerá na próxima vez que você jogar cada jogo.</string>
     <string name="settings_off">Desligado</string>
     <string name="settings_premium_active">Ativo</string>
     <string name="nutsbolts_bolt_accessibility">Parafuso %1$d, %2$s</string>
