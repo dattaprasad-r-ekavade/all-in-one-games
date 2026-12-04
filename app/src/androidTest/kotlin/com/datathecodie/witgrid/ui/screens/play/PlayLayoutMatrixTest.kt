@@ -44,6 +44,8 @@ import com.datathecodie.witgrid.games.nonogram.NonogramBoard
 import com.datathecodie.witgrid.games.skyscrapers.SkyscrapersBoard
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
+import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
+import com.datathecodie.witgrid.ui.board.MinimumBoardTextSize
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -114,6 +116,15 @@ class PlayLayoutMatrixTest {
                                         result.getLineBottom(line) <= result.size.height + 1f &&
                                         !result.isLineEllipsized(line)
                                 }
+                                val minimumFontSize = if (result.layoutInput.text.text in toolLabels) {
+                                    MinimumBoardTextSize
+                                } else {
+                                    MinimumBoardGridTextSize
+                                }
+                                assertTrue(
+                                    "${result.layoutInput.text} respects its $minimumFontSize text floor",
+                                    result.layoutInput.style.fontSize >= minimumFontSize,
+                                )
                                 if (!fits || (result.layoutInput.text.text in toolLabels && result.lineCount != 1)) clippedLabels.add("$sample: ${result.layoutInput.text}; size=${result.size}")
                             }
                         }
@@ -251,6 +262,15 @@ class PlayLayoutMatrixTest {
                                 result.getLineBottom(line) <= result.size.height + 1f &&
                                 !result.isLineEllipsized(line)
                         }
+                        val minimumFontSize = if (result.layoutInput.text.text in toolLabels) {
+                            MinimumBoardTextSize
+                        } else {
+                            MinimumBoardGridTextSize
+                        }
+                        assertTrue(
+                            "${result.layoutInput.text} respects its $minimumFontSize text floor",
+                            result.layoutInput.style.fontSize >= minimumFontSize,
+                        )
                         if (!fits || (result.layoutInput.text.text in toolLabels && result.lineCount != 1)) {
                             clippedLabels.add("$sample: ${result.layoutInput.text}; size=${result.size}")
                         }

@@ -47,6 +47,7 @@ import com.datathecodie.witgrid.engine.sudoku.SudokuRules
 import com.datathecodie.witgrid.engine.sudoku.SudokuState
 import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.FittedBoardText
+import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
 import com.datathecodie.witgrid.ui.board.SudokuKeypadRows
 import com.datathecodie.witgrid.ui.board.SudokuPlayActions
 import com.datathecodie.witgrid.ui.theme.NumberStyles
@@ -211,6 +212,7 @@ fun SudokuBoard(
                         FittedBoardText(
                             text = digit.toString(),
                             style = NumberStyles.keypadDigit,
+                            minimumFontSize = MinimumBoardGridTextSize,
                         )
                         FittedBoardText(
                             text = stringResource(R.string.play_digit_left, remaining),

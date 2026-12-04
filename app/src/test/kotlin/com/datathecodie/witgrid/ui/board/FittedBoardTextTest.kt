@@ -23,6 +23,13 @@ class FittedBoardTextTest {
     }
 
     @Test
+    fun boardGridLabelsCanUseTheEightSpFloor() {
+        assertEquals(8.sp, boardTextFontSize(7.sp, MinimumBoardGridTextSize))
+        assertEquals(8.sp, boardTextFontSize(TextUnit.Unspecified, MinimumBoardGridTextSize))
+        assertEquals(9.sp, boardTextFontSize(9.sp, MinimumBoardGridTextSize))
+    }
+
+    @Test
     fun leavesRoomyLabelsAtTheirOriginalSize() {
         assertEquals(1f, boardTextScale(120f, 40f, 90, 30))
     }

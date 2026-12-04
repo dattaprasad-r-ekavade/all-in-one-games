@@ -39,6 +39,7 @@ import com.datathecodie.witgrid.games.AssetBankSource
 import com.datathecodie.witgrid.play.MonotonicClock
 import com.datathecodie.witgrid.play.PlayController
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
@@ -179,6 +180,7 @@ class NonogramBoardTest {
                 labels[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
                 assertTrue(layouts.isNotEmpty())
                 val layout = layouts.single()
+                assertTrue("Grid clue $label must respect the 8 sp readability floor", layout.layoutInput.style.fontSize >= MinimumBoardGridTextSize)
                 assertFalse(
                     "Clue $label must fit its allocated cell: size=${layout.size}, " +
                         "font=${layout.layoutInput.style.fontSize}, height=${layout.getLineBottom(0)}, " +

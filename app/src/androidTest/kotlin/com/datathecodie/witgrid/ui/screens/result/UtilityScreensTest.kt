@@ -67,10 +67,18 @@ class UtilityScreensTest {
         composeRule.setContent {
             WitgridTheme { ResultScreen(168_000, 168_000, { next++ }, {}, level, 1) }
         }
-        composeRule.onNodeWithText("Crowns · Easy · Level 14").assertIsDisplayed()
-        composeRule.onNodeWithText("Personal best").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Next level").performScrollTo().performClick()
-        composeRule.onNodeWithText("Next level").performClick()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        composeRule.onNodeWithText(context.getString(R.string.result_solved)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.result_details)).assertIsDisplayed().performClick()
+        composeRule.onNodeWithText(context.getString(
+            R.string.result_level_label,
+            context.getString(R.string.game_crowns),
+            context.getString(R.string.pack_easy),
+            14,
+        )).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.result_hide_details)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.result_next)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.result_next)).performClick()
         assertEquals(1, next)
     }
 
@@ -114,7 +122,7 @@ class UtilityScreensTest {
     }
 
     @Test
-    fun reminderDialogFitsAtSystemFontScale() {
+    fun reminderDialogScrollsAtSystemFontScaleAndKeepsCloseVisible() {
         val configuration = composeRule.activity.resources.configuration
         val deviceWidthDp = configuration.screenWidthDp
         assertTrue(configuration.fontScale >= 1.8f)
@@ -149,8 +157,9 @@ class UtilityScreensTest {
             composeRule.waitForIdle()
             composeRule.onNodeWithText("Daily reminder").performScrollTo().performClick()
             composeRule.onNodeWithText("Remind me each day").assertIsDisplayed()
-            composeRule.onNodeWithText("Reminder time").assertIsDisplayed()
             composeRule.onAllNodesWithText(permissionMessage).assertCountEquals(2)
+            composeRule.onAllNodesWithText(permissionMessage)[1].performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText("Close").assertIsDisplayed()
             val themeName = if (darkTheme) "dark" else "light"
             captureDeviceScreenshot(directory, "settings-reminder-$themeName-${deviceWidthDp}dp-font2.0")
             composeRule.onNodeWithText("Close").performClick()
@@ -219,7 +228,7 @@ class UtilityScreensTest {
                         capture(directory, "settings-more-$suffix")
                     } else if (scale == 2f) {
                         val bottom = when (name) {
-                            "result" -> "Back to packs"
+                            "result" -> "Back"
                             "failed" -> "Restart"
                             "calendar" -> "Mini Sudoku"
                             else -> "Mini Sudoku"

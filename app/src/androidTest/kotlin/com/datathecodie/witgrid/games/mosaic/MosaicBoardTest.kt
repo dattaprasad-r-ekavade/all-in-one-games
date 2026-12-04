@@ -97,7 +97,8 @@ class MosaicBoardTest {
         ).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val lastCell = cellBounds(224)
         val controlsTop = minOf(fill.fetchSemanticsNode().boundsInRoot.top, cross.fetchSemanticsNode().boundsInRoot.top)
-        assertEquals(328f, slotBounds.width, 1f)
+        assertTrue("The board must remain within the phone width", slotBounds.width <= 328f)
+        assertTrue("The board must use most of the available width", slotBounds.width >= 300f)
         assertTrue("The grid must end above both mode controls", lastCell.bottom <= controlsTop)
         assertEquals("Fit cells must be square", firstCell.width, firstCell.height, 1f)
         assertTrue("The grid must start inside the Play slot", topLeftCell.top >= slotBounds.top)

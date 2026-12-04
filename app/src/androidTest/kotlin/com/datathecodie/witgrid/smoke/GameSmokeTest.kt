@@ -129,10 +129,11 @@ class GameSmokeTest {
     private fun openIntro(context: android.content.Context, gameNameResource: Int, coachLineResource: Int) {
         waitForText(context.getString(gameNameResource))
         clickText(context.getString(gameNameResource))
-
-        val continueText = context.getString(R.string.button_continue)
-        waitForEnabledText(continueText)
-        clickText(continueText)
+        val playText = context.getString(R.string.gamepage_play)
+        composeRule.waitUntil(timeoutMillis = WAIT_TIMEOUT_MILLIS) {
+            runCatching { composeRule.onNodeWithContentDescription(playText).assertIsEnabled() }.isSuccess
+        }
+        composeRule.onNodeWithContentDescription(playText).performClick()
         waitForText(context.getString(coachLineResource))
     }
 
@@ -166,12 +167,6 @@ class GameSmokeTest {
     private fun waitForText(text: String) {
         composeRule.waitUntil(timeoutMillis = WAIT_TIMEOUT_MILLIS) {
             runCatching { composeRule.onNodeWithText(text).assertIsDisplayed() }.isSuccess
-        }
-    }
-
-    private fun waitForEnabledText(text: String) {
-        composeRule.waitUntil(timeoutMillis = WAIT_TIMEOUT_MILLIS) {
-            runCatching { composeRule.onNodeWithText(text).assertIsEnabled() }.isSuccess
         }
     }
 

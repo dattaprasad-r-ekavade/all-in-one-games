@@ -1,8 +1,10 @@
 package com.datathecodie.witgrid.ui.screens.play
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -79,13 +81,12 @@ class PlayScreenRouteTest {
         composeRule.onNodeWithText(context.getString(R.string.intro_coach_minisudoku)).assertExists()
 
         val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
+        val board = composeRule.onNodeWithTag("play-board").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val toolbar = composeRule.onNodeWithTag("play-toolbar").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val notes = composeRule.onNodeWithText(context.getString(R.string.minisudoku_mode_notes))
-        assertTrue(notes.fetchSemanticsNode().boundsInRoot.top >= root.top + root.height * 2f / 3f - 1f)
-        val firstCellBounds = composeRule.onNodeWithContentDescription(
-            "Row 1, column 1,",
-            substring = true,
-        ).fetchSemanticsNode().boundsInRoot
-        assertTrue(firstCellBounds.top >= root.top + root.height * 0.15f - 1f)
+        assertTrue("The board must fit inside the play screen", board.left >= root.left && board.right <= root.right)
+        assertTrue("The board must finish above the bottom toolbar", board.bottom <= toolbar.top)
+        assertTrue("Mode controls stay in the bottom toolbar", notes.fetchSemanticsNode().boundsInRoot.top >= toolbar.top)
 
         val editable = level.puzzle.givens.indices.filter { level.puzzle.givens[it] == null }
         val first = editable.first()

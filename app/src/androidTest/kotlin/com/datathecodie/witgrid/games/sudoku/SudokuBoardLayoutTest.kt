@@ -28,6 +28,8 @@ import com.datathecodie.witgrid.engine.sudoku.SudokuPuzzle
 import com.datathecodie.witgrid.engine.sudoku.SudokuState
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
+import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
+import com.datathecodie.witgrid.ui.board.MinimumBoardTextSize
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,6 +65,13 @@ class SudokuBoardLayoutTest {
             val layout = layouts.single()
             assertFalse("Key ${index + 1} must show the full count", layout.hasVisualOverflow)
             assertTrue(label.fetchSemanticsNode().boundsInRoot.height >= layout.size.height - 1f)
+            assertTrue("Remaining count text keeps the 11 sp running-text floor", layout.layoutInput.style.fontSize >= MinimumBoardTextSize)
+        }
+        for (digit in 1..9) {
+            val key = composeRule.onNodeWithText(digit.toString(), useUnmergedTree = true)
+            val layouts = mutableListOf<TextLayoutResult>()
+            key.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertTrue("Digit pad digit must respect the 8 sp grid-text floor", layouts.single().layoutInput.style.fontSize >= MinimumBoardGridTextSize)
         }
     }
 

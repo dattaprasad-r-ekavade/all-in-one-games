@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.minisudoku.MiniSudokuState
 import com.datathecodie.witgrid.ui.board.FittedBoardText
+import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
 import com.datathecodie.witgrid.ui.board.SudokuKeypadRows
 import com.datathecodie.witgrid.ui.board.SudokuPlayActions
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -52,7 +53,11 @@ internal fun PlaySudokuDigits(size: Int, digits: List<Int?>, actions: SudokuPlay
                 Modifier.padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                FittedBoardText(digit.toString(), style = MaterialTheme.typography.titleLarge)
+                FittedBoardText(
+                    digit.toString(),
+                    style = MaterialTheme.typography.titleLarge,
+                    minimumFontSize = MinimumBoardGridTextSize,
+                )
                 FittedBoardText(
                     stringResource(
                         R.string.play_digit_left,

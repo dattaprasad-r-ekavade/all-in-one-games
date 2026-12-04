@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.games.minisudoku
 
 import com.datathecodie.witgrid.ui.board.FittedBoardText
+import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
 import com.datathecodie.witgrid.ui.board.SudokuKeypadRows
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
@@ -182,6 +183,7 @@ fun MiniSudokuBoard(
                 FittedBoardText(
                     text = digit.toString(),
                     style = NumberStyles.cell,
+                    minimumFontSize = MinimumBoardGridTextSize,
                     modifier = Modifier.semantics {
                         contentDescription = buttonDescription
                     },

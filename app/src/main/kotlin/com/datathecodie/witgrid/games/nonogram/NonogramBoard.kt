@@ -48,9 +48,8 @@ import com.datathecodie.witgrid.ui.board.BoardCanvas
 import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
 import com.datathecodie.witgrid.ui.board.MIN_BOARD_CELL_SIZE
-import com.datathecodie.witgrid.ui.board.MinimumBoardTextSize
+import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
 import com.datathecodie.witgrid.ui.board.PannableBoardViewport
-import com.datathecodie.witgrid.ui.board.boardTextFontSize
 import com.datathecodie.witgrid.ui.theme.NumberStyles
 import com.datathecodie.witgrid.ui.theme.Spacing
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -108,7 +107,7 @@ fun NonogramBoard(
         )
         val emptyClue = stringResource(R.string.nonogram_no_run_marker)
         val minimumClueSize = with(density) {
-            val style = clueStyle(MinimumBoardTextSize)
+            val style = clueStyle(MinimumBoardGridTextSize)
             listOf(largestClue.toString(), emptyClue).maxOf { label ->
                 val size = measurer.measure(label, style, softWrap = false, maxLines = 1).size
                 maxOf(size.width, size.height)
@@ -346,9 +345,7 @@ private fun clueLabels(clues: List<Int>): List<String> = if (clues.isEmpty()) {
 private fun ClueLabel(label: String, cellSize: Dp, color: Color) {
     val maximumFontSize = with(LocalDensity.current) { (cellSize * CLUE_FONT_SIZE_FRACTION).toSp() }
     val preferredFontSize = NumberStyles.clue.fontSize
-    val fontSize = boardTextFontSize(
-        if (maximumFontSize.value < preferredFontSize.value) maximumFontSize else preferredFontSize,
-    )
+    val fontSize = if (maximumFontSize.value < preferredFontSize.value) maximumFontSize else preferredFontSize
     Box(modifier = Modifier.size(cellSize), contentAlignment = Alignment.Center) {
         FittedBoardText(
             text = label,
@@ -356,6 +353,7 @@ private fun ClueLabel(label: String, cellSize: Dp, color: Color) {
             style = clueStyle(fontSize),
             color = color,
             textAlign = TextAlign.Center,
+            minimumFontSize = MinimumBoardGridTextSize,
         )
     }
 }
