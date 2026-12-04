@@ -218,7 +218,7 @@
     <string name="game_tactics">Chess Puzzles</string>
     <string name="game_unknown">Spiel</string>
     <string name="level_tip_crowns">Setze in jede Zeile, Spalte und Farbregion eine Krone; Kronen berühren sich nie, auch nicht diagonal. Tippe ein leeres Feld für X an, nochmal für eine Krone, und ein weiteres Mal zum Leeren.</string>
-    <string name="level_tip_binary">Jede Zeile und Spalte braucht je drei Symbole beider Art, und keine drei gleichen dürfen nebeneinander liegen.</string>
+    <string name="level_tip_binary">Jede Zeile und Spalte braucht drei von jedem Symbol, und nie dürfen drei gleiche nebeneinander liegen.</string>
     <string name="level_tip_nonogram">Jeder Hinweis nennt die gefüllten Blöcke der Reihe nach; zwischen Blöcken liegt mindestens ein leeres Feld.</string>
     <string name="level_tip_skyscrapers">Zähle von jedem Rand aus die sichtbaren Gebäude; höhere Gebäude verdecken die dahinter.</string>
     <string name="level_tip_futoshiki">Fülle jede Zeile und Spalte einmal mit 1 bis 5. Beachte die Zeichen zwischen benachbarten Feldern.</string>

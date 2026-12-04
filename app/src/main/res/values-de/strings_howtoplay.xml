@@ -2,7 +2,7 @@
 <resources>
     <string name="htp_crowns_goal">Setze in jede Zeile, Spalte und Region eine Krone, ohne dass sich Kronen berühren.</string>
     <string name="htp_crowns_step_1">Tippe einmal für ein X, zweimal für eine Krone und ein drittes Mal zum Leeren.</string>
-    <string name="htp_crowns_step_2">Wische über Felder, um X zu setzen; langes Drücken leert ein Feld.</string>
+    <string name="htp_crowns_step_2">Ziehe über Felder, um X zu setzen; langes Drücken leert ein Feld.</string>
     <string name="htp_crowns_step_3">Jede Zeile, Spalte und Region darf nur eine Krone enthalten.</string>
     <string name="htp_crowns_step_4">Kronen dürfen sich nicht berühren, auch nicht diagonal.</string>
     <string name="htp_crowns_step_5">Beginne mit einer Zeile oder Region, die wenige offene Felder hat.</string>
@@ -41,7 +41,7 @@
     <string name="htp_killersudoku_step_3">Die Ziffern eines Käfigs ergeben zusammen die Summe in seiner Ecke.</string>
     <string name="htp_killersudoku_step_4">Beginne mit einem Käfig, dessen Summe nur wenige Ziffern zulässt.</string>
     <string name="htp_mosaic_goal">Fülle Felder so, dass jede Zahl zu den gefüllten Feldern um sie herum passt.</string>
-    <string name="htp_mosaic_step_1">Wähle Füllen oder X-Modus, dann tippe oder wische über Felder; langes Drücken leert.</string>
+    <string name="htp_mosaic_step_1">Wähle Füllen oder X-Modus, dann tippe oder ziehe über Felder; langes Drücken leert.</string>
     <string name="htp_mosaic_step_2">Eine Zahl zählt die gefüllten Felder in ihrem 3×3-Bereich, ihr eigenes Feld eingeschlossen.</string>
     <string name="htp_mosaic_step_3">Beginne mit den Zahlen 0 und 9; sie legen jedes Feld um sich herum fest.</string>
     <string name="htp_tactics_goal">Finde das erzwungene Matt in einem, zwei oder drei Zügen.</string>
@@ -57,7 +57,7 @@
     <string name="htp_arrows_step_2">Ein Pfeil bewegt sich nur, wenn jedes Feld auf seinem Weg leer ist.</string>
     <string name="htp_arrows_step_3">Ein blockierter Pfeil kostet ein Leben; drei Fehler beenden das Level.</string>
     <string name="htp_klondike_goal">Lege alle Karten auf die vier Ablagen, vom Ass bis zum König.</string>
-    <string name="htp_klondike_step_1">Tippe auf den Vorrat zum Ziehen, oder tippe eine Karte und dann einen gültigen Stapel an.</string>
+    <string name="htp_klondike_step_1">Tippe auf den Vorrat, um zu ziehen, oder tippe eine Karte und dann einen gültigen Stapel an.</string>
     <string name="htp_klondike_step_2">Baue die Spalten absteigend in wechselnden Farben.</string>
     <string name="htp_klondike_step_3">Lege ein Ass auf eine Ablage, sobald es frei wird.</string>
     <string name="htp_blockescape_goal">Schiebe den markierten Block durch die Öffnung.</string>
@@ -118,7 +118,7 @@
     <string name="htp_yatzy_step_4">Hol 63 Punkte in den sechs Zahlenfeldern für einen Bonus von 50 Punkten.</string>
     <string name="htp_chainburst_goal">Sei der letzte Spieler mit Kugeln auf dem Spielfeld.</string>
     <string name="htp_chainburst_step_1">Tippe in deinem Zug ein leeres Feld oder eines deiner eigenen Felder an.</string>
-    <string name="htp_chainburst_step_2">Ein volles Feld platzt in die Nachbarfelder und färbt sie in deiner Farbe.</string>
+    <string name="htp_chainburst_step_2">Ein volles Feld platzt in die Nachbarfelder und färbt sie in deine Farbe.</string>
     <string name="htp_chainburst_step_3">Baue nahe an Ecken und Rändern; dort platzt ein Feld mit weniger Kugeln.</string>
     <string name="htp_checkers_goal">Schlage oder blockiere die Steine des Computers, um zu gewinnen.</string>
     <string name="htp_checkers_step_1">Tippe einen Stein an, dann ein diagonales Feld; Steine ziehen vorwärts, Damen in beide Richtungen.</string>
@@ -147,10 +147,10 @@
     <string name="htp_dotsboxes_step_3">Lass kein Kästchen zurück, dem nur noch eine Seite fehlt.</string>
     <string name="htp_fourinrow_goal">Bilde vor dem Computer eine Reihe aus vier.</string>
     <string name="htp_fourinrow_step_1">Tippe eine freie Spalte an; deine Scheibe fällt auf den untersten Platz.</string>
-    <string name="htp_fourinrow_step_2">Eine Reihe waagerecht, senkrecht oder diagonal gewinnt; ein volles Feld kann remis sein.</string>
+    <string name="htp_fourinrow_step_2">Eine Reihe waagerecht, senkrecht oder diagonal gewinnt; ist das Brett voll, ist es remis.</string>
     <string name="htp_fourinrow_step_3">Blockiere direkte Drohungen und baue dabei deine eigene Reihe.</string>
     <string name="htp_hearts_goal">Hab die wenigsten Punkte, wenn ein Spieler 100 erreicht.</string>
-    <string name="htp_hearts_step_1">Gib Karten wie angezeigt weiter und bediene, wenn du kannst; Kreuz-Zwei spielt zuerst aus.</string>
+    <string name="htp_hearts_step_1">Gib Karten wie angezeigt weiter und bediene, wenn du kannst; die Kreuz-Zwei eröffnet den ersten Stich.</string>
     <string name="htp_hearts_step_2">Die höchste Karte der ausgespielten Farbe gewinnt den Stich und seine Punkte.</string>
     <string name="htp_hearts_step_3">Jedes Herz kostet einen Punkt, die Pik-Dame dreizehn.</string>
     <string name="htp_hearts_step_4">Spiel Herz erst aus, wenn schon eins gespielt wurde oder du nur Herz hast.</string>
@@ -174,12 +174,12 @@
     <string name="htp_seabattle_step_3">Probiere nach einem Treffer die Nachbarfelder, um den Rest des Schiffs zu finden.</string>
     <string name="htp_spades_goal">Führe nach Punkten, wenn ein Team 200 erreicht oder auf minus 200 fällt.</string>
     <string name="htp_spades_step_1">Biete, wie viele Stiche du machst; dein Gebot zählt mit dem deines Partners.</string>
-    <string name="htp_spades_step_2">Kreuz-Zwei spielt aus; bediene, wenn du kannst; das höchste Pik oder die höchste Karte der Farbe gewinnt.</string>
+    <string name="htp_spades_step_2">Die Kreuz-Zwei eröffnet; bediene, wenn du kannst; das höchste Pik oder die höchste Karte der Farbe gewinnt.</string>
     <string name="htp_spades_step_3">Gebote bringen oder kosten 10 Punkte pro Stich; Extrastiche sind Überstiche, zehn kosten 100.</string>
     <string name="htp_spades_step_4">Biete null nur, wenn du keinen Stich erwartest.</string>
     <string name="htp_tictactoe_goal">Bilde eine Reihe deiner Zeichen, bevor der Computer es tut.</string>
     <string name="htp_tictactoe_step_1">Setzt abwechselnd ein Zeichen in ein leeres Feld.</string>
-    <string name="htp_tictactoe_step_2">Eine Reihe waagerecht, senkrecht oder diagonal gewinnt; ein volles Feld kann remis sein.</string>
+    <string name="htp_tictactoe_step_2">Eine Reihe waagerecht, senkrecht oder diagonal gewinnt; ist das Brett voll, ist es remis.</string>
     <string name="htp_tictactoe_step_3">Leicht: 3 in einer Reihe auf 3×3. Mittel: 4 auf 5×5. Schwer und Experte: 5 auf 7×7.</string>
     <string name="htp_tictactoe_step_4">Blockiere die offene Reihe des Computers und baue dabei deine eigene.</string>
     <string name="htp_family_logic">Jedes Rätsel hat genau eine Lösung, und du musst nie raten.</string>
