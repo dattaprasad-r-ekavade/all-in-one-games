@@ -134,5 +134,13 @@ class ReminderControllerTest {
             state.value = state.value.copy(rewardBalances = balances)
         }
 
+        override suspend fun markHowToPlaySeen(gameId: String) {
+            state.value = state.value.copy(howToPlaySeen = state.value.howToPlaySeen + gameId)
+        }
+
+        override suspend fun resetHowToPlaySeen() {
+            state.value = state.value.copy(howToPlaySeen = emptySet())
+        }
+
     }
 }

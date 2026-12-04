@@ -31,6 +31,10 @@ interface PlayerDataRepository {
 
     suspend fun setRewardBalance(type: RewardType, balance: Int)
 
+    suspend fun markHowToPlaySeen(gameId: String)
+
+    suspend fun resetHowToPlaySeen()
+
     /**
      * Applies one monetisation update atomically. Persistent implementations must keep all
      * changed balances and counters in the same transaction.

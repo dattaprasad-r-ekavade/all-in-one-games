@@ -130,7 +130,7 @@ import com.datathecodie.witgrid.ui.layout.WitgridScreenFrame
 import com.datathecodie.witgrid.ui.layout.WitgridTopBar
 import com.datathecodie.witgrid.ui.screens.calendar.CalendarScreenRoute
 import com.datathecodie.witgrid.ui.screens.failed.LevelFailedScreen
-import com.datathecodie.witgrid.ui.screens.game.GameRulesSheet
+import com.datathecodie.witgrid.ui.howtoplay.HowToPlaySheet
 import com.datathecodie.witgrid.ui.screens.game.GameScreen
 import com.datathecodie.witgrid.ui.screens.game.GameScreenRoute
 import com.datathecodie.witgrid.ui.screens.game.GameUiState
@@ -443,6 +443,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                                 ?: AdShowResult.Unavailable
                         },
                         onPlay = { navigator.navigate(AppDestination.Play(it)) },
+                        onHowToPlayDismissed = playerDataRepository::markHowToPlaySeen,
                         onBack = goBack,
                     )
                     return@Box
@@ -512,7 +513,10 @@ fun WitgridNavigation(navigator: AppNavigator) {
                     }
                 }
                 if (showGameRules) {
-                    GameRulesSheet(currentDestination.gameId) { showGameRules = false }
+                    HowToPlaySheet(currentDestination.gameId) {
+                        showGameRules = false
+                        scope.launch { playerDataRepository.markHowToPlaySeen(currentDestination.gameId) }
+                    }
                 }
             }
 
@@ -999,6 +1003,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                 reminderActionMessage = reminderActionMessage,
                 privacyOptionsAvailable = consentState.privacyOptionsRequired,
                 onUpdateSettings = playerDataRepository::updateSettings,
+                onResetHowToPlaySeen = playerDataRepository::resetHowToPlaySeen,
                 onEnableReminder = {
                     reminderActionMessage = null
                     val settings = playerDataRepository.playerData.first().reminder.copy(enabled = true)

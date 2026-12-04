@@ -18,7 +18,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -55,6 +54,7 @@ import com.datathecodie.witgrid.ui.screens.game.defaultGamePack
 import com.datathecodie.witgrid.ui.screens.game.gamePagePlayLabel
 import com.datathecodie.witgrid.ui.screens.home.packNameResource
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.howtoplay.HowToPlaySheet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -71,6 +71,7 @@ internal fun MatchPacksScreenRoute(
     onEarnHintCredit: suspend () -> AdShowResult,
     onPlay: (LevelRef) -> Unit,
     onBack: () -> Unit,
+    onHowToPlayDismissed: suspend (String) -> Unit = {},
 ) {
     val progress by produceState<List<LevelProgress>?>(null, module, progressRepository) {
         value = withContext(Dispatchers.IO) { progressRepository.getProgressForGame(module.id) }
@@ -100,13 +101,9 @@ internal fun MatchPacksScreenRoute(
         },
     ) {
         if (showRules) {
-            ModalBottomSheet(onDismissRequest = { showRules = false }, containerColor = colors.card) {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                    Text(stringResource(R.string.play_rules_title, stringResource(module.nameResourceId)),
-                        style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(module.rulesResourceId), Modifier.padding(top = 16.dp, bottom = 32.dp),
-                        style = MaterialTheme.typography.bodyLarge)
-                }
+            HowToPlaySheet(module.id) {
+                showRules = false
+                scope.launch { onHowToPlayDismissed(module.id) }
             }
         }
         AdaptiveScreen {

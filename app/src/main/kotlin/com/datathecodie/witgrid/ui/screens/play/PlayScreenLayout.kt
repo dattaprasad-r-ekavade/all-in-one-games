@@ -26,7 +26,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,8 +72,11 @@ import com.datathecodie.witgrid.ui.components.pressFeedback
 import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.PlayRegistry
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
+import com.datathecodie.witgrid.ui.howtoplay.HowToPlaySheet
+import com.datathecodie.witgrid.ui.howtoplay.shouldAutoShow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,6 +103,7 @@ internal fun PlayScreenLayout(
     matchModule: MatchGameModule<*, *, *>? = null,
     matchHeaderContent: (@Composable () -> Unit)? = null,
     transientMessage: String? = null,
+    onHowToPlayVisibilityChanged: (Boolean) -> Unit = {},
 ) {
     var rulesVisible by remember(levelRef) { mutableStateOf(false) }
     var restartVisible by remember(levelRef) { mutableStateOf(false) }
@@ -116,10 +120,19 @@ internal fun PlayScreenLayout(
     val boardMessage = visibleTransientMessage ?: statusMessage
     val context = LocalContext.current
     val app = context.applicationContext as? WitgridApp
+    val coroutineScope = rememberCoroutineScope()
     // StateFlow overload: the first frame already sees the real connectivity, not a placeholder false.
     val onlineFlow = app?.bannerAdLoader?.online ?: remember { MutableStateFlow(false) }
     val online by onlineFlow.collectAsState()
     val playerData = app?.playerDataRepository?.playerData?.collectAsState(initial = null)?.value
+    LaunchedEffect(levelRef, playerData) {
+        if (shouldAutoShow(levelRef.gameId, playerData?.howToPlaySeen.orEmpty(), playerData != null)) {
+            rulesVisible = true
+        }
+    }
+    LaunchedEffect(rulesVisible) {
+        if (rulesVisible) onHowToPlayVisibilityChanged(true)
+    }
     val isPremium = playerData?.premiumEnabled ?: false
     // Premium comes from DataStore and is unknown for the first frames; deciding then would reserve for Premium players.
     val premiumKnown = app == null || playerData != null
@@ -248,13 +261,11 @@ internal fun PlayScreenLayout(
             }
         }
         if (rulesVisible) {
-            ModalBottomSheet(onDismissRequest = { rulesVisible = false }, containerColor = colors.card) {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                    Text(stringResource(R.string.play_rules_title, gameName),
-                        style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(matchModule?.rulesResourceId ?: playRulesResource(levelRef.gameId)),
-                        Modifier.padding(top = 16.dp, bottom = 32.dp),
-                        style = MaterialTheme.typography.bodyLarge)
+            HowToPlaySheet(levelRef.gameId) {
+                rulesVisible = false
+                onHowToPlayVisibilityChanged(false)
+                app?.playerDataRepository?.let { repository ->
+                    coroutineScope.launch { repository.markHowToPlaySeen(levelRef.gameId) }
                 }
             }
         }

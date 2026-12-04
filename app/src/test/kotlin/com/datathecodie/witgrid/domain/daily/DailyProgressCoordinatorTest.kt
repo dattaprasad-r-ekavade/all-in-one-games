@@ -159,6 +159,14 @@ class DailyProgressCoordinatorTest {
                 rewardBalances = state.value.rewardBalances + (type to balance),
             )
         }
+
+        override suspend fun markHowToPlaySeen(gameId: String) {
+            state.value = state.value.copy(howToPlaySeen = state.value.howToPlaySeen + gameId)
+        }
+
+        override suspend fun resetHowToPlaySeen() {
+            state.value = state.value.copy(howToPlaySeen = emptySet())
+        }
     }
 
     private class FakeDailyPuzzleCompletionRepository : DailyPuzzleCompletionRepository {

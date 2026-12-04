@@ -375,6 +375,9 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
                 onRedo = onRedo,
                 onRequestHint = hintSession::requestHint,
                 onBack = leave,
+                onHowToPlayVisibilityChanged = { visible ->
+                    scope.launch { if (visible) controller.pauseForBackground() else controller.resumeFromBackground() }
+                },
             )
         }
         val flaggedCells = if (snapshot.mistakeLimitEnabled) snapshot.mistakes.toSet() else emptySet()

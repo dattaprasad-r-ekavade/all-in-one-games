@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Translator: Goal for Pet Crowns. -->
+    <string name="htp_crowns_goal">Place one crown in every row, column and region without touching.</string>
+    <!-- Translator: Step 1 for Pet Crowns. -->
+    <string name="htp_crowns_step_1">Tap a cell to place or remove a crown.</string>
+    <!-- Translator: Step 2 for Pet Crowns. -->
+    <string name="htp_crowns_step_2">Rows, columns and regions can each hold only one crown.</string>
+    <!-- Translator: Step 3 for Pet Crowns. -->
+    <string name="htp_crowns_step_3">Start with a row or region that has few open cells.</string>
+    <!-- Translator: Step 4 for Pet Crowns. -->
+    <string name="htp_crowns_step_4">Crowns cannot touch, even diagonally.</string>
+    <!-- Translator: Goal for Binary. -->
+    <string name="htp_binary_goal">Fill the grid with zeroes and ones while following every clue.</string>
+    <!-- Translator: Step 1 for Binary. -->
+    <string name="htp_binary_step_1">Tap a cell to cycle its mark; long press to clear it.</string>
+    <!-- Translator: Step 2 for Binary. -->
+    <string name="htp_binary_step_2">Keep each row and column balanced, with no three alike in a row.</string>
+    <!-- Translator: Step 3 for Binary. -->
+    <string name="htp_binary_step_3">Rows and columns must also be unique.</string>
+    <!-- Translator: Step 4 for Binary. -->
+    <string name="htp_binary_step_4">Compare symbol counts first; no row or column can have three alike.</string>
+    <!-- Translator: Goal for Nonogram. -->
+    <string name="htp_nonogram_goal">Reveal the pattern by matching the run clues.</string>
+    <!-- Translator: Step 1 for Nonogram. -->
+    <string name="htp_nonogram_step_1">Tap to fill a cell; switch to X mode to mark an empty cell.</string>
+    <!-- Translator: Step 2 for Nonogram. -->
+    <string name="htp_nonogram_step_2">Numbers show the lengths of filled runs in each row and column.</string>
+    <!-- Translator: Step 3 for Nonogram. -->
+    <string name="htp_nonogram_step_3">Begin with a clue whose runs nearly fill its line.</string>
+    <!-- Translator: Goal for Mini Sudoku. -->
+    <string name="htp_minisudoku_goal">Fill every row, column and box with digits one to six.</string>
+    <!-- Translator: Step 1 for Mini Sudoku. -->
+    <string name="htp_minisudoku_step_1">Select a cell, then tap a digit to enter it.</string>
+    <!-- Translator: Step 2 for Mini Sudoku. -->
+    <string name="htp_minisudoku_step_2">Each digit appears once in every row, column and 2 by 3 box.</string>
+    <!-- Translator: Step 3 for Mini Sudoku. -->
+    <string name="htp_minisudoku_step_3">Look for a cell with only one possible digit.</string>
+    <!-- Translator: Goal for Sudoku. -->
+    <string name="htp_sudoku_goal">Fill every row, column and box with digits one to nine.</string>
+    <!-- Translator: Step 1 for Sudoku. -->
+    <string name="htp_sudoku_step_1">Select a cell, then tap a digit to enter it.</string>
+    <!-- Translator: Step 2 for Sudoku. -->
+    <string name="htp_sudoku_step_2">Each digit appears once in every row, column and 3 by 3 box.</string>
+    <!-- Translator: Step 3 for Sudoku. -->
+    <string name="htp_sudoku_step_3">Look for a cell with only one possible digit.</string>
+    <!-- Translator: Goal for Towers. -->
+    <string name="htp_skyscrapers_goal">Place building heights so every edge clue sees its count.</string>
+    <!-- Translator: Step 1 for Towers. -->
+    <string name="htp_skyscrapers_step_1">Select a cell, then tap a height to enter it.</string>
+    <!-- Translator: Step 2 for Towers. -->
+    <string name="htp_skyscrapers_step_2">Each height appears once in every row and column.</string>
+    <!-- Translator: Step 3 for Towers. -->
+    <string name="htp_skyscrapers_step_3">An edge clue counts buildings visible from that side.</string>
+    <!-- Translator: Goal for Futoshiki. -->
+    <string name="htp_futoshiki_goal">Fill the grid so rows, columns and inequality clues all fit.</string>
+    <!-- Translator: Step 1 for Futoshiki. -->
+    <string name="htp_futoshiki_step_1">Select a cell, then tap a digit to enter it.</string>
+    <!-- Translator: Step 2 for Futoshiki. -->
+    <string name="htp_futoshiki_step_2">Use each digit once in every row and column.</string>
+    <!-- Translator: Step 3 for Futoshiki. -->
+    <string name="htp_futoshiki_step_3">The smaller value goes on the pointed side of each sign.</string>
+    <!-- Translator: Goal for Number Link. -->
+    <string name="htp_path_goal">Connect matching numbers with paths that fill the board.</string>
+    <!-- Translator: Step 1 for Number Link. -->
+    <string name="htp_path_step_1">Drag from a number through adjacent cells to its match.</string>
+    <!-- Translator: Step 2 for Number Link. -->
+    <string name="htp_path_step_2">Paths cannot branch, cross or touch themselves.</string>
+    <!-- Translator: Step 3 for Number Link. -->
+    <string name="htp_path_step_3">Leave no open cells when every pair is connected.</string>
+    <!-- Translator: Goal for Killer Sudoku. -->
+    <string name="htp_killersudoku_goal">Solve Sudoku while meeting each outlined cage sum.</string>
+    <!-- Translator: Step 1 for Killer Sudoku. -->
+    <string name="htp_killersudoku_step_1">Select a cell, then tap a digit to enter it.</string>
+    <!-- Translator: Step 2 for Killer Sudoku. -->
+    <string name="htp_killersudoku_step_2">Digits cannot repeat in a row, column, box or cage.</string>
+    <!-- Translator: Step 3 for Killer Sudoku. -->
+    <string name="htp_killersudoku_step_3">Cage digits must add up to the sum shown in its corner.</string>
+    <!-- Translator: Step 4 for Killer Sudoku. -->
+    <string name="htp_killersudoku_step_4">Start with a cage whose sum leaves few possible digits.</string>
+    <!-- Translator: Goal for Mosaic. -->
+    <string name="htp_mosaic_goal">Mark every safe cell and reveal the hidden pattern.</string>
+    <!-- Translator: Step 1 for Mosaic. -->
+    <string name="htp_mosaic_step_1">Tap a cell to mark it; use the controls to switch mark.</string>
+    <!-- Translator: Step 2 for Mosaic. -->
+    <string name="htp_mosaic_step_2">Number clues count marked cells around them.</string>
+    <!-- Translator: Step 3 for Mosaic. -->
+    <string name="htp_mosaic_step_3">Start where a clue already has all its marked neighbours.</string>
+    <!-- Translator: Goal for Chess Puzzles. -->
+    <string name="htp_tactics_goal">Find the winning chess move shown by the puzzle.</string>
+    <!-- Translator: Step 1 for Chess Puzzles. -->
+    <string name="htp_tactics_step_1">Tap one of your pieces, then tap its destination square.</string>
+    <!-- Translator: Step 2 for Chess Puzzles. -->
+    <string name="htp_tactics_step_2">Make the required capture or checkmate to finish.</string>
+    <!-- Translator: Step 3 for Chess Puzzles. -->
+    <string name="htp_tactics_step_3">Look for checks and captures before choosing a move.</string>
+    <!-- Translator: Goal for Colour Sort. -->
+    <string name="htp_coloursort_goal">Sort the tubes so each is empty or holds one colour.</string>
+    <!-- Translator: Step 1 for Colour Sort. -->
+    <string name="htp_coloursort_step_1">Pour from one tube into another when the move is allowed.</string>
+    <!-- Translator: Step 2 for Colour Sort. -->
+    <string name="htp_coloursort_step_2">The destination must be empty or have the same top colour and space.</string>
+    <!-- Translator: Step 3 for Colour Sort. -->
+    <string name="htp_coloursort_step_3">Leave room in an empty tube to help separate colours.</string>
+    <!-- Translator: Goal for Arrows. -->
+    <string name="htp_arrows_goal">Clear the board by sliding every arrow off the edge.</string>
+    <!-- Translator: Step 1 for Arrows. -->
+    <string name="htp_arrows_step_1">Tap an arrow to slide it off the board in its direction.</string>
+    <!-- Translator: Step 2 for Arrows. -->
+    <string name="htp_arrows_step_2">An arrow moves only when every cell along its path is empty.</string>
+    <!-- Translator: Step 3 for Arrows. -->
+    <string name="htp_arrows_step_3">A blocked arrow costs a life; three mistakes end the level.</string>
+    <!-- Translator: Goal for Solitaire. -->
+    <string name="htp_klondike_goal">Move all cards to the four foundations, from ace to king.</string>
+    <!-- Translator: Step 1 for Solitaire. -->
+    <string name="htp_klondike_step_1">Tap the stock to draw, or tap a card then a legal pile.</string>
+    <!-- Translator: Step 2 for Solitaire. -->
+    <string name="htp_klondike_step_2">Build tableau columns down in alternating colours.</string>
+    <!-- Translator: Step 3 for Solitaire. -->
+    <string name="htp_klondike_step_3">Move an ace to a foundation when one becomes available.</string>
+    <!-- Translator: Family line for logic puzzle games. -->
+    <string name="htp_family_logic">Every puzzle has exactly one solution, and you never need to guess.</string>
+    <!-- Translator: Family line for computer match games. -->
+    <string name="htp_family_match">The pack sets how strong the computer plays: Easy, Medium, Hard or Expert.</string>
+    <!-- Translator: Button that dismisses the How to play sheet. -->
+    <string name="htp_play">Play</string>
+</resources>

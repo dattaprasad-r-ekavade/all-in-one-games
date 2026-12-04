@@ -414,6 +414,9 @@
     <string name="settings_sound_subtitle">Play a sound when you mark a cell</string>
     <string name="settings_motion_subtitle">Use fewer animations</string>
     <string name="settings_more">More</string>
+    <string name="settings_show_how_to_play_again">Show How to play again</string>
+    <string name="settings_show_how_to_play_again_summary">Each game shows its How to play once more.</string>
+    <string name="settings_show_how_to_play_again_done">Done. You will see it the next time you play each game.</string>
     <string name="settings_off">Off</string>
     <string name="settings_premium_active">Active</string>
     <string name="nutsbolts_bolt_accessibility">Bolt %1$d, %2$s</string>

@@ -436,6 +436,14 @@ class AllowanceLedgerTest {
             )
         }
 
+        override suspend fun markHowToPlaySeen(gameId: String) {
+            mutableData.value = mutableData.value.copy(howToPlaySeen = mutableData.value.howToPlaySeen + gameId)
+        }
+
+        override suspend fun resetHowToPlaySeen() {
+            mutableData.value = mutableData.value.copy(howToPlaySeen = emptySet())
+        }
+
         override suspend fun updateMonetisationData(
             update: (MonetisationData) -> MonetisationData,
         ): MonetisationData = updateMutex.withLock {

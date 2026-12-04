@@ -283,6 +283,9 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
             }
         },
         onBack = { persistence.scope.launch { leave() } },
+        onHowToPlayVisibilityChanged = { visible ->
+            persistence.scope.launch { if (visible) opened.pause() else opened.resume() }
+        },
         onRestart = { hint = null; perform { opened.restart() } },
         matchModule = module,
     )
