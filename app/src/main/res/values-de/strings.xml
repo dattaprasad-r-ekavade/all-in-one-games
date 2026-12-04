@@ -219,12 +219,8 @@
     <string name="game_unknown">Spiel</string>
     <string name="level_tip_crowns">Setze in jede Zeile, Spalte und Farbregion eine Krone; Kronen berühren sich nie, auch nicht diagonal. Tippe ein leeres Feld für X an, nochmal für eine Krone, und ein weiteres Mal zum Leeren.</string>
     <string name="level_tip_binary">Jede Zeile und Spalte braucht je drei Symbole beider Art, und keine drei gleichen dürfen nebeneinander liegen.</string>
-    <string name="level_tip_nonogram">Eine Hinweiszahl gibt die Länge einer gefüllten Reihe an; eine 5 füllt die ganze Spalte.</string>
     <string name="level_tip_skyscrapers">Zähle von jedem Rand aus die sichtbaren Gebäude; höhere Gebäude verdecken die dahinter.</string>
-    <string name="level_tip_futoshiki">Fülle jede Zeile und Spalte einmal mit 1 bis N. Beachte die Ungleichheitszeichen zwischen benachbarten Feldern.</string>
-    <string name="level_tip_path">Verbinde jedes Paar gleicher Zahlen und fülle dabei jedes Feld, ohne dass sich Wege kreuzen oder berühren.</string>
     <string name="level_tip_killersudoku">In jeder Zeile, Spalte und jedem 3×3-Block kommen die Ziffern 1 bis 9 genau einmal vor; Ziffern in einem gestrichelten Käfig wiederholen sich nicht und ergeben zusammen die Käfigsumme.</string>
-    <string name="level_tip_mosaic">Eine Zahl sagt, wie viele Felder in diesem Feld und seinen Nachbarn gefüllt sind. Fülle oder streiche, bis alle Hinweiszahlen stimmen.</string>
 <string name="reminder_notification_channel_name">Erinnerung ans Tagesrätsel</string>
     <string name="reminder_notification_channel_description">Eine Erinnerung zur gewählten Uhrzeit.</string>
     <string name="reminder_notification_title">Dein Tagesrätsel ist bereit</string>

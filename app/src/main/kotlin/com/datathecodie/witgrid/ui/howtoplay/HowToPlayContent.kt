@@ -4,7 +4,7 @@ import com.datathecodie.witgrid.R
 
 object HowToPlayContent {
     private val content = mapOf(
-        "crowns" to HowToPlay(R.string.htp_crowns_goal, listOf(R.string.htp_crowns_step_1, R.string.htp_crowns_step_2, R.string.htp_crowns_step_3, R.string.htp_crowns_step_4)),
+        "crowns" to HowToPlay(R.string.htp_crowns_goal, listOf(R.string.htp_crowns_step_1, R.string.htp_crowns_step_2, R.string.htp_crowns_step_3, R.string.htp_crowns_step_4, R.string.htp_crowns_step_5)),
         "binary" to HowToPlay(R.string.htp_binary_goal, listOf(R.string.htp_binary_step_1, R.string.htp_binary_step_2, R.string.htp_binary_step_3, R.string.htp_binary_step_4)),
         "nonogram" to HowToPlay(R.string.htp_nonogram_goal, listOf(R.string.htp_nonogram_step_1, R.string.htp_nonogram_step_2, R.string.htp_nonogram_step_3)),
         "minisudoku" to HowToPlay(R.string.htp_minisudoku_goal, listOf(R.string.htp_minisudoku_step_1, R.string.htp_minisudoku_step_2, R.string.htp_minisudoku_step_3)),
@@ -22,7 +22,7 @@ object HowToPlayContent {
         "freecell" to HowToPlay(R.string.htp_freecell_goal, listOf(R.string.htp_freecell_step_1, R.string.htp_freecell_step_2, R.string.htp_freecell_step_3, R.string.htp_freecell_step_4)),
         "hangman" to HowToPlay(R.string.htp_hangman_goal, listOf(R.string.htp_hangman_step_1, R.string.htp_hangman_step_2, R.string.htp_hangman_step_3)),
         "mazepaint" to HowToPlay(R.string.htp_mazepaint_goal, listOf(R.string.htp_mazepaint_step_1, R.string.htp_mazepaint_step_2, R.string.htp_mazepaint_step_3)),
-        "memory" to HowToPlay(R.string.htp_memory_goal, listOf(R.string.htp_memory_step_1, R.string.htp_memory_step_2, R.string.htp_memory_step_3)),
+        "memory" to HowToPlay(R.string.htp_memory_goal, listOf(R.string.htp_memory_step_1, R.string.htp_memory_step_2, R.string.htp_memory_step_3, R.string.htp_memory_step_4)),
         "minesweeper" to HowToPlay(R.string.htp_minesweeper_goal, listOf(R.string.htp_minesweeper_step_1, R.string.htp_minesweeper_step_2, R.string.htp_minesweeper_step_3)),
         "numbermerge" to HowToPlay(R.string.htp_numbermerge_goal, listOf(R.string.htp_numbermerge_step_1, R.string.htp_numbermerge_step_2, R.string.htp_numbermerge_step_3)),
         "nutsbolts" to HowToPlay(R.string.htp_nutsbolts_goal, listOf(R.string.htp_nutsbolts_step_1, R.string.htp_nutsbolts_step_2, R.string.htp_nutsbolts_step_3)),
@@ -44,7 +44,7 @@ object HowToPlayContent {
         "reversi" to HowToPlay(R.string.htp_reversi_goal, listOf(R.string.htp_reversi_step_1, R.string.htp_reversi_step_2, R.string.htp_reversi_step_3)),
         "seabattle" to HowToPlay(R.string.htp_seabattle_goal, listOf(R.string.htp_seabattle_step_1, R.string.htp_seabattle_step_2, R.string.htp_seabattle_step_3)),
         "spades" to HowToPlay(R.string.htp_spades_goal, listOf(R.string.htp_spades_step_1, R.string.htp_spades_step_2, R.string.htp_spades_step_3, R.string.htp_spades_step_4)),
-        "tictactoe" to HowToPlay(R.string.htp_tictactoe_goal, listOf(R.string.htp_tictactoe_step_1, R.string.htp_tictactoe_step_2, R.string.htp_tictactoe_step_3)),
+        "tictactoe" to HowToPlay(R.string.htp_tictactoe_goal, listOf(R.string.htp_tictactoe_step_1, R.string.htp_tictactoe_step_2, R.string.htp_tictactoe_step_3, R.string.htp_tictactoe_step_4)),
     )
 
     val gameIds: Set<String> = content.keys

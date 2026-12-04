@@ -216,12 +216,8 @@
     <string name="game_unknown">ゲーム</string>
     <string name="level_tip_crowns">各行、各列、各色の領域に王冠を1つずつ置きます。王冠は斜めでも隣り合えません。空のマスをタップで×、もう一度タップで王冠、さらにタップで消えます。</string>
     <string name="level_tip_binary">各行と各列に、2種類の記号を3つずつ入れます。同じ記号を3つ続けて並べてはいけません。</string>
-    <string name="level_tip_nonogram">ヒント数字は、塗るマスが続く長さを表します。5なら列全体を塗ります。</string>
     <string name="level_tip_skyscrapers">各辺から見えるビルの数を数えます。高いビルは後ろのビルを隠します。</string>
-    <string name="level_tip_futoshiki">各行と各列に1からNまでを1つずつ入れます。となり合うマスの間の不等号に従いましょう。</string>
-    <string name="level_tip_path">同じ番号のペアをつなぎ、すべてのマスを埋めます。同じ線が交差したり接したりしてはいけません。</string>
     <string name="level_tip_killersudoku">各行、各列、3×3のブロックに、1から9の数字を1つずつ入れます。破線で囲まれたケージ内では数字を重複させず、合計をケージの数字に合わせます。</string>
-    <string name="level_tip_mosaic">数字は、そのマスと周りのマスのうち、塗るマスの数です。すべてのヒント数字が成り立つまで、塗るか×を付けましょう。</string>
 <string name="reminder_notification_channel_name">デイリーパズルのリマインダー</string>
     <string name="reminder_notification_channel_description">あなたが決めた時間にお知らせします。</string>
     <string name="reminder_notification_title">デイリーパズルの準備ができました</string>

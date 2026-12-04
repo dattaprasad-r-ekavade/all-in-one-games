@@ -219,12 +219,12 @@
     <string name="game_unknown">Game</string>
     <string name="level_tip_crowns">Place one crown in each row, column, and colour region; crowns never touch, even diagonally. Tap an empty cell for X, tap again for a crown, and tap once more to clear.</string>
     <string name="level_tip_binary">Each row and column needs three of each symbol, and no three alike may touch.</string>
-    <string name="level_tip_nonogram">A clue gives the length of a filled run; a 5 fills the whole column.</string>
+    <string name="level_tip_nonogram">Each clue lists the filled runs in order; runs are split by at least one empty cell.</string>
     <string name="level_tip_skyscrapers">From each edge, count the buildings you can see; taller buildings hide those behind them.</string>
-    <string name="level_tip_futoshiki">Fill each row and column with 1 to N once. Follow the inequality signs between neighbouring cells.</string>
-    <string name="level_tip_path">Connect each matching numbered pair, filling every cell without crossing or touching another part of the same path.</string>
+    <string name="level_tip_futoshiki">Fill each row and column with 1 to 5 once. Follow the signs between neighbouring cells.</string>
+    <string name="level_tip_path">Connect each matching numbered pair, filling every open cell without crossing or touching another part of the same path.</string>
     <string name="level_tip_killersudoku">Each row, column, and 3 by 3 box uses digits 1 through 9 once; digits in each dashed cage cannot repeat and must add up to the cage sum.</string>
-    <string name="level_tip_mosaic">A number is how many filled cells sit in that cell and its neighbours. Fill or Cross until every clue is true.</string>
+    <string name="level_tip_mosaic">A number is how many filled cells sit in that cell and its neighbours. Use Fill or X mode until every clue is true.</string>
 <string name="reminder_notification_channel_name">Daily puzzle reminder</string>
     <string name="reminder_notification_channel_description">A reminder at the time you choose.</string>
     <string name="reminder_notification_title">Your daily puzzle is ready</string>
