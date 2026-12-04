@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_fourinrow">Four in a Row</string>
+    <string name="intro_coach_fourinrow">Toque em uma coluna para soltar seu primeiro disco.</string>
+    <string name="play_rules_fourinrow">
+        Alterne turnos soltando um disco em qualquer coluna aberta do tabuleiro, que tem sete colunas de largura e seis linhas de altura.
+        Cada disco cai até a casa aberta mais baixa da sua coluna.
+        Quem formar primeiro uma linha de quatro na horizontal, vertical ou diagonal vence, e um tabuleiro cheio sem vencedor é empate.
+        No Fácil, o computador calcula menos jogadas à frente e costuma escolher um lance mais fraco.
+        Médio calcula mais à frente e escolhe lances fracos com menos frequência, Difícil calcula ainda mais e raramente escolhe lances fracos, e Especialista calcula mais longe e sempre escolhe o melhor lance que encontra.
+        Uma derrota encerra o nível, e você pode reiniciar grátis ou usar Continuar com um crédito salvo, um anúncio premiado ou o Premium para voltar à sua última escolha.
+    </string>
+    <string name="fourinrow_hint_drop">Solte um disco na coluna %1$d.</string>
+    <string name="fourinrow_owner_you">Você</string>
+    <string name="fourinrow_owner_computer">Computador</string>
+    <string name="fourinrow_column_empty">vazia</string>
+    <string name="fourinrow_column_full">cheia</string>
+    <string name="fourinrow_column_has_space">tem espaço</string>
+    <string name="fourinrow_column_accessibility">Coluna %1$d. De baixo para cima: %2$s. %3$s.</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cards_seat_you">Você</string>
+    <string name="cards_seat_partner">Parceiro</string>
+    <string name="cards_seat_left">Esquerda</string>
+    <string name="cards_seat_across">À frente</string>
+    <string name="cards_seat_right">Direita</string>
+    <string name="cards_seat_opponent_left">Opon. esquerda</string>
+    <string name="cards_seat_opponent_right">Opon. direita</string>
+    <string name="cards_trick_card_accessibility">%1$s jogou %2$s</string>
+    <string name="game_hearts">Hearts</string>
+    <string name="intro_coach_hearts">Escolha três cartas para passar ao jogador à sua esquerda.</string>
+    <string name="play_rules_hearts">
+        Com três oponentes do computador, passe três cartas para a esquerda, depois para a direita e depois para a frente em mãos sucessivas, e mantenha todas as cartas a cada quarta mão.
+        Abra com o dois de paus, siga o naipe quando puder e leve a vaza se jogar a carta mais alta do naipe pedido.
+        Evite cartas de ponto na primeira vaza sempre que possível, e comece com copas apenas depois que uma carta de copas já tiver sido jogada ou se você tiver apenas copas.
+        Cada carta de copas custa um ponto e a dama de espadas custa 13.
+        Se você pegar todos os pontos em uma mão, cada oponente ganha 26 pontos e você fica com zero.
+        Quando alguém atingir 100 após uma mão, vence a menor pontuação, um empate pela menor é empate para esses jogadores e pontuações mais altas perdem.
+        Fácil analisa menos e costuma escolher jogadas mais fracas, Médio e Difícil analisam mais e escolhem jogadas mais fracas com menos frequência, e Especialista analisa ao máximo e escolhe sua melhor jogada.
+        Uma derrota encerra o nível, e Continuar volta à sua última escolha.
+    </string>
+    <string name="hearts_pass_left">Passar 3 cartas para a esquerda</string>
+    <string name="hearts_pass_right">Passar 3 cartas para a direita</string>
+    <string name="hearts_pass_across">Passar 3 cartas para a frente</string>
+</resources>

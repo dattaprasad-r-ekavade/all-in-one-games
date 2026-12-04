@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_fourinrow">Four in a Row</string>
+    <string name="intro_coach_fourinrow">Toca una columna para soltar tu primera ficha.</string>
+    <string name="play_rules_fourinrow">
+        Por turnos, suelten una ficha en cualquier columna abierta del tablero, que tiene siete columnas de ancho y seis filas de alto.
+        Cada ficha cae hasta el espacio libre más bajo de su columna.
+        Quien forme primero una línea de cuatro en horizontal, vertical o diagonal gana, y un tablero lleno sin ganador es empate.
+        En Fácil la computadora analiza menos jugadas por adelantado y suele elegir movimientos más débiles.
+        Medio analiza más adelante y elige jugadas débiles con menos frecuencia, Difícil analiza aún más y rara vez elige jugadas débiles, y Experto analiza al máximo y siempre elige la mejor jugada que encuentra.
+        Una derrota falla el nivel, y puedes reiniciar gratis o usar Continuar con un crédito guardado, un anuncio con recompensa o Premium para volver a tu última elección.
+    </string>
+    <string name="fourinrow_hint_drop">Suelta una ficha en la columna %1$d.</string>
+    <string name="fourinrow_owner_you">Tú</string>
+    <string name="fourinrow_owner_computer">Computadora</string>
+    <string name="fourinrow_column_empty">vacía</string>
+    <string name="fourinrow_column_full">llena</string>
+    <string name="fourinrow_column_has_space">tiene espacio</string>
+    <string name="fourinrow_column_accessibility">Columna %1$d. De abajo hacia arriba: %2$s. %3$s.</string>
+</resources>

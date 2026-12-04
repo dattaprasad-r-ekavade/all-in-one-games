@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_seabattle">Sea Battle</string>
+    <string name="intro_coach_seabattle">Toca Colocar flota y luego dispara a una celda de la cuadrícula objetivo.</string>
+    <string name="play_rules_seabattle">Toca Colocar flota para ubicar tus barcos de longitudes 5, 4, 3, 3 y 2 en tu cuadrícula, y luego túrnense para disparar a una celda de la cuadrícula objetivo. Ganas cuando aciertas en todas las celdas de la flota de la computadora, y pierdes cuando la computadora hace lo mismo con la tuya. No hay empate. Fácil dispara casi al azar, Medio aún elige muchos disparos aleatorios, Difícil suele buscar a partir de los impactos y Experto siempre apunta a la celda con más probabilidad de tener un barco. Una derrota falla la partida: Continuar te devuelve a tu última elección tras un anuncio con recompensa, o gratis con Premium, y Reiniciar es gratis. La pista indica un disparo de nivel Experto.</string>
+</resources>

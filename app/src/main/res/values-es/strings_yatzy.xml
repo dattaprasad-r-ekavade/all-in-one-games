@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_yatzy">Yatzy</string>
+    <string name="intro_coach_yatzy">Toca los dados para conservarlos y luego lanza el resto.</string>
+    <string name="play_rules_yatzy">Lanza cinco dados hasta tres veces por turno y conserva los que quieras entre lanzamientos. Llena una casilla sin usar en cada turno, anotando cero si los dados no encajan. Anota dados iguales en las seis casillas de números, o usa las nueve casillas para pares, tríos, escaleras, full y azar. Cinco iguales suman 50 puntos, y lograr 63 o más en las seis casillas de números otorga un bono de 50 puntos. Con las 15 casillas llenas, ganas con 150 puntos en Fácil, 190 en Medio, 210 en Difícil y 250 en Experto. Un puntaje menor falla el nivel, y Continuar vuelve a abrir tu última casilla y te da un relanzamiento adicional.</string>
+    <string name="yatzy_score_prompt">Lanzamiento %1$d de %2$d · Elige una categoría</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reversi_pass">Passar</string>
+    <string name="reversi_square_accessibility">Linha %1$d, coluna %2$d, %3$s</string>
+    <string name="reversi_square_empty">vazia</string>
+    <string name="reversi_square_empty_legal_move">vazia, jogada legal</string>
+    <string name="reversi_square_black_disc">disco preto</string>
+    <string name="reversi_square_white_disc">disco branco</string>
+    <string name="game_reversi">Reversi</string>
+    <string name="intro_coach_reversi">Toque em uma casa vazia que permita ao seu disco preto virar um disco branco.</string>
+    <string name="play_rules_reversi">
+        Você joga com as pretas e começa em um tabuleiro 8×8 com quatro discos no centro.
+        Coloque um disco em uma casa vazia para cercar uma ou mais linhas contínuas de discos adversários entre dois dos seus, virando esses discos para a sua cor.
+        Passe a vez quando não tiver jogada legal.
+        Quando nenhum dos lados puder jogar, vence quem tiver mais discos, e quantidades iguais empatam.
+        No Fácil, o computador calcula menos jogadas à frente e costuma escolher um lance mais fraco.
+        Médio calcula mais à frente e escolhe lances fracos com menos frequência, Difícil calcula ainda mais e raramente escolhe lances fracos, e Especialista calcula mais longe e sempre escolhe o melhor lance que encontra.
+        Uma derrota encerra o nível, e você pode reiniciar grátis ou usar Continuar com um crédito salvo, um anúncio premiado ou o Premium para voltar à sua última escolha.
+    </string>
+</resources>

@@ -1,0 +1,53 @@
+<resources>
+    <!-- Explains why every cell in a clue-free line is crossed. -->
+    <string name="hint_nonogram_empty_line">%1$s não tem sequências preenchidas, então todas as células devem ser marcadas com X.</string>
+    <!-- Explains cells shared by every valid run placement. -->
+    <string name="hint_nonogram_overlap">Toda posição válida das sequências em %1$s preenche %2$s, então a sobreposição deve ser preenchida.</string>
+    <!-- Explains why cells next to a completed run are crossed. -->
+    <string name="hint_nonogram_edge_rule">Uma sequência concluída em %1$s define suas células vazias vizinhas como marcadas com X.</string>
+    <!-- Explains a deduction forced by all remaining line placements. -->
+    <string name="hint_nonogram_line_by_line">As posições válidas restantes em %1$s forçam as células destacadas a corresponder às suas pistas.</string>
+    <!-- Labels a row of the puzzle grid. -->
+    <string name="hint_nonogram_row">Linha %1$s</string>
+    <!-- Labels a column of the puzzle grid. -->
+    <string name="hint_nonogram_column">Coluna %1$s</string>
+    <!-- Lists columns in which forced cells occur. -->
+    <string name="hint_nonogram_positions_columns">colunas %1$s</string>
+    <!-- Lists rows in which forced cells occur. -->
+    <string name="hint_nonogram_positions_rows">linhas %1$s</string>
+    <!-- Joins the last two positions in a list. -->
+    <string name="hint_nonogram_and_separator">" e "</string>
+    <!-- Formats one position number in a list. -->
+    <string name="hint_nonogram_position">%1$s</string>
+    <!-- Joins 2 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_two">%1$s e %2$s</string>
+    <!-- Joins 3 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_three">%1$s, %2$s e %3$s</string>
+    <!-- Joins 4 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_four">%1$s, %2$s, %3$s e %4$s</string>
+    <!-- Joins 5 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_five">%1$s, %2$s, %3$s, %4$s e %5$s</string>
+    <!-- Joins 6 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_six">%1$s, %2$s, %3$s, %4$s, %5$s e %6$s</string>
+    <!-- Joins 7 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_seven">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s e %7$s</string>
+    <!-- Joins 8 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_eight">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s e %8$s</string>
+    <!-- Joins 9 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_nine">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s e %9$s</string>
+    <!-- Joins 10 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_ten">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s e %10$s</string>
+    <!-- Joins 11 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_eleven">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s, %10$s e %11$s</string>
+    <!-- Joins 12 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_twelve">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s, %10$s, %11$s e %12$s</string>
+    <!-- Joins 13 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_thirteen">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s, %10$s, %11$s, %12$s e %13$s</string>
+    <!-- Joins 14 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_fourteen">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s, %10$s, %11$s, %12$s, %13$s e %14$s</string>
+    <!-- Joins 15 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_fifteen">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s, %10$s, %11$s, %12$s, %13$s, %14$s e %15$s</string>
+    <string name="hint_technique_nonogram_overlap">Sobreposição</string>
+    <string name="hint_technique_nonogram_edge_rules">Regras de borda</string>
+    <string name="hint_technique_nonogram_line_by_line">Linha por linha</string>
+</resources>

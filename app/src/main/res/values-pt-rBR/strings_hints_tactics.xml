@@ -1,0 +1,52 @@
+<resources>
+    <!-- Explains a forced reply and mating continuation. -->
+    <string name="hint_tactics_forces_one">%1$s força %2$s e prepara %3$s.</string>
+    <!-- Explains a mating continuation that works against every reply. -->
+    <string name="hint_tactics_forces_all">%1$s deixa uma continuação de mate contra qualquer resposta, incluindo %2$s após %3$s.</string>
+    <!-- Describes a knight mate where friendly pieces block the king's escape. -->
+    <string name="hint_tactics_smothered">O cavalo em %1$s aplica mate sufocado porque as próprias peças do rei bloqueiam todas as casas de fuga.</string>
+    <!-- Describes mate delivered along the back rank. -->
+    <string name="hint_tactics_back_rank">O lance para %1$s aplica mate do corredor porque as próprias peças do rei bloqueiam a fuga na fileira.</string>
+    <!-- Describes the named rook and knight mating pattern. -->
+    <string name="hint_tactics_anastasia">A torre em %1$s aplica mate de Anastasia porque o cavalo e o peão fecham a coluna vizinha.</string>
+    <!-- Describes the named rook and knight mating pattern. -->
+    <string name="hint_tactics_arabian">A torre em %1$s aplica mate árabe, protegida pelo cavalo que também corta a fuga pelo canto.</string>
+    <!-- Describes checkmate and identifies the king's square. -->
+    <string name="hint_tactics_checkmate">O lance para %1$s aplica xeque-mate porque o rei em %2$s não tem defesa legal.</string>
+    <!-- Names a capture action and its destination square. -->
+    <string name="hint_tactics_action_capture">A captura em %1$s</string>
+    <!-- Names a checking action and its destination square. -->
+    <string name="hint_tactics_action_check">O lance de xeque para %1$s</string>
+    <!-- Describes a chess move using its origin and destination squares. -->
+    <string name="hint_tactics_move">%1$s para %2$s</string>
+    <!-- Names a checking continuation and its destination square. -->
+    <string name="hint_tactics_follow_check">um xeque em %1$s</string>
+    <!-- Names a capture continuation and its destination square. -->
+    <string name="hint_tactics_follow_capture">uma captura em %1$s</string>
+    <!-- Names a mating continuation and its destination square. -->
+    <string name="hint_tactics_follow_mate">%1$s em %2$s</string>
+    <!-- Names the general forced-mate technique inside a sentence. -->
+    <string name="hint_tactics_forces_mate_name">força o mate</string>
+    <!-- Names checkmate inside a sentence. -->
+    <string name="hint_tactics_checkmate_name">xeque-mate</string>
+    <!-- Names back-rank mate inside a sentence. -->
+    <string name="hint_tactics_back_rank_name">mate do corredor</string>
+    <!-- Names smothered mate inside a sentence. -->
+    <string name="hint_tactics_smothered_name">mate sufocado</string>
+    <!-- Names the Anastasia mating pattern inside a sentence. -->
+    <string name="hint_tactics_anastasia_name">mate de Anastasia</string>
+    <!-- Names the Arabian mating pattern inside a sentence. -->
+    <string name="hint_tactics_arabian_name">mate árabe</string>
+    <!-- Lowercase named mate pattern used after a sentence's opening phrase. -->
+    <string name="hint_tactics_anastasia_follow_name">mate de Anastasia</string>
+    <!-- Lowercase named mate pattern used after a sentence's opening phrase. -->
+    <string name="hint_tactics_arabian_follow_name">mate árabe</string>
+    <string name="hint_technique_tactics_check">Xeque</string>
+    <string name="hint_technique_tactics_capture">Captura forçada</string>
+    <string name="hint_technique_tactics_forces_mate">Força o mate</string>
+    <string name="hint_technique_tactics_checkmate">Xeque-mate</string>
+    <string name="hint_technique_tactics_back_rank_mate">Mate do corredor</string>
+    <string name="hint_technique_tactics_smothered_mate">Mate sufocado</string>
+    <string name="hint_technique_tactics_anastasia_mate">Mate de Anastasia</string>
+    <string name="hint_technique_tactics_arabian_mate">Mate árabe</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <!-- An empty clue means all cells in its area are empty. -->
+    <string name="hint_mosaic_empty_area">Una pista de 0 significa que todas las celdas de su área de 3×3 deben tacharse.</string>
+    <!-- Numeric clue value and area size. -->
+    <string name="hint_mosaic_full_area">Una pista de %1$s en un área de %2$s celdas significa que todas las celdas de su área de 3×3 deben rellenarse.</string>
+    <string name="hint_mosaic_remaining_zero">Una pista de %1$s ya tiene todas sus celdas rellenas, así que las celdas desconocidas restantes deben tacharse.</string>
+    <string name="hint_mosaic_remaining_all">Una pista de %1$s necesita %2$s celdas rellenas más y solo le quedan %2$s celdas desconocidas, así que todas deben rellenarse.</string>
+    <string name="hint_mosaic_overlap_equal">Las pistas en la fila %1$s, columna %2$s y la fila %3$s, columna %4$s tienen ambas un conteo restante de %5$s, y todas las celdas sin marcar de la primera área están compartidas, así que tacha las celdas sin marcar exclusivas de la segunda área.</string>
+    <string name="hint_mosaic_overlap_fill">Las pistas en la fila %1$s, columna %2$s y la fila %3$s, columna %4$s se superponen, y la segunda pista necesita rellenos adicionales exactamente iguales a la cantidad de celdas sin marcar exclusivas de la segunda área, así que rellena todas las celdas sin marcar exclusivas de la segunda área%5$s</string>
+    <string name="hint_mosaic_overlap_suffix">" y tacha todas las celdas sin marcar exclusivas de la primera área."</string>
+    <string name="hint_mosaic_period">.</string>
+    <string name="hint_technique_mosaic_empty_area">Área vacía</string>
+    <string name="hint_technique_mosaic_full_area">Área llena</string>
+    <string name="hint_technique_mosaic_remaining_count">Conteo restante</string>
+    <string name="hint_technique_mosaic_clue_overlap">Superposición de pistas</string>
+</resources>

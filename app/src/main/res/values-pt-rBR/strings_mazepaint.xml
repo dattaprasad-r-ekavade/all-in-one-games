@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_mazepaint">Maze Paint</string>
+    <string name="intro_coach_mazepaint">Deslize para mover a bola até bater em uma parede e pinte todas as células abertas.</string>
+    <string name="play_rules_mazepaint">Deslize e a bola rola nessa direção até que uma parede ou a borda a pare, pintando cada célula aberta que atravessar. Você vence quando todas as células abertas estiverem pintadas. Fácil é 5 por 5, Médio e Difícil são 6 por 6, e Especialista é 7 por 7. Pacotes mais difíceis exigem mais movimentos. Não é possível perder um nível.</string>
+    <string name="mazepaint_cell_accessibility">Linha %1$d, coluna %2$d, %3$s</string>
+    <string name="mazepaint_cell_wall">parede</string>
+    <string name="mazepaint_cell_painted">pintada</string>
+    <string name="mazepaint_cell_unpainted">não pintada</string>
+    <string name="mazepaint_cell_ball">bola</string>
+    <string name="mazepaint_cell_ball_painted">bola, pintada</string>
+    <string name="mazepaint_roll_up">Rolar para cima</string>
+    <string name="mazepaint_roll_down">Rolar para baixo</string>
+    <string name="mazepaint_roll_left">Rolar para a esquerda</string>
+    <string name="mazepaint_roll_right">Rolar para a direita</string>
+</resources>

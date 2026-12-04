@@ -1,0 +1,51 @@
+<resources>
+    <!-- Translation: Naked single hint sentence. -->
+    <string name="hint_sudoku_naked_single">Solo el dígito %1$s encaja en %2$s.</string>
+    <!-- Translation: Hidden single hint sentence. -->
+    <string name="hint_sudoku_hidden_single">El dígito %1$s solo puede ir en una celda en %2$s: %3$s.</string>
+    <!-- Translation: Conclusion after a naked single in a multi-step hint. -->
+    <string name="hint_sudoku_naked_conclusion">esto deja a %1$s con solo el dígito %2$s</string>
+    <!-- Translation: Conclusion after a hidden single in a multi-step hint. -->
+    <string name="hint_sudoku_hidden_conclusion">esto deja a %1$s como el único lugar para el dígito %2$s en %3$s</string>
+    <!-- Translation: Combines earlier deductions with the final placement. -->
+    <string name="hint_sudoku_multi_deduction_conclusion">%1$s; %2$s.</string>
+    <!-- Translation: Locked candidate deduction from a box into a row. -->
+    <string name="hint_sudoku_locked_box_row">el dígito %1$s en el bloque %2$s está limitado a la fila %3$s, por lo que se elimina de las demás celdas de esa fila</string>
+    <!-- Translation: Locked candidate deduction from a box into a column. -->
+    <string name="hint_sudoku_locked_box_column">el dígito %1$s en el bloque %2$s está limitado a la columna %3$s, por lo que se elimina de las demás celdas de esa columna</string>
+    <!-- Translation: Locked candidate deduction from a row or column into a box. -->
+    <string name="hint_sudoku_locked_line_box">el dígito %1$s en %2$s está limitado al bloque %3$s, por lo que se elimina de las demás celdas de ese bloque</string>
+    <!-- Translation: Naked pair deduction. -->
+    <string name="hint_sudoku_naked_pair">%1$s y %2$s forman un par desnudo en %3$s, por lo que los dígitos %4$s se eliminan de las demás celdas de esa unidad</string>
+    <!-- Translation: Hidden pair deduction. -->
+    <string name="hint_sudoku_hidden_pair">los dígitos %1$s y %2$s forman un par oculto en %3$s en %4$s y %5$s, por lo que otros candidatos se eliminan de esas celdas</string>
+    <!-- Translation: Naked triple deduction. -->
+    <string name="hint_sudoku_naked_triple">%1$s, %2$s y %3$s forman un trío desnudo en %4$s, por lo que los dígitos %5$s se eliminan de las demás celdas de esa unidad</string>
+    <!-- Translation: X-Wing deduction, where the two directions are rows and columns. -->
+    <string name="hint_sudoku_x_wing">el dígito %1$s forma un X-Wing en %2$s %3$s y %4$s en %5$s %6$s y %7$s, por lo que se elimina de las demás celdas de esas %5$s</string>
+    <!-- Translation: Lowercase label for a numbered row. -->
+    <string name="hint_sudoku_row_label">la fila %1$s</string>
+    <!-- Translation: Lowercase label for a numbered column. -->
+    <string name="hint_sudoku_column_label">la columna %1$s</string>
+    <!-- Translation: Lowercase label for a numbered box. -->
+    <string name="hint_sudoku_box_label">el bloque %1$s</string>
+    <!-- Translation: Two candidate digits joined in a list. -->
+    <string name="hint_sudoku_two_digits">%1$s y %2$s</string>
+    <!-- Translation: Three candidate digits joined in a list. -->
+    <string name="hint_sudoku_triple_digits">%1$s, %2$s y %3$s</string>
+    <!-- Translation: Plural label used by X-Wing hints. -->
+    <string name="hint_sudoku_rows_label">filas</string>
+    <!-- Translation: Plural label used by X-Wing hints. -->
+    <string name="hint_sudoku_columns_label">columnas</string>
+    <!-- Translation: Compact row and column coordinate used in deduction explanations. -->
+    <string name="hint_sudoku_cell_reference">f%1$sc%2$s</string>
+
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_sudoku_naked_single">Único desnudo</string>
+    <string name="hint_technique_sudoku_hidden_single">Único oculto</string>
+    <string name="hint_technique_sudoku_locked_candidates">Candidatos bloqueados</string>
+    <string name="hint_technique_sudoku_naked_pair">Par desnudo</string>
+    <string name="hint_technique_sudoku_hidden_pair">Par oculto</string>
+    <string name="hint_technique_sudoku_naked_triple">Trío desnudo</string>
+    <string name="hint_technique_sudoku_x_wing">X-Wing</string>
+</resources>

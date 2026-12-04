@@ -1,0 +1,8 @@
+<resources>
+    <string name="hint_shikaku_single">A pista %1$s tem apenas um retângulo que cabe, então atribua suas células restantes ao retângulo %1$s.</string>
+    <string name="hint_shikaku_reachability">A célula %1$s só pode ser alcançada pela pista %2$s, então atribua-a ao retângulo %2$s.</string>
+    <string name="hint_shikaku_overlap">Todo retângulo válido para a pista %1$s cobre %2$s, então atribua-a ao retângulo %1$s.</string>
+    <string name="hint_technique_shikaku_single_fitting_rectangle">Retângulo único possível</string>
+    <string name="hint_technique_shikaku_cell_reachability">Célula alcançável por uma pista</string>
+    <string name="hint_technique_shikaku_placement_overlap">Sobreposição de todas as posições</string>
+</resources>

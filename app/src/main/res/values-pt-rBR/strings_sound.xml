@@ -1,0 +1,7 @@
+<resources>
+    <string name="settings_sound_section">Som</string>
+    <string name="settings_sound_effects">Efeitos sonoros</string>
+    <string name="settings_effects_volume">Volume dos efeitos</string>
+    <string name="settings_music">Música</string>
+    <string name="settings_music_volume">Volume da música</string>
+</resources>
