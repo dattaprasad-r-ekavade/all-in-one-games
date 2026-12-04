@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_spades">Spades</string>
-    <string name="intro_coach_spades">Sieh dir deine Hand an und biete, wie viele Stiche du erwartest.</string>
-    <string name="spades_score_line">Du %1$d (%2$d) · Gegner %3$d (%4$d) · Ziel %5$d</string>
+<string name="spades_score_line">Du %1$d (%2$d) · Gegner %3$d (%4$d) · Ziel %5$d</string>
     <string name="spades_score_line_accessibility">Dein Team %1$d Punkte und %2$d Überstiche, Gegner %3$d Punkte und %4$d Überstiche, Spiel bis %5$d</string>
     <string name="spades_hand_number">Runde %1$d</string>
     <string name="spades_bid_prompt">Wähle dein Gebot</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="intro_coach_crazyeights">Spiele eine Karte, die zu Farbe oder Wert der obersten Karte passt, oder ziehe, wenn du nichts spielen kannst.</string>
-    <string name="crazyeights_hint_draw">Karte ziehen</string>
+<string name="crazyeights_hint_draw">Karte ziehen</string>
     <string name="crazyeights_hint_pass">Passen</string>
     <string name="crazyeights_hint_card">%1$s von %2$s spielen</string>
     <string name="crazyeights_hint_wild">%1$s von %2$s spielen und %3$s wählen</string>

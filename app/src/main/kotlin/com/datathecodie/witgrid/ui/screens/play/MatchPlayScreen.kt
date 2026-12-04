@@ -213,7 +213,7 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
         canUndo = false,
         canRedo = false,
         saveFailed = saveFailed || computerTurnFailed,
-        introCoachLine = levelRef.introCoachLineResourceId?.let { stringResource(it) },
+        firstLevelTip = null,
         statusMessage = null,
         transientMessage = when (hint) {
             MatchHint.Unavailable -> stringResource(R.string.hint_unavailable)

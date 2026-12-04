@@ -106,7 +106,7 @@ class PlayScreenLayoutTest {
     }
 
     @Test
-    fun headerUsesNumberedAndDailyLabelsAndOmitsIntroLabel() {
+    fun headerUsesNumberedAndDailyLabelsIncludingEasyOne() {
         assertEquals(
             PlayHeaderLevelLabel.Numbered(7L),
             playHeaderLevelLabel(LevelRef("binary", "BI-MEDIUM-007", Pack.MEDIUM, levelNumber = 7L)),
@@ -115,8 +115,9 @@ class PlayScreenLayoutTest {
             PlayHeaderLevelLabel.Daily,
             playHeaderLevelLabel(LevelRef("binary", "BI-DAILY-001", Pack.EASY, daily = true)),
         )
-        assertNull(
-            playHeaderLevelLabel(LevelRef("binary", "BI-INTRO-001", Pack.EASY, introCoachLineResourceId = 1)),
+        assertEquals(
+            PlayHeaderLevelLabel.Numbered(1L),
+            playHeaderLevelLabel(LevelRef("binary", "BI-EASY-001", Pack.EASY, levelNumber = 1L)),
         )
     }
 

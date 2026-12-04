@@ -111,7 +111,6 @@ internal class CheckpointMatchModule(
 ) : MatchGameModule<CheckpointMatch, CheckpointState, CheckpointAction> {
     override val engine = CheckpointMatchEngine(plies, terminal)
     override val nameResourceId = R.string.game_unknown
-    override val introCoachLineResourceId = R.string.play_rules
 
     @Composable
     override fun Board(

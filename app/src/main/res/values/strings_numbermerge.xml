@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_numbermerge">Number Merge</string>
-    <string name="intro_coach_numbermerge">Swipe so two equal tiles slide together and merge.</string>
-    <string name="numbermerge_cell_accessibility">Row %1$d, column %2$d, %3$s</string>
+<string name="numbermerge_cell_accessibility">Row %1$d, column %2$d, %3$s</string>
     <string name="numbermerge_cell_empty">empty</string>
     <string name="numbermerge_cell_value">%1$d</string>
     <string name="numbermerge_swipe_left">Swipe left</string>

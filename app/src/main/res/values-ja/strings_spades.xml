@@ -1,7 +1,6 @@
 <resources>
     <string name="game_spades">Spades</string>
-    <string name="intro_coach_spades">手札を見て、勝てると思うトリック数を宣言しましょう。</string>
-    <string name="spades_score_line">あなた %1$d (%2$d) · 相手 %3$d (%4$d) · 目標 %5$d</string>
+<string name="spades_score_line">あなた %1$d (%2$d) · 相手 %3$d (%4$d) · 目標 %5$d</string>
     <string name="spades_score_line_accessibility">あなたのチーム%1$d点、バッグ%2$d個、相手%3$d点、バッグ%4$d個、%5$d点勝負</string>
     <string name="spades_hand_number">第%1$dハンド</string>
     <string name="spades_bid_prompt">宣言を選んでください</string>

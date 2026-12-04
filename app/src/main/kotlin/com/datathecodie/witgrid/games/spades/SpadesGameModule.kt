@@ -17,7 +17,6 @@ object SpadesGameModule : MatchGameModule<SpadesMatch, SpadesState, SpadesAction
     override val engine = SpadesEngine
     override val category = GameCategory.CARDS
     override val nameResourceId = R.string.game_spades
-    override val introCoachLineResourceId = R.string.intro_coach_spades
 
     @Composable
     override fun Board(

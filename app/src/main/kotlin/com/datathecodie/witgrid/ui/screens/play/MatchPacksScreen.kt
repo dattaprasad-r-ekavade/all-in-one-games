@@ -121,9 +121,6 @@ internal fun MatchPacksScreenRoute(
                 if (saved == null) {
                     CircularProgressIndicator()
                 } else {
-                    module.introCoachLineResourceId?.let { coachLine ->
-                        HintMessage(stringResource(coachLine), Modifier.fillMaxWidth())
-                    }
                     if (!largeFontScale) Spacer(Modifier.weight(1f))
                     FlowRow(
                         Modifier.fillMaxWidth(),

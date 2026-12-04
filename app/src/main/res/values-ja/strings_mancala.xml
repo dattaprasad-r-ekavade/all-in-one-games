@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_mancala">Mancala</string>
-    <string name="intro_coach_mancala">自分側のくぼみをタップして、種をまきましょう。</string>
-    <string name="mancala_hint_sow">自分側のくぼみ%1$dの種をまきましょう。</string>
+<string name="mancala_hint_sow">自分側のくぼみ%1$dの種をまきましょう。</string>
     <string name="mancala_store_you">あなた</string>
     <string name="mancala_store_computer">コンピューター</string>
     <string name="mancala_store_accessibility">%1$sのストア、種%2$d個</string>

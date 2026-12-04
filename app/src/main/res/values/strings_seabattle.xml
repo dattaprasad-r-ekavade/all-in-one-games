@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_seabattle">Sea Battle</string>
-    <string name="intro_coach_seabattle">Tap Place fleet, then fire at one cell of the target grid.</string>
 </resources>

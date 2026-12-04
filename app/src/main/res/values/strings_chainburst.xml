@@ -7,5 +7,4 @@
     <string name="chainburst_legend_you">You</string>
     <string name="chainburst_legend_computer">Computer</string>
     <string name="game_chainburst">Chain Burst</string>
-    <string name="intro_coach_chainburst">Tap an empty cell to place your first orb.</string>
 </resources>

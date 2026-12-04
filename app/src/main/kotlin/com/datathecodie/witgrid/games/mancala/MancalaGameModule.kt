@@ -14,7 +14,6 @@ import com.datathecodie.witgrid.games.MatchGameModule
 object MancalaGameModule : MatchGameModule<MancalaMatch, MancalaState, MancalaAction> {
     override val engine = MancalaEngine
     override val nameResourceId = R.string.game_mancala
-    override val introCoachLineResourceId = R.string.intro_coach_mancala
     override fun scores(state: MancalaState): Pair<Int, Int> =
         state.seeds[MancalaRules.SOUTH_STORE] to state.seeds[MancalaRules.NORTH_STORE]
 

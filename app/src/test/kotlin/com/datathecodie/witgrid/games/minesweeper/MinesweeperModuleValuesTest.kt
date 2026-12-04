@@ -12,10 +12,8 @@ import org.junit.jupiter.api.Test
 
 class MinesweeperModuleValuesTest {
     @Test
-    fun moduleUsesLogicCategoryIntroAndInterstitialEveryTwoLevels() {
+    fun moduleUsesLogicCategoryAndInterstitialEveryTwoLevels() {
         assertEquals(GameCategory.LOGIC, MinesweeperGameModule.category)
-        assertEquals("MI-INTRO-01", Intro.definition.levelId)
-        assertEquals(R.string.intro_coach_minesweeper, Intro.definition.coachLineResourceId)
         val puzzle = MinesweeperPuzzle(
             bankId = "MI-VALUES",
             pack = Pack.EASY,

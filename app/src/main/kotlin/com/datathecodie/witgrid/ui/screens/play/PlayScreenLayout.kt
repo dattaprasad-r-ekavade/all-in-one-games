@@ -86,7 +86,7 @@ internal fun PlayScreenLayout(
     canUndo: Boolean,
     canRedo: Boolean,
     saveFailed: Boolean,
-    introCoachLine: String?,
+    firstLevelTip: String?,
     statusMessage: String?,
     hintOperationPending: Boolean,
     enlargedBoardMode: Boolean = false,
@@ -212,7 +212,7 @@ internal fun PlayScreenLayout(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            introCoachLine?.let { HintMessage(it, Modifier.fillMaxWidth()) }
+                            firstLevelTip?.let { HintMessage(it, Modifier.fillMaxWidth()) }
                             PlayMessages(boardMessage, saveFailed, enlargedBoardMode, Modifier.fillMaxWidth())
                             Box(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                 gameControls()
@@ -235,7 +235,7 @@ internal fun PlayScreenLayout(
                         Modifier.fillMaxSize().widthIn(max = 840.dp).padding(horizontal = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        introCoachLine?.let { message ->
+                        firstLevelTip?.let { message ->
                             HintMessage(message, Modifier.fillMaxWidth(), maxHeight = screenHeight / 4)
                         }
                         Column(
@@ -516,7 +516,6 @@ internal sealed interface PlayHeaderLevelLabel {
 
 internal fun playHeaderLevelLabel(levelRef: LevelRef): PlayHeaderLevelLabel? = when {
     levelRef.daily -> PlayHeaderLevelLabel.Daily
-    levelRef.isIntro -> null
     else -> PlayHeaderLevelLabel.Numbered(levelRef.levelNumber ?: ((levelRef.bankIndex ?: 0) + 1L))
 }
 

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_freecell">FreeCell</string>
-    <string name="intro_coach_freecell">エースを組み札に移すか、フリーセルを使ってエースを出しましょう。</string>
-    <string name="freecell_select_suffix">%1$sを選択</string>
+<string name="freecell_select_suffix">%1$sを選択</string>
 </resources>

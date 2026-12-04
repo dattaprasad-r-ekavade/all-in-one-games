@@ -15,12 +15,10 @@ import java.io.InputStream
 
 class SkyscrapersGameModuleTest {
     @Test
-    fun registersSkyscrapersWithGuidedIntroAndTwoLevelAdInterval() {
+    fun registersSkyscrapersWithTwoLevelAdInterval() {
         val module = SkyscrapersGameModule
         val bank = FakeBankSource(
             mapOf(
-                "bank/skyscrapers-intro.txt" to
-                    "SK-INTRO-01|4|4321/1222/4321/1222/1234............|1234234134124123|EASY|edge-clue:1",
                 "bank/skyscrapers-easy.txt.gz" to
                     "SK-EASY-01|4|4321/1222/4321/1222|1234234134124123|EASY|edge-clue:1",
             ),
@@ -30,14 +28,12 @@ class SkyscrapersGameModuleTest {
         assertTrue(Registry.engines.any { it.id == "skyscrapers" })
 
         val firstReference = module.firstLevelRef(Pack.EASY, bank)
-        assertTrue(firstReference.isIntro)
-        assertEquals("SK-INTRO-01", firstReference.levelId)
-        assertEquals(R.string.intro_coach_skyscrapers, firstReference.introCoachLineResourceId)
+        assertEquals("SK-EASY-01", firstReference.levelId)
 
-        val introLevel = module.loadLevel(firstReference, bank)
-        assertEquals(2, module.levelsPerInterstitial(introLevel))
-        assertEquals(4, introLevel.size)
-        assertNotNull(introLevel.puzzle)
+        val level = module.loadLevel(firstReference, bank)
+        assertEquals(2, module.levelsPerInterstitial(level))
+        assertEquals(4, level.size)
+        assertNotNull(level.puzzle)
     }
 
     private class FakeBankSource(private val files: Map<String, String>) : BankSource {

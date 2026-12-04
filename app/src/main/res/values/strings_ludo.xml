@@ -9,5 +9,4 @@
     <string name="ludo_token_movable">movable</string>
     <string name="ludo_token_not_movable">not movable</string>
     <string name="game_ludo">Ludo</string>
-    <string name="intro_coach_ludo">Tap the die to roll, then tap a token that can use that roll.</string>
 </resources>

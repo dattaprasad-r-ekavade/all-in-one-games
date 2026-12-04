@@ -16,10 +16,8 @@ class NutsBoltsModuleValuesTest {
     }
 
     @Test
-    fun moduleUsesSortCategoryIntroAndInterstitialEveryTwoLevels() {
+    fun moduleUsesSortCategoryAndInterstitialEveryTwoLevels() {
         assertEquals(GameCategory.SORT_AND_MOVE, NutsBoltsGameModule.category)
-        assertEquals("NB-INTRO-01", Intro.definition.levelId)
-        assertEquals(R.string.intro_coach_nutsbolts, Intro.definition.coachLineResourceId)
         val puzzle = NutsBoltsPuzzle(
             bankId = "NB-VALUES",
             pack = Pack.EASY,

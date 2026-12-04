@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_mancala">Mancala</string>
-    <string name="intro_coach_mancala">Tippe auf eine Mulde auf deiner Seite, um ihre Steine zu verteilen.</string>
-    <string name="mancala_hint_sow">Verteile die Steine aus Mulde %1$d auf deiner Seite.</string>
+<string name="mancala_hint_sow">Verteile die Steine aus Mulde %1$d auf deiner Seite.</string>
     <string name="mancala_store_you">Du</string>
     <string name="mancala_store_computer">Computer</string>
     <string name="mancala_store_accessibility">Lager von %1$s, %2$d Steine</string>

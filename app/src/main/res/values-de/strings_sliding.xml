@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_sliding">Sliding Puzzle</string>
-    <string name="intro_coach_sliding">Schiebe eine Kachel in das leere Feld.</string>
-    <string name="sliding_cell_accessibility">Zeile %1$d, Spalte %2$d, %3$s, %4$s</string>
+<string name="sliding_cell_accessibility">Zeile %1$d, Spalte %2$d, %3$s, %4$s</string>
     <string name="sliding_cell_blank">leer</string>
     <string name="sliding_cell_tile">Kachel %1$d</string>
     <string name="sliding_cell_movable">beweglich</string>

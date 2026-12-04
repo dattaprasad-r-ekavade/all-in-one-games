@@ -1,7 +1,6 @@
 package com.datathecodie.witgrid.games
 
 import android.content.res.AssetManager
-import androidx.annotation.StringRes
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -23,7 +22,6 @@ data class LevelRef(
     val levelId: String,
     val pack: Pack,
     val daily: Boolean = false,
-    @StringRes val introCoachLineResourceId: Int? = null,
     val levelNumber: Long? = null,
     val bankIndex: Int? = null,
 ) {
@@ -33,15 +31,7 @@ data class LevelRef(
         require(!daily || (levelNumber == null && bankIndex == null)) { "Daily levels have no level number" }
         require(gameId.isNotBlank()) { "Game ID must not be blank" }
         require(levelId.isNotBlank()) { "Level ID must not be blank" }
-        require(!daily || introCoachLineResourceId == null) {
-            "Daily levels cannot carry an intro coach line"
-        }
-        require(introCoachLineResourceId == null || introCoachLineResourceId != 0) {
-            "Intro coach line must use a valid string resource"
-        }
     }
-
-    val isIntro: Boolean get() = introCoachLineResourceId != null
 
     companion object {
         /** Selects a bank puzzle while keeping the player's increasing attempt number. */
@@ -52,21 +42,9 @@ data class LevelRef(
             require(packLevels.all { !it.daily && it.gameId == first.gameId && it.pack == first.pack }) {
                 "Levels must belong to one game and pack"
             }
-            val bankLevels = packLevels.filterNot { it.isIntro }
-            require(bankLevels.isNotEmpty()) { "Puzzle bank must not be empty" }
-            val index = ((number - 1) % bankLevels.size).toInt()
-            return bankLevels[index].copy(levelNumber = number, bankIndex = index)
+            val index = ((number - 1) % packLevels.size).toInt()
+            return packLevels[index].copy(levelNumber = number, bankIndex = index)
         }
-    }
-}
-
-data class GameIntro(
-    val levelId: String,
-    @StringRes val coachLineResourceId: Int,
-) {
-    init {
-        require(levelId.isNotBlank()) { "Intro level ID must not be blank" }
-        require(coachLineResourceId != 0) { "Intro coach line must use a valid string resource" }
     }
 }
 
@@ -81,7 +59,7 @@ interface BankSource {
     fun open(path: String): InputStream
 }
 
-/** Reads compressed puzzle banks and raw intro text assets packaged beside them. */
+/** Reads compressed puzzle bank assets. */
 class AssetBankSource(private val assets: AssetManager) : BankSource {
     override fun open(path: String): InputStream = assets.open(path.removeSuffix(".gz"))
 }
@@ -103,7 +81,7 @@ interface GameModule<P : Any, S : Any> {
     /** Finished levels between two interstitial ads for [level] (plan 8.1). */
     fun levelsPerInterstitial(level: GameLevel<P>): Int
 
-    /** All levels of [pack], in bank order; an intro is first in Easy when the game has one. */
+    /** All levels of [pack], in bank order. */
     fun levelRefs(pack: Pack, bank: BankSource): List<LevelRef>
 
     fun firstLevelRef(pack: Pack, bank: BankSource): LevelRef
@@ -150,7 +128,6 @@ interface GameModule<P : Any, S : Any> {
 class EngineGameModule<P : Any, S : Any>(
     override val engine: GameEngine<P, S>,
     private val puzzleOf: (S) -> P,
-    private val intro: GameIntro? = null,
     override val category: GameCategory = GameCategory.LOGIC,
     private val interstitialRule: (GameLevel<P>) -> Int,
 ) : GameModule<P, S> {
@@ -171,19 +148,7 @@ class EngineGameModule<P : Any, S : Any>(
         val packRefs = bankEntries(bankAssetPath(pack), bank).map { entry ->
             LevelRef(id, entry.bankLine.id, pack)
         }
-        if (pack != Pack.EASY || intro == null) return numberLevels(packRefs)
-
-        val introEntry = introBankEntry(bank)
-        require(packRefs.none { it.levelId == introEntry.bankLine.id }) {
-            "Intro level ID ${introEntry.bankLine.id} is already used in the Easy bank"
-        }
-        val introRef = LevelRef(
-            gameId = id,
-            levelId = introEntry.bankLine.id,
-            pack = Pack.EASY,
-            introCoachLineResourceId = intro.coachLineResourceId,
-        )
-        return listOf(introRef) + numberLevels(packRefs)
+        return numberLevels(packRefs)
     }
 
     override fun firstLevelRef(pack: Pack, bank: BankSource): LevelRef =
@@ -195,8 +160,7 @@ class EngineGameModule<P : Any, S : Any>(
         // Daily levels have no order inside a pack, so they have no next level.
         if (current.daily) return null
         val refs = levelRefs(current.pack, bank)
-        val bankRefs = refs.filterNot { it.isIntro }
-        if (current.isIntro) return LevelRef.forLevel(1L, bankRefs)
+        val bankRefs = refs
         val index = bankRefs.indexOfFirst { ref -> ref.levelId == current.levelId }
         require(index >= 0) { "Level ${current.levelId} is not in the ${current.pack} pack" }
         return LevelRef.forLevel(Math.addExact(current.levelNumber ?: (index + 1L), 1L), bankRefs)
@@ -211,37 +175,19 @@ class EngineGameModule<P : Any, S : Any>(
 
     override fun loadLevel(ref: LevelRef, bank: BankSource): GameLevel<P> {
         require(ref.gameId == id) { "Level belongs to ${ref.gameId}, not $id" }
-        val path = when {
-            ref.daily -> dailyAssetPath()
-            ref.isIntro -> {
-                val definition = requireNotNull(intro) { "Game $id has no intro level" }
-                require(ref.pack == Pack.EASY && ref.levelId == definition.levelId) {
-                    "Level ${ref.levelId} is not the configured intro for $id"
-                }
-                require(ref.introCoachLineResourceId == definition.coachLineResourceId) {
-                    "Intro coach line does not match the configured intro for $id"
-                }
-                introAssetPath()
-            }
-            else -> bankAssetPath(ref.pack)
-        }
+        val path = if (ref.daily) dailyAssetPath() else bankAssetPath(ref.pack)
         val entry = bankEntries(path, bank).firstOrNull { it.bankLine.id == ref.levelId }
             ?: throw NoSuchElementException("Level ${ref.levelId} is not in the ${bankName(ref)}")
-        if (ref.isIntro) {
-            require(entry.bankLine.pack == Pack.EASY) { "Intro level ${ref.levelId} must use the Easy pack" }
-        } else if (!ref.daily) {
+        if (!ref.daily) {
             require(entry.bankLine.pack == ref.pack) { "Level ${ref.levelId} does not use the ${ref.pack} pack" }
         }
         val numberedRef = if (ref.daily) {
             ref
-        } else if (ref.isIntro) {
-            ref.copy(levelNumber = null, bankIndex = null)
         } else {
             val refs = levelRefs(ref.pack, bank)
-            val bankRefs = refs.filterNot { it.isIntro }
-            val index = bankRefs.indexOfFirst { it.levelId == ref.levelId }
+            val index = refs.indexOfFirst { it.levelId == ref.levelId }
             require(index >= 0) { "Level is not in the pack" }
-            val numbered = LevelRef.forLevel(ref.levelNumber ?: (index + 1L), bankRefs)
+            val numbered = LevelRef.forLevel(ref.levelNumber ?: (index + 1L), refs)
             require(numbered.levelId == ref.levelId) { "Level number does not match bank puzzle" }
             numbered
         }
@@ -262,18 +208,6 @@ class EngineGameModule<P : Any, S : Any>(
             parsedBankFiles.getOrPut(path) { readBankFile(path, bank) }
         }
 
-    private fun introBankEntry(bank: BankSource): BankEntry {
-        val definition = requireNotNull(intro)
-        val entries = bankEntries(introAssetPath(), bank)
-        require(entries.size == 1) { "Intro bank for $id must contain exactly one puzzle" }
-        val entry = entries.single()
-        require(entry.bankLine.id == definition.levelId) {
-            "Intro bank for $id must use level ID ${definition.levelId}"
-        }
-        require(entry.bankLine.pack == Pack.EASY) { "Intro bank for $id must use the Easy pack" }
-        return entry
-    }
-
     private fun readBankFile(path: String, bank: BankSource): List<BankEntry> =
         bank.open(path).bufferedReader(Charsets.UTF_8).useLines { lines ->
             lines.map { raw -> BankEntry(raw, BankLine.decode(raw)) }.toList()
@@ -282,14 +216,11 @@ class EngineGameModule<P : Any, S : Any>(
     private fun bankName(ref: LevelRef): String =
         when {
             ref.daily -> "daily bank"
-            ref.isIntro -> "intro bank"
             else -> "${ref.pack} pack"
         }
 
     private fun bankAssetPath(pack: Pack): String =
         "bank/$id-${pack.name.lowercase()}.txt.gz"
-
-    private fun introAssetPath(): String = "bank/$id-intro.txt"
 
     private fun dailyAssetPath(): String = "bank/$id-daily.txt.gz"
 }

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_dotsboxes">Dots and Boxes</string>
-    <string name="intro_coach_dotsboxes">Tap between two neighbouring dots to draw a line.</string>
 </resources>

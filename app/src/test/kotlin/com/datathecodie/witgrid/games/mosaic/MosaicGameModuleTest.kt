@@ -15,13 +15,14 @@ import java.io.InputStream
 
 class MosaicGameModuleTest {
     @Test
-    fun registersMosaicWithGuidedIntroAndTwoLevelAdInterval() {
+    fun registersMosaicWithTwoLevelAdInterval() {
         val module = MosaicGameModule
-        val introLine = java.io.File("src/main/assets/bank/mosaic-intro.txt").readText().trim()
+        val regularLine = java.util.zip.GZIPInputStream(
+            java.io.File("src/main/assets/bank/mosaic-easy.txt.gz").inputStream(),
+        ).bufferedReader().readLine()
         val bank = FakeBankSource(
             mapOf(
-                "bank/mosaic-intro.txt" to introLine,
-                "bank/mosaic-easy.txt.gz" to introLine.replaceFirst("MO-INTRO-01", "MO-EASY-01"),
+                                "bank/mosaic-easy.txt.gz" to regularLine,
             ),
         )
 
@@ -29,14 +30,12 @@ class MosaicGameModuleTest {
         assertTrue(Registry.engines.any { it.id == "mosaic" })
 
         val firstReference = module.firstLevelRef(Pack.EASY, bank)
-        assertTrue(firstReference.isIntro)
-        assertEquals("MO-INTRO-01", firstReference.levelId)
-        assertEquals(R.string.intro_coach_mosaic, firstReference.introCoachLineResourceId)
+        assertEquals(1L, firstReference.levelNumber)
 
-        val introLevel = module.loadLevel(firstReference, bank)
-        assertEquals(2, module.levelsPerInterstitial(introLevel))
-        assertEquals(8, introLevel.size)
-        assertNotNull(introLevel.puzzle)
+        val level = module.loadLevel(firstReference, bank)
+        assertEquals(2, module.levelsPerInterstitial(level))
+        assertEquals(8, level.size)
+        assertNotNull(level.puzzle)
     }
 
     private class FakeBankSource(private val files: Map<String, String>) : BankSource {

@@ -16,30 +16,27 @@ import java.io.InputStream
 
 class KillerSudokuGameModuleTest {
     @Test
-    fun registersKillerSudokuWithGuidedIntroAndOneLevelAdInterval() {
+    fun registersKillerSudokuWithOneLevelAdInterval() {
         val module = KillerSudokuGameModule
-        val introLine = File("src/main/assets/bank/killersudoku-intro.txt").readText().trim()
+        val regularLine = java.util.zip.GZIPInputStream(
+            java.io.File("src/main/assets/bank/killersudoku-easy.txt.gz").inputStream(),
+        ).bufferedReader().readLine()
         val bank = FakeBankSource(
             mapOf(
-                "bank/killersudoku-intro.txt" to introLine,
-                "bank/killersudoku-easy.txt.gz" to introLine.replaceFirst("KS-INTRO-01", "KS-EASY-01"),
+                                "bank/killersudoku-easy.txt.gz" to regularLine,
             ),
         )
 
         assertEquals(module, GameRegistry.find("killersudoku"))
         assertTrue(Registry.engines.any { it.id == "killersudoku" })
-        assertEquals("KS-INTRO-01", Intro.definition.levelId)
-        assertEquals(R.string.intro_coach_killersudoku, Intro.definition.coachLineResourceId)
 
         val firstReference = module.firstLevelRef(Pack.EASY, bank)
-        assertTrue(firstReference.isIntro)
-        assertEquals("KS-INTRO-01", firstReference.levelId)
-        assertEquals(R.string.intro_coach_killersudoku, firstReference.introCoachLineResourceId)
+        assertEquals(1L, firstReference.levelNumber)
 
-        val introLevel = module.loadLevel(firstReference, bank)
-        assertEquals(1, module.levelsPerInterstitial(introLevel))
-        assertEquals(9, introLevel.size)
-        assertNotNull(introLevel.puzzle)
+        val level = module.loadLevel(firstReference, bank)
+        assertEquals(1, module.levelsPerInterstitial(level))
+        assertEquals(9, level.size)
+        assertNotNull(level.puzzle)
     }
 
     private class FakeBankSource(private val files: Map<String, String>) : BankSource {

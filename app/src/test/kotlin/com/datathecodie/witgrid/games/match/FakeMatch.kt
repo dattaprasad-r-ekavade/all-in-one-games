@@ -81,7 +81,6 @@ internal object FakeMatchEngine : MatchEngine<FakeMatch, FakePosition, FakeActio
 internal object FakeMatchModule : MatchGameModule<FakeMatch, FakePosition, FakeAction> {
     override val engine = FakeMatchEngine
     override val nameResourceId = R.string.game_unknown
-    override val introCoachLineResourceId = R.string.play_rules
 
     @Composable
     override fun Board(state: FakePosition, enabled: Boolean, suggestedAction: FakeAction?, onAction: (FakeAction) -> Unit) = Unit

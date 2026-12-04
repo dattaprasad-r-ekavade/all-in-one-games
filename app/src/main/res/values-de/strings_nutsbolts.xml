@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_nutsbolts">Nuts &amp; Bolts</string>
-    <string name="intro_coach_nutsbolts">Tippe auf einen Bolzen und dann auf einen anderen, um die passenden obersten Muttern zu verschieben.</string>
-    <string name="nutsbolts_region_accessibility">Region %1$s</string>
+<string name="nutsbolts_region_accessibility">Region %1$s</string>
 </resources>

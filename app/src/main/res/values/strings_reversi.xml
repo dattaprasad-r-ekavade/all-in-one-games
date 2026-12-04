@@ -7,5 +7,4 @@
     <string name="reversi_square_black_disc">black disc</string>
     <string name="reversi_square_white_disc">white disc</string>
     <string name="game_reversi">Reversi</string>
-    <string name="intro_coach_reversi">Tap an empty square that lets your black disc flip a white disc.</string>
 </resources>

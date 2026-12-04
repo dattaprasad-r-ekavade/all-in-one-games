@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_freecell">FreeCell</string>
-    <string name="intro_coach_freecell">Lege ein Ass auf seine Ablage oder nutze eine freie Zelle, um eines freizulegen.</string>
-    <string name="freecell_select_suffix">%1$s auswählen</string>
+<string name="freecell_select_suffix">%1$s auswählen</string>
 </resources>

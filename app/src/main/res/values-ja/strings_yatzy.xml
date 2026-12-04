@@ -1,5 +1,4 @@
 <resources>
     <string name="game_yatzy">Yatzy</string>
-    <string name="intro_coach_yatzy">サイコロをタップしてキープし、残りを振りましょう。</string>
-    <string name="yatzy_score_prompt">%2$d回中%1$d回目 · 役を選んで得点</string>
+<string name="yatzy_score_prompt">%2$d回中%1$d回目 · 役を選んで得点</string>
 </resources>

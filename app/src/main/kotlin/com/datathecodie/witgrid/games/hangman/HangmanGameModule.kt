@@ -13,7 +13,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object HangmanGameModule : PlayGameModule<HangmanPuzzle, HangmanState, HangmanAction> by EnginePlayGameModule(
     engine = HangmanEngine,
     puzzleOf = HangmanState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.LOGIC,
     interstitialRule = { 2 },
 ) {

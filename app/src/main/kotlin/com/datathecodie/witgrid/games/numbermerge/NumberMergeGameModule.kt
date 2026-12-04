@@ -13,7 +13,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object NumberMergeGameModule : PlayGameModule<NumberMergePuzzle, NumberMergeState, NumberMergeAction> by EnginePlayGameModule(
     engine = NumberMergeEngine,
     puzzleOf = NumberMergeState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.SORT_AND_MOVE,
     interstitialRule = { 1 },
 ) {

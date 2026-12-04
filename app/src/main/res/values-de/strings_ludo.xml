@@ -9,5 +9,4 @@
     <string name="ludo_token_movable">beweglich</string>
     <string name="ludo_token_not_movable">nicht beweglich</string>
     <string name="game_ludo">Ludo</string>
-    <string name="intro_coach_ludo">Tippe auf den Würfel, um zu würfeln, und dann auf eine Figur, die diese Zahl nutzen kann.</string>
 </resources>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_chess">Chess</string>
-    <string name="intro_coach_chess">Tap a white piece, then tap the square it moves to.</string>
-    <string name="chess_king_in_check">in check</string>
+<string name="chess_king_in_check">in check</string>
 </resources>

@@ -7,5 +7,4 @@
     <string name="checkers_computer_man">Stein des Computers</string>
     <string name="checkers_computer_king">Dame des Computers</string>
     <string name="game_checkers">Checkers</string>
-    <string name="intro_coach_checkers">Ziehe einen Stein diagonal auf ein dunkles Feld und springe, wenn du schlagen kannst.</string>
 </resources>

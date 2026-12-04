@@ -159,7 +159,7 @@ class ExpansionSmokeTest {
             canUndo = false,
             canRedo = false,
             saveFailed = false,
-            introCoachLine = null,
+            firstLevelTip = null,
             statusMessage = null,
             hintOperationPending = false,
             board = {

@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_blockescape">Block Escape</string>
-    <string name="intro_coach_blockescape">Schiebe den markierten Block durch die Lücke rechts nach draußen.</string>
-    <string name="blockescape_action_move_left">Nach links schieben</string>
+<string name="blockescape_action_move_left">Nach links schieben</string>
     <string name="blockescape_action_move_right">Nach rechts schieben</string>
     <string name="blockescape_action_move_up">Nach oben schieben</string>
     <string name="blockescape_action_move_down">Nach unten schieben</string>

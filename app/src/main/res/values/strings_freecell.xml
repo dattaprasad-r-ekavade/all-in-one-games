@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_freecell">FreeCell</string>
-    <string name="intro_coach_freecell">Move an ace to its foundation, or use a free cell to uncover one.</string>
-    <string name="freecell_select_suffix">Select %1$s</string>
+<string name="freecell_select_suffix">Select %1$s</string>
 </resources>

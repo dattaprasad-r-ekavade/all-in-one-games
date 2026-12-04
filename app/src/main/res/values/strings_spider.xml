@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_spider">Spider Solitaire</string>
-    <string name="intro_coach_spider">Move a face-up card onto a card one rank higher.</string>
 </resources>

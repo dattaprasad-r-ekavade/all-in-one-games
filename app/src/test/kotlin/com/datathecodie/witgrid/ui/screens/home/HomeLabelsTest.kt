@@ -22,12 +22,6 @@ class HomeLabelsTest {
     }
 
     @Test
-    fun onlyGamesAtTheirIntroShowTheNewBadge() {
-        assertTrue(isNewHomeGame(isIntro = true))
-        assertFalse(isNewHomeGame(isIntro = false))
-    }
-
-    @Test
     fun dailySummaryCountsCompletedGamesAndChoosesFirstUnfinished() {
         assertEquals(
             DailySummary(done = 2, total = 4, firstUnfinished = "binary"),

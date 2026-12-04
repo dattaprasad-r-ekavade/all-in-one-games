@@ -16,7 +16,6 @@ object ChessGameModule : MatchGameModule<ChessMatch, ChessState, Move> {
     override val engine = ChessEngine
     override val category = GameCategory.BOARD
     override val nameResourceId = R.string.game_chess
-    override val introCoachLineResourceId = R.string.intro_coach_chess
 
     @Composable
     override fun Board(state: ChessState, enabled: Boolean, suggestedAction: Move?, onAction: (Move) -> Unit) {

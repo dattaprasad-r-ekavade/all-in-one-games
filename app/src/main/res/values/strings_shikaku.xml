@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_shikaku">Shikaku</string>
-    <string name="intro_coach_shikaku">Drag a rectangle around one clue, covering as many cells as its number.</string>
+    <string name="level_tip_shikaku">Drag a rectangle around one clue, covering as many cells as its number.</string>
     <string name="shikaku_cell_clue_accessibility">Row %1$d, column %2$d, clue %3$d</string>
     <string name="shikaku_cell_assigned_accessibility">Row %1$d, column %2$d, rectangle %3$d</string>
     <string name="shikaku_cell_empty_accessibility">Row %1$d, column %2$d, empty</string>

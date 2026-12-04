@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.ui.howtoplay.HowToPlayContent
 import com.datathecodie.witgrid.ads.AdShowResult
 import com.datathecodie.witgrid.ads.flow.PremiumOfferDialog
 import com.datathecodie.witgrid.billing.BillingUiState
@@ -142,7 +143,9 @@ fun GameScreen(
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    (gameDescriptorResource(state.gameId) ?: state.coachLineResourceId)?.let { ruleLine ->
+                    val descriptionResource = gameDescriptorResource(state.gameId)
+                        ?: HowToPlayContent.forGame(state.gameId)?.goal
+                    descriptionResource?.let { ruleLine ->
                         Text(stringResource(ruleLine), color = colors.mutedInk, style = MaterialTheme.typography.bodyMedium)
                     }
                     if (!largeFontScale) Spacer(Modifier.weight(1f))
@@ -284,5 +287,5 @@ internal data class GamePagePlayLabel(
 
 internal fun gamePagePlayLabel(levelRef: LevelRef): GamePagePlayLabel = GamePagePlayLabel(
     buttonResourceId = R.string.gamepage_play,
-    levelNumber = levelRef.levelNumber.takeUnless { levelRef.isIntro || it == null },
+    levelNumber = levelRef.levelNumber,
 )

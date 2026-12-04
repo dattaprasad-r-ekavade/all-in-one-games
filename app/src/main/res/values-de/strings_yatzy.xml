@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_yatzy">Yatzy</string>
-    <string name="intro_coach_yatzy">Tippe auf Würfel, um sie zu behalten, und würfle dann den Rest.</string>
-    <string name="yatzy_score_prompt">Wurf %1$d von %2$d · Kategorie werten</string>
+<string name="yatzy_score_prompt">Wurf %1$d von %2$d · Kategorie werten</string>
 </resources>

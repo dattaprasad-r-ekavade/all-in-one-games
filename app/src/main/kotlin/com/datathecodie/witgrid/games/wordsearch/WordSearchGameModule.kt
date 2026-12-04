@@ -16,7 +16,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object WordSearchGameModule : PlayGameModule<WordSearchPuzzle, WordSearchState, Select> by EnginePlayGameModule(
     engine = WordSearchEngine,
     puzzleOf = WordSearchState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.LOGIC,
     interstitialRule = { 2 },
 ) {

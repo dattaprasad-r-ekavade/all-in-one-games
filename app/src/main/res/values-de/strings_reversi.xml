@@ -7,5 +7,4 @@
     <string name="reversi_square_black_disc">schwarzer Stein</string>
     <string name="reversi_square_white_disc">weißer Stein</string>
     <string name="game_reversi">Reversi</string>
-    <string name="intro_coach_reversi">Tippe auf ein leeres Feld, mit dem dein schwarzer Stein einen weißen Stein umdreht.</string>
 </resources>

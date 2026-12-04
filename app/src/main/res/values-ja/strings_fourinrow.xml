@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_fourinrow">Four in a Row</string>
-    <string name="intro_coach_fourinrow">列をタップして、最初のディスクを落としましょう。</string>
-    <string name="fourinrow_hint_drop">%1$d列目にディスクを落とします。</string>
+<string name="fourinrow_hint_drop">%1$d列目にディスクを落とします。</string>
     <string name="fourinrow_owner_you">あなた</string>
     <string name="fourinrow_owner_computer">コンピューター</string>
     <string name="fourinrow_column_empty">空</string>

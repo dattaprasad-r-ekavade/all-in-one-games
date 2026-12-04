@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_dotsboxes">Dots and Boxes</string>
-    <string name="intro_coach_dotsboxes">隣り合う2つの点の間をタップして、線を引きましょう。</string>
 </resources>

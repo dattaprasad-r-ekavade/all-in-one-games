@@ -1,5 +1,4 @@
 <resources>
     <string name="game_nutsbolts">Nuts &amp; Bolts</string>
-    <string name="intro_coach_nutsbolts">ボルトをタップし、別のボルトをタップして、上にある同じ色のナットを移しましょう。</string>
-    <string name="nutsbolts_region_accessibility">領域%1$s</string>
+<string name="nutsbolts_region_accessibility">領域%1$s</string>
 </resources>

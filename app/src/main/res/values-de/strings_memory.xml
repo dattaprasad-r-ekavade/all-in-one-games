@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_memory">Memory Pairs</string>
-    <string name="intro_coach_memory">Decke zwei Karten auf. Ein passendes Paar bleibt aufgedeckt.</string>
-    <string name="memory_card_matched_accessibility_label">Karte %1$d, Symbol %2$d, gefunden</string>
+<string name="memory_card_matched_accessibility_label">Karte %1$d, Symbol %2$d, gefunden</string>
     <string name="memory_card_face_up_accessibility_label">Karte %1$d, Symbol %2$d, aufgedeckt</string>
     <string name="memory_card_face_down_accessibility_label">Karte %1$d, verdeckt</string>
 </resources>

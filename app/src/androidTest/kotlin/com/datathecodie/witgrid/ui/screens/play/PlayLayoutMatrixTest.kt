@@ -175,7 +175,7 @@ class PlayLayoutMatrixTest {
                         canUndo = false,
                         canRedo = false,
                         saveFailed = true,
-                        introCoachLine = "Tap a piece then tap its destination.",
+                        firstLevelTip = "Tap a piece then tap its destination.",
                         statusMessage = "White to move · Mate in 2",
                         hintOperationPending = false,
                         enlargedBoardMode = true,

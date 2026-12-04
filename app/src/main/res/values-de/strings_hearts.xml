@@ -9,8 +9,7 @@
     <string name="cards_seat_opponent_right">Gegner rechts</string>
     <string name="cards_trick_card_accessibility">%1$s spielte %2$s</string>
     <string name="game_hearts">Hearts</string>
-    <string name="intro_coach_hearts">Wähle drei Karten, die du an den Spieler links von dir weitergibst.</string>
-    <string name="hearts_pass_left">3 Karten nach links weitergeben</string>
+<string name="hearts_pass_left">3 Karten nach links weitergeben</string>
     <string name="hearts_pass_right">3 Karten nach rechts weitergeben</string>
     <string name="hearts_pass_across">3 Karten nach gegenüber weitergeben</string>
 </resources>

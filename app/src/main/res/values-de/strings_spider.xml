@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_spider">Spider Solitaire</string>
-    <string name="intro_coach_spider">Lege eine aufgedeckte Karte auf eine Karte mit dem nächsthöheren Wert.</string>
 </resources>

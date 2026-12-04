@@ -17,11 +17,12 @@ class TacticsGameModuleTest {
     @Test
     fun registersTacticsWithNumberedLevelsAndTwoLevelAdInterval() {
         val module = TacticsGameModule
-        val introLine = java.io.File("src/main/assets/bank/tactics-intro.txt").readText().trim()
+        val regularLine = java.util.zip.GZIPInputStream(
+            java.io.File("src/main/assets/bank/tactics-easy.txt.gz").inputStream(),
+        ).bufferedReader().readLine()
         val bank = FakeBankSource(
             mapOf(
-                "bank/tactics-intro.txt" to introLine,
-                "bank/tactics-easy.txt.gz" to introLine.replaceFirst("CT-INTRO-01", "CT-EASY-01"),
+                                "bank/tactics-easy.txt.gz" to regularLine,
             ),
         )
 
@@ -29,7 +30,6 @@ class TacticsGameModuleTest {
         assertTrue(Registry.engines.any { it.id == "tactics" })
 
         val firstReference = module.firstLevelRef(Pack.EASY, bank)
-        assertTrue(!firstReference.isIntro)
         assertEquals(1L, firstReference.levelNumber)
 
         val level = module.loadLevel(firstReference, bank)

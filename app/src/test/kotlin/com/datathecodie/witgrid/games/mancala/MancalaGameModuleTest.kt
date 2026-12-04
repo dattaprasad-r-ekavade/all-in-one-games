@@ -24,13 +24,9 @@ class MancalaGameModuleTest {
         assertEquals("mancala", module.id)
         assertEquals(GameCategory.BOARD, module.category)
         assertEquals(R.string.game_mancala, module.nameResourceId)
-        assertEquals(R.string.intro_coach_mancala, module.introCoachLineResourceId)
 
         val opening = module.levelRef(Pack.EASY, 1L)
-        assertEquals(R.string.intro_coach_mancala, opening.introCoachLineResourceId)
-        assertNull(module.nextLevelRef(opening).introCoachLineResourceId)
         for (pack in Pack.entries - Pack.EASY) {
-            assertNull(module.levelRef(pack, 1L).introCoachLineResourceId)
         }
     }
 }

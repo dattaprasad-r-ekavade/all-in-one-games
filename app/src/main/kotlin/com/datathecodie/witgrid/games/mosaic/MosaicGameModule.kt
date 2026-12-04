@@ -12,7 +12,6 @@ import com.datathecodie.witgrid.games.GameModule
 object MosaicGameModule : GameModule<MosaicPuzzle, MosaicState> by EngineGameModule(
     engine = MosaicEngine,
     puzzleOf = MosaicState::puzzle,
-    intro = Intro.definition,
     interstitialRule = { 2 },
 ) {
     @Composable

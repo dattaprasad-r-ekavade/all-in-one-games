@@ -9,5 +9,4 @@
     <string name="ludo_token_movable">動かせます</string>
     <string name="ludo_token_not_movable">動かせません</string>
     <string name="game_ludo">Ludo</string>
-    <string name="intro_coach_ludo">サイコロをタップして振り、その目で動かせるコマをタップしましょう。</string>
 </resources>

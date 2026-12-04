@@ -12,7 +12,6 @@ import com.datathecodie.witgrid.games.GameModule
 object ShikakuGameModule : GameModule<ShikakuPuzzle, ShikakuState> by EngineGameModule(
     engine = ShikakuEngine,
     puzzleOf = ShikakuState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.LOGIC,
     interstitialRule = { 2 },
 ) {

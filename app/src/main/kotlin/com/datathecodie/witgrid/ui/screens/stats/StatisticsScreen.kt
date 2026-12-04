@@ -43,7 +43,7 @@ fun StatisticsScreenRoute(
     val regularLevelIdsByGame = remember(levelRefsByGame) {
         levelRefsByGame.mapValues { (_, refs) ->
             refs.asSequence()
-                .filterNot { it.isIntro || it.daily }
+                .filterNot { it.daily }
                 .map(LevelRef::levelId)
                 .toSet()
         }

@@ -25,15 +25,12 @@ class KlondikeGameModuleTest {
             difficulty = "d1",
             seed = 99L,
         )
-        val intro = puzzle.copy(bankId = "KL-INTRO-01")
         val bank = FakeBankSource(
             mapOf(
-                "bank/klondike-intro.txt" to KlondikeCodec.encodePuzzle(intro),
                 "bank/klondike-easy.txt.gz" to KlondikeCodec.encodePuzzle(puzzle),
             ),
         )
         val references = module.levelRefs(Pack.EASY, bank)
-        assertFalse(references.first().isIntro)
         val level = module.loadLevel(references.first(), bank)
         assertEquals("klondike", module.id)
         assertEquals(1, module.levelsPerInterstitial(level))

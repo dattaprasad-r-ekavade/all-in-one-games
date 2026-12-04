@@ -7,5 +7,4 @@
     <string name="checkers_computer_man">computer piece</string>
     <string name="checkers_computer_king">computer king</string>
     <string name="game_checkers">Checkers</string>
-    <string name="intro_coach_checkers">Move a piece diagonally on a dark square, and jump when you can capture.</string>
 </resources>

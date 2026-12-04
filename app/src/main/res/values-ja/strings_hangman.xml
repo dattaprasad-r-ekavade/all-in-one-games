@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_hangman">Secret Word</string>
-    <string name="intro_coach_hangman">文字をタップしましょう。正解なら、その文字が空欄に入ります。</string>
-    <string name="hangman_wrong_left">あと%1$d回まちがえられます</string>
+<string name="hangman_wrong_left">あと%1$d回まちがえられます</string>
     <string name="hangman_blank">空欄</string>
     <string name="hangman_letter">%1$s</string>
     <string name="hangman_key_unused">%1$s、まだ選んでいません</string>

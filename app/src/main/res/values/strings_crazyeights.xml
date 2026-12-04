@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="intro_coach_crazyeights">Play a card that matches the suit or rank on top of the pile, or draw if you have no play.</string>
-    <string name="crazyeights_hint_draw">Draw a card</string>
+<string name="crazyeights_hint_draw">Draw a card</string>
     <string name="crazyeights_hint_pass">Pass</string>
     <string name="crazyeights_hint_card">Play the %1$s of %2$s</string>
     <string name="crazyeights_hint_wild">Play the %1$s of %2$s and call %3$s</string>

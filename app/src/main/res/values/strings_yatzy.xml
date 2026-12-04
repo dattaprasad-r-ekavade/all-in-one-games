@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_yatzy">Yatzy</string>
-    <string name="intro_coach_yatzy">Tap dice to keep them, then roll the rest.</string>
-    <string name="yatzy_score_prompt">Roll %1$d of %2$d · Score a category</string>
+<string name="yatzy_score_prompt">Roll %1$d of %2$d · Score a category</string>
 </resources>

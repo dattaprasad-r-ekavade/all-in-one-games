@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_minesweeper">Minesweeper</string>
-    <string name="intro_coach_minesweeper">Tippe auf ein verdecktes Feld, um es zu öffnen. Der erste offene Bereich ist sicher.</string>
-    <string name="minesweeper_mode_dig">Felder öffnen</string>
+<string name="minesweeper_mode_dig">Felder öffnen</string>
     <string name="minesweeper_mode_flag">Flaggen setzen</string>
 </resources>

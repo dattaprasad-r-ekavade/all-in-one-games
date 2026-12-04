@@ -19,13 +19,13 @@ class GamePagePlayLabelTest {
     }
 
     @Test
-    fun introPlayButtonUsesPlainPlayLabelWithoutLevelText() {
+    fun easyLevelOnePlayButtonIncludesItsLevelNumber() {
         val label = gamePagePlayLabel(
-            LevelRef("binary", "BI-INTRO-001", Pack.EASY, introCoachLineResourceId = 1),
+            LevelRef("binary", "BI-EASY-001", Pack.EASY, levelNumber = 1L),
         )
 
         assertEquals(R.string.gamepage_play, label.buttonResourceId)
-        assertNull(label.levelNumber)
+        assertEquals(1L, label.levelNumber)
     }
 
     @Test

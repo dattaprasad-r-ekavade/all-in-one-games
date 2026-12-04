@@ -12,7 +12,6 @@ import com.datathecodie.witgrid.games.GameModule
 object MiniSudokuGameModule : GameModule<MiniSudokuPuzzle, MiniSudokuState> by EngineGameModule(
     engine = MiniSudokuEngine,
     puzzleOf = MiniSudokuState::puzzle,
-    intro = null,
     interstitialRule = { 2 },
 ) {
     @Composable

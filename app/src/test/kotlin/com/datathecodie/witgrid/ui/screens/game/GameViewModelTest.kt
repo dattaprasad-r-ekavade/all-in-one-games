@@ -79,22 +79,28 @@ class GameViewModelTest {
         assertEquals(listOf(3, 4), label.arguments)
     }
 
-    private val intro = LevelRef("binary", "intro", Pack.EASY, introCoachLineResourceId = 1)
     private val easy = LevelRef("binary", "easy", Pack.EASY)
     private val easyTwo = LevelRef("binary", "easy-two", Pack.EASY)
     private val easyThree = LevelRef("binary", "easy-three", Pack.EASY)
     private val medium = LevelRef("binary", "medium", Pack.MEDIUM)
     private val catalog = mapOf(
-        Pack.EASY to listOf(intro, easy, easyTwo, easyThree),
+        Pack.EASY to listOf(easy, easyTwo, easyThree),
         Pack.MEDIUM to listOf(medium),
     )
 
     @Test
-    fun newGameStartsWithUnnumberedIntroOutsideBankProgression() = runBlocking {
+    fun newGameStartsAtEasyLevelOne() = runBlocking {
         val state = refresh(emptyList())
-        assertEquals(intro, state.continueLevelRef)
-        assertEquals(listOf(null, 1L, null, null), state.packs.map { it.nextLevelRef?.levelNumber })
+        assertEquals(LevelRef.forLevel(1, catalog.getValue(Pack.EASY)), state.continueLevelRef)
+        assertEquals(listOf(1L, 1L, null, null), state.packs.map { it.nextLevelRef?.levelNumber })
         assertEquals(false, state.isLoading)
+    }
+
+    @Test
+    fun orphanLegacyIntroProgressDoesNotChangeTheNextLevel() = runBlocking {
+        val orphan = LevelRef("binary", "BI-INTRO-001", Pack.EASY)
+        val state = refresh(listOf(progress(orphan, completed = false)))
+        assertEquals(LevelRef.forLevel(1, catalog.getValue(Pack.EASY)), state.continueLevelRef)
     }
 
     @Test
@@ -105,14 +111,14 @@ class GameViewModelTest {
 
     @Test
     fun completingLastLegacyPuzzleLoopsWithoutResettingLevelNumber() = runBlocking {
-        val state = refresh(listOf(progress(intro, true), progress(easyThree, true)))
+        val state = refresh(listOf(progress(easyThree, true)))
         assertEquals(LevelRef.forLevel(4, catalog.getValue(Pack.EASY)), state.continueLevelRef)
         assertEquals(state.continueLevelRef, state.packs.first().nextLevelRef)
     }
 
     @Test
     fun numberedProgressKeepsAdvancingAcrossLoopsAndIgnoresOldUnfinishedAttempts() = runBlocking {
-        val state = refresh(listOf(progress(intro, true), progress(easyTwo, true, 8)))
+        val state = refresh(listOf(progress(easyTwo, true, 8)))
         assertEquals(LevelRef.forLevel(9, catalog.getValue(Pack.EASY)), state.continueLevelRef)
     }
 

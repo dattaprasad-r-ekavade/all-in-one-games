@@ -43,14 +43,12 @@ class MatchGameModuleTest {
     fun seedsAreStableAndEachStrengthHasItsOwnNumberedMatches() {
         assertEquals(first, module.nextGameLevel(emptyList()))
         assertEquals(1L, first.levelNumber)
-        assertTrue(first.isIntro)
         assertFalse(first.daily)
         assertNull(first.bankIndex)
         assertNull(MatchRegistry.find(module.id))
 
         val next = nextResultLevel(first, emptyList(), module)!!
         assertEquals(2L, next.levelNumber)
-        assertFalse(next.isIntro)
         assertNotEquals(first.levelId, next.levelId)
         assertEquals(module.matchFor(first), module.matchFor(first.copy()))
         assertNotEquals(module.matchFor(first).seed, module.matchFor(next).seed)

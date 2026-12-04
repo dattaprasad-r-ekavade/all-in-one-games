@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_tictactoe">Tic-Tac-Toe</string>
-    <string name="intro_coach_tictactoe">Tippe auf ein leeres Feld, um dein erstes X zu setzen.</string>
 </resources>

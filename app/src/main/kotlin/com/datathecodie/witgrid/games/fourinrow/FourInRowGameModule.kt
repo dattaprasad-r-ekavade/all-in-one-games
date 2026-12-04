@@ -15,7 +15,6 @@ import com.datathecodie.witgrid.games.MatchGameModule
 object FourInRowGameModule : MatchGameModule<FourInRowMatch, FourInRowState, FourInRowAction> {
     override val engine = FourInRowEngine
     override val nameResourceId = R.string.game_fourinrow
-    override val introCoachLineResourceId = R.string.intro_coach_fourinrow
     override fun scores(state: FourInRowState): Pair<Int, Int>? = null
 
     @Composable

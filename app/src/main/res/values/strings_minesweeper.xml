@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_minesweeper">Minesweeper</string>
-    <string name="intro_coach_minesweeper">Tap a covered cell to open it. The first open area is safe.</string>
-    <string name="minesweeper_mode_dig">Open cells</string>
+<string name="minesweeper_mode_dig">Open cells</string>
     <string name="minesweeper_mode_flag">Place flags</string>
 </resources>

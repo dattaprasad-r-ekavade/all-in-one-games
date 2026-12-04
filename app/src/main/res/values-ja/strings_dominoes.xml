@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_dominoes">Dominoes</string>
-    <string name="intro_coach_dominoes">タイルをタップして列を始めるか、空いている端に合わせます。合うタイルがなければ引きます。</string>
-    <string name="dominoes_tile_accessibility">%1$dと%2$d</string>
+<string name="dominoes_tile_accessibility">%1$dと%2$d</string>
     <string name="dominoes_end_left">左端</string>
     <string name="dominoes_end_right">右端</string>
     <string name="dominoes_place_tile">%1$dと%2$dを%3$sに出す</string>

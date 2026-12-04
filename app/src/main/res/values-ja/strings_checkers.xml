@@ -7,5 +7,4 @@
     <string name="checkers_computer_man">コンピューターの駒</string>
     <string name="checkers_computer_king">コンピューターのキング</string>
     <string name="game_checkers">Checkers</string>
-    <string name="intro_coach_checkers">駒を暗いマスの斜めに動かし、取れるときはジャンプしましょう。</string>
 </resources>

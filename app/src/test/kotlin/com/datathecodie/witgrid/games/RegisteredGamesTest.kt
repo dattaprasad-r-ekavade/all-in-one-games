@@ -23,28 +23,21 @@ class RegisteredGamesTest {
         assertEquals(names.size, names.toSet().size)
         for (module in MatchRegistry.games) {
             assertEquals(gameNameResourceId(module.id), module.nameResourceId, module.id)
-            assertNotNull(module.introCoachLineResourceId, module.id)
         }
         assertEquals((bankGames + matchGames).toSet(), HowToPlayContent.gameIds)
     }
 
     @Test
-    fun everySoloGameDecodesItsIntroItsLevelsAndItsDailyPuzzles() {
+    fun everySoloGameDecodesItsLevelsAndItsDailyPuzzles() {
         // The modules cache bank files, so this test reads the files itself and leaves that cache empty.
         for (module in PlayRegistry.games) {
-            val intro = PlayBankLine.decode(File("$BANK/${module.id}-intro.txt").readLines().single())
-            assertEquals(Pack.EASY, intro.pack, module.id)
-            module.engine.decodePuzzle(intro.encode())
             for (pack in Pack.entries) {
                 val lines = bankLines(module.id, pack.name.lowercase())
                 assertTrue(lines.size >= 150, "${module.id} $pack")
                 lines.forEach { module.engine.decodePuzzle(it) }
-                assertTrue(lines.none { PlayBankLine.decode(it).id == intro.id })
             }
             assertEquals(365, bankLines(module.id, "daily").size, module.id)
         }
-        val shikaku = requireNotNull(GameRegistry.find("shikaku"))
-        shikaku.engine.decodePuzzle(File("$BANK/shikaku-intro.txt").readLines().single())
         assertEquals(365, bankLines("shikaku", "daily").size)
     }
 

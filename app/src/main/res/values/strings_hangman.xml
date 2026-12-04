@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_hangman">Secret Word</string>
-    <string name="intro_coach_hangman">Tap a letter. A correct guess fills its blanks.</string>
-    <string name="hangman_wrong_left">Wrong guesses left: %1$d</string>
+<string name="hangman_wrong_left">Wrong guesses left: %1$d</string>
     <string name="hangman_blank">blank</string>
     <string name="hangman_letter">%1$s</string>
     <string name="hangman_key_unused">%1$s, not guessed</string>

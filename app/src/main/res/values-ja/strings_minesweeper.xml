@@ -1,6 +1,5 @@
 <resources>
     <string name="game_minesweeper">Minesweeper</string>
-    <string name="intro_coach_minesweeper">伏せられたマスをタップして開けましょう。最初に開く範囲は安全です。</string>
-    <string name="minesweeper_mode_dig">マスを開ける</string>
+<string name="minesweeper_mode_dig">マスを開ける</string>
     <string name="minesweeper_mode_flag">旗を立てる</string>
 </resources>

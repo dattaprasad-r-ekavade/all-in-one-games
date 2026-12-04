@@ -15,9 +15,5 @@ class HeartsGameModuleTest {
         assertEquals("hearts", module.id)
         assertEquals(GameCategory.CARDS, module.category)
         assertEquals(R.string.game_hearts, module.nameResourceId)
-        assertEquals(R.string.intro_coach_hearts, module.introCoachLineResourceId)
-        assertEquals(R.string.intro_coach_hearts, module.levelRef(Pack.EASY, 1L).introCoachLineResourceId)
-        assertNull(module.levelRef(Pack.EASY, 2L).introCoachLineResourceId)
-        assertNull(module.levelRef(Pack.MEDIUM, 1L).introCoachLineResourceId)
     }
 }

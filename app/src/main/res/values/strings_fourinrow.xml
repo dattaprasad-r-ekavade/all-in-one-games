@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_fourinrow">Four in a Row</string>
-    <string name="intro_coach_fourinrow">Tap a column to drop your first disc.</string>
-    <string name="fourinrow_hint_drop">Drop a disc in column %1$d.</string>
+<string name="fourinrow_hint_drop">Drop a disc in column %1$d.</string>
     <string name="fourinrow_owner_you">You</string>
     <string name="fourinrow_owner_computer">Computer</string>
     <string name="fourinrow_column_empty">empty</string>

@@ -6,5 +6,4 @@
     <string name="reversi_square_black_disc">黒のディスク</string>
     <string name="reversi_square_white_disc">白のディスク</string>
     <string name="game_reversi">Reversi</string>
-    <string name="intro_coach_reversi">黒のディスクで白のディスクをひっくり返せる、空のマスをタップしましょう。</string>
 </resources>

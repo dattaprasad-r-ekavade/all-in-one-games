@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_dotsboxes">Dots and Boxes</string>
-    <string name="intro_coach_dotsboxes">Tippe zwischen zwei benachbarte Punkte, um eine Linie zu ziehen.</string>
 </resources>

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_seabattle">Sea Battle</string>
-    <string name="intro_coach_seabattle">Tippe auf Flotte platzieren und feuere dann auf ein Feld des Zielgitters.</string>
 </resources>

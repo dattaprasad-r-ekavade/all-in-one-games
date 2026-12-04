@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_dominoes">Dominoes</string>
-    <string name="intro_coach_dominoes">Tippe auf einen Stein, um die Kette zu beginnen oder ein offenes Ende anzulegen, und ziehe, wenn keiner passt.</string>
-    <string name="dominoes_tile_accessibility">%1$d und %2$d</string>
+<string name="dominoes_tile_accessibility">%1$d und %2$d</string>
     <string name="dominoes_end_left">linkes Ende</string>
     <string name="dominoes_end_right">rechtes Ende</string>
     <string name="dominoes_place_tile">%1$d und %2$d an das %3$s legen</string>

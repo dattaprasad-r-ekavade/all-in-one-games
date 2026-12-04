@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_mazepaint">Maze Paint</string>
-    <string name="intro_coach_mazepaint">Swipe to slide the ball until it hits a wall, and paint every open cell.</string>
-    <string name="mazepaint_cell_accessibility">Row %1$d, column %2$d, %3$s</string>
+<string name="mazepaint_cell_accessibility">Row %1$d, column %2$d, %3$s</string>
     <string name="mazepaint_cell_wall">wall</string>
     <string name="mazepaint_cell_painted">painted</string>
     <string name="mazepaint_cell_unpainted">unpainted</string>

@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_hangman">Secret Word</string>
-    <string name="intro_coach_hangman">Tippe auf einen Buchstaben. Ein richtiger Tipp füllt seine Lücken.</string>
-    <string name="hangman_wrong_left">Verbleibende Fehlversuche: %1$d</string>
+<string name="hangman_wrong_left">Verbleibende Fehlversuche: %1$d</string>
     <string name="hangman_blank">Lücke</string>
     <string name="hangman_letter">%1$s</string>
     <string name="hangman_key_unused">%1$s, noch nicht geraten</string>

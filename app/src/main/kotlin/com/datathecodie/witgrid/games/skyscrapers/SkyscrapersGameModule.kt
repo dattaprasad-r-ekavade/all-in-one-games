@@ -12,7 +12,6 @@ import com.datathecodie.witgrid.games.GameModule
 object SkyscrapersGameModule : GameModule<SkyscrapersPuzzle, SkyscrapersState> by EngineGameModule(
     engine = SkyscrapersEngine,
     puzzleOf = SkyscrapersState::puzzle,
-    intro = Intro.definition,
     interstitialRule = { 2 },
 ) {
     @Composable

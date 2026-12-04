@@ -13,7 +13,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object SlidingGameModule : PlayGameModule<SlidingPuzzle, SlidingState, SlideTile> by EnginePlayGameModule(
     engine = SlidingEngine,
     puzzleOf = SlidingState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.SORT_AND_MOVE,
     interstitialRule = { 2 },
 ) {

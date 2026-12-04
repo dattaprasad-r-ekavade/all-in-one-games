@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_mazepaint">Maze Paint</string>
-    <string name="intro_coach_mazepaint">Wische, um die Kugel gleiten zu lassen, bis sie an eine Wand stößt, und male jedes freie Feld an.</string>
-    <string name="mazepaint_cell_accessibility">Zeile %1$d, Spalte %2$d, %3$s</string>
+<string name="mazepaint_cell_accessibility">Zeile %1$d, Spalte %2$d, %3$s</string>
     <string name="mazepaint_cell_wall">Wand</string>
     <string name="mazepaint_cell_painted">gefärbt</string>
     <string name="mazepaint_cell_unpainted">ungefärbt</string>

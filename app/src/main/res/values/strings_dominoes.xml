@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_dominoes">Dominoes</string>
-    <string name="intro_coach_dominoes">Tap a tile to start the chain or match an open end, and draw if none fit.</string>
-    <string name="dominoes_tile_accessibility">%1$d and %2$d</string>
+<string name="dominoes_tile_accessibility">%1$d and %2$d</string>
     <string name="dominoes_end_left">left end</string>
     <string name="dominoes_end_right">right end</string>
     <string name="dominoes_place_tile">Play %1$d and %2$d on the %3$s</string>

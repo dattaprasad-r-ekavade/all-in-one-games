@@ -35,16 +35,13 @@ class PlayScreenRouteTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun eachGameStartsWithItsIntroReference() {
+    fun eachGameStartsAtItsFirstEasyLevel() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val bank = AssetBankSource(context.assets)
 
         GameRegistry.games.forEach { module ->
-            val introRef = module.firstLevelRef(Pack.EASY, bank)
-
-            assertTrue("${module.id} Easy first level should be an intro", introRef.isIntro)
-            assertTrue(introRef.introCoachLineResourceId != null)
-            assertEquals(introRef, module.loadLevel(introRef, bank).ref)
+            val firstRef = module.firstLevelRef(Pack.EASY, bank)
+            assertEquals(firstRef, module.loadLevel(firstRef, bank).ref)
         }
     }
 
@@ -78,7 +75,6 @@ class PlayScreenRouteTest {
             composeRule.onAllNodes(hasContentDescription("Row 1, column 1,", substring = true))
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText(context.getString(R.string.intro_coach_minisudoku)).assertExists()
 
         val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
         val board = composeRule.onNodeWithTag("play-board").assertIsDisplayed().fetchSemanticsNode().boundsInRoot

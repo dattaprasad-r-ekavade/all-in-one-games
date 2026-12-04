@@ -1,4 +1,3 @@
 <resources>
     <string name="game_tictactoe">Tic-Tac-Toe</string>
-    <string name="intro_coach_tictactoe">空のマスをタップして、最初のXを置きましょう。</string>
 </resources>

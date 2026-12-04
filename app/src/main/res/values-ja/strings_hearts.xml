@@ -9,8 +9,7 @@
     <string name="cards_seat_opponent_right">相手右</string>
     <string name="cards_trick_card_accessibility">%1$sが%2$sを出した</string>
     <string name="game_hearts">Hearts</string>
-    <string name="intro_coach_hearts">左隣のプレイヤーに渡すカードを3枚選びましょう。</string>
-    <string name="hearts_pass_left">左に3枚渡す</string>
+<string name="hearts_pass_left">左に3枚渡す</string>
     <string name="hearts_pass_right">右に3枚渡す</string>
     <string name="hearts_pass_across">向かいに3枚渡す</string>
 </resources>

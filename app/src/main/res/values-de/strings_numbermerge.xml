@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_numbermerge">Number Merge</string>
-    <string name="intro_coach_numbermerge">Wische so, dass zwei gleiche Kacheln zusammenrutschen und verschmelzen.</string>
-    <string name="numbermerge_cell_accessibility">Zeile %1$d, Spalte %2$d, %3$s</string>
+<string name="numbermerge_cell_accessibility">Zeile %1$d, Spalte %2$d, %3$s</string>
     <string name="numbermerge_cell_empty">leer</string>
     <string name="numbermerge_cell_value">%1$d</string>
     <string name="numbermerge_swipe_left">Nach links wischen</string>

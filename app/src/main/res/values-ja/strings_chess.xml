@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_chess">Chess</string>
-    <string name="intro_coach_chess">白い駒をタップして、移動先のマスをタップしましょう。</string>
-    <string name="chess_king_in_check">チェック</string>
+<string name="chess_king_in_check">チェック</string>
 </resources>

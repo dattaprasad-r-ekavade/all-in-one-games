@@ -11,10 +11,8 @@ import org.junit.jupiter.api.Test
 
 class MazePaintModuleValuesTest {
     @Test
-    fun moduleUsesSortCategoryIntroAndInterstitialEveryTwoLevels() {
+    fun moduleUsesSortCategoryAndInterstitialEveryTwoLevels() {
         assertEquals(GameCategory.SORT_AND_MOVE, MazePaintGameModule.category)
-        assertEquals("MP-INTRO-01", Intro.definition.levelId)
-        assertEquals(R.string.intro_coach_mazepaint, Intro.definition.coachLineResourceId)
         val puzzle = MazePaintPuzzle(
             bankId = "MP-VALUES",
             pack = Pack.EASY,

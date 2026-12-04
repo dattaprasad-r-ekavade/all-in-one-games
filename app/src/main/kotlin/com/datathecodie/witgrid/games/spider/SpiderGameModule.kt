@@ -12,7 +12,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object SpiderGameModule : PlayGameModule<SpiderPuzzle, SpiderState, SpiderAction> by EnginePlayGameModule(
     engine = SpiderEngine,
     puzzleOf = SpiderState::puzzle,
-    intro = Intro.definition,
     category = GameCategory.CARDS,
     interstitialRule = { 1 },
 ) {

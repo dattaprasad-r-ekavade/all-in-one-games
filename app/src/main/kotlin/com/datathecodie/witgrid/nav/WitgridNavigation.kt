@@ -750,13 +750,6 @@ fun WitgridNavigation(navigator: AppNavigator) {
                                 }
                             },
                             onBack = { navigator.returnHome() },
-                            onSkipIntro = {
-                                val next = module.nextLevelRef(levelRef, bankSource)
-                                if (next != null) {
-                                    navigator.goBack()
-                                    navigator.navigate(AppDestination.Play(next))
-                                }
-                            },
                         )
                     } else {
                         PlayScreenRoute(
@@ -787,13 +780,6 @@ fun WitgridNavigation(navigator: AppNavigator) {
                                 }
                             },
                             onBack = { navigator.returnHome() },
-                            onSkipIntro = {
-                                val next = playModule?.nextLevelRef(levelRef, bankSource)
-                                if (next != null) {
-                                    navigator.goBack()
-                                    navigator.navigate(AppDestination.Play(next))
-                                }
-                            },
                         )
                     }
                 }

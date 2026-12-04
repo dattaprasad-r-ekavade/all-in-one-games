@@ -12,7 +12,6 @@ import com.datathecodie.witgrid.games.PlayGameModule
 object KlondikeGameModule : PlayGameModule<KlondikePuzzle, KlondikeState, CardMove> by EnginePlayGameModule(
     engine = KlondikeEngine,
     puzzleOf = KlondikeState::puzzle,
-    intro = null,
     interstitialRule = { 1 },
 ) {
     @Composable
