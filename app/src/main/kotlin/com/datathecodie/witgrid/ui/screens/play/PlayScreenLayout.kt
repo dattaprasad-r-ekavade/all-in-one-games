@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -481,7 +482,8 @@ private fun PlayHeader(
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center)
             }
-            if (showsTimer) Text(formatDuration(elapsed), style = MaterialTheme.typography.labelSmall,
+            val locale = requireNotNull(LocalConfiguration.current.locales[0])
+            if (showsTimer) Text(formatDuration(elapsed, locale), style = MaterialTheme.typography.labelSmall,
                 color = WitgridTheme.colors.mutedInk)
         }
         if (supportsBoardZoom(levelRef.gameId, levelRef.pack)) ZoomAction(enlarged, onZoom)

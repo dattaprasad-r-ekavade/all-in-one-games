@@ -4,7 +4,9 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class GamePagePlayLabelTest {
@@ -34,5 +36,14 @@ class GamePagePlayLabelTest {
 
         assertEquals(R.string.gamepage_play, label.buttonResourceId)
         assertEquals(9999L, label.levelNumber)
+    }
+
+    @Test
+    fun englishWordsNoticeIsLimitedToWordGamesInNonEnglishLocales() {
+        assertTrue(shouldShowEnglishWordsNotice("wordsearch", "fr"))
+        assertTrue(shouldShowEnglishWordsNotice("hangman", "ja"))
+        assertFalse(shouldShowEnglishWordsNotice("wordsearch", "en"))
+        assertFalse(shouldShowEnglishWordsNotice("hangman", "en"))
+        assertFalse(shouldShowEnglishWordsNotice("binary", "fr"))
     }
 }
