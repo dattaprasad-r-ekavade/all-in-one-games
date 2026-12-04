@@ -2,12 +2,13 @@
 
 Updated 04 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**235 of 253 task cards are done, 0 are in progress or review, and 41 of 41 games are playable.**
+**235 of 257 task cards are done, 4 are in progress or review, and 41 of 41 games are playable.**
 
 ```mermaid
 pie showData
-    title Task cards (253)
+    title Task cards (257)
     "Done" : 235
+    "In progress or review" : 4
     "Not started" : 18
 ```
 
@@ -16,15 +17,15 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ███████████████████░  93 %  (235 of 253 done)
+All tasks                         ██████████████████▒░  91 %  (235 of 257 done, 4 in progress)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ████████████████████ 100 %  (27 of 27 done)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ███████████████████░  93 %  (14 of 15 done)
-UX pass — owner feedback          ████████████████████  98 %  (49 of 50 done)
-App translations                  ███░░░░░░░░░░░░░░░░░  17 %  (1 of 6 done)
+UX pass — owner feedback          ████████████████████  98 %  (49 of 50 done, 1 in progress)
+App translations                  ██▒▒▒▒▒▒░░░░░░░░░░░░  10 %  (1 of 10 done, 3 in progress)
 
 Games playable                    ████████████████████ 100 %  (41 of 41 ready)
 ```
@@ -83,8 +84,12 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 1 — Solo games | H9 | Hand-test Wave 1 games | Human | Wave 1 xC cards | todo |
 | Wave 2 — Against the computer | H10 | Hand-test Wave 2 games | Human | Wave 2 xC cards | todo |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
-| UX pass — owner feedback | BAN1b | Banner view and slot: adaptive banner from the Next-Gen ads SDK (`TestAdIds.BANNER`) in a bottom slot on Home and play, requested only when `BannerPolicy.shouldRequest` (wait `millisUntilAllowed`), zero height until loaded or offline; needs the compiler to check the SDK API | Codex | BAN1 | ready |
-| App translations | LOC2 | Move remaining player-facing text into translation resources | Claude | LOC1 | ready |
+| UX pass — owner feedback | BAN1b | Banner view and slot: adaptive banner from the Next-Gen ads SDK (`TestAdIds.BANNER`) in a bottom slot on Home and play, requested only when `BannerPolicy.shouldRequest` (wait `millisUntilAllowed`), zero height until loaded or offline; needs the compiler to check the SDK API | Codex | BAN1 | active (PC 1, branch task/BAN1b, code only) |
+| App translations | LOC2 | Move remaining player-facing text into translation resources | Claude | LOC1 | active (split: LOC2A, LOC2C on PC 1; LOC2B, LOC2D next) |
+| App translations | LOC2A | Hint text model in engine core, app resolver, Binary converted as the pattern | Codex | LOC1 | active (PC 1, branch task/LOC2A, code only) |
+| App translations | LOC2B | Convert the other 11 technique solvers to translatable hint messages (LOC2A recipe) | Codex | LOC2A | todo |
+| App translations | LOC2C | Hard-coded UI text into string resources (outside Home, play screen, hints) | Codex | LOC1 | active (PC 1, branch task/LOC2C, code only) |
+| App translations | LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | Codex | LOC2C, BAN1b | todo |
 | App translations | LOC3 | German and Japanese | Codex | LOC2 | todo |
 | App translations | LOC4 | French and Korean | Codex | LOC3 | todo |
 | App translations | LOC5 | Spanish and Brazilian Portuguese | Codex | LOC3 | todo |
@@ -98,15 +103,7 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
-| `task/CSB` | 1 | 26 Nov 17:49 CSB: Add Colour Sort bank and Family B validator | this PC |
-| `task/CSC` | 1 | 26 Nov 21:41 CSC: Register Colour Sort with intro and extra-tube Continue | this PC |
-| `task/CTB` | 1 | 27 Nov 12:27 CTB: Tactics bank 4x150+365 and TacticsEngine registry | this PC |
-| `task/CTC` | 1 | 27 Nov 12:32 CTC: Register Tactics with intro, strings, and Home | this PC |
-| `task/KLB` | 1 | 27 Nov 04:07 KLB: Klondike winnable-deal bank 4x150+365 | this PC |
-| `task/KLC` | 1 | 27 Nov 11:28 KLC: Register Klondike with intro and extra-undo Continue | this PC |
 | `task/LOC1` | 1 | 03 Dec 18:21 LOC1: offline language picker with AppCompat per-app locales (code only, not compiled) | GitHub and this PC |
-| `task/MOB` | 1 | 27 Nov 03:16 MOB: Mosaic bank 4x150+365 and MosaicEngine registry | this PC |
-| `task/MOC` | 1 | 27 Nov 11:24 MOC: Register Mosaic with intro, strings, and Home | this PC |
 
 ## Computer opponents: strength runs
 
