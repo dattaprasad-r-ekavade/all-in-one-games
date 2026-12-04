@@ -2,13 +2,12 @@
 
 Updated 04 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**238 of 257 task cards are done, 3 are in progress or review, and 41 of 41 games are playable.**
+**241 of 257 task cards are done, 0 are in progress or review, and 41 of 41 games are playable.**
 
 ```mermaid
 pie showData
     title Task cards (257)
-    "Done" : 238
-    "In progress or review" : 3
+    "Done" : 241
     "Not started" : 16
 ```
 
@@ -17,7 +16,7 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ███████████████████░  93 %  (238 of 257 done, 3 in progress)
+All tasks                         ███████████████████░  94 %  (241 of 257 done)
 
 Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
 Expansion foundations             ████████████████████ 100 %  (27 of 27 done)
@@ -25,7 +24,7 @@ Wave 1 — Solo games               ██████████████�
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ███████████████████░  93 %  (14 of 15 done)
 UX pass — owner feedback          ████████████████████ 100 %  (50 of 50 done)
-App translations                  ██████▒▒▒▒▒▒░░░░░░░░  30 %  (3 of 10 done, 3 in progress)
+App translations                  ████████████░░░░░░░░  60 %  (6 of 10 done)
 
 Games playable                    ████████████████████ 100 %  (41 of 41 ready)
 ```
@@ -84,9 +83,6 @@ Every index row in `docs/TASKS.md` that is not done.
 | Wave 1 — Solo games | H9 | Hand-test Wave 1 games | Human | Wave 1 xC cards | todo |
 | Wave 2 — Against the computer | H10 | Hand-test Wave 2 games | Human | Wave 2 xC cards | todo |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
-| App translations | LOC2 | Move remaining player-facing text into translation resources | Claude | LOC1 | active (split: LOC2A, LOC2C on PC 1; LOC2B, LOC2D next) |
-| App translations | LOC2B | Convert the other 11 technique solvers to translatable hint messages (LOC2A recipe) | Codex | LOC2A | review (branch task/LOC2B1 = all 11 solvers + technique names, built on task/LOC2A; code only: PC 2 compiles and merges) |
-| App translations | LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | Codex | LOC2C, BAN1b | review (branch task/LOC2D, code only: PC 2 compiles and merges) |
 | App translations | LOC3 | German and Japanese | Codex | LOC2 | todo |
 | App translations | LOC4 | French and Korean | Codex | LOC3 | todo |
 | App translations | LOC5 | Spanish and Brazilian Portuguese | Codex | LOC3 | todo |
@@ -100,13 +96,16 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
-| `task/BAN1b` | 2 | 04 Dec 10:32 BAN1b: lead review fixes (code only, not compiled) | GitHub and this PC |
+| `task/BAN2` | 3 | 04 Dec 12:37 Merge task/LOC2D into BAN2 (lead: resolve PlayScreenLayout imports) | GitHub |
+| `task/CSB` | 1 | 26 Nov 17:49 CSB: Add Colour Sort bank and Family B validator | this PC |
+| `task/CSC` | 1 | 26 Nov 21:41 CSC: Register Colour Sort with intro and extra-tube Continue | this PC |
+| `task/CTB` | 1 | 27 Nov 12:27 CTB: Tactics bank 4x150+365 and TacticsEngine registry | this PC |
+| `task/CTC` | 1 | 27 Nov 12:32 CTC: Register Tactics with intro, strings, and Home | this PC |
+| `task/KLB` | 1 | 27 Nov 04:07 KLB: Klondike winnable-deal bank 4x150+365 | this PC |
+| `task/KLC` | 1 | 27 Nov 11:28 KLC: Register Klondike with intro and extra-undo Continue | this PC |
 | `task/LOC1` | 1 | 03 Dec 18:21 LOC1: offline language picker with AppCompat per-app locales (code only, not compiled) | GitHub and this PC |
-| `task/LOC2A` | 2 | 04 Dec 10:33 LOC2A: lead review fixes (code only, not compiled) | GitHub and this PC |
-| `task/LOC2B1` | 11 | 04 Dec 12:22 Merge task/LOC2B2 into LOC2B1 | GitHub and this PC |
-| `task/LOC2B2` | 5 | 04 Dec 12:07 LOC2B2b: Finish keyed hints and exact-English tests | this PC |
-| `task/LOC2C` | 2 | 04 Dec 10:33 LOC2C: number-only strings are not for translation | GitHub and this PC |
-| `task/LOC2D` | 2 | 04 Dec 11:49 LOC2D: keep formatDuration callable without a locale (tests) | GitHub and this PC |
+| `task/MOB` | 1 | 27 Nov 03:16 MOB: Mosaic bank 4x150+365 and MosaicEngine registry | this PC |
+| `task/MOC` | 1 | 27 Nov 11:24 MOC: Register Mosaic with intro, strings, and Home | this PC |
 
 ## Computer opponents: strength runs
 
