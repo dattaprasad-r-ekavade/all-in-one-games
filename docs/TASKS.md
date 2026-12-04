@@ -223,8 +223,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | LOC2C | Hard-coded UI text into string resources (outside Home, play screen, hints) | M | Codex | Claude | LOC1 | done (compiled, tested, and emulator-verified 4 Dec) |
 | LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | M | Codex | Claude | LOC2C, BAN1b | done (task/LOC2D merged, tested, and emulator-verified 4 Dec; fixed GameViewModel empty-catalog recreation crash) |
 | LOC3 | German and Japanese | M | Codex | Claude | LOC2 | done (merged, check_translations 0 problems, bundleRelease + emulator de/ja verified 4 Dec; fluent human review pending before release) |
-| LOC4 | French and Korean | M | Codex | Claude | LOC3 | todo |
-| LOC5 | Spanish and Brazilian Portuguese | M | Codex | Claude | LOC3 | todo |
+| LOC4 | French and Korean | M | Codex | Claude | LOC3 | done (values-fr + values-ko, check_translations 0 problems, lintDebug + bundleRelease + emulator fr/ko verified 4 Dec; fluent review & HTPL follow-up pending before release) |
+| LOC5 | Spanish and Brazilian Portuguese | M | Codex | Claude | LOC3 | done (values-es + values-pt-rBR, check_translations 0 problems, lintDebug + bundleRelease + emulator es/pt-BR verified 4 Dec; fluent review & HTPL follow-up pending before release) |
 | H13 | Translate the Play store listing into the six languages | Human | — | — | H0.1 | todo |
 | **How to play (owner, 4 Dec 2026, plan 6.6)** |||||||
 | HTP1 | How to play sheet: content model, shown once per game, play-screen and game-page entry, Settings reset; content for the 14 launch games | H | Codex | Claude | — | active (PC 1, branch task/HTP, code only) |
