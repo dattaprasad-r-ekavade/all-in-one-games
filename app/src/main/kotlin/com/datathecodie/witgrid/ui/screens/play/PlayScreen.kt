@@ -83,6 +83,7 @@ import com.datathecodie.witgrid.play.PlayHintResult
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
 import com.datathecodie.witgrid.ui.board.LocalBoardHighlightCells
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -910,9 +911,14 @@ private fun HintDialog(
     }
 }
 
-internal fun formatDuration(milliseconds: Long): String {
+internal fun formatDuration(milliseconds: Long, locale: Locale = Locale.getDefault()): String {
     val seconds = milliseconds.coerceAtLeast(0L) / MILLIS_PER_SECOND
-    return "%d:%02d".format(seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
+    return String.format(
+        locale,
+        "%1\$d:%2\$02d",
+        seconds / SECONDS_PER_MINUTE,
+        seconds % SECONDS_PER_MINUTE,
+    )
 }
 
 internal fun gameNameResource(gameId: String): Int = gameNameResourceId(gameId)
