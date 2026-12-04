@@ -40,11 +40,11 @@ fun CheckersBoard(
     options: CheckersBoardOptions = LocalCheckersBoardOptions.current,
 ) {
     var selectedPath by remember(state) { mutableStateOf(emptyList<Int>()) }
-    var previousBoard by remember(state.match.seed) { mutableStateOf(state.board) }
-    var movingPiece by remember(state.match.seed) { mutableStateOf<Pair<Int, Int>?>(null) }
-    var crownedSquare by remember(state.match.seed) { mutableStateOf<Int?>(null) }
-    var capturedPieces by remember(state.match.seed) { mutableStateOf(emptyList<Pair<Int, CheckersPiece>>()) }
-    val moveProgress = remember(state.match.seed) { Animatable(1f) }
+    var previousBoard by remember(state.match) { mutableStateOf(state.board) }
+    var movingPiece by remember(state.match) { mutableStateOf<Pair<Int, Int>?>(null) }
+    var crownedSquare by remember(state.match) { mutableStateOf<Int?>(null) }
+    var capturedPieces by remember(state.match) { mutableStateOf(emptyList<Pair<Int, CheckersPiece>>()) }
+    val moveProgress = remember(state.match) { Animatable(1f) }
     LaunchedEffect(state) {
         val beforeBoard = previousBoard
         val to = beforeBoard.indices.firstOrNull { beforeBoard[it] == null && state.board[it] != null }

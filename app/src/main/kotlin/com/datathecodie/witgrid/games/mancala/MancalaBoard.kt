@@ -59,7 +59,7 @@ fun MancalaBoard(
     val colors = WitgridTheme.colors
     // Arrivals are worked out during composition, not in an effect: an effect runs after the new counts are
     // already on screen, so the pits would show one frame of the previous move's hops first.
-    var previousState by remember(state.match.seed) { mutableStateOf(state) }
+    var previousState by remember(state.match) { mutableStateOf(state) }
     val sowArrivals = remember(state, options.reduceMotion) {
         val before = previousState
         val startingPit = (if (before.sideToMove == 0) 0..5 else 7..12)

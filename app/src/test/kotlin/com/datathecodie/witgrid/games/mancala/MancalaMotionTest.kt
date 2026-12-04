@@ -5,8 +5,10 @@ import org.junit.Test
 
 class MancalaMotionTest {
     @Test fun sowOrderSkipsTheOtherPlayersStore() {
-        assertEquals(listOf(6, 8, 9, 10), MancalaMotion.sowOrder(5, 0, 4))
+        assertEquals(listOf(6, 7, 8, 9), MancalaMotion.sowOrder(5, 0, 4))
+        assertEquals(listOf(0, 1), MancalaMotion.sowOrder(12, 0, 2))
         assertEquals(listOf(13, 0, 1, 2), MancalaMotion.sowOrder(12, 1, 4))
+        assertEquals(listOf(7, 8), MancalaMotion.sowOrder(5, 1, 2))
     }
 
     @Test fun hopOffsetsAreSequentialAndMotionCanBeDisabled() {

@@ -53,17 +53,25 @@ fun DotsBoxesBoard(
     val colors = WitgridTheme.colors
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val latestOnAction = rememberUpdatedState(onAction)
-    var priorState by remember(state.match.seed) { mutableStateOf(state) }
-    var animatedEdge by remember(state.match.seed) { mutableStateOf<DotsBoxesEdge?>(null) }
-    var animatedBoxes by remember(state.match.seed) { mutableStateOf(emptySet<Int>()) }
-    val moveProgress = remember(state.match.seed) { Animatable(1f) }
-    val boxProgress = remember(state.match.seed) { Animatable(1f) }
+    var priorState by remember(state.match) { mutableStateOf(state) }
+    var animatedEdge by remember(state.match) { mutableStateOf<DotsBoxesEdge?>(null) }
+    var animatedBoxes by remember(state.match) { mutableStateOf(emptySet<Int>()) }
+    val moveProgress = remember(state.match) { Animatable(1f) }
+    val boxProgress = remember(state.match) { Animatable(1f) }
     LaunchedEffect(state) {
         val previous = priorState
-        val changed = allEdges(state.match.boxRows).firstOrNull { edge ->
-            !DotsBoxesEngine.isDrawn(previous, edge) && DotsBoxesEngine.isDrawn(state, edge)
+        val changed = if (previous.match == state.match) {
+            allEdges(state.match.boxRows).firstOrNull { edge ->
+                !DotsBoxesEngine.isDrawn(previous, edge) && DotsBoxesEngine.isDrawn(state, edge)
+            }
+        } else {
+            null
         }
-        val newlyClaimed = state.boxOwners.indices.filter { previous.boxOwners[it] == 0 && state.boxOwners[it] != 0 }.toSet()
+        val newlyClaimed = if (previous.match == state.match) {
+            state.boxOwners.indices.filter { previous.boxOwners[it] == 0 && state.boxOwners[it] != 0 }.toSet()
+        } else {
+            emptySet()
+        }
         priorState = state
         animatedEdge = changed
         animatedBoxes = newlyClaimed

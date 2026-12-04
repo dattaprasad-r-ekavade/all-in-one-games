@@ -247,48 +247,48 @@ internal fun PlayScreenLayout(
                 }
             }
         }
-    }
-    if (rulesVisible) {
-        ModalBottomSheet(onDismissRequest = { rulesVisible = false }, containerColor = colors.card) {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                Text(stringResource(R.string.play_rules_title, gameName),
-                    style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(matchModule?.rulesResourceId ?: playRulesResource(levelRef.gameId)),
-                    Modifier.padding(top = 16.dp, bottom = 32.dp),
-                    style = MaterialTheme.typography.bodyLarge)
+        if (rulesVisible) {
+            ModalBottomSheet(onDismissRequest = { rulesVisible = false }, containerColor = colors.card) {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
+                    Text(stringResource(R.string.play_rules_title, gameName),
+                        style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(matchModule?.rulesResourceId ?: playRulesResource(levelRef.gameId)),
+                        Modifier.padding(top = 16.dp, bottom = 32.dp),
+                        style = MaterialTheme.typography.bodyLarge)
+                }
             }
         }
-    }
-    if (restartVisible) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { restartVisible = false },
-            title = { Text(stringResource(R.string.button_restart)) },
-            text = {
-                Text(
-                    stringResource(if (matchModule == null) R.string.play_restart_message else R.string.match_restart_message),
-                    Modifier.verticalScroll(rememberScrollState()),
-                )
-            },
-            confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
-                    restartVisible = false
-                    reserveBannerForPuzzle = BannerReservationPolicy.shouldReserve(
-                        enabled = bannersEnabled,
-                        premium = isPremium,
-                        online = online,
-                        landscape = landscape,
+        if (restartVisible) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { restartVisible = false },
+                title = { Text(stringResource(R.string.button_restart)) },
+                text = {
+                    Text(
+                        stringResource(if (matchModule == null) R.string.play_restart_message else R.string.match_restart_message),
+                        Modifier.verticalScroll(rememberScrollState()),
                     )
-                    onRestart()
-                }) {
-                    Text(stringResource(R.string.button_restart))
-                }
-            },
-            dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { restartVisible = false }) {
-                    Text(stringResource(R.string.play_cancel))
-                }
-            },
-        )
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        restartVisible = false
+                        reserveBannerForPuzzle = BannerReservationPolicy.shouldReserve(
+                            enabled = bannersEnabled,
+                            premium = isPremium,
+                            online = online,
+                            landscape = landscape,
+                        )
+                        onRestart()
+                    }) {
+                        Text(stringResource(R.string.button_restart))
+                    }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { restartVisible = false }) {
+                        Text(stringResource(R.string.play_cancel))
+                    }
+                },
+            )
+        }
     }
 }
 

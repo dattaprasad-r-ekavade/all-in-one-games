@@ -69,7 +69,7 @@ class GoogleAdService(
     override fun reservedHeightDp(activity: Activity, widthDp: Int): Int {
         if (widthDp <= 0) return 0
         return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp)
-            .getHeight()
+            .height
             .coerceAtMost(MAX_BANNER_HEIGHT_DP)
     }
 
