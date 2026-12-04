@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,23 +57,24 @@ fun MancalaBoard(
     computerAction: MancalaAction? = null,
 ) {
     val colors = WitgridTheme.colors
+    // Arrivals are worked out during composition, not in an effect: an effect runs after the new counts are
+    // already on screen, so the pits would show one frame of the previous move's hops first.
     var previousState by remember(state.match.seed) { mutableStateOf(state) }
-    var sowArrivals by remember(state.match.seed) { mutableStateOf(emptyMap<Int, Int>()) }
-    LaunchedEffect(state) {
+    val sowArrivals = remember(state, options.reduceMotion) {
         val before = previousState
         val startingPit = (if (before.sideToMove == 0) 0..5 else 7..12)
-            .firstOrNull { before.seeds[it] > state.seeds[it] }
-        sowArrivals = if (startingPit == null || options.reduceMotion) {
+            .firstOrNull { before.seeds[it] > 0 && state.seeds[it] == 0 }
+        if (startingPit == null || options.reduceMotion) {
             emptyMap()
         } else {
             MancalaMotion.sowOrder(startingPit, before.sideToMove, before.seeds[startingPit])
                 .withIndex()
-                .filter { (index, pit) -> pit in 0..5 || pit in 7..12 }
+                .filter { (_, pit) -> pit in 0..5 || pit in 7..12 }
                 .filter { (_, pit) -> state.seeds[pit] > before.seeds[pit] }
                 .associate { (index, pit) -> pit to index }
         }
-        previousState = state
     }
+    SideEffect { previousState = state }
     val haptics = rememberBoardHaptics(options.hapticsEnabled)
     val topPits = (7..12).reversed()
     val bottomPits = (0..5).toList()

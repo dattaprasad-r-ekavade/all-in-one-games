@@ -199,35 +199,62 @@ private fun DrawScope.drawCheckersSquare(
         drawCircle(colors.accent.copy(alpha = TARGET_ALPHA), bounds.width * TARGET_RADIUS, bounds.center)
     }
 
-    val piece = CheckersBoardInput.pieceAt(state, square) ?: return
+    val radius = bounds.width * PIECE_RADIUS
+    val animating = movingPiece != null && moveProgress < 1f
+    val piece = CheckersBoardInput.pieceAt(state, square)
+    // The moving disc waits for the last square's pass: cells are painted in index order, so a disc drawn
+    // with its own square would be covered by every later square it slides across.
+    if (piece != null && !(animating && movingPiece?.second == square)) {
+        if (selectedPath.isEmpty() && square in selectableSquares) {
+            drawCircle(
+                colors.accent.copy(alpha = SELECTABLE_ALPHA),
+                radius + bounds.width * SELECTABLE_RING_GAP,
+                bounds.center,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * SELECTABLE_RING_WIDTH),
+            )
+        }
+        drawCheckersPiece(piece, bounds.center, radius, bounds.width, colors)
+    }
+    if (square != BOARD_SIZE - 1 || !animating || movingPiece == null) return
+
+    for ((capturedSquare, capturedPiece) in capturedPieces) {
+        val capturedColor = if (checkersPieceStyle(capturedPiece) == CheckersPieceStyle.HUMAN) colors.accent else colors.ink
+        val capturedCenter = Offset(
+            (capturedSquare % BOARD_WIDTH + 0.5f) * bounds.width,
+            (capturedSquare / BOARD_WIDTH + 0.5f) * bounds.height,
+        )
+        drawCircle(capturedColor.copy(alpha = 1f - moveProgress), radius * (1f - moveProgress), capturedCenter)
+    }
+    val (from, to) = movingPiece
+    val movedPiece = CheckersBoardInput.pieceAt(state, to) ?: return
+    val point = CheckersMotion.position(
+        CheckersMotion.Point(from % BOARD_WIDTH + 0.5f, from / BOARD_WIDTH + 0.5f),
+        CheckersMotion.Point(to % BOARD_WIDTH + 0.5f, to / BOARD_WIDTH + 0.5f),
+        moveProgress,
+    )
+    val center = Offset(point.x * bounds.width, point.y * bounds.height)
+    val pop = if (crownedSquare == to) 1f + CROWN_POP * (1f - moveProgress) else 1f
+    scale(pop, pivot = center) {
+        drawCheckersPiece(movedPiece, center, radius, bounds.width, colors)
+    }
+}
+
+private fun DrawScope.drawCheckersPiece(
+    piece: CheckersPiece,
+    center: Offset,
+    radius: Float,
+    squareWidth: Float,
+    colors: WitgridColors,
+) {
     val fill = when (checkersPieceStyle(piece)) {
         CheckersPieceStyle.HUMAN -> colors.accent
         CheckersPieceStyle.COMPUTER -> colors.ink
     }
     val outline = colors.ink
-    val radius = bounds.width * PIECE_RADIUS
-    if (selectedPath.isEmpty() && square in selectableSquares) {
-        drawCircle(
-            colors.accent.copy(alpha = SELECTABLE_ALPHA),
-            radius + bounds.width * SELECTABLE_RING_GAP,
-            bounds.center,
-            style = androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * SELECTABLE_RING_WIDTH),
-        )
-    }
-    val center = movingPiece?.takeIf { it.second == square }?.let { (from, to) ->
-        val point = CheckersMotion.position(
-            CheckersMotion.Point(from % BOARD_WIDTH + 0.5f, from / BOARD_WIDTH + 0.5f),
-            CheckersMotion.Point(to % BOARD_WIDTH + 0.5f, to / BOARD_WIDTH + 0.5f),
-            moveProgress,
-        )
-        Offset(point.x * bounds.width, point.y * bounds.height)
-    } ?: bounds.center
-    val pop = if (movingPiece?.second == square && crownedSquare == square) 1f + 0.16f * (1f - moveProgress) else 1f
-    scale(pop, pivot = center) {
-    drawCircle(outline.copy(alpha = 0.18f), radius, center + Offset(0f, bounds.width * 0.045f))
-    drawCircle(stickerColorsFor(fill).lip, radius, center + Offset(0f, bounds.width * 0.035f))
+    drawCircle(outline.copy(alpha = 0.18f), radius, center + Offset(0f, squareWidth * 0.045f))
+    drawCircle(stickerColorsFor(fill).lip, radius, center + Offset(0f, squareWidth * 0.035f))
     drawCircle(fill, radius, center)
-    drawCircle(outline, radius, center, style = androidx.compose.ui.graphics.drawscope.Stroke(bounds.width * OUTLINE_WIDTH * 1.35f))
+    drawCircle(outline, radius, center, style = androidx.compose.ui.graphics.drawscope.Stroke(squareWidth * OUTLINE_WIDTH * 1.35f))
     drawCircle(fill.copy(alpha = 0.32f), radius * 0.48f, center - Offset(radius * 0.18f, radius * 0.2f))
     if (checkersPieceHasKingMark(piece)) {
         val crownColor = if (checkersPieceStyle(piece) == CheckersPieceStyle.HUMAN) colors.ink else colors.accent
@@ -235,26 +262,12 @@ private fun DrawScope.drawCheckersSquare(
         val crownHeight = radius * 0.52f
         val crownTop = center.y - crownHeight * 0.34f
         val crownLeft = center.x - crownWidth / 2f
-        drawLine(crownColor, Offset(crownLeft, crownTop + crownHeight), Offset(crownLeft + crownWidth, crownTop + crownHeight), radius * 0.22f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(crownColor, Offset(crownLeft, crownTop + crownHeight), Offset(crownLeft + crownWidth * 0.16f, crownTop), radius * 0.2f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(crownColor, Offset(crownLeft + crownWidth * 0.16f, crownTop), Offset(center.x, crownTop + crownHeight * 0.48f), radius * 0.2f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(crownColor, Offset(center.x, crownTop + crownHeight * 0.48f), Offset(crownLeft + crownWidth * 0.84f, crownTop), radius * 0.2f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(crownColor, Offset(crownLeft + crownWidth * 0.84f, crownTop), Offset(crownLeft + crownWidth, crownTop + crownHeight), radius * 0.2f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-    }
-    if (movingPiece?.second == square && capturedPieces.isNotEmpty() && moveProgress < 1f) {
-        for ((capturedSquare, capturedPiece) in capturedPieces) {
-            val capturedColor = if (checkersPieceStyle(capturedPiece) == CheckersPieceStyle.HUMAN) colors.accent else colors.ink
-            val capturedCenter = Offset(
-                (capturedSquare % BOARD_WIDTH + 0.5f) * bounds.width,
-                (capturedSquare / BOARD_WIDTH + 0.5f) * bounds.height,
-            )
-            drawCircle(
-                capturedColor.copy(alpha = 1f - moveProgress),
-                radius * (1f - moveProgress),
-                capturedCenter,
-            )
-        }
-    }
+        val round = androidx.compose.ui.graphics.StrokeCap.Round
+        drawLine(crownColor, Offset(crownLeft, crownTop + crownHeight), Offset(crownLeft + crownWidth, crownTop + crownHeight), radius * 0.22f, cap = round)
+        drawLine(crownColor, Offset(crownLeft, crownTop + crownHeight), Offset(crownLeft + crownWidth * 0.16f, crownTop), radius * 0.2f, cap = round)
+        drawLine(crownColor, Offset(crownLeft + crownWidth * 0.16f, crownTop), Offset(center.x, crownTop + crownHeight * 0.48f), radius * 0.2f, cap = round)
+        drawLine(crownColor, Offset(center.x, crownTop + crownHeight * 0.48f), Offset(crownLeft + crownWidth * 0.84f, crownTop), radius * 0.2f, cap = round)
+        drawLine(crownColor, Offset(crownLeft + crownWidth * 0.84f, crownTop), Offset(crownLeft + crownWidth, crownTop + crownHeight), radius * 0.2f, cap = round)
     }
 }
 
@@ -277,6 +290,4 @@ private const val SELECTABLE_RING_GAP = 0.035f
 private const val SELECTABLE_RING_WIDTH = 0.045f
 private const val PIECE_RADIUS = 0.36f
 private const val OUTLINE_WIDTH = 0.045f
-private const val KING_INNER_RADIUS = 0.62f
-private const val KING_RING_WIDTH = 0.055f
-private const val KING_DOT_RADIUS = 0.12f
+private const val CROWN_POP = 0.16f
