@@ -240,7 +240,7 @@ private fun ScoreChip(label: String, score: Int) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = "$label $score",
+            text = stringResource(R.string.hearts_score_display, label, score),
             style = NumberStyles.score,
             color = colors.ink,
             textAlign = TextAlign.Center,

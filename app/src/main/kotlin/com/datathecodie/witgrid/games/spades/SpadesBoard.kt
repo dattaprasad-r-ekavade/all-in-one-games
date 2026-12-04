@@ -187,7 +187,11 @@ fun SpadesBoard(
                                 color = colors.ink,
                             )
                             FittedBoardText(
-                                text = "${bid?.toString() ?: "-"} / ${state.tricksWon[seat]}",
+                                text = if (bid == null) {
+                                    stringResource(R.string.spades_unbid_tricks_display, state.tricksWon[seat])
+                                } else {
+                                    stringResource(R.string.spades_bid_tricks_display, bid, state.tricksWon[seat])
+                                },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.ink,
                             )

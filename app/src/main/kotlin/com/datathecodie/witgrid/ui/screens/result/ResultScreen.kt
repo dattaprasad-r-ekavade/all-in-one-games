@@ -190,8 +190,8 @@ private fun ResultStats(elapsed: Long, best: Long?, hints: Int, mistakes: Int) {
             add(formatFinishDuration(elapsed) to stringResource(R.string.result_time_label))
             add((best?.let(::formatFinishDuration) ?: stringResource(R.string.result_unavailable)) to
                 stringResource(R.string.result_best_label))
-            add(hints.toString() to pluralStringResource(R.plurals.result_hints_label, hints))
-            add(mistakes.toString() to pluralStringResource(R.plurals.result_mistakes_label, mistakes))
+            add(stringResource(R.string.result_hints_count, hints) to pluralStringResource(R.plurals.result_hints_label, hints))
+            add(stringResource(R.string.result_mistakes_count, mistakes) to pluralStringResource(R.plurals.result_mistakes_label, mistakes))
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             stats.chunked(columns).forEach { row ->
