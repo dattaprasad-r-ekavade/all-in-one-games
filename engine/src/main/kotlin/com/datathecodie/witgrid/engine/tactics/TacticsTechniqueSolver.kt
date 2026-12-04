@@ -110,27 +110,36 @@ object TacticsTechniqueSolver {
 
         val square = cellToSquare(move.to)
         val technique = if (capture) TacticsTechniques.CAPTURE else TacticsTechniques.CHECK
-        val action = if (capture) "The capture on $square" else "The checking move to $square"
         val reply = replies.first()
-        val replyMove = "${cellToSquare(reply.from)} to ${cellToSquare(reply.to)}"
+        val replyMove = HintText(TacticsHintKey.MOVE, listOf(
+            HintArg.Nested(HintText(RawEnglish(cellToSquare(reply.from)))),
+            HintArg.Nested(HintText(RawEnglish(cellToSquare(reply.to)))),
+        ))
         val next = requireNotNull(continuation)
         val nextSquare = cellToSquare(next.move.to)
         val followUp = when (next.technique) {
-            TacticsTechniques.CHECK -> "a check on $nextSquare"
-            TacticsTechniques.CAPTURE -> "a capture on $nextSquare"
-            else -> "${next.technique.displayName.replaceFirstChar { it.lowercaseChar() }} on $nextSquare"
+            TacticsTechniques.CHECK -> HintText(TacticsHintKey.FOLLOW_CHECK, listOf(HintArg.Nested(HintText(RawEnglish(nextSquare)))))
+            TacticsTechniques.CAPTURE -> HintText(TacticsHintKey.FOLLOW_CAPTURE, listOf(HintArg.Nested(HintText(RawEnglish(nextSquare)))))
+            else -> HintText(TacticsHintKey.FOLLOW_MATE, listOf(
+                HintArg.Nested(HintText(tacticNameKey(next.technique))),
+                HintArg.Nested(HintText(RawEnglish(nextSquare))),
+            ))
         }
+        val action = HintText(
+            if (capture) TacticsHintKey.ACTION_CAPTURE else TacticsHintKey.ACTION_CHECK,
+            listOf(HintArg.Nested(HintText(RawEnglish(square)))),
+        )
         val explanation = if (replies.size == 1) {
             HintText(TacticsHintKey.FORCES_ONE, listOf(
-                HintArg.Nested(HintText(RawEnglish(action))),
-                HintArg.Nested(HintText(RawEnglish(replyMove))),
-                HintArg.Nested(HintText(RawEnglish(followUp))),
+                HintArg.Nested(action),
+                HintArg.Nested(replyMove),
+                HintArg.Nested(followUp),
             ))
         } else {
             HintText(TacticsHintKey.FORCES_ALL, listOf(
-                HintArg.Nested(HintText(RawEnglish(action))),
-                HintArg.Nested(HintText(RawEnglish(followUp))),
-                HintArg.Nested(HintText(RawEnglish(replyMove))),
+                HintArg.Nested(action),
+                HintArg.Nested(followUp),
+                HintArg.Nested(replyMove),
             ))
         }
         return Deduction(move, technique, explanation)
@@ -177,6 +186,16 @@ object TacticsTechniqueSolver {
             else -> Deduction(move, TacticsTechniques.CHECKMATE,
                 HintText(TacticsHintKey.CHECKMATE, listOf(HintArg.Nested(HintText(RawEnglish(square))), HintArg.Nested(HintText(RawEnglish(kingSquare))))))
         }
+    }
+
+    private fun tacticNameKey(technique: Technique): TacticsHintKey = when (technique) {
+        TacticsTechniques.FORCES_MATE -> TacticsHintKey.FORCES_MATE_NAME
+        TacticsTechniques.CHECKMATE -> TacticsHintKey.CHECKMATE_NAME
+        TacticsTechniques.BACK_RANK_MATE -> TacticsHintKey.BACK_RANK_NAME
+        TacticsTechniques.SMOTHERED_MATE -> TacticsHintKey.SMOTHERED_NAME
+        TacticsTechniques.ANASTASIA_MATE -> TacticsHintKey.ANASTASIA_FOLLOW_NAME
+        TacticsTechniques.ARABIAN_MATE -> TacticsHintKey.ARABIAN_FOLLOW_NAME
+        else -> error("Unsupported continuation technique: ${technique.id}")
     }
 
     private fun neighboursOccupied(board: TacticsBoard, kingRow: Int, kingCol: Int): Boolean {

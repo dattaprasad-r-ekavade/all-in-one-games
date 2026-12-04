@@ -5,7 +5,6 @@ import com.datathecodie.witgrid.engine.core.Grade
 import com.datathecodie.witgrid.engine.core.HintStep
 import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintText
-import com.datathecodie.witgrid.engine.core.RawEnglish
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.core.Technique
@@ -258,11 +257,11 @@ object PathTechniqueSolver {
 
                 if (nonDeadEndMoves.size == 1) {
                     val goodMove = nonDeadEndMoves.single()
-                    val witnessName = if (deadEndWitnessCell != -1) cellName(deadEndWitnessCell, size) else "an empty cell"
+                    val witness = if (deadEndWitnessCell != -1) pathName(deadEndWitnessCell, size) else HintArg.Nested(HintText(PathHintKey.EMPTY_CELL))
                     return HintStep(
                         technique = PathTechniques.DEAD_END_AVOIDANCE,
                         cells = immutableList(listOf(Cell(head), Cell(goodMove))),
-                        message = HintText(PathHintKey.AVOID_DEAD_END, listOf(HintArg.Number(pair), pathName(head, size), pathName(goodMove, size), HintArg.Nested(HintText(RawEnglish(witnessName))))),
+                        message = HintText(PathHintKey.AVOID_DEAD_END, listOf(HintArg.Number(pair), pathName(head, size), pathName(goodMove, size), witness)),
                         moves = immutableList(listOf(Move.SetDigit(Cell(goodMove), pair))),
                     )
                 }
@@ -606,11 +605,9 @@ object PathTechniqueSolver {
         return list.toIntArray()
     }
 
-    private fun cellName(index: Int, size: Int): String =
-        "r${index / size + 1}c${index % size + 1}"
-
-    private fun pathName(index: Int, size: Int): HintArg.Nested =
-        HintArg.Nested(HintText(RawEnglish(cellName(index, size))))
+    private fun pathName(index: Int, size: Int): HintArg.Nested = HintArg.Nested(
+        HintText(PathHintKey.CELL_NAME, listOf(HintArg.Number(index / size + 1), HintArg.Number(index % size + 1))),
+    )
 
     private fun <T> immutableList(values: List<T>): List<T> =
         java.util.Collections.unmodifiableList(ArrayList(values))

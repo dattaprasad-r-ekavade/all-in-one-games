@@ -5,7 +5,6 @@ import com.datathecodie.witgrid.engine.core.Grade
 import com.datathecodie.witgrid.engine.core.HintStep
 import com.datathecodie.witgrid.engine.core.HintArg
 import com.datathecodie.witgrid.engine.core.HintText
-import com.datathecodie.witgrid.engine.core.RawEnglish
 import com.datathecodie.witgrid.engine.core.Mark
 import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.core.Technique
@@ -247,11 +246,28 @@ object NonogramTechniqueSolver {
         )
 
         fun positionsText(offsets: List<Int>): HintText {
-            val numbers = offsets.joinToString(HintText(NonogramHintKey.AND_SEPARATOR).english()) { (it + 1).toString() }
+            val listKey = when (offsets.size) {
+                1 -> NonogramHintKey.POSITION
+                2 -> NonogramHintKey.POSITIONS_TWO
+                3 -> NonogramHintKey.POSITIONS_THREE
+                4 -> NonogramHintKey.POSITIONS_FOUR
+                5 -> NonogramHintKey.POSITIONS_FIVE
+                6 -> NonogramHintKey.POSITIONS_SIX
+                7 -> NonogramHintKey.POSITIONS_SEVEN
+                8 -> NonogramHintKey.POSITIONS_EIGHT
+                9 -> NonogramHintKey.POSITIONS_NINE
+                10 -> NonogramHintKey.POSITIONS_TEN
+                11 -> NonogramHintKey.POSITIONS_ELEVEN
+                12 -> NonogramHintKey.POSITIONS_TWELVE
+                13 -> NonogramHintKey.POSITIONS_THIRTEEN
+                14 -> NonogramHintKey.POSITIONS_FOURTEEN
+                15 -> NonogramHintKey.POSITIONS_FIFTEEN
+                else -> error("Nonogram position list must contain one to fifteen cells")
+            }
             return HintText(
                 if (direction == RowOrColumn.ROW) NonogramHintKey.POSITIONS_COLUMNS else NonogramHintKey.POSITIONS_ROWS,
-                listOf(HintArg.Nested(HintText(RawEnglish(numbers)))),
-            ).english()
+                listOf(HintArg.Nested(HintText(listKey, offsets.map { HintArg.Number(it + 1) }))),
+            )
         }
     }
 

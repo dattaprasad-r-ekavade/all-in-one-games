@@ -13,6 +13,21 @@ internal val nonogramHintRegistry: Map<String, Int> = mapOf(
     "hint_nonogram_positions_columns" to R.string.hint_nonogram_positions_columns,
     "hint_nonogram_positions_rows" to R.string.hint_nonogram_positions_rows,
     "hint_nonogram_and_separator" to R.string.hint_nonogram_and_separator,
+    "hint_nonogram_position" to R.string.hint_nonogram_position,
+    "hint_nonogram_positions_two" to R.string.hint_nonogram_positions_two,
+    "hint_nonogram_positions_three" to R.string.hint_nonogram_positions_three,
+    "hint_nonogram_positions_four" to R.string.hint_nonogram_positions_four,
+    "hint_nonogram_positions_five" to R.string.hint_nonogram_positions_five,
+    "hint_nonogram_positions_six" to R.string.hint_nonogram_positions_six,
+    "hint_nonogram_positions_seven" to R.string.hint_nonogram_positions_seven,
+    "hint_nonogram_positions_eight" to R.string.hint_nonogram_positions_eight,
+    "hint_nonogram_positions_nine" to R.string.hint_nonogram_positions_nine,
+    "hint_nonogram_positions_ten" to R.string.hint_nonogram_positions_ten,
+    "hint_nonogram_positions_eleven" to R.string.hint_nonogram_positions_eleven,
+    "hint_nonogram_positions_twelve" to R.string.hint_nonogram_positions_twelve,
+    "hint_nonogram_positions_thirteen" to R.string.hint_nonogram_positions_thirteen,
+    "hint_nonogram_positions_fourteen" to R.string.hint_nonogram_positions_fourteen,
+    "hint_nonogram_positions_fifteen" to R.string.hint_nonogram_positions_fifteen,
 )
 
 internal val nonogramTechniqueNames: Map<Technique, Int> = mapOf(

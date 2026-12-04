@@ -11,6 +11,8 @@ internal val pathHintRegistry: Map<String, Int> = mapOf(
     "hint_path_only_pair" to R.string.hint_path_only_pair,
     "hint_path_avoid_dead_end" to R.string.hint_path_avoid_dead_end,
     "hint_path_region" to R.string.hint_path_region,
+    "hint_path_cell_name" to R.string.hint_path_cell_name,
+    "hint_path_empty_cell" to R.string.hint_path_empty_cell,
 )
 
 internal val pathTechniqueNames: Map<Technique, Int> = mapOf(
