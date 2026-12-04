@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_memory">Memory Pairs</string>
-    <string name="intro_coach_memory">카드 두 장을 뒤집으세요. 짝이 맞으면 앞면 상태로 유지돼요.</string>
-    <string name="play_rules_memory">카드를 한 번에 한 장씩 뒤집으세요. 앞면으로 놓인 두 카드가 같으면 그대로 남고, 다르면 다음 탭에서 다시 뒤집혀요. 그림은 도형과 색상으로 이루어져 있어요. 쉬움은 4×4, 보통은 4×6 크기이며 뒤집기 제한이 없어요. 어려움은 5×6 크기에 36회, 전문가는 6×6 크기에 42회의 뒤집기 제한이 있어요. 모든 짝을 맞추면 승리해요. 승리하지 못한 채 마지막 허용 횟수를 쓰면 레벨에 실패해요. 계속하기는 뒤집기 5회를 추가해 줘요.</string>
     <string name="memory_card_matched_accessibility_label">카드 %1$d, 기호 %2$d, 짝 맞춤</string>
     <string name="memory_card_face_up_accessibility_label">카드 %1$d, 기호 %2$d, 앞면</string>
     <string name="memory_card_face_down_accessibility_label">카드 %1$d, 뒷면</string>

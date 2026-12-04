@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_spider">Spider Solitaire</string>
-    <string name="intro_coach_spider">Mueve una carta boca arriba sobre una carta de un rango mayor.</string>
-    <string name="play_rules_spider">Construye en orden descendente a través de diez columnas usando cualquier palo, y mueve varias cartas juntas solo si forman una escalera boca arriba de un mismo palo. Mueve una carta o escalera del mismo palo a una columna vacía, y reparte una carta del mazo a cada columna solo cuando todas las columnas estén ocupadas. Toda carta descubierta se voltea boca arriba y una escalera del mismo palo del rey al as se retira automáticamente. Completa las ocho escaleras para ganar. Fácil usa un palo, Medio usa dos, y Difícil y Experto usan cuatro, con una carta boca arriba extra en cada columna de Difícil. Si no queda ningún reparto ni jugada útil, el nivel falla, ya que mover una pila entera a una columna vacía solo reordena las columnas. Continuar te da un deshacer adicional.</string>
 </resources>

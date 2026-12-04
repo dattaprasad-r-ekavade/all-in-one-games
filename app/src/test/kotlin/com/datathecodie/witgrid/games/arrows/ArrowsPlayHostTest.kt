@@ -28,7 +28,7 @@ class ArrowsPlayHostTest {
     @Test
     fun slideUndoRedoMistakeAndReviveContinueWorkThroughActionController() = runBlocking {
         val bank = fakeBank()
-        val ref = ArrowsGameModule.levelRefs(Pack.EASY, bank)[1]
+        val ref = ArrowsGameModule.levelRefs(Pack.EASY, bank).first()
         val level = ArrowsGameModule.loadLevel(ref, bank)
         val repository = MemoryProgressRepository()
         val clock = FakeClock(1_000L)
@@ -81,7 +81,7 @@ class ArrowsPlayHostTest {
     fun gameViewModelLoadsFamilyBPackSizesAndContinueState() = runBlocking {
         val bank = fakeBank()
         val easyRefs = ArrowsGameModule.levelRefs(Pack.EASY, bank)
-        val regularRef = easyRefs[1]
+        val regularRef = easyRefs.first()
         val level = ArrowsGameModule.loadLevel(regularRef, bank)
         val inProgressState = ArrowsGameModule.applyAction(
             ArrowsGameModule.newState(level),
@@ -98,18 +98,6 @@ class ArrowsPlayHostTest {
                     completed = false,
                     bestTimeMillis = null,
                     attemptNumber = requireNotNull(regularRef.levelNumber),
-                ),
-            )
-            saveLevelProgress(
-                LevelProgress(
-                    gameId = "arrows",
-                    levelId = easyRefs.first().levelId,
-                    stateBytes = byteArrayOf(),
-                    elapsedTimeMillis = 5_000L,
-                    hintsUsed = 0,
-                    completed = true,
-                    bestTimeMillis = 5_000L,
-                    attemptNumber = 0L,
                 ),
             )
         }

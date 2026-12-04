@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_seabattle">Sea Battle</string>
-    <string name="intro_coach_seabattle">함대 배치를 탭한 다음 목표 격자의 한 칸을 포격하세요.</string>
-    <string name="play_rules_seabattle">함대 배치를 탭해 길이 5, 4, 3, 3, 2인 함선들을 내 격자에 배치한 다음, 번갈아 목표 격자의 한 칸을 포격하세요. 컴퓨터 함대의 모든 칸을 맞히면 승리하고, 컴퓨터가 내 함대를 모두 맞히면 패배해요. 무승부는 없어요. 쉬움은 거의 무작위로 포격하고, 보통은 여전히 많은 무작위 포격을 하며, 어려움은 명중한 위치 주변을 주로 추적하고, 전문가는 항상 함선이 있을 가능성이 가장 높은 칸을 겨냥해요. 패배하면 매치에 실패해요. 계속하기는 보상형 광고를 시청하거나 Premium으로 무료로 마지막 선택으로 돌아갈 수 있고, 다시 시작은 무료예요. 힌트는 전문가 수준의 한 수를 알려줘요.</string>
 </resources>

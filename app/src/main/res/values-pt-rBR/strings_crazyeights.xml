@@ -1,16 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="intro_coach_crazyeights">Jogue uma carta que combine com o naipe ou valor no topo da pilha, ou compre se não tiver jogada.</string>
-    <string name="play_rules_crazyeights_match">
-        Comece com sete cartas e combine com o naipe, valor ou ação ativos na pilha de descarte.
-        Oitos e cartas Prisma podem ser jogados sobre qualquer carta e permitem escolher o próximo naipe.
-        Cometa pula o próximo jogador, Espelho inverte o sentido do jogo e Pedágio faz o próximo jogador comprar duas cartas, se disponíveis, e perder a vez.
-        Se não puder jogar, compre uma carta e encerre sua vez, reutilizando descartes antigos quando o monte acabar ou passando se não houver cartas disponíveis.
-        O primeiro jogador a esvaziar a mão vence e todos os outros perdem.
-        Com 300 ações, vence o jogador com menos cartas, empates pelo menor número empatam entre si e os demais perdem, enquanto quatro passes seguidos antes do limite empatam a partida.
-        Fácil analisa menos e costuma escolher jogadas mais fracas, Médio e Difícil analisam mais e escolhem jogadas mais fracas com menos frequência, e Especialista analisa ao máximo e escolhe sua melhor jogada.
-        Uma derrota encerra o nível, e Continuar volta à sua última escolha.
-    </string>
     <string name="crazyeights_hint_draw">Comprar uma carta</string>
     <string name="crazyeights_hint_pass">Passar</string>
     <string name="crazyeights_hint_card">Jogar %1$s de %2$s</string>

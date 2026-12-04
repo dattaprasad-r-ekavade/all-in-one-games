@@ -7,14 +7,4 @@
     <string name="reversi_square_black_disc">검은 돌</string>
     <string name="reversi_square_white_disc">흰 돌</string>
     <string name="game_reversi">Reversi</string>
-    <string name="intro_coach_reversi">검은 돌로 흰 돌을 뒤집을 수 있는 빈 칸을 탭하세요.</string>
-    <string name="play_rules_reversi">
-        플레이어는 검은 돌로 8×8 보드 중앙에 돌 4개가 놓인 상태에서 먼저 시작해요.
-        상대의 돌이 끊기지 않고 일렬로 이어진 양 끝을 내 돌로 사이에 두도록 빈 칸에 돌을 놓아 그 돌들을 내 색으로 뒤집으세요.
-        놓을 수 있는 곳이 없으면 패스해요.
-        양쪽 모두 돌을 놓을 수 없으면 돌이 더 많은 쪽이 승리하며, 수가 같으면 무승부가 돼요.
-        쉬움에서는 컴퓨터가 가장 얕게 내다보며 약한 수를 자주 골라요.
-        보통은 더 멀리 내다보며 약한 수를 덜 고르고, 어려움은 더 멀리 내다보며 드물게 약한 수를 고르며, 전문가는 가장 멀리 내다보고 항상 찾은 최선의 수를 골라요.
-        패배하면 레벨에 실패하며, 무료로 다시 시작하거나 보유 크레딧, 보상형 광고 또는 Premium으로 계속하기를 사용해 마지막 선택으로 돌아갈 수 있어요.
-    </string>
 </resources>

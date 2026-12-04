@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_mancala">Mancala</string>
-    <string name="intro_coach_mancala">Toca un hoyo de tu lado para sembrar sus semillas.</string>
-    <string name="play_rules_mancala">
-        Empieza con cuatro semillas en cada uno de tus seis hoyos.
-        Toca uno de tus hoyos con semillas para sembrarlas una por una en sentido antihorario, saltando el almacén de la computadora.
-        Toma otro turno si tu última semilla cae en tu almacén.
-        Si la última semilla cae en tu propio hoyo vacío frente a un hoyo con semillas, mueve esa semilla y las del lado opuesto a tu almacén.
-        Cuando cualquiera de los lados se queda sin semillas, el otro lado coloca sus semillas restantes en su almacén, y gana el total mayor o empatan los totales iguales.
-        En Fácil la computadora analiza menos jugadas por adelantado y suele elegir movimientos más débiles.
-        Medio analiza más adelante y elige jugadas débiles con menos frecuencia, Difícil analiza aún más y rara vez elige jugadas débiles, y Experto analiza al máximo y siempre elige la mejor jugada que encuentra.
-        Una derrota falla el nivel, y puedes reiniciar gratis o usar Continuar con un crédito guardado, un anuncio con recompensa o Premium para volver a tu última elección.
-    </string>
     <string name="mancala_hint_sow">Siembra las semillas del hoyo %1$d de tu lado.</string>
     <string name="mancala_store_you">Tú</string>
     <string name="mancala_store_computer">Computadora</string>

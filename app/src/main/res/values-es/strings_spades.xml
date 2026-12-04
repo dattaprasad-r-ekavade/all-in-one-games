@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_spades">Spades</string>
-    <string name="intro_coach_spades">Mira tu mano y apuesta cuántas bazas esperas ganar.</string>
-    <string name="play_rules_spades">
-        Apuesta cuántas bazas esperas ganar, teniendo como pareja al jugador de enfrente.
-        Abre con el dos de tréboles y sigue el palo cuando puedas; sal de picas solo después de que se haya jugado una pica o si solo tienes picas.
-        La pica más alta gana la baza si se jugó alguna; de lo contrario, gana la carta más alta del palo inicial.
-        Tu equipo suma o resta 10 puntos por cada baza apostada al cumplir o fallar su apuesta, con un punto y una bolsa por cada baza extra y una penalización de 100 puntos cada 10 bolsas.
-        Una apuesta cero suma 100 si no ganas ninguna baza o resta 100 si ganas alguna, y cada una de esas bazas cuenta como baza extra en lugar de ayudar a tu pareja a cumplir su apuesta.
-        Después de una mano, gana el puntaje más alto y pierde el más bajo cuando algún equipo alcanza 200 o baja a −200 o menos, y los equipos empatados juegan otra mano.
-        Fácil analiza menos y suele elegir jugadas más débiles o ajustar apuestas con más frecuencia, Medio y Difícil analizan más y lo hacen menos seguido, y Experto analiza al máximo y usa su mejor jugada o apuesta estimada.
-        Una derrota falla el nivel, y Continuar te devuelve a tu última elección.
-    </string>
     <string name="spades_score_line">Tú %1$d (%2$d) · Riv %3$d (%4$d) · Meta %5$d</string>
     <string name="spades_score_line_accessibility">Tu equipo %1$d puntos y %2$d bolsas, oponentes %3$d puntos y %4$d bolsas, partida a %5$d</string>
     <string name="spades_hand_number">Mano %1$d</string>

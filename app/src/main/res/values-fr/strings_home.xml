@@ -4,8 +4,6 @@
     <string name="home_play">Jouer</string>
     <string name="home_daily_all_done">Tout est terminé</string>
     <string name="home_game_accessibility">%1$s</string>
-    <string name="home_game_accessibility_new">%1$s, nouveau</string>
-    <string name="home_game_new_badge">Nouveau</string>
     <plurals name="home_daily_progress">
         <item quantity="one">%1$d sur %2$d terminé</item>
         <item quantity="other">%1$d sur %2$d terminés</item>

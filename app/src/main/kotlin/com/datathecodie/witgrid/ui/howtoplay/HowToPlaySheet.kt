@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -25,6 +26,7 @@ import com.datathecodie.witgrid.games.gameNameResourceId
 import com.datathecodie.witgrid.ui.screens.home.GameBoardPreview
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HowToPlaySheet(gameId: String, onDismiss: () -> Unit) {
     val colors = WitgridTheme.colors

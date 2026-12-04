@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_hangman">Secret Word</string>
-    <string name="intro_coach_hangman">글자를 탭하세요. 맞히면 빈칸에 들어가요.</string>
-    <string name="play_rules_hangman">한 번에 글자 하나씩 추측하세요. 맞은 글자는 해당하는 모든 빈칸에 채워지고, 틀린 글자를 고르면 양초가 1개 타 없어져요. 6번 틀리면 레벨에 실패해요. 쉬움 단어는 3~4글자, 보통은 5~6글자, 어려움은 7~8글자, 전문가는 9~12글자예요. 모든 빈칸을 채우면 승리해요. 계속하기는 양초를 1개 추가해 한 번 더 틀릴 수 있게 해 줘요.</string>
     <string name="hangman_wrong_left">남은 오답 기회: %1$d회</string>
     <string name="hangman_blank">빈칸</string>
     <string name="hangman_letter">%1$s</string>

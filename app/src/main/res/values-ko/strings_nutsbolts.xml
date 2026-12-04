@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_nutsbolts">Nuts &amp; Bolts</string>
-    <string name="intro_coach_nutsbolts">볼트를 탭한 다음 다른 볼트를 탭해 맨 위의 같은 색 너트들을 옮기세요.</string>
     <string name="nutsbolts_region_accessibility">영역 %1$s</string>
-    <string name="play_rules_nutsbolts">볼트에는 색깔 있는 너트가 끼워져 있어요. 볼트를 탭한 다음 다른 볼트를 탭해 맨 위에 연속으로 있는 같은 색 너트를 맨 위 색이 같거나 비어 있는 볼트로 옮기세요. 모든 볼트가 비어 있거나 한 가지 색만 담고 있으면 승리하며, 같은 색이 여러 볼트에 나뉘어 채워져도 돼요. 쉬움은 볼트 4개, 보통은 볼트 6개로 각각 너트 4개씩 들어 있고, 어려움은 볼트 8개, 전문가는 볼트 10개로 각각 너트 5개씩 들어 있어요. 더 이상 옮길 수 없거나 승리할 수 없는 상태가 되면 실패해요. 계속하기는 빈 볼트 1개를 추가해 줘요.</string>
 </resources>

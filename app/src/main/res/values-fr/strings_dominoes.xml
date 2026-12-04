@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_dominoes">Dominoes</string>
-    <string name="intro_coach_dominoes">Touchez un domino pour démarrer la chaîne ou correspondre à une extrémité ouverte, et piochez si aucun ne convient.</string>
-    <string name="play_rules_dominoes">
-        Vous et l\'ordinateur commencez avec sept dominos chacun.
-        Le détenteur du plus grand double ouvre, ou celui du domino ayant le plus de points si aucun joueur n\'a de double.
-        Jouez un domino ayant le même nombre de points que l\'une des extrémités ouvertes de la chaîne.
-        Si aucun de vos dominos ne convient, piochez jusqu\'à ce qu\'un convienne ou que la pioche soit vide, puis passez si vous ne pouvez toujours pas jouer.
-        Le premier joueur à vider sa main gagne et l\'autre perd.
-        Si la pioche est vide et qu\'aucun joueur ne peut jouer, le plus petit total de points en main gagne, et les totaux égaux font match nul.
-        Facile analyse le moins et choisit souvent des coups faibles, Moyen et Difficile analysent davantage et s\'affaiblissent moins souvent, et Expert analyse le plus et choisit son meilleur coup.
-        Une défaite fait échouer le niveau, et Continuer vous ramène à votre dernier choix.
-    </string>
     <string name="dominoes_tile_accessibility">%1$d et %2$d</string>
     <string name="dominoes_end_left">extrémité gauche</string>
     <string name="dominoes_end_right">extrémité droite</string>

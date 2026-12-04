@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_freecell">FreeCell</string>
-    <string name="intro_coach_freecell">에이스를 기초 영역으로 옮기거나, 프리셀을 사용해 아래 카드를 드러내세요.</string>
-    <string name="play_rules_freecell">모든 카드가 8개 열에 앞면이 보이도록 놓여 시작해요. 빨간색과 검은색을 번갈아 숫자를 내림차순으로 쌓거나 빈 열을 활용하고, 4개의 프리셀에 카드를 한 장씩 임시로 두세요. 연속된 카드는 한 장씩 옮기기에 충분한 빈 셀과 빈 열이 있을 때만 한꺼번에 이동할 수 있어요. 4개 무늬의 기초 영역을 에이스부터 킹까지 쌓으면 승리해요. 쉬움은 해법이 짧고 프리셀 여유가 있으며, 보통은 더 오래 걸리거나 모든 프리셀을 쓸 수 있어요. 어려움과 전문가는 어느 시점에 모든 프리셀을 사용하며, 전문가는 해결에 더 많은 이동이 필요해요. 더미 전체를 빈 열로 옮기는 것 외에 더 이상 할 수 있는 이동이 없으면 판에 실패해요. 계속하기는 실행 취소 1회를 추가로 제공해요.</string>
     <string name="freecell_select_suffix">%1$s 선택</string>
 </resources>

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_nutsbolts">Nuts &amp; Bolts</string>
-    <string name="intro_coach_nutsbolts">Touchez un boulon, puis un autre pour déplacer les écrous identiques du dessus.</string>
     <string name="nutsbolts_region_accessibility">région %1$s</string>
-    <string name="play_rules_nutsbolts">Les boulons portent des écrous de couleur. Touchez un boulon, puis un autre pour déplacer la série du dessus d\'une même couleur sur un boulon ayant la même couleur au sommet ou sur un boulon vide. Vous gagnez quand chaque boulon est vide ou ne contient qu\'une seule couleur, une couleur pouvant remplir plus d\'un boulon. Facile a 4 boulons et Moyen en a 6, chacun contenant 4 écrous. Difficile a 8 boulons et Expert en a 10, chacun contenant 5 écrous. Vous échouez s\'il ne reste aucun coup ou si aucune victoire n\'est possible. Continuer ajoute un boulon vide supplémentaire.</string>
 </resources>

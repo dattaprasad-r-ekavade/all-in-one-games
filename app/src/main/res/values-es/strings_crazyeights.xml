@@ -1,16 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="intro_coach_crazyeights">Juega una carta que coincida con el palo o el valor en la cima de la pila, o roba si no tienes jugada.</string>
-    <string name="play_rules_crazyeights_match">
-        Empieza con siete cartas y haz coincidir el palo activo, el valor o la acción de la pila de descarte.
-        Los ochos y las cartas Prisma se pueden jugar sobre cualquier carta y te permiten elegir el siguiente palo.
-        Cometa salta al siguiente jugador, Espejo invierte el sentido del juego y Peaje hace que el siguiente jugador robe dos cartas si hay disponibles y pierda un turno.
-        Si no puedes jugar, roba una carta y termina tu turno, reutilizando descartes anteriores cuando se acabe el mazo o pasando si no queda ninguna carta.
-        El primer jugador que vacíe su mano gana y todos los demás pierden.
-        Al llegar a 300 acciones, gana el jugador con menos cartas, empatan quienes tengan la menor cantidad y los demás pierden, mientras que cuatro pases seguidos antes del límite empatan la partida.
-        Fácil analiza menos y suele elegir jugadas más débiles, Medio y Difícil analizan más y cometen menos errores cada vez, y Experto analiza al máximo y elige su mejor jugada.
-        Una derrota falla el nivel, y Continuar te devuelve a tu última elección.
-    </string>
     <string name="crazyeights_hint_draw">Roba una carta</string>
     <string name="crazyeights_hint_pass">Pasar</string>
     <string name="crazyeights_hint_card">Juega la carta %1$s de %2$s</string>

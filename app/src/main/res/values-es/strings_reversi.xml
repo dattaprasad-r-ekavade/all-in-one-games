@@ -7,14 +7,4 @@
     <string name="reversi_square_black_disc">ficha negra</string>
     <string name="reversi_square_white_disc">ficha blanca</string>
     <string name="game_reversi">Reversi</string>
-    <string name="intro_coach_reversi">Toca una casilla vacía que permita que tu ficha negra voltee una ficha blanca.</string>
-    <string name="play_rules_reversi">
-        Juegas con negras y mueves primero en un tablero de 8×8 con cuatro fichas en el centro.
-        Coloca una ficha en una casilla vacía para encerrar una o más líneas continuas de fichas rivales entre dos tuyas, y luego voltea esas fichas a tu color.
-        Pasa cuando no tengas ninguna jugada legal.
-        Cuando ninguno de los dos bandos puede mover, gana el bando con más fichas, y cantidades iguales empatan.
-        En Fácil la computadora analiza menos jugadas por adelantado y suele elegir movimientos más débiles.
-        Medio analiza más adelante y elige jugadas débiles con menos frecuencia, Difícil analiza aún más y rara vez elige jugadas débiles, y Experto analiza al máximo y siempre elige la mejor jugada que encuentra.
-        Una derrota falla el nivel, y puedes reiniciar gratis o usar Continuar con un crédito guardado, un anuncio con recompensa o Premium para volver a tu última elección.
-    </string>
 </resources>

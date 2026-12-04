@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_mancala">Mancala</string>
-    <string name="intro_coach_mancala">Toque em uma cova do seu lado para semear suas sementes.</string>
-    <string name="play_rules_mancala">
-        Comece com quatro sementes em cada uma das suas seis covas.
-        Toque em uma das suas covas não vazias para semear suas sementes uma a uma no sentido anti-horário, pulando o depósito do computador.
-        Jogue novamente se a sua última semente cair no seu depósito.
-        Se a última semente cair em uma cova vazia sua em frente a uma cova com sementes, mova essa semente e as sementes opostas para o seu depósito.
-        Quando um dos lados ficar sem sementes, o outro lado coloca suas sementes restantes no seu depósito, e o maior total vence ou totais iguais empatam.
-        No Fácil, o computador calcula menos jogadas à frente e costuma escolher um lance mais fraco.
-        Médio calcula mais à frente e escolhe lances fracos com menos frequência, Difícil calcula ainda mais e raramente escolhe lances fracos, e Especialista calcula mais longe e sempre escolhe o melhor lance que encontra.
-        Uma derrota encerra o nível, e você pode reiniciar grátis ou usar Continuar com um crédito salvo, um anúncio premiado ou o Premium para voltar à sua última escolha.
-    </string>
     <string name="mancala_hint_sow">Semeie as sementes da cova %1$d do seu lado.</string>
     <string name="mancala_store_you">Você</string>
     <string name="mancala_store_computer">Computador</string>

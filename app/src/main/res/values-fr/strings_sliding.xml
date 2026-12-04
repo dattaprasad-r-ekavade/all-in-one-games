@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_sliding">Sliding Puzzle</string>
-    <string name="intro_coach_sliding">Faites glisser une tuile dans la case vide.</string>
-    <string name="play_rules_sliding">Touchez une tuile voisine de la case vide pour l\'y glisser. Gagnez lorsque les tuiles se lisent dans l\'ordre à partir de 1 en haut à gauche avec la case vide en bas à droite. Facile est en 3×3, Moyen en 4×4, Difficile en 5×5 et Expert en 6×6. Les packs plus difficiles commencent avec des tuiles plus éloignées de cet ordre. Le niveau ne peut pas échouer, Continuer n\'est donc pas utilisé.</string>
     <string name="sliding_cell_accessibility">Ligne %1$d, colonne %2$d, %3$s, %4$s</string>
     <string name="sliding_cell_blank">vide</string>
     <string name="sliding_cell_tile">tuile %1$d</string>

@@ -1,14 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_dotsboxes">Dots and Boxes</string>
-    <string name="intro_coach_dotsboxes">Toque entre dois pontos vizinhos para traçar uma linha.</string>
-    <string name="play_rules_dotsboxes">
-        Trace uma linha horizontal ou vertical entre pontos vizinhos em cada jogada.
-        Se você traçar o último lado de uma caixa, conquiste cada caixa fechada e jogue novamente.
-        Fácil tem 4×4 caixas, Médio e Difícil têm 5×5, e Especialista tem 6×6.
-        Quando todas as caixas forem conquistadas, vence quem tiver mais, e quantidades iguais empatam.
-        No Fácil, o computador calcula menos jogadas à frente e costuma escolher um lance mais fraco.
-        Médio calcula mais à frente e escolhe lances fracos com menos frequência, Difícil calcula ainda mais e raramente escolhe lances fracos, e Especialista calcula mais longe e sempre escolhe o melhor lance que encontra.
-        Uma derrota encerra o nível, e você pode reiniciar grátis ou usar Continuar com um crédito salvo, um anúncio premiado ou o Premium para voltar à sua última escolha.
-    </string>
 </resources>

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_mazepaint">Maze Paint</string>
-    <string name="intro_coach_mazepaint">스와이프해 공을 벽에 부딪힐 때까지 굴려 모든 열린 칸을 칠하세요.</string>
-    <string name="play_rules_mazepaint">스와이프하면 벽이나 가장자리에 막힐 때까지 공이 그 방향으로 미끄러지며 지나가는 모든 열린 칸을 칠해요. 모든 열린 칸을 칠하면 승리해요. 쉬움은 5×5, 보통과 어려움은 6×6, 전문가는 7×7 크기예요. 어려운 팩일수록 더 많은 굴리기가 필요해요. 레벨은 실패하지 않아요.</string>
     <string name="mazepaint_cell_accessibility">%1$d행 %2$d열, %3$s</string>
     <string name="mazepaint_cell_wall">벽</string>
     <string name="mazepaint_cell_painted">칠해짐</string>

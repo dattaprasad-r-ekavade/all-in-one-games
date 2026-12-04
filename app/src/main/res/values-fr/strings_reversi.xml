@@ -7,14 +7,4 @@
     <string name="reversi_square_black_disc">pion noir</string>
     <string name="reversi_square_white_disc">pion blanc</string>
     <string name="game_reversi">Reversi</string>
-    <string name="intro_coach_reversi">Touchez une case vide permettant à votre pion noir de retourner un pion blanc.</string>
-    <string name="play_rules_reversi">
-        Vous jouez les noirs et commencez en premier sur un plateau 8×8 avec quatre pions au centre.
-        Placez un pion sur une case vide pour encadrer une ou plusieurs lignes continues de pions adverses entre deux des vôtres, puis retournez ces pions à votre couleur.
-        Passez quand vous n\'avez aucun coup légal.
-        Quand aucun camp ne peut jouer, le camp qui a le plus de pions gagne, et les scores égaux font match nul.
-        En Facile, l\'ordinateur anticipe le moins et choisit souvent un coup faible.
-        Moyen anticipe plus et choisit moins souvent des coups faibles, Difficile anticipe encore plus et en choisit rarement, et Expert anticipe le plus loin et choisit toujours le meilleur coup trouvé.
-        Une défaite fait échouer le niveau, et vous pouvez recommencer gratuitement ou utiliser Continuer avec un crédit en réserve, une pub récompensée ou Premium pour revenir à votre dernier choix.
-    </string>
 </resources>

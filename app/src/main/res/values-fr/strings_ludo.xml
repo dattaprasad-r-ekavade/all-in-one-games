@@ -9,6 +9,4 @@
     <string name="ludo_token_movable">déplaçable</string>
     <string name="ludo_token_not_movable">non déplaçable</string>
     <string name="game_ludo">Ludo</string>
-    <string name="intro_coach_ludo">Touchez le dé pour le lancer, puis touchez un pion qui peut utiliser ce résultat.</string>
-    <string name="play_rules_ludo">Vous et trois joueurs contrôlés par l\'ordinateur avez chacun quatre pions. Lancez le dé, puis déplacez un pion d\'autant de cases. Si aucun pion ne peut jouer le résultat, le tour passe. Un six sort un pion de la réserve et donne un autre lancer, tout comme une capture. Arriver sur un pion adverse hors d\'une case sûre le renvoie dans sa réserve, et un pion doit faire le score exact pour entrer à l\'arrivée. Vous gagnez quand vos quatre pions arrivent en premier, et vous perdez si un autre joueur termine avant vous. Pas de match nul. Facile teste peu de parties et joue souvent un coup faible, Moyen et Difficile en testent davantage et s\'affaiblissent moins souvent, et Expert teste le plus et joue toujours son meilleur coup. Une défaite fait échouer la partie : Continuer vous ramène à votre dernier choix après une pub récompensée, ou gratuitement avec Premium, et Recommencer est gratuit.</string>
 </resources>

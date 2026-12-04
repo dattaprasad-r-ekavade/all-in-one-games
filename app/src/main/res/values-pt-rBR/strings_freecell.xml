@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_freecell">FreeCell</string>
-    <string name="intro_coach_freecell">Mova um ás para a sua fundação ou use uma célula livre para descobrir um.</string>
-    <string name="play_rules_freecell">Todas as cartas começam viradas para cima em oito colunas. Monte em ordem decrescente alternando vermelho e preto, ou use uma coluna vazia, e use as quatro células livres para guardar uma carta cada. Mova uma sequência apenas quando houver células e colunas vazias suficientes para mover suas cartas uma por vez. Monte as quatro fundações por naipe do ás ao rei para vencer. Fácil tem soluções mais curtas com uma célula livre de sobra, enquanto Médio pode demorar mais ou usar todas as células livres. Difícil e Especialista usam todas as células livres em algum momento, sendo que Especialista exige mais jogadas para resolver. Se não houver nenhuma jogada além de transferir uma pilha inteira para uma coluna vazia, o jogo é perdido. Continuar dá um desfazer extra.</string>
     <string name="freecell_select_suffix">Selecionar %1$s</string>
 </resources>

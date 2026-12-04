@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_blockescape">Block Escape</string>
-    <string name="intro_coach_blockescape">표시된 블록을 오른쪽 틈으로 밀어 빼내세요.</string>
-    <string name="play_rules_blockescape">블록을 행이나 열을 따라 다음 블록이나 보드 가장자리까지 원하는 칸만큼 밀어 이동하세요. 표시된 블록은 가로 방향이며 같은 행에 있는 출구로 나가요. 쉬움, 보통, 어려움은 6×6 보드를, 전문가는 7×7 보드를 사용해요. 최단 해법의 이동 횟수는 쉬움 4~5회, 보통 6~8회, 어려움 9~12회, 전문가 13~24회예요. 이 레벨은 실패할 수 없으므로 계속하기를 사용하지 않아요.</string>
     <string name="blockescape_action_move_left">왼쪽으로 이동</string>
     <string name="blockescape_action_move_right">오른쪽으로 이동</string>
     <string name="blockescape_action_move_up">위로 이동</string>

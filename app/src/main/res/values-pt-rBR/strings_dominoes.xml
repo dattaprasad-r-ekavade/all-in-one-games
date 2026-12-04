@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_dominoes">Dominoes</string>
-    <string name="intro_coach_dominoes">Toque em uma peça para iniciar a corrente ou combinar com uma ponta aberta, e compre se nenhuma servir.</string>
-    <string name="play_rules_dominoes">
-        Você e o computador começam com sete peças cada.
-        Quem tiver a maior bucha abre, ou quem tiver a peça com mais pontos se nenhum jogador tiver uma bucha.
-        Jogue uma peça com a mesma quantidade de pontos de uma das pontas abertas da corrente.
-        Se nenhuma das suas peças servir, compre até uma servir ou o monte acabar, e passe se ainda não puder jogar.
-        O primeiro jogador a esvaziar a mão vence e o outro perde.
-        Se o monte estiver vazio e nenhum jogador puder jogar, vence quem tiver menos pontos na mão, e totais iguais empatam.
-        Fácil analisa menos e costuma escolher jogadas mais fracas, Médio e Difícil analisam mais e escolhem jogadas mais fracas com menos frequência, e Especialista analisa ao máximo e escolhe sua melhor jogada.
-        Uma derrota encerra o nível, e Continuar volta à sua última escolha.
-    </string>
     <string name="dominoes_tile_accessibility">%1$d e %2$d</string>
     <string name="dominoes_end_left">ponta esquerda</string>
     <string name="dominoes_end_right">ponta direita</string>

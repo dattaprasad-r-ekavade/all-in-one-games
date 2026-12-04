@@ -1,13 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_tictactoe">Tic-Tac-Toe</string>
-    <string name="intro_coach_tictactoe">Touchez une case vide pour placer votre premier X.</string>
-    <string name="play_rules_tictactoe">
-        Placez tour à tour des marques dans les cases vides, vous avec X et l\'ordinateur avec O.
-        Facile demande trois alignés sur une grille 3×3, Moyen quatre sur 5×5, et Difficile et Expert cinq sur 7×7.
-        Une ligne droite horizontale, verticale ou diagonale fait gagner le premier qui l\'obtient, et une grille pleine sans gagnant fait match nul.
-        En Facile, l\'ordinateur anticipe le moins et choisit souvent un coup faible.
-        Moyen anticipe plus et choisit moins souvent des coups faibles, Difficile anticipe encore plus et en choisit rarement, et Expert anticipe le plus loin et choisit toujours le meilleur coup trouvé.
-        Une défaite fait échouer le niveau, et vous pouvez recommencer gratuitement ou utiliser Continuer avec un crédit en réserve, une pub récompensée ou Premium pour revenir à votre dernier choix.
-    </string>
 </resources>

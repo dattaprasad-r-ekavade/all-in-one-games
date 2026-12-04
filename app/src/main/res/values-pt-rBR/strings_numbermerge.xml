@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_numbermerge">Number Merge</string>
-    <string name="intro_coach_numbermerge">Deslize para que duas peças iguais se encontrem e se combinem.</string>
-    <string name="play_rules_numbermerge">Deslize para mover todas as peças em direção a essa borda. Duas peças iguais que se encontram se combinam em uma peça do próximo valor. Cada deslize adiciona então um 2, ou às vezes um 4, em uma célula vazia, e o mesmo nível sempre adiciona as mesmas peças. Um nível começa com duas peças. Fácil usa um tabuleiro 5 por 5 e meta 256, Médio um tabuleiro 4 por 4 e 512, Difícil 1024 e Especialista 4096. Você vence quando qualquer peça atingir a meta. O nível é perdido quando nenhum deslize puder mover uma peça. Continuar remove as duas menores peças.</string>
     <string name="numbermerge_cell_accessibility">Linha %1$d, coluna %2$d, %3$s</string>
     <string name="numbermerge_cell_empty">vazia</string>
     <string name="numbermerge_cell_value">%1$d</string>

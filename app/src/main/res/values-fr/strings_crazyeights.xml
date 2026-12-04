@@ -1,16 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="intro_coach_crazyeights">Jouez une carte de même couleur ou de même valeur que celle du dessus, ou piochez si vous ne pouvez pas jouer.</string>
-    <string name="play_rules_crazyeights_match">
-        Commencez avec sept cartes et suivez la couleur, la valeur ou l\'action active sur la défausse.
-        Les Huit et les cartes Prisme peuvent être joués sur n\'importe quoi et vous permettent de choisir la couleur suivante.
-        Comète fait passer son tour au joueur suivant, Miroir inverse le sens du jeu, et Péage fait piocher deux cartes au joueur suivant si possible et lui fait passer son tour.
-        Si vous ne pouvez pas jouer, piochez une carte et terminez votre tour, en recyclant les anciennes défausses quand la pioche est vide ou en passant s\'il n\'y en a plus.
-        Le premier joueur à vider sa main gagne et tous les autres perdent.
-        À 300 actions, le joueur ayant le moins de cartes gagne, les ex æquo au plus bas font match nul, et tous les autres perdent, tandis que quatre passes d\'affilée avant la limite rendent la partie nulle.
-        Facile analyse le moins et choisit souvent des coups faibles, Moyen et Difficile analysent davantage et s\'affaiblissent moins souvent, et Expert analyse le plus et choisit son meilleur coup.
-        Une défaite fait échouer le niveau, et Continuer vous ramène à votre dernier choix.
-    </string>
     <string name="crazyeights_hint_draw">Piocher une carte</string>
     <string name="crazyeights_hint_pass">Passer</string>
     <string name="crazyeights_hint_card">Jouez la carte %1$s de %2$s</string>
