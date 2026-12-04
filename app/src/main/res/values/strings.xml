@@ -5,6 +5,7 @@
     <string name="hearts_score_player">P%1$d</string>
     <string name="hearts_pile_accessibility">%1$s, %2$d cards</string>
     <string name="hearts_score_accessibility">%1$s score %2$d</string>
+    <string name="hearts_score_display">%1$s %2$d</string>
     <string name="hearts_card_accessibility">%1$s of %2$s</string>
     <string name="app_name">Witgrid</string>
     <string name="board_coming_soon">Board coming soon.</string>
@@ -384,6 +385,13 @@
     <string name="hint_klondike_move_card">Move the %1$s of %2$s to %3$s.</string>
     <string name="stats_solved_label">Levels solved</string>
     <string name="stats_daily_label">Daily solves</string>
+    <string name="stats_wins_count" translatable="false">%1$d</string>
+    <string name="stats_losses_count" translatable="false">%1$d</string>
+    <string name="stats_draws_count" translatable="false">%1$d</string>
+    <string name="stats_solved_count" translatable="false">%1$d</string>
+    <string name="stats_daily_count" translatable="false">%1$d</string>
+    <string name="result_hints_count" translatable="false">%1$d</string>
+    <string name="result_mistakes_count" translatable="false">%1$d</string>
     <string name="stats_average_label">Average best</string>
     <string name="calendar_solved">Solved · play again</string>
     <string name="calendar_ready">Ready to play</string>
@@ -501,6 +509,11 @@
     <string name="mancala_south_pit_accessibility">South pit %1$d, %2$d seeds</string>
     <string name="spades_seat_accessibility">Seat %1$d</string>
     <string name="spades_bid_accessibility">Bid %1$s</string>
+    <string name="spades_bid_tricks_display">%1$d / %2$d</string>
+    <string name="spades_unbid_tricks_display">- / %1$d</string>
+    <string name="calendar_day_number" translatable="false">%1$d</string>
+    <!-- Area, then the clue's row and column. -->
+    <string name="shikaku_clue_chip">%1$d / %2$d,%3$d</string>
     <string name="spades_tricks_accessibility">Tricks won: %1$d</string>
     <string name="spades_bid_button_accessibility">Bid %1$d tricks</string>
     <string name="game_crazyeights">Crazy Eights</string>

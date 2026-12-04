@@ -108,11 +108,11 @@ private fun GameStatisticsCard(game: GameStatistics) {
             val match = game.matchStatistics
             val statistics = visibleStatistics.map { kind ->
                 when (kind) {
-                    StatisticKind.WINS -> match!!.wins.toString() to stringResource(R.string.match_stats_wins)
-                    StatisticKind.LOSSES -> match!!.losses.toString() to stringResource(R.string.match_stats_losses)
-                    StatisticKind.DRAWS -> match!!.draws.toString() to stringResource(R.string.match_stats_draws)
-                    StatisticKind.SOLVED -> game.solvedRegularLevels.toString() to stringResource(R.string.stats_solved_label)
-                    StatisticKind.DAILY -> game.dailyCompletions.toString() to stringResource(R.string.stats_daily_label)
+                    StatisticKind.WINS -> stringResource(R.string.stats_wins_count, match!!.wins) to stringResource(R.string.match_stats_wins)
+                    StatisticKind.LOSSES -> stringResource(R.string.stats_losses_count, match!!.losses) to stringResource(R.string.match_stats_losses)
+                    StatisticKind.DRAWS -> stringResource(R.string.stats_draws_count, match!!.draws) to stringResource(R.string.match_stats_draws)
+                    StatisticKind.SOLVED -> stringResource(R.string.stats_solved_count, game.solvedRegularLevels) to stringResource(R.string.stats_solved_label)
+                    StatisticKind.DAILY -> stringResource(R.string.stats_daily_count, game.dailyCompletions) to stringResource(R.string.stats_daily_label)
                     StatisticKind.BEST_TIME -> formatDuration(game.bestTimeMillis!!) to stringResource(R.string.result_best_label)
                     StatisticKind.AVERAGE_TIME -> formatDuration(game.averageBestTimeMillis!!) to stringResource(R.string.stats_average_label)
                 }

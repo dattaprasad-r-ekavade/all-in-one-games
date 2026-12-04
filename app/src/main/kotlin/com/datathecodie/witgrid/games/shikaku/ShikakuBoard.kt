@@ -193,7 +193,9 @@ fun ShikakuBoard(
                 FilterChip(
                     selected = selectedRectangleId == index + 1,
                     onClick = { selectedRectangleId = index + 1 },
-                    label = { Text("$area / $clueRow,$clueColumn") },
+                    label = {
+                        Text(stringResource(R.string.shikaku_clue_chip, area, clueRow, clueColumn))
+                    },
                 )
             }
         }

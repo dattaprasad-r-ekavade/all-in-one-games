@@ -381,7 +381,7 @@ private fun MonthGrid(
                                 verticalArrangement = Arrangement.Center,
                             ) {
                                 Text(
-                                    dayNumber.toString(),
+                                    stringResource(R.string.calendar_day_number, dayNumber),
                                     style = dayStyle,
                                     color = if (canSelect) colors.ink else colors.mutedInk.copy(alpha = 0.5f),
                                     maxLines = 1,
