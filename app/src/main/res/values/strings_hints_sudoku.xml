@@ -1,4 +1,45 @@
 <resources>
+    <!-- Translation: Naked single hint sentence. -->
+    <string name="hint_sudoku_naked_single">Only digit %1$s fits %2$s.</string>
+    <!-- Translation: Hidden single hint sentence. -->
+    <string name="hint_sudoku_hidden_single">Digit %1$s can go in only one cell in %2$s: %3$s.</string>
+    <!-- Translation: Conclusion after a naked single in a multi-step hint. -->
+    <string name="hint_sudoku_naked_conclusion">this leaves %1$s with only digit %2$s</string>
+    <!-- Translation: Conclusion after a hidden single in a multi-step hint. -->
+    <string name="hint_sudoku_hidden_conclusion">this leaves %1$s as the only place for digit %2$s in %3$s</string>
+    <!-- Translation: Combines earlier deductions with the final placement. -->
+    <string name="hint_sudoku_multi_deduction_conclusion">%1$s; %2$s.</string>
+    <!-- Translation: Locked candidate deduction from a box into a row. -->
+    <string name="hint_sudoku_locked_box_row">digit %1$s in box %2$s is confined to row %3$s, so it is removed from the other cells in that row</string>
+    <!-- Translation: Locked candidate deduction from a box into a column. -->
+    <string name="hint_sudoku_locked_box_column">digit %1$s in box %2$s is confined to column %3$s, so it is removed from the other cells in that column</string>
+    <!-- Translation: Locked candidate deduction from a row or column into a box. -->
+    <string name="hint_sudoku_locked_line_box">digit %1$s in %2$s is confined to box %3$s, so it is removed from the other cells in that box</string>
+    <!-- Translation: Naked pair deduction. -->
+    <string name="hint_sudoku_naked_pair">%1$s and %2$s form a naked pair in %3$s, so digits %4$s are removed from the other cells in that unit</string>
+    <!-- Translation: Hidden pair deduction. -->
+    <string name="hint_sudoku_hidden_pair">digits %1$s and %2$s form a hidden pair in %3$s at %4$s and %5$s, so other candidates are removed from those cells</string>
+    <!-- Translation: Naked triple deduction. -->
+    <string name="hint_sudoku_naked_triple">%1$s, %2$s and %3$s form a naked triple in %4$s, so digits %5$s are removed from the other cells in that unit</string>
+    <!-- Translation: X-Wing deduction, where the two directions are rows and columns. -->
+    <string name="hint_sudoku_x_wing">digit %1$s forms an X-Wing on %2$s %3$s and %4$s in %5$s %6$s and %7$s, so it is removed from the other cells in those %5$s</string>
+    <!-- Translation: Lowercase label for a numbered row. -->
+    <string name="hint_sudoku_row_label">row %1$s</string>
+    <!-- Translation: Lowercase label for a numbered column. -->
+    <string name="hint_sudoku_column_label">column %1$s</string>
+    <!-- Translation: Lowercase label for a numbered box. -->
+    <string name="hint_sudoku_box_label">box %1$s</string>
+    <!-- Translation: Two candidate digits joined in a list. -->
+    <string name="hint_sudoku_two_digits">%1$s and %2$s</string>
+    <!-- Translation: Three candidate digits joined in a list. -->
+    <string name="hint_sudoku_triple_digits">%1$s, %2$s and %3$s</string>
+    <!-- Translation: Plural label used by X-Wing hints. -->
+    <string name="hint_sudoku_rows_label">rows</string>
+    <!-- Translation: Plural label used by X-Wing hints. -->
+    <string name="hint_sudoku_columns_label">columns</string>
+    <!-- Translation: Compact row and column coordinate used in deduction explanations. -->
+    <string name="hint_sudoku_cell_reference">r%1$sc%2$s</string>
+
     <!-- Technique names shown as hint dialog titles. -->
     <string name="hint_technique_sudoku_naked_single">Naked single</string>
     <string name="hint_technique_sudoku_hidden_single">Hidden single</string>
