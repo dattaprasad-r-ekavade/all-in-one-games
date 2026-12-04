@@ -226,6 +226,12 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | LOC4 | French and Korean | M | Codex | Claude | LOC3 | todo |
 | LOC5 | Spanish and Brazilian Portuguese | M | Codex | Claude | LOC3 | todo |
 | H13 | Translate the Play store listing into the six languages | Human | — | — | H0.1 | todo |
+| **How to play (owner, 4 Dec 2026, plan 6.6)** |||||||
+| HTP1 | How to play sheet: content model, shown once per game, play-screen and game-page entry, Settings reset; content for the 14 launch games | H | Codex | Claude | — | active (PC 1, branch task/HTP, code only) |
+| HTP2 | How to play content for the other 27 games | M | Codex | Claude | HTP1 | active (PC 1, branch task/HTP, after HTP1) |
+| INT1 | Remove the guided intro levels; Easy level 1 tip for nine logic grids; no New badge | H | Codex | Claude | HTP1 | active (PC 1, branch task/HTP, after HTP2) |
+| HTPL | German and Japanese for the new How to play and tip strings | M | Claude | — | HTP2, INT1 | todo |
+| TST2 | androidTest suite green after INT1 (the 17 failures in the PC 2 note of 4 Dec, item 9) | M | Codex | Claude | INT1, TST1 | todo |
 
 ---
 
@@ -263,6 +269,39 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 
 ---
 
+## How to play (owner, 4 Dec 2026)
+
+The owner replaced the guided intro levels with one How to play sheet per game (plan 6.6). HTP1, HTP2 and INT1 run in this order on one branch, `task/HTP`.
+
+### HTP1 — How to play sheet
+**Owns:** new `app/.../ui/howtoplay/`, `app/.../ui/screens/play/PlayScreen.kt`, `PlayScreenLayout.kt`, `MatchPlayScreen.kt`, `app/.../ui/screens/game/GameScreen.kt`, `MatchPacksScreen.kt`, `app/.../nav/WitgridNavigation.kt`, `app/.../data/settings/` (seen set), `SettingsScreen.kt`, `res/values/strings.xml` and the new `strings_howtoplay.xml`.
+**Read:** plan 6.6, 8.1a.
+**Do:** A `HowToPlay` content model (header motif, goal line, 2–5 step strings, optional family line) kept in one content registry in `ui/howtoplay/` keyed by game id. One sheet composable used by the play-screen info button, the game-page info button and the match pack page; it replaces `GameRulesSheet` and the play rules sheet. Show it once automatically on the first level start of a game (per-game seen set in player data, the `RECORDED_MATCH_COMPLETIONS` pattern); the timer does not run while it is open. Settings gets "Show How to play again" (clears the set). Write the content for the 14 launch games; the other 27 fall back to their current `play_rules_<id>` paragraph until HTP2.
+**Done when:** `./gradlew check` passes. JVM tests for the seen policy, the model (every launch game has a goal and 2–5 steps) and the settings reset.
+
+### HTP2 — How to play content for 27 games
+**Owns:** `ui/howtoplay/` (content registry), `strings_howtoplay.xml`, and removal of `play_rules_<id>` (strings in every locale, `playRulesResource`, `MatchGameModule.rulesResourceId` and its overrides).
+**Read:** plan 6.6, the HTP1 model, each game's `play_rules_<id>` and its section in plan 12 or 17.
+**Do:** Content for every remaining game. Remove the fallback and the now unused `play_rules_<id>` strings in every locale.
+**Done when:** `./gradlew check` passes; the model test covers all 41 games.
+
+### INT1 — Remove the guided intro levels
+**Owns:** `GameModule.kt`, `PlayGameModule.kt`, `MatchGameModule.kt`, every `games/<id>/Intro.kt` and `*GameModule.kt` intro line, `app/src/main/assets/bank/*-intro.txt`, `bankgen/` intro handling, `data/progress/EndlessProgress.kt`, `ui/screens/play/IntroSpotlight.kt`, the play, result, game, home and stats screens where they branch on `isIntro`, the matching tests, and `intro_coach_<id>` strings in every locale.
+**Read:** plan 6.6; `docs/SESSION_HANDOFF.md` (intro map in the HTP brief).
+**Do:** Delete the intro levels, `GameIntro`, the intro assets and bankgen's intro file type. Replace `LevelRef.introCoachLineResourceId` and `isIntro` with a `firstLevelTipResourceId` that only Easy level 1 of the nine games in plan 6.6 sets; keep the first-move spotlight for those. Every intro-only branch goes (labels show "Level 1"). Remove the Home New badge and its strings. Old intro progress rows stay in the database and are ignored. Update plan-count docs only through the handoff note.
+**Done when:** `./gradlew check` and `./gradlew :bankgen:run --args="validate --all"` pass; no `isIntro`, `GameIntro` or `intro_coach_` remains.
+
+### HTPL — German and Japanese for HTP and INT1 strings
+**Owns:** `res/values-de/`, `res/values-ja/`.
+**Do:** Translate the new strings with the LOC3 brief; `scripts/check_translations.py de ja` reports 0 problems.
+
+### TST2 — androidTest suite green
+**Owns:** `app/src/androidTest/`, plus a production fix only where a test finds a real bug (explain it in the handoff).
+**Read:** `docs/SESSION_HANDOFF.md` item 9 (PC 2, 4 Dec).
+**Do:** Update the intro-based tests to the How to play flow, fix the highlight and swipe assertions, and resolve the font-floor layout failures (fix the layout, or change the assertion when the spec allows it).
+**Done when:** `./gradlew connectedDebugAndroidTest` is green on PC 2 (the three harness tests may be skipped with a reason).
+
+---
 ## UX pass — owner feedback (1 Dec 2026)
 
 The owner tested the build of 1 Dec 2026 on a phone (CPH2767, Android 17). Feedback, in the owner's words: the UI is not optimal; font sizes need to be checked everywhere; do not group games by type; in Dots and Boxes the computer turn finished in 0.1 s and looked like a flicker or glitch, and it was not clear which entries were the computer's and which the player's; every page needs a UI and UX review; pages show unnecessary details and data; do not mention that ads come only after a level.

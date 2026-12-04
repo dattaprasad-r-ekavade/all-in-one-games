@@ -11,7 +11,7 @@ This plan replaces the game design document (the GDD PDF in this folder) where t
 <!-- progress:start -->
 ## Progress
 
-244 of 260 task cards done, 1 in progress; 41 of 41 games playable (04 Dec 2026). Details, open cards and unmerged branches: [docs/PROGRESS.md](docs/PROGRESS.md). Rebuild with `python scripts/progress.py`.
+244 of 265 task cards done, 4 in progress; 41 of 41 games playable (04 Dec 2026). Details, open cards and unmerged branches: [docs/PROGRESS.md](docs/PROGRESS.md). Rebuild with `python scripts/progress.py`.
 <!-- progress:end -->
 
 Labels used in this plan:
@@ -157,7 +157,7 @@ Source: `docs/reports/fidelity-parity-research.md` (summary and section 5). The 
 
 ## 6. The first four games
 
-Level content for each game: 4 packs x 150 levels = 600 regular levels, plus 365 daily puzzles. The app also has one guided intro level per game, outside the regular packs: 4 intro levels total. Overall content is 2,400 regular levels, 1,460 daily puzzles and 4 guided intro levels. The daily puzzle index is `days since a fixed date mod 365`, so the daily list never ends.
+Level content for each game: 4 packs x 150 levels = 600 regular levels, plus 365 daily puzzles. Overall content is 2,400 regular levels and 1,460 daily puzzles. (The guided intro levels were removed on 4 Dec 2026; see 6.6.) The daily puzzle index is `days since a fixed date mod 365`, so the daily list never ends.
 
 ### 6.1 Crowns (rule set also known as Star Battle, one star)
 
@@ -209,10 +209,20 @@ Level content for each game: 4 packs x 150 levels = 600 regular levels, plus 365
 
 ### 6.5 Rules for all games
 
-- The first level of each game is a small, guided puzzle with one coach line. There is no tutorial wall.
+- A player starts each game at Easy level 1, after a one-time How to play sheet (section 6.6). There is no tutorial wall.
 - **Family A** (Pet Crowns, Binary, Nonogram, Mini Sudoku, Sudoku, Killer Sudoku, Futoshiki, Towers, Mosaic, Number Link, Chess Puzzles; later Shikaku): each bank puzzle stores its solution, its difficulty pack and its technique grade. Two solvers check each puzzle: the technique solver and a brute-force solver that counts solutions (cap 2). Unique and no-guess.
 - **Family B** (Colour Sort, Arrows, Solitaire; most Wave 1 and Wave 3 games): each level is winnable, or has a legal fail. Many solution paths are allowed. `bankgen validate` checks winnable (or `isLost` only after a wrong action), not uniqueness. Hints name one legal improving action.
 - **Family C** (Wave 2, games against the computer): no bank and no uniqueness. A level is one match; the pack is the computer strength (section 17.2).
+
+### 6.6 How to play and the first level (owner, 4 Dec 2026)
+
+Witgrid has no separate intro levels. Each game has one **How to play** sheet that covers everything (the reference app does the same with a single help section).
+
+- **Content:** a header picture (the game's own motif), the goal in one line, then 2 to 5 short steps (how to move, what ends the game, a useful tip). Family A adds "Every puzzle has exactly one solution, and you never need to guess." Match games add how the computer strength works. Text only in `strings.xml` files, translatable like all other text.
+- **When it shows:** automatically once, the first time a player starts any level of that game (pack, daily or match). The timer does not run while it is open. Closing it starts play on that level. Seen games are stored per game in player data, so a reinstall or "Show How to play again" in Settings shows it once more.
+- **Where it lives:** the info button in the play-screen header and the info button on the game page open the same sheet. It replaces the old one-paragraph rules sheet.
+- **First level:** a player starts at Easy level 1. Nine logic grids that most players do not know (Pet Crowns, Binary, Nonogram, Futoshiki, Killer Sudoku, Mosaic, Shikaku, Towers, Number Link) keep one short tip line on Easy level 1, with the first-move spotlight. Every other game has no tip line.
+- **Home:** no "New" badge.
 
 ## 7. Tech stack and architecture
 
@@ -686,7 +696,7 @@ Legend: 🔥 top-chart genre, ▲ popular, ● niche. Effort: S mostly reuse, M 
 - One package per game: `engine/…/<id>/` and `app/…/games/<id>/`. Registration through `GameRegistry` / `PlayRegistry` / `MatchRegistry` (F2). Home, saves and ads need no game-specific change.
 - Integer maths and `SplitMix64` only. The same seed gives the same deal, layout and AI move on every machine.
 - Code-drawn art in the paper-and-ink style. No sprites, no photos, no new library unless the card permits it.
-- Each game has a guided first level (intro), an interstitial default in `ConfigKeys` (`interstitial_levels_<id>`), rules text, a Home motif and a result thumbnail.
+- Each game has a How to play sheet (section 6.6), an interstitial default in `ConfigKeys` (`interstitial_levels_<id>`), rules text, a Home motif and a result thumbnail.
 - **Names to avoid** (add to AGENTS.md rule 4): UNO, Yahtzee, Connect Four, Connect 4, Battleship, Othello, Unblock Me, Amaze, Ludo King, Scrabble, Boggle, Minecraft, Candy, plus the existing list. "Water Sort" only as a store keyword.
 - **Do not add:** match-3, mahjong, tile match, online play of any kind, 50-variant solitaire, hexa sort, jigsaw, five-letter word guess.
 
