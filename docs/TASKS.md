@@ -195,6 +195,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | ART1 | Import chess pieces (Witgrid charcoal recolour of rhosgfx, CC0) as vector drawables in Chess and Chess Puzzles; add Lilita One as the display font for titles, buttons and big numbers; Credits screen in Settings listing `docs/assets-licences.md` entries | M | Codex | Claude | owner answers 3 Dec | done (compiled and tested 3 Dec) |
 | BAN1 | Bottom banner on Home and play (plan 8.1a): slot below the play bar, only after 90 s of foreground uptime, none for Premium, collapses when offline; `banner_min_uptime_sec` config key + policy unit tests; test ad unit IDs only | M | Codex | Claude | plan 8.1a | done (compiled and tested 3 Dec): `BannerPolicy`, `ForegroundUptimeClock` wired in `WitgridApp`, config keys, test ad ID |
 | BAN1b | Banner view and slot: adaptive banner from the Next-Gen ads SDK (`TestAdIds.BANNER`) in a bottom slot on Home and play, requested only when `BannerPolicy.shouldRequest` (wait `millisUntilAllowed`), zero height until loaded or offline; needs the compiler to check the SDK API | M | Codex | Claude | BAN1 | done (compiled, tested, and emulator-verified 4 Dec) |
+| BAN2 | Play screen reserves the banner height from puzzle start (portrait, online, not Premium) so the board never moves; no play banner in landscape (plan 8.1a) | M | Codex | Claude | BAN1b | review (branch task/BAN2, includes task/LOC2D; code only: PC 2 compiles and merges) |
+| TST1 | Bring the instrumented UI tests up to date (stale UX8/RN1/FIX10 assertions, board-grid text floor 8 sp, reminder dialog at 2.0x font) so the androidTest suite is green | M | Codex | Claude | — | review (PC 1, branch task/TST1, code only; PC 2: compile, run connectedDebugAndroidTest) |
+| ST2 | Sticker restyle and motion: Dots and Boxes, Mancala, Checkers | M | Codex | Claude | ST1 | review (PC 1, branch task/ST2, code only, lead-reviewed) |
 | ST1 | Sticker drawing kit (`ui/style`), shared motion timings, win burst on the result screen. Brief: `docs/handover/briefs/ST1.extra.md` | M | Codex (code only) | Claude | owner 3 Dec | done (compiled and tested 3 Dec) |
 | ICN1 | Real icons in place of hand-drawn and glyph icons (play bar, Minesweeper, Crazy Eights, Home daily rows, calendar, chess thumbnails). Brief: `ICN1.extra.md` | M | Codex (code only) | Claude | ICN0 | done (compiled and tested 3 Dec) |
 | NM1 | Number Merge sticker tiles and slide, merge and spawn motion. Brief: `NM1.extra.md` | M | Codex (code only) | Claude | ST1 API | done (compiled and tested 3 Dec) |
@@ -214,12 +217,12 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | H12 | Approve the UX0 findings and the UX5 removal list | Human | — | — | UX0 | done |
 | **App translations** |||||||
 | LOC1 | Offline language selection | M | Codex | Claude | — | done (compiled and tested 4 Dec; device checks pending) |
-| LOC2 | Move remaining player-facing text into translation resources | H | Claude | Codex | LOC1 | active (split: LOC2A, LOC2C on PC 1; LOC2B, LOC2D next) |
+| LOC2 | Move remaining player-facing text into translation resources | H | Claude | Codex | LOC1 | done (LOC2A–LOC2D merged, tested, and verified on emulator 4 Dec; LOC3 unblocked) |
 | LOC2A | Hint text model in engine core, app resolver, Binary converted as the pattern | H | Codex | Claude | LOC1 | done (compiled and tested 4 Dec) |
-| LOC2B | Convert the other 11 technique solvers to translatable hint messages (LOC2A recipe) | H | Codex | Claude | LOC2A | review (branch task/LOC2B1 = all 11 solvers + technique names, built on task/LOC2A; code only: PC 2 compiles and merges) |
+| LOC2B | Convert the other 11 technique solvers to translatable hint messages (LOC2A recipe) | H | Codex | Claude | LOC2A | done (task/LOC2B1 merged, fixed, tested, and emulator-verified 4 Dec) |
 | LOC2C | Hard-coded UI text into string resources (outside Home, play screen, hints) | M | Codex | Claude | LOC1 | done (compiled, tested, and emulator-verified 4 Dec) |
-| LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | M | Codex | Claude | LOC2C, BAN1b | review (branch task/LOC2D, code only: PC 2 compiles and merges) |
-| LOC3 | German and Japanese | M | Codex | Claude | LOC2 | todo |
+| LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | M | Codex | Claude | LOC2C, BAN1b | done (task/LOC2D merged, tested, and emulator-verified 4 Dec; fixed GameViewModel empty-catalog recreation crash) |
+| LOC3 | German and Japanese | M | Codex | Claude | LOC2 | review (PC 1, branch task/LOC3, code only; fluent review pending) |
 | LOC4 | French and Korean | M | Codex | Claude | LOC3 | todo |
 | LOC5 | Spanish and Brazilian Portuguese | M | Codex | Claude | LOC3 | todo |
 | H13 | Translate the Play store listing into the six languages | Human | — | — | H0.1 | todo |

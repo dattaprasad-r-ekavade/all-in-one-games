@@ -166,6 +166,15 @@ class GameViewModelTest {
         assertEquals(7..7, viewModel.state.value.packs[1].boardSizes)
     }
 
+    @Test
+    fun refreshWithEmptyCatalogDoesNotThrow() = runBlocking {
+        val state = refresh(emptyList(), emptyMap())
+
+        assertEquals(Pack.EASY, state.defaultPack)
+        assertNull(state.continueLevelRef)
+        assertEquals(false, state.isLoading)
+    }
+
     private suspend fun refresh(
         progress: List<LevelProgress>,
         refsByPack: Map<Pack, List<LevelRef>> = catalog,

@@ -44,16 +44,16 @@ class KillerSudokuHintTextTest {
         assertEquals("the innie/outie rule on row 2 forces outie r2c4 to be 7", HintText(KillerSudokuHintKey.INNIE_OUTIE_OUTIE, listOf(HintArg.Nested(row), HintArg.Nested(cell), HintArg.Number(7))).english())
         assertEquals("By the innie/outie rule on row 2, r2c4 must be 7.", HintText(KillerSudokuHintKey.INNIE_DIRECT, listOf(nested(row), nested(cell), number(7))).english())
         assertEquals("in row 2, r2c4 minus r3c5 must equal 2", HintText(KillerSudokuHintKey.INNIE_OUTIE_DIFF, listOf(nested(row), nested(cell), nested(otherCell), number(2))).english())
-        assertEquals("the innies r2c4-r3c5 in rows 2 and 3 sum to 16 and restrict r2c4 to digits 1 and 2", HintText(KillerSudokuHintKey.SUM_RESTRICT_ONE, listOf(HintArg.Nested(HintText(KillerSudokuHintKey.INNIES, listOf(HintArg.Nested(HintText(KillerSudokuHintKey.LIST_DASH, listOf(HintArg.Nested(cell), HintArg.Nested(otherCell)))), HintArg.Nested(HintText(KillerSudokuHintKey.ROWS_TWO, listOf(HintArg.Number(2), HintArg.Number(3)))))), HintArg.Number(16), HintArg.Nested(cell), HintArg.Nested(HintText(KillerSudokuHintKey.LIST_AND, listOf(HintArg.Nested(firstDigit), HintArg.Nested(secondDigit)))))).english())
-        assertEquals("digits 1, 2 and 3", digits.english())
+        assertEquals("the innies r2c4-r3c5 in rows 2 and 3 sum to 16 and restrict r2c4 to digits 1 and 2", HintText(KillerSudokuHintKey.SUM_RESTRICT_ONE, listOf(HintArg.Nested(HintText(KillerSudokuHintKey.INNIES, listOf(HintArg.Nested(HintText(KillerSudokuHintKey.LIST_DASH, listOf(HintArg.Nested(cell), HintArg.Nested(otherCell)))), HintArg.Nested(HintText(KillerSudokuHintKey.ROWS_TWO, listOf(HintArg.Number(2), HintArg.Number(3))))))), HintArg.Number(16), HintArg.Nested(cell), HintArg.Nested(HintText(KillerSudokuHintKey.LIST_AND, listOf(HintArg.Nested(firstDigit), HintArg.Nested(secondDigit)))))).english())
+        assertEquals("1, 2 and 3", digits.english())
         assertEquals("digits 1 and 2 form a hidden pair in row 2 at r2c4 and r3c5, so other candidates are removed from those cells", HintText(KillerSudokuHintKey.HIDDEN_PAIR, listOf(number(1), number(2), nested(row), nested(cell), nested(otherCell))).english())
         assertEquals("r2c4, r3c5 and r2c4 form a naked triple in row 2, so digits 1 and 2 are removed from the other cells in that unit", HintText(KillerSudokuHintKey.NAKED_TRIPLE, listOf(nested(cell), nested(otherCell), nested(cell), nested(row), nested(HintText(KillerSudokuHintKey.LIST_AND, listOf(nested(firstDigit), nested(secondDigit)))))).english())
         assertEquals("digit 1 forms an X-Wing on rows 2 and 3 in columns 4 and 5, so it is removed from the other cells in those columns", HintText(KillerSudokuHintKey.X_WING, listOf(number(1), nested(HintText(KillerSudokuHintKey.LINE_ROWS)), number(2), number(3), nested(HintText(KillerSudokuHintKey.LINE_COLUMNS)), number(4), number(5))).english())
         assertEquals("r2c4; and r3c5", HintText(KillerSudokuHintKey.CHAIN_JOINER, listOf(HintArg.Nested(cell), HintArg.Nested(otherCell))).english())
-        assertEquals("Digit 7 can go in only one cell in row 2: r2c4; this leaves r2c4 as the only place for digit 7 in row 2.", HintText(
+        assertEquals("the 45 rule on row 2 forces r2c4 to be 7; this leaves r2c4 as the only place for digit 7 in row 2.", HintText(
             KillerSudokuHintKey.CHAIN,
             listOf(
-                HintArg.Nested(HintText(KillerSudokuHintKey.HIDDEN_SINGLE, listOf(HintArg.Number(7), HintArg.Nested(row), HintArg.Nested(cell)))),
+                HintArg.Nested(HintText(KillerSudokuHintKey.RULE45_FORCE, listOf(HintArg.Nested(row), HintArg.Nested(cell), HintArg.Number(7)))),
                 HintArg.Nested(HintText(KillerSudokuHintKey.CONCLUSION_HIDDEN, listOf(HintArg.Nested(cell), HintArg.Number(7), HintArg.Nested(row)))),
             ),
         ).english())

@@ -11,7 +11,7 @@ This plan replaces the game design document (the GDD PDF in this folder) where t
 <!-- progress:start -->
 ## Progress
 
-238 of 257 task cards done, 3 in progress; 41 of 41 games playable (04 Dec 2026). Details, open cards and unmerged branches: [docs/PROGRESS.md](docs/PROGRESS.md). Rebuild with `python scripts/progress.py`.
+241 of 260 task cards done, 4 in progress; 41 of 41 games playable (04 Dec 2026). Details, open cards and unmerged branches: [docs/PROGRESS.md](docs/PROGRESS.md). Rebuild with `python scripts/progress.py`.
 <!-- progress:end -->
 
 Labels used in this plan:
@@ -320,9 +320,10 @@ Default `levelsPerInterstitial`: the table in section 12 for launch games, and t
 ### 8.1a Banner ads (owner decision, 3 Dec 2026)
 
 - One adaptive banner in a fixed slot at the bottom of Home and the play screen, below the play bar. It never overlaps the board, the play bar or a dialog.
-- No banner before **90 seconds of app uptime** (foreground time since the app process started; time in the background does not count). Until then the slot takes no space.
+- No banner before **90 seconds of app uptime** (foreground time since the app process started; time in the background does not count).
 - No banner for Premium players.
-- Offline or no ad loaded: the slot collapses to zero height, with no placeholder and no delay.
+- Home: until an ad loads (or offline) the slot takes no space, with no placeholder and no delay.
+- **Play screen (owner decision, 4 Dec 2026): the board never moves.** When a puzzle opens in portrait, online, not Premium, the slot reserves the adaptive anchored banner height (about 50-60 dp, 6-7 % of a portrait screen, the same budget the reference app uses) for the whole puzzle. The ad fills it once allowed (after 90 s); until then, or if it fails, the strip stays empty background. If the puzzle opens offline or for Premium, there is no strip and no banner for that puzzle. No banner on the play screen in landscape (the strip would take about 17 % of the height).
 - Test ad unit IDs only in the repository (hard rule 2).
 - The 90 s threshold goes in `ConfigKeys` (`banner_min_uptime_sec`, default 90) with a unit test, like the interstitial keys.
 

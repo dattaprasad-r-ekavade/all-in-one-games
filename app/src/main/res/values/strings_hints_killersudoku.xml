@@ -71,9 +71,9 @@
     <!-- Translator: Killer Sudoku hint sentence. -->
     <string name="hint_killersudoku_x_wing">digit %1$s forms an X-Wing on %2$s %3$s and %4$s in %5$s %6$s and %7$s, so it is removed from the other cells in those %5$s</string>
     <!-- Translator: Killer Sudoku hint sentence. -->
-    <string name="hint_killersudoku_conclusion_naked">this leaves %1$s with only digit %2$s</string>
+    <string name="hint_killersudoku_conclusion_naked">%1$s with only digit %2$s</string>
     <!-- Translator: Killer Sudoku hint sentence. -->
-    <string name="hint_killersudoku_conclusion_hidden">this leaves %1$s as the only place for digit %2$s in %3$s</string>
+    <string name="hint_killersudoku_conclusion_hidden">%1$s as the only place for digit %2$s in %3$s</string>
     <!-- Translator: Killer Sudoku hint sentence. -->
     <string name="hint_killersudoku_chain">%1$s; this leaves %2$s.</string>
     <!-- Translator: Killer Sudoku hint sentence. -->

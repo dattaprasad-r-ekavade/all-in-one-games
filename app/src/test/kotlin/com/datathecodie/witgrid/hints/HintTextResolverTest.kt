@@ -24,18 +24,29 @@ class HintTextResolverTest {
     }
 
     @Test
-    fun loc2b2GameRegistriesAreExplicitlyRegistered() {
+    fun allTwelveFamilyAGameRegistriesAreExplicitlyRegistered() {
         assertEquals(
-            setOf("binary", "crowns", "mosaic", "nonogram", "path", "shikaku", "skyscrapers", "tactics"),
+            setOf(
+                "binary", "sudoku", "minisudoku", "killersudoku", "futoshiki",
+                "crowns", "mosaic", "nonogram", "path", "shikaku", "skyscrapers", "tactics",
+            ),
             HintTextResolver.DEFAULT_GAME_REGISTRIES.keys,
         )
-        assertEquals(6, crownsHintRegistry.size)
+        assertEquals(20, sudokuHintRegistry.size)
+        assertEquals(15, miniSudokuHintRegistry.size)
+        assertEquals(69, killerSudokuHintRegistry.size)
+        assertEquals(22, futoshikiHintRegistry.size)
+        assertEquals(27, crownsHintRegistry.size)
         assertEquals(8, mosaicHintRegistry.size)
-        assertEquals(9, nonogramHintRegistry.size)
-        assertEquals(7, pathHintRegistry.size)
+        assertEquals(24, nonogramHintRegistry.size)
+        assertEquals(9, pathHintRegistry.size)
         assertEquals(3, shikakuHintRegistry.size)
-        assertEquals(7, tacticsHintRegistry.size)
-        assertEquals(0, skyscrapersHintRegistry.size)
+        assertEquals(21, tacticsHintRegistry.size)
+        assertEquals(26, skyscrapersHintRegistry.size)
+        assertEquals(7, sudokuTechniqueNames.size)
+        assertEquals(4, miniSudokuTechniqueNames.size)
+        assertEquals(10, killerSudokuTechniqueNames.size)
+        assertEquals(5, futoshikiTechniqueNames.size)
         assertEquals(3, crownsTechniqueNames.size)
         assertEquals(4, mosaicTechniqueNames.size)
         assertEquals(3, nonogramTechniqueNames.size)
