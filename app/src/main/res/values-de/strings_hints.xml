@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hint_nutsbolts">Verschiebe die obersten Muttern von Bolzen %1$d auf Bolzen %2$d.</string>
+    <string name="hint_minesweeper_open">Zeile %1$d, Spalte %2$d ist sicher. Öffne das Feld.</string>
+    <string name="hint_minesweeper_flag">Zeile %1$d, Spalte %2$d ist eine Mine. Markiere sie mit einer Flagge.</string>
+    <string name="hint_memory">Decke die Karte in Zeile %1$d, Spalte %2$d auf.</string>
+    <string name="hint_sliding">Schiebe Kachel %1$d.</string>
+    <string name="hint_move_card">Verschiebe %1$s von %2$s von Spalte %3$d auf Spalte %4$d.</string>
+    <string name="hint_move_run">Verschiebe die Reihe, die bei %1$s von %2$s beginnt, von Spalte %3$d auf Spalte %4$d.</string>
+    <string name="hint_spider_deal">Teile eine neue Reihe vom Stapel aus.</string>
+    <string name="hint_freecell_park">Parke die oberste Karte von Spalte %1$d in der markierten freien Zelle.</string>
+    <string name="hint_freecell_column_up">Lege die oberste Karte von Spalte %1$d auf ihre Ablage.</string>
+    <string name="hint_freecell_unpark">Verschiebe die Karte von freier Zelle %1$d auf Spalte %2$d.</string>
+    <string name="hint_freecell_cell_up">Lege die Karte von freier Zelle %1$d auf ihre Ablage.</string>
+    <string name="hint_freecell_cells">Verschiebe die Karte von freier Zelle %1$d in freie Zelle %2$d.</string>
+    <string name="hint_blockescape_left">Schiebe den markierten Block nach links. Felder: %1$d.</string>
+    <string name="hint_blockescape_right">Schiebe den markierten Block nach rechts. Felder: %1$d.</string>
+    <string name="hint_blockescape_up">Schiebe den markierten Block nach oben. Felder: %1$d.</string>
+    <string name="hint_blockescape_down">Schiebe den markierten Block nach unten. Felder: %1$d.</string>
+    <string name="hint_blockescape_exit">Schiebe den markierten Block durch den Ausgang nach draußen.</string>
+    <string name="hint_yatzy_score">Werte %1$s.</string>
+    <string name="hint_yatzy_roll_all">Würfle alle fünf Würfel.</string>
+    <string name="hint_yatzy_keep">Behalte %1$s und würfle die anderen Würfel neu.</string>
+    <string name="hint_wordsearch">Finde %1$s von Zeile %2$d, Spalte %3$d bis Zeile %4$d, Spalte %5$d.</string>
+    <string name="hint_hangman">Rate den Buchstaben %1$s.</string>
+    <string name="hint_sentence">%1$s.</string>
+</resources>

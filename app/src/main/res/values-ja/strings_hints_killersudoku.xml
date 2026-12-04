@@ -1,0 +1,151 @@
+<resources>
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_killersudoku_naked_single">候補が1つ</string>
+    <string name="hint_technique_killersudoku_hidden_single">入る場所が1つ</string>
+    <string name="hint_technique_killersudoku_cage_combinations">ケージの組み合わせ</string>
+    <string name="hint_technique_killersudoku_rule_45">45のルール</string>
+    <string name="hint_technique_killersudoku_locked_candidates">候補の固定</string>
+    <string name="hint_technique_killersudoku_naked_pair">ペアの候補</string>
+    <string name="hint_technique_killersudoku_innie_outie">内側と外側のマス</string>
+    <string name="hint_technique_killersudoku_hidden_pair">隠れたペア</string>
+    <string name="hint_technique_killersudoku_naked_triple">トリプルの候補</string>
+    <string name="hint_technique_killersudoku_x_wing">Xウィング</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_naked_single">%2$sに入るのは数字%1$sだけです。</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_hidden_single">%2$sで数字%1$sを入れられるマスは1つだけです：%3$s。</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_single">%1$sの残りの合計が%2$sなので、%3$sに入る数字はその値だけになります</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_direct_single">ケージ%1$sの合計は%2$sなので、%1$sは%3$sです。</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_direct_multi">%1$sの合計は%2$sで、%3$sはすでに入っているので、%4$sは%5$sです。</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_restrict_one">%1$sは残りの合計が%2$sなので、%3$sに入れる数字は%4$sに限られます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_eliminate">%1$sは残りの合計が%2$sなので、%5$sから%3$s%4$sが除外されます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_locked">%4$s内の%3$sには%1$s%2$sが必ず入るので、%6$sのほかのマスから%5$s取り除かれます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_sum_restrict_one">%1$sの合計が%2$sなので、%3$sに入れる数字は%4$sに限られます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_sum_eliminate">%1$sの合計が%2$sなので、%5$sから%3$s%4$sが除外されます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_sum_locked">%1$sの合計が%2$sなので、%3$s%4$sは%5$s内に入り、%7$sのほかのマスから%6$s取り除かれます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rule45_force">%1$sでの45のルールから、%2$sは%3$sに決まります</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rule45_outie">%1$sでの45のルールから、外側のマス%2$sは%3$sに決まります</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rule45_direct">%1$sでの45のルールにより、%2$sは%3$sです。</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rule45_direct_outie">%1$sでの45のルールにより、外側のマス%2$sは%3$sです。</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_direct">%1$sでの内側と外側のマスのルールにより、%2$sは%3$sです。</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_direct_outie">%1$sでの内側と外側のマスのルールにより、外側のマス%2$sは%3$sです。</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_locked_row">ボックス%2$sの数字%1$sは%3$s行目に限られるので、その行のほかのマスから取り除かれます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_locked_column">ボックス%2$sの数字%1$sは%3$s列目に限られるので、その列のほかのマスから取り除かれます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_locked_box">%2$sの数字%1$sはボックス%3$sに限られるので、そのボックスのほかのマスから取り除かれます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_naked_pair">%1$sと%2$sは%3$sでペアになるので、その範囲のほかのマスから数字%4$sが取り除かれます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_outie_force">%1$sでの内側と外側のマスのルールから、%2$sは%3$sに決まります</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_outie_outie">%1$sでの内側と外側のマスのルールから、外側のマス%2$sは%3$sに決まります</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_single">%1$sの合計が%2$sなので、%3$sに入れる数字は%4$sに限られます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_multi">%1$sの合計が%2$sなので、%5$sから%3$s%4$sが除外されます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_locked">%1$sの合計が%2$sなので、%3$s%4$sは%5$s内に入り、%7$sのほかのマスから%6$s取り除かれます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_outie_diff">%1$sでは、%2$sから%3$sを引くと%4$sになります</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_hidden_pair">%3$sで数字%1$sと%2$sは%4$sと%5$sにしか入らないペアになるので、それらのマスからほかの候補が取り除かれます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_naked_triple">%1$s、%2$s、%3$sは%4$sでトリプルになるので、その範囲のほかのマスから数字%5$sが取り除かれます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_x_wing">数字%1$sは、%3$sと%4$s%2$sの%6$sと%7$s%5$sでXウィングになるので、その%5$sのほかのマスから取り除かれます</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_conclusion_naked">これで%1$sに入る数字は%2$sだけになります</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_conclusion_hidden">これで%3$sで数字%2$sを入れられるのは%1$sだけになります</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_chain">%1$s。%2$s。</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_chain_joiner">%1$s。また、%2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_list_and">%1$sと%2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_list_comma_prefix">%1$s、%2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_list_comma_and">%1$s、%2$s、%3$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_list_dash">%1$s-%2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_digit">%1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cell_reference">r%1$sc%2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_row">%1$s行目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_row_plain">%1$s行目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_column">%1$s列目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_column_plain">%1$s列目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_box">ボックス%1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_box_plain">ボックス%1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rows_plain_two">%1$s行目と%2$s行目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rows_plain_range">%1$s〜%2$s行目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_columns_plain_two">%1$s列目と%2$s列目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_columns_plain_range">%1$s〜%2$s列目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_boxes_plain_two">ボックス%1$sと%2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_boxes_plain_four">ボックス%1$s、%2$s、%3$s、%4$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_line_rows">行</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_line_columns">列</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rows_two">%1$s行目と%2$s行目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rows_range">%1$s〜%2$s行目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_columns_two">%1$s列目と%2$s列目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_columns_range">%1$s〜%2$s列目</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_boxes_two">ボックス%1$sと%2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_boxes_four">ボックス%1$s、%2$s、%3$s、%4$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innies">%2$sの内側のマス%1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_outies">%2$sの外側のマス%1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage">ケージ%1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_noun_digit">数字</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_noun_digits">数字</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_pronoun_it_is">それが</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_pronoun_they_are">それらが</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_target_that_unit">その範囲</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_target_those_units">それらの範囲</string>
+</resources>

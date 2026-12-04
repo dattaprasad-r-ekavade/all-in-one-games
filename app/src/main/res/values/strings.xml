@@ -401,7 +401,7 @@
     <string name="calendar_day_missed">missed</string>
     <string name="calendar_day_ready">ready</string>
     <string name="calendar_missed_mark">×</string>
-    <string name="calendar_empty_mark"> </string>
+    <string name="calendar_empty_mark" translatable="false"> </string>
     <string name="settings_theme">Theme</string>
     <string name="settings_colourway_selected">Colourway · %1$s</string>
     <string name="settings_region_aids_subtitle">Letters and patterns on Pet Crowns regions and Colour Sort tubes</string>

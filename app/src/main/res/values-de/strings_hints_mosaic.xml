@@ -1,0 +1,16 @@
+<resources>
+    <!-- An empty clue means all cells in its area are empty. -->
+    <string name="hint_mosaic_empty_area">Eine Hinweiszahl 0 bedeutet, dass jedes Feld in ihrem 3x3-Bereich durchgestrichen werden muss.</string>
+    <!-- Numeric clue value and area size. -->
+    <string name="hint_mosaic_full_area">Eine Hinweiszahl %1$s in einem Bereich von %2$s Feldern bedeutet, dass jedes Feld in ihrem 3x3-Bereich gefüllt werden muss.</string>
+    <string name="hint_mosaic_remaining_zero">Die Hinweiszahl %1$s hat bereits alle ihre gefüllten Felder, daher müssen ihre übrigen unbekannten Felder durchgestrichen werden.</string>
+    <string name="hint_mosaic_remaining_all">Die Hinweiszahl %1$s braucht noch %2$s gefüllte Felder und hat nur noch %2$s unbekannte Felder übrig, daher müssen alle gefüllt werden.</string>
+    <string name="hint_mosaic_overlap_equal">Die Hinweiszahlen bei Zeile %1$s, Spalte %2$s und Zeile %3$s, Spalte %4$s brauchen beide noch %5$s gefüllte Felder, und alle unmarkierten Felder im ersten Bereich werden geteilt, daher streiche die unmarkierten Felder durch, die nur zum zweiten Bereich gehören.</string>
+    <string name="hint_mosaic_overlap_fill">Die Hinweiszahlen bei Zeile %1$s, Spalte %2$s und Zeile %3$s, Spalte %4$s überlappen sich, und die zweite Hinweiszahl braucht genau so viele Füllungen mehr, wie es unmarkierte Felder gibt, die nur zum zweiten Bereich gehören, daher fülle alle unmarkierten Felder, die nur zum zweiten Bereich gehören%5$s</string>
+    <string name="hint_mosaic_overlap_suffix">" und streiche alle unmarkierten Felder durch, die nur zum ersten Bereich gehören."</string>
+    <string name="hint_mosaic_period">.</string>
+    <string name="hint_technique_mosaic_empty_area">Leerer Bereich</string>
+    <string name="hint_technique_mosaic_full_area">Voller Bereich</string>
+    <string name="hint_technique_mosaic_remaining_count">Restanzahl</string>
+    <string name="hint_technique_mosaic_clue_overlap">Hinweis-Überlappung</string>
+</resources>

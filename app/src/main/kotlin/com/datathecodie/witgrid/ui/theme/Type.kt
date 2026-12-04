@@ -96,3 +96,31 @@ val WitgridTypography = Typography(
     labelMedium = style(FontWeight.Medium, 14, 18),
     labelSmall = style(FontWeight.Medium, 14, 16),
 )
+
+/**
+ * Lilita One has no Japanese or Korean glyphs. Android would draw those headings in the system face at
+ * normal weight, which looks thin next to the heavy display style, so these languages get the system face
+ * in bold for the display roles instead. Numbers keep Lilita One (it has every digit).
+ */
+internal fun usesSystemDisplayFace(languageCode: String): Boolean = languageCode in SYSTEM_DISPLAY_LANGUAGES
+
+private val SYSTEM_DISPLAY_LANGUAGES = setOf("ja", "ko", "zh")
+
+/** The typography for an app language; see [usesSystemDisplayFace]. */
+fun witgridTypographyFor(languageCode: String): Typography {
+    if (!usesSystemDisplayFace(languageCode)) return WitgridTypography
+    return with(WitgridTypography) {
+        copy(
+            displayLarge = displayLarge.withSystemDisplayFace(),
+            displayMedium = displayMedium.withSystemDisplayFace(),
+            displaySmall = displaySmall.withSystemDisplayFace(),
+            headlineLarge = headlineLarge.withSystemDisplayFace(),
+            headlineMedium = headlineMedium.withSystemDisplayFace(),
+            headlineSmall = headlineSmall.withSystemDisplayFace(),
+            titleLarge = titleLarge.withSystemDisplayFace(),
+        )
+    }
+}
+
+private fun TextStyle.withSystemDisplayFace(): TextStyle =
+    copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold)

@@ -1,0 +1,52 @@
+<resources>
+    <!-- Translator: Direct placement from a single remaining candidate. -->
+    <string name="hint_futoshiki_naked_single">Nur die Ziffer %1$s passt in %2$s.</string>
+    <!-- Translator: A digit has only one possible cell in the named row or column. -->
+    <string name="hint_futoshiki_hidden_single">Die Ziffer %1$s hat in %2$s nur ein mögliches Feld: %3$s.</string>
+    <!-- Translator: Conclusion phrase used after one or more deductions. -->
+    <string name="hint_futoshiki_naked_conclusion">damit bleibt für %1$s nur die Ziffer %2$s übrig</string>
+    <!-- Translator: Conclusion phrase used after one or more deductions. -->
+    <string name="hint_futoshiki_hidden_conclusion">damit ist %1$s der einzige Platz für die Ziffer %2$s in %3$s</string>
+    <!-- Translator: Combines prior deductions with the final placement conclusion. -->
+    <string name="hint_futoshiki_multi_conclusion">%1$s; %2$s.</string>
+    <!-- Translator: The left cell is constrained by a less-than sign to be below the board maximum. -->
+    <string name="hint_futoshiki_sign_bounds_less">%1$s ist kleiner als %2$s, daher kann es nicht %3$s sein</string>
+    <!-- Translator: The right cell is constrained by a greater-than sign to be above the board minimum. -->
+    <string name="hint_futoshiki_sign_bounds_greater">%1$s ist größer als %2$s, daher kann es nicht %3$s sein</string>
+    <!-- Translator: A given value on the greater cell removes one candidate from the lesser cell. -->
+    <string name="hint_futoshiki_sign_chain_less_single_given">%1$s ist kleiner als %2$s (%3$s), daher wird die Ziffer %4$s aus %1$s entfernt</string>
+    <!-- Translator: The maximum candidate on the greater cell removes one candidate from the lesser cell. -->
+    <string name="hint_futoshiki_sign_chain_less_single_max">%1$s ist kleiner als %2$s mit dem größten Kandidaten %3$s, daher wird die Ziffer %4$s aus %1$s entfernt</string>
+    <!-- Translator: A given value on the greater cell removes multiple candidates from the lesser cell. -->
+    <string name="hint_futoshiki_sign_chain_less_multiple_given">%1$s ist kleiner als %2$s (%3$s), daher werden die Ziffern %4$s aus %1$s entfernt</string>
+    <!-- Translator: The maximum candidate on the greater cell removes multiple candidates from the lesser cell. -->
+    <string name="hint_futoshiki_sign_chain_less_multiple_max">%1$s ist kleiner als %2$s mit dem größten Kandidaten %3$s, daher werden die Ziffern %4$s aus %1$s entfernt</string>
+    <!-- Translator: A given value on the lesser cell removes one candidate from the greater cell. -->
+    <string name="hint_futoshiki_sign_chain_greater_single_given">%1$s ist größer als %2$s (%3$s), daher wird die Ziffer %4$s aus %1$s entfernt</string>
+    <!-- Translator: The minimum candidate on the lesser cell removes one candidate from the greater cell. -->
+    <string name="hint_futoshiki_sign_chain_greater_single_min">%1$s ist größer als %2$s mit dem kleinsten Kandidaten %3$s, daher wird die Ziffer %4$s aus %1$s entfernt</string>
+    <!-- Translator: A given value on the lesser cell removes multiple candidates from the greater cell. -->
+    <string name="hint_futoshiki_sign_chain_greater_multiple_given">%1$s ist größer als %2$s (%3$s), daher werden die Ziffern %4$s aus %1$s entfernt</string>
+    <!-- Translator: The minimum candidate on the lesser cell removes multiple candidates from the greater cell. -->
+    <string name="hint_futoshiki_sign_chain_greater_multiple_min">%1$s ist größer als %2$s mit dem kleinsten Kandidaten %3$s, daher werden die Ziffern %4$s aus %1$s entfernt</string>
+    <!-- Translator: Two cells in a row or column share exactly two candidates. -->
+    <string name="hint_futoshiki_naked_pair">%1$s und %2$s bilden in %3$s ein nacktes Paar, daher werden die Ziffern %4$s aus den anderen Feldern dieser Einheit entfernt</string>
+    <!-- Translator: Label for a numbered row. -->
+    <string name="hint_futoshiki_row_label">Zeile %1$s</string>
+    <!-- Translator: Label for a numbered column. -->
+    <string name="hint_futoshiki_column_label">Spalte %1$s</string>
+    <!-- Translator: A digit value in a list of removed candidates. -->
+    <string name="hint_futoshiki_digit">%1$s</string>
+    <!-- Translator: Cell coordinate shorthand, where the first number is the row and the second is the column. -->
+    <string name="hint_futoshiki_cell_reference">r%1$sc%2$s</string>
+    <!-- Translator: Joins values in a candidate digit list. -->
+    <string name="hint_futoshiki_list_and">%1$s und %2$s</string>
+    <!-- Translator: Joins successive deduction clauses in one hint sentence. -->
+    <string name="hint_futoshiki_deduction_joiner">%1$s; und %2$s</string>
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_futoshiki_naked_single">Nackter Einer</string>
+    <string name="hint_technique_futoshiki_hidden_single">Versteckter Einer</string>
+    <string name="hint_technique_futoshiki_sign_bounds">Vorzeichengrenzen</string>
+    <string name="hint_technique_futoshiki_sign_chains">Vorzeichenketten</string>
+    <string name="hint_technique_futoshiki_naked_pair">Nacktes Paar</string>
+</resources>

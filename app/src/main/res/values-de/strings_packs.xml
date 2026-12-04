@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_card_count">%1$d Karten</string>
+    <string name="game_card_count_range">%1$d bis %2$d Karten</string>
+    <string name="game_bolt_count">%1$d Bolzen</string>
+    <string name="game_bolt_count_range">%1$d bis %2$d Bolzen</string>
+    <string name="game_block_count">%1$d Blöcke</string>
+    <string name="game_block_count_range">%1$d bis %2$d Blöcke</string>
+    <string name="game_dice_count">%1$d Würfel</string>
+    <string name="game_dice_count_range">%1$d bis %2$d Würfel</string>
+    <string name="game_letter_count">%1$d Buchstaben</string>
+    <string name="game_letter_count_range">%1$d bis %2$d Buchstaben</string>
+</resources>

@@ -1,0 +1,51 @@
+<resources>
+    <!-- Translation: Naked single hint sentence. -->
+    <string name="hint_sudoku_naked_single">Nur die Ziffer %1$s passt in %2$s.</string>
+    <!-- Translation: Hidden single hint sentence. -->
+    <string name="hint_sudoku_hidden_single">Die Ziffer %1$s hat in %2$s nur ein mögliches Feld: %3$s.</string>
+    <!-- Translation: Conclusion after a naked single in a multi-step hint. -->
+    <string name="hint_sudoku_naked_conclusion">damit bleibt für %1$s nur die Ziffer %2$s übrig</string>
+    <!-- Translation: Conclusion after a hidden single in a multi-step hint. -->
+    <string name="hint_sudoku_hidden_conclusion">damit ist %1$s der einzige Platz für die Ziffer %2$s in %3$s</string>
+    <!-- Translation: Combines earlier deductions with the final placement. -->
+    <string name="hint_sudoku_multi_deduction_conclusion">%1$s; %2$s.</string>
+    <!-- Translation: Locked candidate deduction from a box into a row. -->
+    <string name="hint_sudoku_locked_box_row">die Ziffer %1$s in Block %2$s ist auf Zeile %3$s beschränkt, daher wird sie aus den anderen Feldern dieser Zeile entfernt</string>
+    <!-- Translation: Locked candidate deduction from a box into a column. -->
+    <string name="hint_sudoku_locked_box_column">die Ziffer %1$s in Block %2$s ist auf Spalte %3$s beschränkt, daher wird sie aus den anderen Feldern dieser Spalte entfernt</string>
+    <!-- Translation: Locked candidate deduction from a row or column into a box. -->
+    <string name="hint_sudoku_locked_line_box">die Ziffer %1$s in %2$s ist auf Block %3$s beschränkt, daher wird sie aus den anderen Feldern dieses Blocks entfernt</string>
+    <!-- Translation: Naked pair deduction. -->
+    <string name="hint_sudoku_naked_pair">%1$s und %2$s bilden in %3$s ein nacktes Paar, daher werden die Ziffern %4$s aus den anderen Feldern dieser Einheit entfernt</string>
+    <!-- Translation: Hidden pair deduction. -->
+    <string name="hint_sudoku_hidden_pair">die Ziffern %1$s und %2$s bilden in %3$s bei %4$s und %5$s ein verstecktes Paar, daher werden andere Kandidaten aus diesen Feldern entfernt</string>
+    <!-- Translation: Naked triple deduction. -->
+    <string name="hint_sudoku_naked_triple">%1$s, %2$s und %3$s bilden in %4$s ein nacktes Tripel, daher werden die Ziffern %5$s aus den anderen Feldern dieser Einheit entfernt</string>
+    <!-- Translation: X-Wing deduction, where the two directions are rows and columns. -->
+    <string name="hint_sudoku_x_wing">die Ziffer %1$s bildet in %2$s %3$s und %4$s ein X-Wing mit %5$s %6$s und %7$s, daher wird sie aus den anderen Feldern dieser %5$s entfernt</string>
+    <!-- Translation: Lowercase label for a numbered row. -->
+    <string name="hint_sudoku_row_label">Zeile %1$s</string>
+    <!-- Translation: Lowercase label for a numbered column. -->
+    <string name="hint_sudoku_column_label">Spalte %1$s</string>
+    <!-- Translation: Lowercase label for a numbered box. -->
+    <string name="hint_sudoku_box_label">Block %1$s</string>
+    <!-- Translation: Two candidate digits joined in a list. -->
+    <string name="hint_sudoku_two_digits">%1$s und %2$s</string>
+    <!-- Translation: Three candidate digits joined in a list. -->
+    <string name="hint_sudoku_triple_digits">%1$s, %2$s und %3$s</string>
+    <!-- Translation: Plural label used by X-Wing hints. -->
+    <string name="hint_sudoku_rows_label">Zeilen</string>
+    <!-- Translation: Plural label used by X-Wing hints. -->
+    <string name="hint_sudoku_columns_label">Spalten</string>
+    <!-- Translation: Compact row and column coordinate used in deduction explanations. -->
+    <string name="hint_sudoku_cell_reference">r%1$sc%2$s</string>
+
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_sudoku_naked_single">Nackter Einer</string>
+    <string name="hint_technique_sudoku_hidden_single">Versteckter Einer</string>
+    <string name="hint_technique_sudoku_locked_candidates">Gesperrte Kandidaten</string>
+    <string name="hint_technique_sudoku_naked_pair">Nacktes Paar</string>
+    <string name="hint_technique_sudoku_hidden_pair">Verstecktes Paar</string>
+    <string name="hint_technique_sudoku_naked_triple">Nacktes Tripel</string>
+    <string name="hint_technique_sudoku_x_wing">X-Wing</string>
+</resources>

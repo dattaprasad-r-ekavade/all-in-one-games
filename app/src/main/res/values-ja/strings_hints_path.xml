@@ -1,0 +1,24 @@
+<resources>
+    <!-- Identifies the only shared route between a pair's endpoints. -->
+    <string name="hint_path_endpoint_common">ペア%1$sの端点は、%2$sを通る道だけでつながります。</string>
+    <!-- Identifies the only route from an endpoint to its partner. -->
+    <string name="hint_path_endpoint_only">ペア%1$sの端点の間の唯一の道は、%2$sを通ります。</string>
+    <!-- Explains the only legal continuation from a path head. -->
+    <string name="hint_path_head_continuation">%2$sにあるペア%1$sの線は、%3$sにしか進めません。</string>
+    <!-- Explains a forced connection through a cell with two usable neighbours. -->
+    <string name="hint_path_two_neighbours">空きマス%1$sは使える隣が2つしかないので、%3$sにあるペア%2$sにつながります。</string>
+    <!-- Explains which pair must enter an empty cell. -->
+    <string name="hint_path_only_pair">空きマス%2$sに入れるのは、ペア%1$sだけです。</string>
+    <!-- Explains a move that avoids leaving a cell with too few usable neighbours. -->
+    <string name="hint_path_avoid_dead_end">%4$sの使える隣が2つ未満にならないよう、%2$sにあるペア%1$sは%3$sに進む必要があります。</string>
+    <!-- Explains which pair must take an isolated empty region. -->
+    <string name="hint_path_region">%1$sを含む空きの領域に届くのはペア%2$sだけなので、その色で塗ります。</string>
+    <!-- Formats a one-based path grid coordinate. -->
+    <string name="hint_path_cell_name">r%1$sc%2$s</string>
+    <!-- Generic witness when no specific cell is available. -->
+    <string name="hint_path_empty_cell">空きマス</string>
+    <string name="hint_technique_path_endpoint_extension">端点の延長</string>
+    <string name="hint_technique_path_forced_neighbour">決まった隣</string>
+    <string name="hint_technique_path_dead_end_avoidance">行き止まりの回避</string>
+    <string name="hint_technique_path_last_empty_cell">領域の最後の空きマス</string>
+</resources>

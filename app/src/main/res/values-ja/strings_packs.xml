@@ -1,0 +1,12 @@
+<resources>
+    <string name="game_card_count">%1$d枚</string>
+    <string name="game_card_count_range">%1$d〜%2$d枚</string>
+    <string name="game_bolt_count">ボルト%1$d本</string>
+    <string name="game_bolt_count_range">ボルト%1$d〜%2$d本</string>
+    <string name="game_block_count">ブロック%1$d個</string>
+    <string name="game_block_count_range">ブロック%1$d〜%2$d個</string>
+    <string name="game_dice_count">サイコロ%1$d個</string>
+    <string name="game_dice_count_range">サイコロ%1$d〜%2$d個</string>
+    <string name="game_letter_count">%1$d文字</string>
+    <string name="game_letter_count_range">%1$d〜%2$d文字</string>
+</resources>

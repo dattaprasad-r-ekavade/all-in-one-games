@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="continue_rewarded_nutsbolts">Werbung ansehen und mit einem zusätzlichen leeren Bolzen weiterspielen</string>
+    <string name="continue_premium_nutsbolts">Mit Premium und einem zusätzlichen leeren Bolzen weiterspielen</string>
+    <string name="continue_credit_nutsbolts">Mit einem gespeicherten Guthaben und einem zusätzlichen leeren Bolzen weiterspielen</string>
+    <string name="continue_explanation_nutsbolts">Spiele mit einem zusätzlichen leeren Bolzen weiter oder starte mit einem neuen Spielfeld neu.</string>
+    <string name="continue_rewarded_minesweeper">Werbung ansehen und mit markierter geöffneter Mine weiterspielen</string>
+    <string name="continue_premium_minesweeper">Mit Premium und markierter geöffneter Mine weiterspielen</string>
+    <string name="continue_credit_minesweeper">Mit einem gespeicherten Guthaben und markierter geöffneter Mine weiterspielen</string>
+    <string name="continue_explanation_minesweeper">Spiele mit markierter geöffneter Mine weiter oder starte mit einem neuen Spielfeld neu.</string>
+    <string name="continue_rewarded_numbermerge">Werbung ansehen und ohne die zwei kleinsten Kacheln weiterspielen</string>
+    <string name="continue_premium_numbermerge">Mit Premium und ohne die zwei kleinsten Kacheln weiterspielen</string>
+    <string name="continue_credit_numbermerge">Mit einem gespeicherten Guthaben und ohne die zwei kleinsten Kacheln weiterspielen</string>
+    <string name="continue_explanation_numbermerge">Spiele ohne die zwei kleinsten Kacheln weiter oder starte mit einem neuen Spielfeld neu.</string>
+    <string name="continue_rewarded_yatzy">Werbung ansehen und mit einem zusätzlichen Neuwurf weiterspielen</string>
+    <string name="continue_premium_yatzy">Mit Premium und einem zusätzlichen Neuwurf weiterspielen</string>
+    <string name="continue_credit_yatzy">Mit einem gespeicherten Guthaben und einem zusätzlichen Neuwurf weiterspielen</string>
+    <string name="continue_explanation_yatzy">Spiele mit einem zusätzlichen Neuwurf weiter oder starte mit einem neuen Spielfeld neu.</string>
+    <string name="continue_rewarded_memory">Werbung ansehen und mit fünf zusätzlichen Aufdeckungen weiterspielen</string>
+    <string name="continue_premium_memory">Mit Premium und fünf zusätzlichen Aufdeckungen weiterspielen</string>
+    <string name="continue_credit_memory">Mit einem gespeicherten Guthaben und fünf zusätzlichen Aufdeckungen weiterspielen</string>
+    <string name="continue_explanation_memory">Spiele mit fünf zusätzlichen Aufdeckungen weiter oder starte mit einem neuen Spielfeld neu.</string>
+    <string name="continue_rewarded_hangman">Werbung ansehen und mit einem zusätzlichen Fehlversuch weiterspielen</string>
+    <string name="continue_premium_hangman">Mit Premium und einem zusätzlichen Fehlversuch weiterspielen</string>
+    <string name="continue_credit_hangman">Mit einem gespeicherten Guthaben und einem zusätzlichen Fehlversuch weiterspielen</string>
+    <string name="continue_explanation_hangman">Spiele mit einem zusätzlichen Fehlversuch weiter oder starte mit einem neuen Spielfeld neu.</string>
+</resources>

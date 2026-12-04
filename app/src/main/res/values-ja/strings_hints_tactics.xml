@@ -1,0 +1,52 @@
+<resources>
+    <!-- Explains a forced reply and mating continuation. -->
+    <string name="hint_tactics_forces_one">%1$sにより、相手は%2$sしか指せなくなり、%3$sにつながります。</string>
+    <!-- Explains a mating continuation that works against every reply. -->
+    <string name="hint_tactics_forces_all">%1$sにより、%3$sのあとの%2$sを含め、相手のどの応手にもメイトにつながる手が残ります。</string>
+    <!-- Describes a knight mate where friendly pieces block the king's escape. -->
+    <string name="hint_tactics_smothered">%1$sのナイトがスマザードメイトを決めます。キング自身の駒が、すべての逃げ場をふさいでいるためです。</string>
+    <!-- Describes mate delivered along the back rank. -->
+    <string name="hint_tactics_back_rank">%1$sへの手がバックランクメイトになります。キング自身の駒が、その段からの逃げ道をふさいでいるためです。</string>
+    <!-- Describes the named rook and knight mating pattern. -->
+    <string name="hint_tactics_anastasia">%1$sのルークがアナスタシアのメイトを決めます。ナイトとポーンが、隣のファイルをふさいでいるためです。</string>
+    <!-- Describes the named rook and knight mating pattern. -->
+    <string name="hint_tactics_arabian">%1$sのルークがアラビアンメイトを決めます。コーナーからの逃げ道も断つナイトが、ルークを守っています。</string>
+    <!-- Describes checkmate and identifies the king's square. -->
+    <string name="hint_tactics_checkmate">%1$sへの手がチェックメイトになります。%2$sのキングには、合法な防御がないためです。</string>
+    <!-- Names a capture action and its destination square. -->
+    <string name="hint_tactics_action_capture">%1$sでの駒取り</string>
+    <!-- Names a checking action and its destination square. -->
+    <string name="hint_tactics_action_check">%1$sへのチェック</string>
+    <!-- Describes a chess move using its origin and destination squares. -->
+    <string name="hint_tactics_move">%1$sから%2$sへの手</string>
+    <!-- Names a checking continuation and its destination square. -->
+    <string name="hint_tactics_follow_check">%1$sでのチェック</string>
+    <!-- Names a capture continuation and its destination square. -->
+    <string name="hint_tactics_follow_capture">%1$sでの駒取り</string>
+    <!-- Names a mating continuation and its destination square. -->
+    <string name="hint_tactics_follow_mate">%2$sでの%1$s</string>
+    <!-- Names the general forced-mate technique inside a sentence. -->
+    <string name="hint_tactics_forces_mate_name">強制メイト</string>
+    <!-- Names checkmate inside a sentence. -->
+    <string name="hint_tactics_checkmate_name">チェックメイト</string>
+    <!-- Names back-rank mate inside a sentence. -->
+    <string name="hint_tactics_back_rank_name">バックランクメイト</string>
+    <!-- Names smothered mate inside a sentence. -->
+    <string name="hint_tactics_smothered_name">スマザードメイト</string>
+    <!-- Names the Anastasia mating pattern inside a sentence. -->
+    <string name="hint_tactics_anastasia_name">アナスタシアのメイト</string>
+    <!-- Names the Arabian mating pattern inside a sentence. -->
+    <string name="hint_tactics_arabian_name">アラビアンメイト</string>
+    <!-- Lowercase named mate pattern used after a sentence's opening phrase. -->
+    <string name="hint_tactics_anastasia_follow_name">アナスタシアのメイト</string>
+    <!-- Lowercase named mate pattern used after a sentence's opening phrase. -->
+    <string name="hint_tactics_arabian_follow_name">アラビアンメイト</string>
+    <string name="hint_technique_tactics_check">チェック</string>
+    <string name="hint_technique_tactics_capture">強制の駒取り</string>
+    <string name="hint_technique_tactics_forces_mate">強制メイト</string>
+    <string name="hint_technique_tactics_checkmate">チェックメイト</string>
+    <string name="hint_technique_tactics_back_rank_mate">バックランクメイト</string>
+    <string name="hint_technique_tactics_smothered_mate">スマザードメイト</string>
+    <string name="hint_technique_tactics_anastasia_mate">アナスタシアのメイト</string>
+    <string name="hint_technique_tactics_arabian_mate">アラビアンメイト</string>
+</resources>

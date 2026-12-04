@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_mancala">Mancala</string>
+    <string name="intro_coach_mancala">自分側のくぼみをタップして、種をまきましょう。</string>
+    <string name="play_rules_mancala">
+        自分の6つのくぼみに、4個ずつ種を入れて始めます。
+        種の入っている自分のくぼみをタップすると、中の種を反時計回りに1個ずつまきます。コンピューターのストアには入れません。
+        最後の種が自分のストアに入ったら、もう一度自分の番です。
+        最後の種が自分の空のくぼみに入り、向かいのくぼみに種があるときは、その種と向かいの種をすべて自分のストアに移します。
+        どちらかの側の種がなくなると、もう一方は残りの種を自分のストアに入れます。合計が多いほうが勝ちで、同じなら引き分けです。
+        かんたんでは、コンピューターの先読みが最も浅く、弱い手をよく選びます。
+        ふつうはもう少し先を読んで弱い手を選ぶ回数が減り、むずかしいはさらに先を読んでめったに弱い手を選びません。エキスパートは最も先まで読み、見つけた最善手を必ず選びます。
+        負けるとレベルは失敗です。無料でやり直すか、保存したクレジット、リワード広告、Premiumのいずれかで「続ける」を使って直前の選択に戻れます。
+    </string>
+    <string name="mancala_hint_sow">自分側のくぼみ%1$dの種をまきましょう。</string>
+    <string name="mancala_store_you">あなた</string>
+    <string name="mancala_store_computer">コンピューター</string>
+    <string name="mancala_store_accessibility">%1$sのストア、種%2$d個</string>
+</resources>

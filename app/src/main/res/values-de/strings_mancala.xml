@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_mancala">Mancala</string>
+    <string name="intro_coach_mancala">Tippe auf eine Mulde auf deiner Seite, um ihre Steine zu verteilen.</string>
+    <string name="play_rules_mancala">
+        Du startest mit vier Steinen in jeder deiner sechs Mulden.
+        Tippe auf eine deiner nicht leeren Mulden, um ihre Steine einzeln gegen den Uhrzeigersinn zu verteilen, wobei das Lager des Computers übersprungen wird.
+        Du bist noch einmal dran, wenn dein letzter Stein in deinem Lager landet.
+        Landet der letzte Stein in einer eigenen leeren Mulde gegenüber einer Mulde mit Steinen, kommen dieser Stein und die gegenüberliegenden Steine in dein Lager.
+        Hat eine Seite keine Steine mehr, legt die andere Seite ihre übrigen Steine in ihr Lager, und die größere Summe gewinnt, bei gleicher Summe gibt es ein Unentschieden.
+        Bei Leicht schaut der Computer am wenigsten voraus und wählt oft einen schwächeren Zug.
+        Mittel schaut weiter voraus und wählt seltener schwächere Züge, Schwer schaut noch weiter voraus und wählt selten schwächere Züge, und Experte schaut am weitesten voraus und wählt immer den besten Zug, den er findet.
+        Eine Niederlage beendet das Level, und du kannst kostenlos neu starten oder mit Weiterspielen per gespeichertem Guthaben, Belohnungswerbung oder Premium zu deiner letzten Wahl zurückkehren.
+    </string>
+    <string name="mancala_hint_sow">Verteile die Steine aus Mulde %1$d auf deiner Seite.</string>
+    <string name="mancala_store_you">Du</string>
+    <string name="mancala_store_computer">Computer</string>
+    <string name="mancala_store_accessibility">Lager von %1$s, %2$d Steine</string>
+</resources>

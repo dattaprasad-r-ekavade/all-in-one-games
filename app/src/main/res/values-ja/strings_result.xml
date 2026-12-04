@@ -1,0 +1,20 @@
+<resources>
+    <string name="result_solved">クリア</string>
+    <string name="result_won">あなたの勝ち</string>
+    <string name="result_lost">コンピューターの勝ち</string>
+    <string name="result_draw">引き分け</string>
+    <string name="result_time_label">タイム</string>
+    <string name="result_unavailable">—</string>
+    <string name="result_next">次へ</string>
+    <string name="result_back_to_packs">戻る</string>
+    <string name="result_details">詳細</string>
+    <string name="result_hide_details">詳細を隠す</string>
+    <string name="result_level_label">%1$s · %2$s · レベル%3$d</string>
+    <string name="result_daily_label">%1$s · %2$s · デイリーパズル</string>
+    <plurals name="result_hints_label">
+        <item quantity="other">ヒント使用</item>
+    </plurals>
+    <plurals name="result_mistakes_label">
+        <item quantity="other">ミス</item>
+    </plurals>
+</resources>

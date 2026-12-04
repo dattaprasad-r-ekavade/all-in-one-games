@@ -1,0 +1,53 @@
+<resources>
+    <!-- Explains why every cell in a clue-free line is crossed. -->
+    <string name="hint_nonogram_empty_line">%1$s hat keine gefüllten Blöcke, daher muss jedes Feld durchgestrichen werden.</string>
+    <!-- Explains cells shared by every valid run placement. -->
+    <string name="hint_nonogram_overlap">Jede Platzierung der Blöcke in %1$s füllt %2$s, daher muss die Überlappung gefüllt werden.</string>
+    <!-- Explains why cells next to a completed run are crossed. -->
+    <string name="hint_nonogram_edge_rule">Ein vollständiger Block in %1$s legt fest, dass die benachbarten leeren Felder durchgestrichen sind.</string>
+    <!-- Explains a deduction forced by all remaining line placements. -->
+    <string name="hint_nonogram_line_by_line">Die verbleibenden gültigen Platzierungen in %1$s legen fest, dass die markierten Felder zu ihren Hinweisen passen.</string>
+    <!-- Labels a row of the puzzle grid. -->
+    <string name="hint_nonogram_row">Zeile %1$s</string>
+    <!-- Labels a column of the puzzle grid. -->
+    <string name="hint_nonogram_column">Spalte %1$s</string>
+    <!-- Lists columns in which forced cells occur. -->
+    <string name="hint_nonogram_positions_columns">Spalten %1$s</string>
+    <!-- Lists rows in which forced cells occur. -->
+    <string name="hint_nonogram_positions_rows">Zeilen %1$s</string>
+    <!-- Joins the last two positions in a list. -->
+    <string name="hint_nonogram_and_separator">" und "</string>
+    <!-- Formats one position number in a list. -->
+    <string name="hint_nonogram_position">%1$s</string>
+    <!-- Joins 2 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_two">%1$s und %2$s</string>
+    <!-- Joins 3 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_three">%1$s und %2$s und %3$s</string>
+    <!-- Joins 4 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_four">%1$s und %2$s und %3$s und %4$s</string>
+    <!-- Joins 5 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_five">%1$s und %2$s und %3$s und %4$s und %5$s</string>
+    <!-- Joins 6 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_six">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s</string>
+    <!-- Joins 7 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_seven">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s</string>
+    <!-- Joins 8 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_eight">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s und %8$s</string>
+    <!-- Joins 9 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_nine">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s und %8$s und %9$s</string>
+    <!-- Joins 10 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_ten">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s und %8$s und %9$s und %10$s</string>
+    <!-- Joins 11 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_eleven">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s und %8$s und %9$s und %10$s und %11$s</string>
+    <!-- Joins 12 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_twelve">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s und %8$s und %9$s und %10$s und %11$s und %12$s</string>
+    <!-- Joins 13 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_thirteen">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s und %8$s und %9$s und %10$s und %11$s und %12$s und %13$s</string>
+    <!-- Joins 14 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_fourteen">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s und %8$s und %9$s und %10$s und %11$s und %12$s und %13$s und %14$s</string>
+    <!-- Joins 15 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_fifteen">%1$s und %2$s und %3$s und %4$s und %5$s und %6$s und %7$s und %8$s und %9$s und %10$s und %11$s und %12$s und %13$s und %14$s und %15$s</string>
+    <string name="hint_technique_nonogram_overlap">Überlappung</string>
+    <string name="hint_technique_nonogram_edge_rules">Randregeln</string>
+    <string name="hint_technique_nonogram_line_by_line">Zeile für Zeile</string>
+</resources>

@@ -1,0 +1,52 @@
+<resources>
+    <!-- Explains a forced reply and mating continuation. -->
+    <string name="hint_tactics_forces_one">%1$s erzwingt %2$s und bereitet %3$s vor.</string>
+    <!-- Explains a mating continuation that works against every reply. -->
+    <string name="hint_tactics_forces_all">%1$s lässt gegen jede Antwort eine Mattfortsetzung übrig, einschließlich %2$s nach %3$s.</string>
+    <!-- Describes a knight mate where friendly pieces block the king's escape. -->
+    <string name="hint_tactics_smothered">Der Springer auf %1$s setzt ersticktes Matt, weil die eigenen Figuren des Königs jedes Fluchtfeld blockieren.</string>
+    <!-- Describes mate delivered along the back rank. -->
+    <string name="hint_tactics_back_rank">Der Zug nach %1$s setzt Grundreihenmatt, weil die eigenen Figuren des Königs die Flucht von der Reihe blockieren.</string>
+    <!-- Describes the named rook and knight mating pattern. -->
+    <string name="hint_tactics_anastasia">Der Turm auf %1$s setzt Anastasias Matt, weil Springer und Bauer die benachbarte Linie versperren.</string>
+    <!-- Describes the named rook and knight mating pattern. -->
+    <string name="hint_tactics_arabian">Der Turm auf %1$s setzt arabisches Matt, gedeckt vom Springer, der auch die Flucht in die Ecke abschneidet.</string>
+    <!-- Describes checkmate and identifies the king's square. -->
+    <string name="hint_tactics_checkmate">Der Zug nach %1$s setzt Schachmatt, weil der König auf %2$s keine erlaubte Verteidigung hat.</string>
+    <!-- Names a capture action and its destination square. -->
+    <string name="hint_tactics_action_capture">Der Schlag auf %1$s</string>
+    <!-- Names a checking action and its destination square. -->
+    <string name="hint_tactics_action_check">Der Schachzug nach %1$s</string>
+    <!-- Describes a chess move using its origin and destination squares. -->
+    <string name="hint_tactics_move">%1$s nach %2$s</string>
+    <!-- Names a checking continuation and its destination square. -->
+    <string name="hint_tactics_follow_check">ein Schach auf %1$s</string>
+    <!-- Names a capture continuation and its destination square. -->
+    <string name="hint_tactics_follow_capture">einen Schlag auf %1$s</string>
+    <!-- Names a mating continuation and its destination square. -->
+    <string name="hint_tactics_follow_mate">%1$s auf %2$s</string>
+    <!-- Names the general forced-mate technique inside a sentence. -->
+    <string name="hint_tactics_forces_mate_name">Mattzwang</string>
+    <!-- Names checkmate inside a sentence. -->
+    <string name="hint_tactics_checkmate_name">Schachmatt</string>
+    <!-- Names back-rank mate inside a sentence. -->
+    <string name="hint_tactics_back_rank_name">Grundreihenmatt</string>
+    <!-- Names smothered mate inside a sentence. -->
+    <string name="hint_tactics_smothered_name">Ersticktes Matt</string>
+    <!-- Names the Anastasia mating pattern inside a sentence. -->
+    <string name="hint_tactics_anastasia_name">Anastasias Matt</string>
+    <!-- Names the Arabian mating pattern inside a sentence. -->
+    <string name="hint_tactics_arabian_name">Arabisches Matt</string>
+    <!-- Lowercase named mate pattern used after a sentence's opening phrase. -->
+    <string name="hint_tactics_anastasia_follow_name">Anastasias Matt</string>
+    <!-- Lowercase named mate pattern used after a sentence's opening phrase. -->
+    <string name="hint_tactics_arabian_follow_name">Arabisches Matt</string>
+    <string name="hint_technique_tactics_check">Schach</string>
+    <string name="hint_technique_tactics_capture">Erzwungener Schlag</string>
+    <string name="hint_technique_tactics_forces_mate">Mattzwang</string>
+    <string name="hint_technique_tactics_checkmate">Schachmatt</string>
+    <string name="hint_technique_tactics_back_rank_mate">Grundreihenmatt</string>
+    <string name="hint_technique_tactics_smothered_mate">Ersticktes Matt</string>
+    <string name="hint_technique_tactics_anastasia_mate">Anastasias Matt</string>
+    <string name="hint_technique_tactics_arabian_mate">Arabisches Matt</string>
+</resources>

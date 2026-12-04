@@ -1,0 +1,16 @@
+<resources>
+    <!-- An empty clue means all cells in its area are empty. -->
+    <string name="hint_mosaic_empty_area">ヒント0は、その3×3の範囲のすべてのマスに×をつけるという意味です。</string>
+    <!-- Numeric clue value and area size. -->
+    <string name="hint_mosaic_full_area">%2$sマスの範囲にあるヒント%1$sは、その3×3の範囲のすべてのマスを塗るという意味です。</string>
+    <string name="hint_mosaic_remaining_zero">ヒント%1$sはすでに塗るマスがそろっているので、残りの未確定のマスにはすべて×をつけます。</string>
+    <string name="hint_mosaic_remaining_all">ヒント%1$sはあと%2$sマス塗る必要があり、未確定のマスも%2$sマスしか残っていないので、すべて塗ります。</string>
+    <string name="hint_mosaic_overlap_equal">%1$s行%2$s列と%3$s行%4$s列のヒントは、どちらも残りの塗る数が%5$sで、最初の範囲の未マークのマスはすべて共有されているので、2つ目の範囲だけにある未マークのマスに×をつけます。</string>
+    <string name="hint_mosaic_overlap_fill">%1$s行%2$s列と%3$s行%4$s列のヒントは範囲が重なっていて、2つ目のヒントが余分に必要な塗る数は、2つ目の範囲だけにある未マークのマスの数とちょうど同じなので、2つ目の範囲だけにある未マークのマスをすべて塗ります%5$s</string>
+    <string name="hint_mosaic_overlap_suffix">。また、最初の範囲だけにある未マークのマスにはすべて×をつけます。</string>
+    <string name="hint_mosaic_period">。</string>
+    <string name="hint_technique_mosaic_empty_area">空の範囲</string>
+    <string name="hint_technique_mosaic_full_area">すべて塗る範囲</string>
+    <string name="hint_technique_mosaic_remaining_count">残りの数</string>
+    <string name="hint_technique_mosaic_clue_overlap">ヒントの重なり</string>
+</resources>

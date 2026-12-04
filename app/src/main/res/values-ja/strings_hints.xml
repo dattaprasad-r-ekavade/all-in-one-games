@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hint_nutsbolts">ボルト%1$dの一番上のナットを、ボルト%2$dに移しましょう。</string>
+    <string name="hint_minesweeper_open">%1$d行%2$d列は安全です。開けましょう。</string>
+    <string name="hint_minesweeper_flag">%1$d行%2$d列は地雷です。旗を立てましょう。</string>
+    <string name="hint_memory">%1$d行%2$d列のカードをめくりましょう。</string>
+    <string name="hint_sliding">タイル%1$dをスライドしましょう。</string>
+    <string name="hint_move_card">%3$d列の%2$sの%1$sを、%4$d列に動かしましょう。</string>
+    <string name="hint_move_run">%3$d列の%2$sの%1$sから始まる列を、%4$d列に動かしましょう。</string>
+    <string name="hint_spider_deal">山札から新しい1列を配りましょう。</string>
+    <string name="hint_freecell_park">%1$d列の一番上のカードを、印のついたフリーセルに置きましょう。</string>
+    <string name="hint_freecell_column_up">%1$d列の一番上のカードを、組み札に移しましょう。</string>
+    <string name="hint_freecell_unpark">フリーセル%1$dのカードを、%2$d列に動かしましょう。</string>
+    <string name="hint_freecell_cell_up">フリーセル%1$dのカードを、組み札に移しましょう。</string>
+    <string name="hint_freecell_cells">フリーセル%1$dのカードを、フリーセル%2$dに動かしましょう。</string>
+    <string name="hint_blockescape_left">印のついたブロックを左にスライドしましょう。マス数：%1$d。</string>
+    <string name="hint_blockescape_right">印のついたブロックを右にスライドしましょう。マス数：%1$d。</string>
+    <string name="hint_blockescape_up">印のついたブロックを上にスライドしましょう。マス数：%1$d。</string>
+    <string name="hint_blockescape_down">印のついたブロックを下にスライドしましょう。マス数：%1$d。</string>
+    <string name="hint_blockescape_exit">印のついたブロックを出口からスライドして出しましょう。</string>
+    <string name="hint_yatzy_score">%1$sで得点しましょう。</string>
+    <string name="hint_yatzy_roll_all">5つのサイコロをすべて振りましょう。</string>
+    <string name="hint_yatzy_keep">%1$sを残して、ほかのサイコロを振りましょう。</string>
+    <string name="hint_wordsearch">%2$d行%3$d列から%4$d行%5$d列まで、%1$sを探しましょう。</string>
+    <string name="hint_hangman">文字%1$sを選びましょう。</string>
+    <string name="hint_sentence">%1$s。</string>
+</resources>

@@ -1,0 +1,29 @@
+<resources>
+    <!-- Technique names shown as the title of a Binary hint. -->
+    <string name="hint_technique_binary_pair_cap">ペアの隣</string>
+    <string name="hint_technique_binary_gap_fill">すき間うめ</string>
+    <string name="hint_technique_binary_count_completion">個数の完成</string>
+    <string name="hint_technique_binary_line_comparison">行と列の比較</string>
+    <!-- A matching pair at a line edge forces the adjacent symbol to be the opposite one. -->
+    <string name="hint_binary_pair_cap">%1$sに%2$sが2つ並んでいるので、隣のマスは%3$sになります。</string>
+    <!-- Two matching symbols around a single empty cell force the opposite symbol in the gap. -->
+    <string name="hint_binary_gap_fill">%1$sでは、1つの空きマスの両側に%2$sがあるので、真ん中は%3$sになります。</string>
+    <!-- A line that has reached its limit of one symbol type must use the other in all empty cells. -->
+    <string name="hint_binary_count_completion">%1$sにはすでに%3$sが%2$s個あるので、空きマスはすべて%4$sになります。</string>
+    <!-- Two otherwise matching lines must differ in the order of their two remaining symbols. -->
+    <string name="hint_binary_line_comparison">%1$sは%3$sを除いて%2$sと同じなので、同じ並びにならないよう、空きマスには逆の順で入れます。</string>
+    <!-- Identifies a numbered row in a Binary grid. -->
+    <string name="hint_binary_row_label">%1$s行目</string>
+    <!-- Identifies a numbered column in a Binary grid. -->
+    <string name="hint_binary_column_label">%1$s列目</string>
+    <!-- Names two row positions that differ between otherwise matching lines. -->
+    <string name="hint_binary_row_positions">%1$s行目と%2$s行目</string>
+    <!-- Names two column positions that differ between otherwise matching lines. -->
+    <string name="hint_binary_column_positions">%1$s列目と%2$s列目</string>
+    <!-- Names the first Binary symbol. -->
+    <string name="hint_binary_symbol_a">A</string>
+    <!-- Names the second Binary symbol. -->
+    <string name="hint_binary_symbol_b">B</string>
+    <!-- Describes an empty Binary symbol position when a rule refers to one. -->
+    <string name="hint_binary_symbol_empty">空の</string>
+</resources>

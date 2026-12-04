@@ -7,9 +7,11 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalConfiguration
 
 /** A region hue as Compose colour, with its letter and hatch pattern. */
 data class RegionStyle(val color: Color, val letter: Char, val hatch: HatchPattern)
@@ -116,7 +118,9 @@ fun WitgridTheme(
 ) {
     val colors = witgridColors(colourway, darkTheme)
     val scheme = witgridColorScheme(colors)
+    val languageCode = LocalConfiguration.current.locales[0]?.language.orEmpty()
+    val typography = remember(languageCode) { witgridTypographyFor(languageCode) }
     CompositionLocalProvider(LocalWitgridColors provides colors) {
-        MaterialTheme(colorScheme = scheme, typography = WitgridTypography, content = content)
+        MaterialTheme(colorScheme = scheme, typography = typography, content = content)
     }
 }

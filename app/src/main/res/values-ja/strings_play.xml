@@ -1,0 +1,4 @@
+<resources>
+    <string name="play_header_context">%1$s · %2$s</string>
+    <string name="play_header_level">レベル%1$d</string>
+</resources>

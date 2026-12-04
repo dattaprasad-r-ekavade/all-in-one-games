@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_hangman">Secret Word</string>
+    <string name="intro_coach_hangman">Tippe auf einen Buchstaben. Ein richtiger Tipp füllt seine Lücken.</string>
+    <string name="play_rules_hangman">Rate jeweils einen Buchstaben. Ein richtiger Buchstabe füllt jede Lücke, in die er gehört, und ein falscher lässt eine Kerze abbrennen. Sechs falsche Buchstaben beenden das Level. Wörter bei Leicht haben 3 oder 4 Buchstaben, bei Mittel 5 oder 6, bei Schwer 7 oder 8 und bei Experte 9 bis 12. Du gewinnst, wenn jede Lücke gefüllt ist. Weiterspielen fügt eine zusätzliche Kerze hinzu, die einen weiteren falschen Buchstaben erlaubt.</string>
+    <string name="hangman_wrong_left">Verbleibende Fehlversuche: %1$d</string>
+    <string name="hangman_blank">Lücke</string>
+    <string name="hangman_letter">%1$s</string>
+    <string name="hangman_key_unused">%1$s, noch nicht geraten</string>
+    <string name="hangman_key_correct">%1$s, im Wort</string>
+    <string name="hangman_key_wrong">%1$s, nicht im Wort</string>
+    <string name="hangman_candle_lit">Kerze %1$d von %2$d, brennt</string>
+    <string name="hangman_candle_burned">Kerze %1$d von %2$d, abgebrannt</string>
+</resources>

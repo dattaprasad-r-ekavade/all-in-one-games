@@ -1,0 +1,7 @@
+<resources>
+    <string name="settings_sound_section">サウンド</string>
+    <string name="settings_sound_effects">効果音</string>
+    <string name="settings_effects_volume">効果音の音量</string>
+    <string name="settings_music">音楽</string>
+    <string name="settings_music_volume">音楽の音量</string>
+</resources>

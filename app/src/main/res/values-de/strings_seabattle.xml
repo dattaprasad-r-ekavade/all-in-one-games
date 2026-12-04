@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_seabattle">Sea Battle</string>
+    <string name="intro_coach_seabattle">Tippe auf Flotte platzieren und feuere dann auf ein Feld des Zielgitters.</string>
+    <string name="play_rules_seabattle">Tippe auf Flotte platzieren, um deine Schiffe der Längen 5, 4, 3, 3 und 2 auf dein Gitter zu setzen, und feuere dann abwechselnd mit dem Computer auf ein Feld des Zielgitters. Du gewinnst, wenn du jedes Feld der Computerflotte getroffen hast, und du verlierst, wenn der Computer dasselbe bei deiner Flotte schafft. Es gibt kein Unentschieden. Leicht schießt fast zufällig, Mittel wählt immer noch viele Zufallsschüsse, Schwer jagt meist von Treffern aus, und Experte zielt immer auf das wahrscheinlichste Schiffsfeld. Eine Niederlage beendet die Partie: Weiterspielen bringt dich nach einer Belohnungswerbung zu deiner letzten Wahl zurück, mit Premium kostenlos, und Neu starten ist kostenlos. Der Hinweis nennt einen Schuss auf Experten-Niveau.</string>
+</resources>

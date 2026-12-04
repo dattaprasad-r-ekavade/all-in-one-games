@@ -1,0 +1,8 @@
+<resources>
+    <string name="hint_shikaku_single">ヒント数字%1$sに合う長方形は1つだけなので、残りのマスを長方形%1$sにします。</string>
+    <string name="hint_shikaku_reachability">マス%1$sに届くのはヒント数字%2$sだけなので、長方形%2$sにします。</string>
+    <string name="hint_shikaku_overlap">ヒント数字%1$sに合うどの長方形も%2$sを含むので、そこを長方形%1$sにします。</string>
+    <string name="hint_technique_shikaku_single_fitting_rectangle">合う長方形が1つ</string>
+    <string name="hint_technique_shikaku_cell_reachability">1つのヒント数字だけが届くマス</string>
+    <string name="hint_technique_shikaku_placement_overlap">すべての配置の重なり</string>
+</resources>
