@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="checkers_cell_accessibility_label">Linha %1$d, coluna %2$d, casa %3$s, %4$s</string>
+    <string name="checkers_square_empty">vazia</string>
+    <string name="checkers_human_man">sua pedra</string>
+    <string name="checkers_human_king">sua dama</string>
+    <string name="checkers_computer_man">pedra do computador</string>
+    <string name="checkers_computer_king">dama do computador</string>
+    <string name="game_checkers">Checkers</string>
+    <string name="intro_coach_checkers">Mova uma pedra na diagonal em uma casa escura e salte quando puder capturar.</string>
+    <string name="play_rules_checkers">Jogue nas casas escuras. Pedras comuns movem-se uma casa na diagonal para frente, e uma pedra que alcança a última fileira vira dama, podendo mover-se uma casa para qualquer lado. Se houver captura possível, você deve fazê-la e continuar saltando com a mesma peça, mas uma pedra que vira dama encerra o turno. Você vence quando o computador não tem jogadas legais, e perde quando você não tem nenhuma. A partida empata após 80 lances seguidos de dama sem captura e sem movimento de pedra comum. Fácil analisa poucas posições e geralmente faz uma jogada mais fraca, Médio enfraquece cerca de metade das vezes, Difícil enfraquece raramente e Especialista sempre joga seu melhor lance mais profundo. Uma derrota encerra a partida: Continuar volta à sua última escolha após um anúncio premiado, ou gratuitamente com o Premium, e Reiniciar é grátis.</string>
+</resources>

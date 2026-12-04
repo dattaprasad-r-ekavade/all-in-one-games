@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_daily_puzzles">Acertijos diarios</string>
+    <string name="home_play">Jugar</string>
+    <string name="home_daily_all_done">Todo completado</string>
+    <string name="home_game_accessibility">%1$s</string>
+    <string name="home_game_accessibility_new">%1$s, nuevo</string>
+    <string name="home_game_new_badge">Nuevo</string>
+    <plurals name="home_daily_progress">
+        <item quantity="one">%1$d de %2$d completado</item>
+        <item quantity="other">%1$d de %2$d completados</item>
+    </plurals>
+</resources>

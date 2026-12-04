@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_chess">Chess</string>
+    <string name="intro_coach_chess">Toque em uma peça branca e depois na casa para onde ela vai.</string>
+    <string name="play_rules_chess">Você joga com as brancas. Toque em uma peça e depois em uma casa legal. Aplicam-se as regras padrão, incluindo roque, e um peão que chega à última fileira vira dama. Você vence por xeque-mate, perde se levar xeque-mate e a partida empata por afogamento, cinquenta lances sem movimento de peão ou captura, repetição de posição pela terceira vez ou material insuficiente para dar mate. Fácil analisa poucas posições e geralmente faz uma jogada mais fraca, Médio enfraquece cerca de metade das vezes, Difícil enfraquece raramente e Especialista sempre joga seu melhor lance mais profundo. Uma derrota encerra a partida: Continuar volta à sua última escolha após um anúncio premiado, ou gratuitamente com o Premium, e Reiniciar é grátis.</string>
+    <string name="chess_king_in_check">em xeque</string>
+</resources>

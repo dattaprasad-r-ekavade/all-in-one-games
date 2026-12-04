@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_tictactoe">Tic-Tac-Toe</string>
+    <string name="intro_coach_tictactoe">Toque em uma casa vazia para colocar seu primeiro X.</string>
+    <string name="play_rules_tictactoe">
+        Alterne turnos colocando marcas em casas vazias, sendo você o X e o computador o O.
+        Fácil exige três em linha em um tabuleiro 3×3, Médio exige quatro em 5×5, e Difícil e Especialista exigem cinco em 7×7.
+        Uma linha reta na horizontal, vertical ou diagonal dá a vitória a quem a formar primeiro, e um tabuleiro cheio sem vencedor é empate.
+        No Fácil, o computador calcula menos jogadas à frente e costuma escolher um lance mais fraco.
+        Médio calcula mais à frente e escolhe lances fracos com menos frequência, Difícil calcula ainda mais e raramente escolhe lances fracos, e Especialista calcula mais longe e sempre escolhe o melhor lance que encontra.
+        Uma derrota encerra o nível, e você pode reiniciar grátis ou usar Continuar com um crédito salvo, um anúncio premiado ou o Premium para voltar à sua última escolha.
+    </string>
+</resources>

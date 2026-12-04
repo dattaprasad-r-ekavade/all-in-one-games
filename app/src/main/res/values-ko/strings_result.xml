@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="result_solved">해결됨</string>
+    <string name="result_won">승리했어요</string>
+    <string name="result_lost">컴퓨터 승리</string>
+    <string name="result_draw">무승부</string>
+    <string name="result_time_label">시간</string>
+    <string name="result_unavailable">—</string>
+    <string name="result_next">다음</string>
+    <string name="result_back_to_packs">뒤로</string>
+    <string name="result_details">자세히</string>
+    <string name="result_hide_details">자세히 숨기기</string>
+    <string name="result_level_label">%1$s · %2$s · 레벨 %3$d</string>
+    <string name="result_daily_label">%1$s · %2$s · 일일 퍼즐</string>
+    <plurals name="result_hints_label">
+        <item quantity="other">사용한 힌트</item>
+    </plurals>
+    <plurals name="result_mistakes_label">
+        <item quantity="other">실수</item>
+    </plurals>
+</resources>

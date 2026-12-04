@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- An empty clue means all cells in its area are empty. -->
+    <string name="hint_mosaic_empty_area">Un indice 0 signifie que toutes les cases de sa zone 3×3 doivent être barrées.</string>
+    <!-- Numeric clue value and area size. -->
+    <string name="hint_mosaic_full_area">Un indice %1$s dans une zone de %2$s cases signifie que toutes les cases de sa zone 3×3 doivent être remplies.</string>
+    <string name="hint_mosaic_remaining_zero">Un indice %1$s a déjà toutes ses cases remplies, ses cases encore inconnues doivent donc être barrées.</string>
+    <string name="hint_mosaic_remaining_all">Un indice %1$s nécessite encore %2$s cases remplies et n\'a plus que %2$s cases inconnues, elles doivent donc toutes être remplies.</string>
+    <string name="hint_mosaic_overlap_equal">Les indices à la ligne %1$s, colonne %2$s et à la ligne %3$s, colonne %4$s ont tous deux un reste de %5$s à remplir, et toutes les cases non marquées de la première zone sont partagées : barrez donc les cases non marquées propres à la seconde zone.</string>
+    <string name="hint_mosaic_overlap_fill">Les indices à la ligne %1$s, colonne %2$s et à la ligne %3$s, colonne %4$s se chevauchent, et le second indice nécessite exactement autant de remplissages en plus qu\'il y a de cases non marquées propres à la seconde zone : remplissez donc toutes les cases non marquées propres à la seconde zone%5$s</string>
+    <string name="hint_mosaic_overlap_suffix">" et barrez toutes les cases non marquées propres à la première zone."</string>
+    <string name="hint_mosaic_period">.</string>
+    <string name="hint_technique_mosaic_empty_area">Zone vide</string>
+    <string name="hint_technique_mosaic_full_area">Zone pleine</string>
+    <string name="hint_technique_mosaic_remaining_count">Compte restant</string>
+    <string name="hint_technique_mosaic_clue_overlap">Chevauchement d\'indices</string>
+</resources>

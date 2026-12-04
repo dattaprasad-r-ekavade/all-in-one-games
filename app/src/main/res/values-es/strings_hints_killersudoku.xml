@@ -1,0 +1,151 @@
+<resources>
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_killersudoku_naked_single">Único desnudo</string>
+    <string name="hint_technique_killersudoku_hidden_single">Único oculto</string>
+    <string name="hint_technique_killersudoku_cage_combinations">Combinaciones de jaula</string>
+    <string name="hint_technique_killersudoku_rule_45">Regla del 45</string>
+    <string name="hint_technique_killersudoku_locked_candidates">Candidatos bloqueados</string>
+    <string name="hint_technique_killersudoku_naked_pair">Par desnudo</string>
+    <string name="hint_technique_killersudoku_innie_outie">Innie/outie</string>
+    <string name="hint_technique_killersudoku_hidden_pair">Par oculto</string>
+    <string name="hint_technique_killersudoku_naked_triple">Trío desnudo</string>
+    <string name="hint_technique_killersudoku_x_wing">X-Wing</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_naked_single">Solo el dígito %1$s encaja en %2$s.</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_hidden_single">El dígito %1$s solo puede ir en una celda en %2$s: %3$s.</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_single">%1$s deja solo el dígito %2$s para %3$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_direct_single">La jaula %1$s suma %2$s, así que %1$s debe ser %3$s.</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_direct_multi">%1$s suma %2$s con %3$s ya colocado, así que %4$s debe ser %5$s.</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_restrict_one">%1$s con suma restante %2$s limita %3$s a los dígitos %4$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_eliminate">%1$s con suma restante %2$s elimina %3$s %4$s de %5$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage_locked">hay que colocar %1$s %2$s en %3$s dentro de %4$s, así que %5$s de las demás celdas en %6$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_sum_restrict_one">%1$s suman %2$s y limitan %3$s a los dígitos %4$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_sum_eliminate">%1$s suman %2$s y eliminan %3$s %4$s de %5$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_sum_locked">%1$s suman %2$s, por lo que hay que colocar %3$s %4$s dentro de %5$s y %6$s de las demás celdas en %7$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rule45_force">la regla del 45 en %1$s fuerza que %2$s sea %3$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rule45_outie">la regla del 45 en %1$s fuerza que la celda externa (outie) %2$s sea %3$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rule45_direct">Por la regla del 45 en %1$s, %2$s debe ser %3$s.</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rule45_direct_outie">Por la regla del 45 en %1$s, la celda externa (outie) %2$s debe ser %3$s.</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_direct">Por la regla innie/outie en %1$s, %2$s debe ser %3$s.</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_direct_outie">Por la regla innie/outie en %1$s, la celda externa (outie) %2$s debe ser %3$s.</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_locked_row">el dígito %1$s en el bloque %2$s está limitado a la fila %3$s, por lo que se elimina de las demás celdas de esa fila</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_locked_column">el dígito %1$s en el bloque %2$s está limitado a la columna %3$s, por lo que se elimina de las demás celdas de esa columna</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_locked_box">el dígito %1$s en %2$s está limitado al bloque %3$s, por lo que se elimina de las demás celdas de ese bloque</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_naked_pair">%1$s y %2$s forman un par desnudo en %3$s, por lo que los dígitos %4$s se eliminan de las demás celdas de esa unidad</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_outie_force">la regla innie/outie en %1$s fuerza que %2$s sea %3$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_outie_outie">la regla innie/outie en %1$s fuerza que la celda externa (outie) %2$s sea %3$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_single">%1$s suman %2$s y limitan %3$s a los dígitos %4$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_multi">%1$s suman %2$s y eliminan %3$s %4$s de %5$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_locked">%1$s suman %2$s, por lo que hay que colocar %3$s %4$s dentro de %5$s y %6$s de las demás celdas en %7$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innie_outie_diff">en %1$s, %2$s menos %3$s debe ser igual a %4$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_hidden_pair">los dígitos %1$s y %2$s forman un par oculto en %3$s en %4$s y %5$s, por lo que otros candidatos se eliminan de esas celdas</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_naked_triple">%1$s, %2$s y %3$s forman un trío desnudo en %4$s, por lo que los dígitos %5$s se eliminan de las demás celdas de esa unidad</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_x_wing">el dígito %1$s forma un X-Wing en %2$s %3$s y %4$s en %5$s %6$s y %7$s, por lo que se elimina de las demás celdas de esas %5$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_conclusion_naked">%1$s con solo el dígito %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_conclusion_hidden">%1$s como el único lugar para el dígito %2$s en %3$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_chain">%1$s; esto deja a %2$s.</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_chain_joiner">%1$s; y %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_list_and">%1$s y %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_list_comma_prefix">%1$s, %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_list_comma_and">%1$s, %2$s y %3$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_list_dash">%1$s-%2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_digit">%1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cell_reference">f%1$sc%2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_row">la fila %1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_row_plain">fila %1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_column">la columna %1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_column_plain">columna %1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_box">el bloque %1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_box_plain">bloque %1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rows_plain_two">filas %1$s y %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rows_plain_range">filas %1$s a %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_columns_plain_two">columnas %1$s y %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_columns_plain_range">columnas %1$s a %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_boxes_plain_two">bloques %1$s y %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_boxes_plain_four">bloques %1$s, %2$s, %3$s y %4$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_line_rows">filas</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_line_columns">columnas</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rows_two">las filas %1$s y %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_rows_range">las filas %1$s a %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_columns_two">las columnas %1$s y %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_columns_range">las columnas %1$s a %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_boxes_two">los bloques %1$s y %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_boxes_four">los bloques %1$s, %2$s, %3$s y %4$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_innies">los innies %1$s en %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_outies">los outies %1$s de %2$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_cage">la jaula %1$s</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_noun_digit">el dígito</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_noun_digits">los dígitos</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_pronoun_it_is">se elimina</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_pronoun_they_are">se eliminan</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_target_that_unit">esa unidad</string>
+    <!-- Translator: Killer Sudoku hint sentence. -->
+    <string name="hint_killersudoku_target_those_units">esas unidades</string>
+</resources>

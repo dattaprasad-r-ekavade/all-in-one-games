@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_nutsbolts">Nuts &amp; Bolts</string>
+    <string name="intro_coach_nutsbolts">Toca un perno y luego toca otro para mover las tuercas iguales de arriba.</string>
+    <string name="nutsbolts_region_accessibility">región %1$s</string>
+    <string name="play_rules_nutsbolts">Los pernos sostienen tuercas de colores. Toca un perno y luego toca otro para mover el grupo superior de un mismo color a un perno con el mismo color arriba o a un perno vacío. Ganas cuando cada perno está vacío o tiene un solo color, y un color puede llenar más de un perno. Fácil tiene 4 pernos y Medio tiene 6, cada uno con capacidad para 4 tuercas. Difícil tiene 8 pernos y Experto tiene 10, cada uno con capacidad para 5 tuercas. Pierdes cuando no quedan jugadas o ya no es posible ganar. Continuar agrega un perno vacío adicional.</string>
+</resources>

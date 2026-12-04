@@ -1,0 +1,29 @@
+<resources>
+    <!-- Technique names shown as the title of a Binary hint. -->
+    <string name="hint_technique_binary_pair_cap">Cierre de par</string>
+    <string name="hint_technique_binary_gap_fill">Relleno de hueco</string>
+    <string name="hint_technique_binary_count_completion">Completar cantidad</string>
+    <string name="hint_technique_binary_line_comparison">Comparación de filas y columnas</string>
+    <!-- A matching pair at a line edge forces the adjacent symbol to be the opposite one. -->
+    <string name="hint_binary_pair_cap">%1$s tiene un par de símbolos %2$s, así que la celda adyacente debe ser %3$s.</string>
+    <!-- Two matching symbols around a single empty cell force the opposite symbol in the gap. -->
+    <string name="hint_binary_gap_fill">%1$s tiene dos símbolos %2$s alrededor de una celda vacía, así que la celda central debe ser %3$s.</string>
+    <!-- A line that has reached its limit of one symbol type must use the other in all empty cells. -->
+    <string name="hint_binary_count_completion">%1$s ya tiene %2$s símbolos %3$s, así que cada celda vacía debe ser %4$s.</string>
+    <!-- Two otherwise matching lines must differ in the order of their two remaining symbols. -->
+    <string name="hint_binary_line_comparison">%1$s coincide con %2$s excepto en %3$s, así que sus celdas vacías deben usar el orden opuesto para que las líneas sigan siendo distintas.</string>
+    <!-- Identifies a numbered row in a Binary grid. -->
+    <string name="hint_binary_row_label">La fila %1$s</string>
+    <!-- Identifies a numbered column in a Binary grid. -->
+    <string name="hint_binary_column_label">La columna %1$s</string>
+    <!-- Names two row positions that differ between otherwise matching lines. -->
+    <string name="hint_binary_row_positions">las filas %1$s y %2$s</string>
+    <!-- Names two column positions that differ between otherwise matching lines. -->
+    <string name="hint_binary_column_positions">las columnas %1$s y %2$s</string>
+    <!-- Names the first Binary symbol. -->
+    <string name="hint_binary_symbol_a">A</string>
+    <!-- Names the second Binary symbol. -->
+    <string name="hint_binary_symbol_b">B</string>
+    <!-- Describes an empty Binary symbol position when a rule refers to one. -->
+    <string name="hint_binary_symbol_empty">vacía</string>
+</resources>

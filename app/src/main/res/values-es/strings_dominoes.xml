@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_dominoes">Dominoes</string>
+    <string name="intro_coach_dominoes">Toca una ficha para iniciar la cadena o coincidir con un extremo abierto, y roba si ninguna encaja.</string>
+    <string name="play_rules_dominoes">
+        Tú y la computadora empiezan con siete fichas cada uno.
+        Abre quien tenga el doble más alto, o quien tenga la ficha con más puntos si ningún jugador tiene un doble.
+        Juega una ficha con la misma cantidad de puntos que cualquiera de los extremos abiertos de la cadena.
+        Si ninguna de tus fichas encaja, roba hasta que una sirva o se vacíe el pozo, y pasa si aun así no puedes jugar.
+        El primer jugador en vaciar su mano gana y el otro pierde.
+        Si el pozo está vacío y ninguno puede mover, gana el menor total de puntos en mano, y totales iguales empatan.
+        Fácil analiza menos y suele elegir jugadas más débiles, Medio y Difícil analizan más y cometen menos errores cada vez, y Experto analiza al máximo y elige su mejor jugada.
+        Una derrota falla el nivel, y Continuar te devuelve a tu última elección.
+    </string>
+    <string name="dominoes_tile_accessibility">%1$d y %2$d</string>
+    <string name="dominoes_end_left">extremo izquierdo</string>
+    <string name="dominoes_end_right">extremo derecho</string>
+    <string name="dominoes_place_tile">Juega %1$d y %2$d en el %3$s</string>
+    <string name="dominoes_hint_draw">Roba una ficha</string>
+    <string name="dominoes_opponent_tiles">Oponente, %1$d fichas</string>
+    <string name="dominoes_boneyard_tiles">Pozo, %1$d fichas</string>
+</resources>

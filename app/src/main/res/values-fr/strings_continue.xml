@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="continue_rewarded_nutsbolts">Regarder une pub pour continuer avec un boulon vide supplémentaire</string>
+    <string name="continue_premium_nutsbolts">Continuer avec Premium et un boulon vide supplémentaire</string>
+    <string name="continue_credit_nutsbolts">Continuer avec un crédit en réserve et un boulon vide supplémentaire</string>
+    <string name="continue_explanation_nutsbolts">Continuez avec un boulon vide supplémentaire, ou recommencez avec un plateau neuf.</string>
+    <string name="continue_rewarded_minesweeper">Regarder une pub pour continuer avec la mine ouverte marquée</string>
+    <string name="continue_premium_minesweeper">Continuer avec Premium et la mine ouverte marquée</string>
+    <string name="continue_credit_minesweeper">Continuer avec un crédit en réserve et la mine ouverte marquée</string>
+    <string name="continue_explanation_minesweeper">Continuez avec la mine ouverte marquée d\'un drapeau, ou recommencez avec une grille vierge.</string>
+    <string name="continue_rewarded_numbermerge">Regarder une pub pour continuer sans les deux plus petites tuiles</string>
+    <string name="continue_premium_numbermerge">Continuer avec Premium et sans les deux plus petites tuiles</string>
+    <string name="continue_credit_numbermerge">Continuer avec un crédit en réserve et sans les deux plus petites tuiles</string>
+    <string name="continue_explanation_numbermerge">Continuez en retirant les deux plus petites tuiles, ou recommencez avec une grille vierge.</string>
+    <string name="continue_rewarded_yatzy">Regarder une pub pour continuer avec une relance supplémentaire</string>
+    <string name="continue_premium_yatzy">Continuer avec Premium et une relance supplémentaire</string>
+    <string name="continue_credit_yatzy">Continuer avec un crédit en réserve et une relance supplémentaire</string>
+    <string name="continue_explanation_yatzy">Continuez avec une relance supplémentaire, ou recommencez avec une feuille vierge.</string>
+    <string name="continue_rewarded_memory">Regarder une pub pour continuer avec cinq retournements supplémentaires</string>
+    <string name="continue_premium_memory">Continuer avec Premium et cinq retournements supplémentaires</string>
+    <string name="continue_credit_memory">Continuer avec un crédit en réserve et cinq retournements supplémentaires</string>
+    <string name="continue_explanation_memory">Continuez avec cinq retournements supplémentaires, ou recommencez avec un plateau neuf.</string>
+    <string name="continue_rewarded_hangman">Regarder une pub pour continuer avec une erreur supplémentaire</string>
+    <string name="continue_premium_hangman">Continuer avec Premium et une erreur supplémentaire</string>
+    <string name="continue_credit_hangman">Continuer avec un crédit en réserve et une erreur supplémentaire</string>
+    <string name="continue_explanation_hangman">Continuez avec une erreur supplémentaire, ou recommencez avec un nouveau mot.</string>
+</resources>

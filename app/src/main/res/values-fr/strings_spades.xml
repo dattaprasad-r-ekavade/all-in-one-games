@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_spades">Spades</string>
+    <string name="intro_coach_spades">Regardez votre main et annoncez combien de plis vous pensez remporter.</string>
+    <string name="play_rules_spades">
+        Annoncez le nombre de plis que vous pensez remporter, avec le joueur en face de vous comme partenaire.
+        Entamez avec le deux de trèfle et fournissez la couleur demandée quand vous le pouvez ; ne jouez pique à l\'entame qu\'après qu\'un pique a été joué ou si vous n\'avez que des piques.
+        Le plus fort pique remporte le pli s\'il y en a un, sinon la plus forte carte de la couleur demandée l\'emporte.
+        Votre équipe gagne ou perd 10 points par pli annoncé selon qu\'elle réussit ou échoue son contrat, avec un point et un sac par pli supplémentaire et une pénalité de 100 points tous les 10 sacs.
+        Une annonce à zéro rapporte 100 points si vous ne faites aucun pli ou en fait perdre 100 si vous en faites au moins un, chacun de ces plis comptant comme pli supplémentaire sans aider votre partenaire à réaliser son contrat.
+        Après une donne, le meilleur score gagne et le plus bas perd dès qu\'une équipe atteint 200 ou tombe à −200 ou moins ; les équipes à égalité jouent une donne de plus.
+        Facile analyse le moins et choisit plus souvent des coups faibles ou ajuste ses annonces, Moyen et Difficile analysent davantage et le font moins souvent, et Expert analyse le plus et choisit son meilleur coup ou sa meilleure estimation.
+        Une défaite fait échouer le niveau, et Continuer vous ramène à votre dernier choix.
+    </string>
+    <string name="spades_score_line">Vous %1$d (%2$d) · Adv %3$d (%4$d) · Objectif %5$d</string>
+    <string name="spades_score_line_accessibility">Votre équipe %1$d points et %2$d sacs, adversaires %3$d points et %4$d sacs, match en %5$d</string>
+    <string name="spades_hand_number">Donne %1$d</string>
+    <string name="spades_bid_prompt">Choisissez votre annonce</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Translation: Direct hint for a cell with one remaining candidate. -->
+    <string name="hint_minisudoku_naked_single">Seul le chiffre %1$s convient pour %2$s.</string>
+    <!-- Translation: Direct hint for a digit with one possible cell in a unit. -->
+    <string name="hint_minisudoku_hidden_single">Le chiffre %1$s n\'a qu\'une seule case possible dans %2$s : %3$s.</string>
+    <!-- Translation: Final placement conclusion after a naked single deduction. -->
+    <string name="hint_minisudoku_naked_conclusion">il ne reste donc que le chiffre %2$s pour %1$s</string>
+    <!-- Translation: Final placement conclusion after a hidden single deduction. -->
+    <string name="hint_minisudoku_hidden_conclusion">cela fait de %1$s le seul emplacement possible pour le chiffre %2$s dans %3$s</string>
+    <!-- Translation: Combines candidate eliminations with the resulting placement. -->
+    <string name="hint_minisudoku_multi_deduction_conclusion">%1$s ; %2$s.</string>
+    <!-- Translation: Joins successive candidate eliminations in a multi-step hint. -->
+    <string name="hint_minisudoku_deduction_joiner">%1$s ; et %2$s</string>
+    <!-- Translation: Locked candidate deduction from a box into a row. -->
+    <string name="hint_minisudoku_locked_box_row">le chiffre %1$s dans le bloc %2$s est limité à la ligne %3$s, il est donc retiré des autres cases de cette ligne</string>
+    <!-- Translation: Locked candidate deduction from a box into a column. -->
+    <string name="hint_minisudoku_locked_box_column">le chiffre %1$s dans le bloc %2$s est limité à la colonne %3$s, il est donc retiré des autres cases de cette colonne</string>
+    <!-- Translation: Locked candidate deduction from a row or column into a box. -->
+    <string name="hint_minisudoku_locked_line_box">le chiffre %1$s dans %2$s est limité au bloc %3$s, il est donc retiré des autres cases de ce bloc</string>
+    <!-- Translation: Naked pair deduction; the two cells and digits are listed in the sentence. -->
+    <string name="hint_minisudoku_naked_pair">%1$s et %2$s forment une paire nue dans %3$s, les chiffres %4$s sont donc retirés des autres cases de cette unité</string>
+    <!-- Translation: Lowercase label for a numbered row. -->
+    <string name="hint_minisudoku_row_label">la ligne %1$s</string>
+    <!-- Translation: Lowercase label for a numbered column. -->
+    <string name="hint_minisudoku_column_label">la colonne %1$s</string>
+    <!-- Translation: Lowercase label for a numbered box. -->
+    <string name="hint_minisudoku_box_label">le bloc %1$s</string>
+    <!-- Translation: Two candidate digits joined in a list. -->
+    <string name="hint_minisudoku_two_digits">%1$s et %2$s</string>
+    <!-- Translation: Compact row and column coordinate used in deduction explanations. -->
+    <string name="hint_minisudoku_cell_reference">l%1$sc%2$s</string>
+
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_minisudoku_naked_single">Candidat unique</string>
+    <string name="hint_technique_minisudoku_hidden_single">Candidat caché</string>
+    <string name="hint_technique_minisudoku_locked_candidates">Candidats bloqués</string>
+    <string name="hint_technique_minisudoku_naked_pair">Paire nue</string>
+</resources>

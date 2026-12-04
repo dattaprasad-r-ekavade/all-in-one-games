@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_shikaku">Shikaku</string>
+    <string name="intro_coach_shikaku">Arraste um retângulo ao redor de uma pista, cobrindo tantas células quanto o número dela.</string>
+    <string name="play_rules_shikaku">Arraste para dividir toda a grade em retângulos sem lacunas nem sobreposições. Cada retângulo deve conter exatamente uma pista, e sua área em células deve ser igual a esse número. Fácil é 7 por 7, Médio é 10 por 10, Difícil é 12 por 12 e Especialista é 15 por 15. O limite de erros vem desligado por padrão. Se você ligá-lo, três erros encerram o nível. Continuar dá mais um erro permitido e mantém a grade como está.</string>
+    <string name="shikaku_cell_clue_accessibility">Linha %1$d, coluna %2$d, pista %3$d</string>
+    <string name="shikaku_cell_assigned_accessibility">Linha %1$d, coluna %2$d, retângulo %3$d</string>
+    <string name="shikaku_cell_empty_accessibility">Linha %1$d, coluna %2$d, vazia</string>
+</resources>

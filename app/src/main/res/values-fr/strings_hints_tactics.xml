@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Explains a forced reply and mating continuation. -->
+    <string name="hint_tactics_forces_one">%1$s force %2$s et prépare %3$s.</string>
+    <!-- Explains a mating continuation that works against every reply. -->
+    <string name="hint_tactics_forces_all">%1$s laisse une suite gagnante de mat contre toute réponse, y compris %2$s après %3$s.</string>
+    <!-- Describes a knight mate where friendly pieces block the king's escape. -->
+    <string name="hint_tactics_smothered">Le cavalier en %1$s inflige un mat à l\'étouffée car les propres pièces du roi bloquent toutes ses cases de fuite.</string>
+    <!-- Describes mate delivered along the back rank. -->
+    <string name="hint_tactics_back_rank">Le coup vers %1$s inflige un mat du couloir car les propres pièces du roi bloquent la fuite depuis la rangée.</string>
+    <!-- Describes the named rook and knight mating pattern. -->
+    <string name="hint_tactics_anastasia">La tour en %1$s inflige le mat d\'Anastasia car le cavalier et le pion ferment la colonne voisine.</string>
+    <!-- Describes the named rook and knight mating pattern. -->
+    <string name="hint_tactics_arabian">La tour en %1$s inflige le mat des Arabes, protégée par le cavalier qui coupe aussi la fuite vers le coin.</string>
+    <!-- Describes checkmate and identifies the king's square. -->
+    <string name="hint_tactics_checkmate">Le coup vers %1$s fait échec et mat car le roi en %2$s n\'a aucune défense légale.</string>
+    <!-- Names a capture action and its destination square. -->
+    <string name="hint_tactics_action_capture">La prise en %1$s</string>
+    <!-- Names a checking action and its destination square. -->
+    <string name="hint_tactics_action_check">L\'échec vers %1$s</string>
+    <!-- Describes a chess move using its origin and destination squares. -->
+    <string name="hint_tactics_move">%1$s vers %2$s</string>
+    <!-- Names a checking continuation and its destination square. -->
+    <string name="hint_tactics_follow_check">un échec en %1$s</string>
+    <!-- Names a capture continuation and its destination square. -->
+    <string name="hint_tactics_follow_capture">une prise en %1$s</string>
+    <!-- Names a mating continuation and its destination square. -->
+    <string name="hint_tactics_follow_mate">%1$s en %2$s</string>
+    <!-- Names the general forced-mate technique inside a sentence. -->
+    <string name="hint_tactics_forces_mate_name">mat forcé</string>
+    <!-- Names checkmate inside a sentence. -->
+    <string name="hint_tactics_checkmate_name">échec et mat</string>
+    <!-- Names back-rank mate inside a sentence. -->
+    <string name="hint_tactics_back_rank_name">mat du couloir</string>
+    <!-- Names smothered mate inside a sentence. -->
+    <string name="hint_tactics_smothered_name">mat à l\'étouffée</string>
+    <!-- Names the Anastasia mating pattern inside a sentence. -->
+    <string name="hint_tactics_anastasia_name">mat d\'Anastasia</string>
+    <!-- Names the Arabian mating pattern inside a sentence. -->
+    <string name="hint_tactics_arabian_name">mat des Arabes</string>
+    <!-- Lowercase named mate pattern used after a sentence's opening phrase. -->
+    <string name="hint_tactics_anastasia_follow_name">le mat d\'Anastasia</string>
+    <!-- Lowercase named mate pattern used after a sentence's opening phrase. -->
+    <string name="hint_tactics_arabian_follow_name">le mat des Arabes</string>
+    <string name="hint_technique_tactics_check">Échec</string>
+    <string name="hint_technique_tactics_capture">Prise forcée</string>
+    <string name="hint_technique_tactics_forces_mate">Mat forcé</string>
+    <string name="hint_technique_tactics_checkmate">Échec et mat</string>
+    <string name="hint_technique_tactics_back_rank_mate">Mat du couloir</string>
+    <string name="hint_technique_tactics_smothered_mate">Mat à l\'étouffée</string>
+    <string name="hint_technique_tactics_anastasia_mate">Mat d\'Anastasia</string>
+    <string name="hint_technique_tactics_arabian_mate">Mat des Arabes</string>
+</resources>

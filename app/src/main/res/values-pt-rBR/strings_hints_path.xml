@@ -1,0 +1,24 @@
+<resources>
+    <!-- Identifies the only shared route between a pair's endpoints. -->
+    <string name="hint_path_endpoint_common">Os extremos do par %1$s conectam-se através de %2$s como sua única rota.</string>
+    <!-- Identifies the only route from an endpoint to its partner. -->
+    <string name="hint_path_endpoint_only">A única rota entre os extremos do par %1$s passa por %2$s.</string>
+    <!-- Explains the only legal continuation from a path head. -->
+    <string name="hint_path_head_continuation">O caminho do par %1$s em %2$s só pode continuar para %3$s.</string>
+    <!-- Explains a forced connection through a cell with two usable neighbours. -->
+    <string name="hint_path_two_neighbours">A célula vazia %1$s tem apenas duas vizinhas utilizáveis e deve conectar-se ao par %2$s em %3$s.</string>
+    <!-- Explains which pair must enter an empty cell. -->
+    <string name="hint_path_only_pair">Apenas o par %1$s pode entrar na célula vazia %2$s.</string>
+    <!-- Explains a move that avoids leaving a cell with too few usable neighbours. -->
+    <string name="hint_path_avoid_dead_end">O par %1$s em %2$s deve avançar para %3$s para evitar deixar %4$s com menos de duas vizinhas utilizáveis.</string>
+    <!-- Explains which pair must take an isolated empty region. -->
+    <string name="hint_path_region">A região vazia que contém %1$s só pode ser alcançada pelo par %2$s, portanto deve receber essa cor.</string>
+    <!-- Formats a one-based path grid coordinate. -->
+    <string name="hint_path_cell_name">r%1$sc%2$s</string>
+    <!-- Generic witness when no specific cell is available. -->
+    <string name="hint_path_empty_cell">uma célula vazia</string>
+    <string name="hint_technique_path_endpoint_extension">Extensão de extremo</string>
+    <string name="hint_technique_path_forced_neighbour">Vizinha forçada</string>
+    <string name="hint_technique_path_dead_end_avoidance">Evitar beco sem saída</string>
+    <string name="hint_technique_path_last_empty_cell">Última célula vazia em uma região</string>
+</resources>

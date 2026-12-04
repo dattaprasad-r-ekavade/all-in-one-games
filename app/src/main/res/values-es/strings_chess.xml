@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_chess">Chess</string>
+    <string name="intro_coach_chess">Toca una pieza blanca y luego toca la casilla adonde se mueve.</string>
+    <string name="play_rules_chess">Juegas con blancas. Toca una pieza y luego toca una casilla legal. Se aplican las jugadas estándar, incluido el enroque, y un peón que llega a la última fila se convierte en dama. Ganas por jaque mate, pierdes si te dan jaque mate y la partida termina en tablas por ahogado, cincuenta jugadas sin movimiento de peón ni captura, la tercera repetición de una posición o material insuficiente para dar mate. Fácil analiza pocas posiciones y suele jugar peor; Medio debilita su jugada cerca de la mitad de las veces; Difícil rara vez se debilita; y Experto siempre juega su mejor movimiento más profundo. Una derrota falla la partida: Continuar te devuelve a tu última elección tras un anuncio con recompensa, o gratis con Premium, y Reiniciar es gratis.</string>
+    <string name="chess_king_in_check">en jaque</string>
+</resources>

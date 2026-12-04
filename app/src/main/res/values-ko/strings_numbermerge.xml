@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_numbermerge">Number Merge</string>
+    <string name="intro_coach_numbermerge">스와이프해 같은 숫자 타일 두 개를 밀어 합치세요.</string>
+    <string name="play_rules_numbermerge">스와이프하면 모든 타일이 그쪽 가장자리로 미끄러져요. 같은 값의 타일 두 개가 만나면 다음 값의 타일 하나로 합쳐져요. 스와이프할 때마다 빈칸에 2 또는 가끔 4가 추가되며, 같은 레벨에서는 항상 같은 타일이 추가돼요. 레벨은 타일 2개로 시작해요. 쉬움은 5×5 보드에서 목표 256, 보통은 4×4 보드에서 512, 어려움은 1024, 전문가는 4096이에요. 타일 하나가 목표에 도달하면 승리해요. 어느 방향으로도 타일을 움직일 수 없으면 레벨에 실패해요. 계속하기는 가장 작은 타일 두 개를 제거해요.</string>
+    <string name="numbermerge_cell_accessibility">%1$d행 %2$d열, %3$s</string>
+    <string name="numbermerge_cell_empty">비어 있음</string>
+    <string name="numbermerge_cell_value">%1$d</string>
+    <string name="numbermerge_swipe_left">왼쪽으로 스와이프</string>
+    <string name="numbermerge_swipe_right">오른쪽으로 스와이프</string>
+    <string name="numbermerge_swipe_up">위로 스와이프</string>
+    <string name="numbermerge_swipe_down">아래로 스와이프</string>
+</resources>

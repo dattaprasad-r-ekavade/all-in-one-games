@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_wordsearch">Word Search</string>
+    <string name="intro_coach_wordsearch">Arrastra desde la primera letra de una palabra hasta la última.</string>
+    <string name="play_rules_wordsearch">Encuentra cada palabra de la lista arrastrando desde su primera letra hasta la última, o tocando esas dos celdas. La línea se ajusta a la dirección más cercana permitida por este paquete y se mantiene en la cuadrícula. Una línea que no corresponda a una palabra de la lista se borra sin penalización, y una palabra encontrada conserva su línea y se tacha en la lista. Fácil es de 8 por 8 con 5 palabras hacia la derecha o abajo. Medio es de 10 por 10 con 7 palabras y agrega ambas diagonales descendentes. Difícil es de 12 por 12 con 9 palabras y también permite izquierda y arriba. Experto es de 14 por 14 con 11 palabras en las ocho direcciones. Ganas cuando encuentras todas las palabras y no hay derrota, así que Continuar no aplica.</string>
+    <string name="wordsearch_cell_found">%1$s, fila %2$d, columna %3$d, encontrada</string>
+    <string name="wordsearch_cell_not_found">%1$s, fila %2$d, columna %3$d, no encontrada</string>
+    <string name="wordsearch_word_found">%1$s, encontrada</string>
+    <string name="wordsearch_word_not_found">%1$s, no encontrada</string>
+</resources>

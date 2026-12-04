@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hint_shikaku_single">단서 %1$s에 맞는 직사각형이 하나뿐이므로 남은 칸들을 직사각형 %1$s에 배정하세요.</string>
+    <string name="hint_shikaku_reachability">칸 %1$s에는 단서 %2$s만 도달할 수 있으므로 직사각형 %2$s에 배정하세요.</string>
+    <string name="hint_shikaku_overlap">단서 %1$s에 맞는 모든 직사각형이 %2$s을(를) 포함하므로 직사각형 %1$s에 배정하세요.</string>
+    <string name="hint_technique_shikaku_single_fitting_rectangle">유일한 직사각형</string>
+    <string name="hint_technique_shikaku_cell_reachability">하나의 단서만 닿는 칸</string>
+    <string name="hint_technique_shikaku_placement_overlap">모든 배치의 겹침</string>
+</resources>

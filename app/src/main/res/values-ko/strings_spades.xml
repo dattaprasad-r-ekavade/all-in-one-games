@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_spades">Spades</string>
+    <string name="intro_coach_spades">손패를 보고 따낼 것으로 예상하는 트릭 수를 비드하세요.</string>
+    <string name="play_rules_spades">
+        맞은편 플레이어와 한 팀이 되어 따낼 것으로 예상하는 트릭 수를 비드하세요.
+        클로버 2로 시작하고 가능하면 같은 무늬를 따라 내며, 스페이드는 한 번 나온 뒤거나 손에 스페이드만 있을 때만 처음 낼 수 있어요.
+        스페이드가 나왔으면 가장 높은 스페이드가 트릭을 이기고, 그렇지 않으면 처음 낸 무늬의 가장 높은 카드가 이겨요.
+        비드를 달성하거나 실패하면 비드한 트릭당 10점을 얻거나 잃으며, 초과 트릭당 1점과 백 1개가 쌓이고 백 10개마다 100점 감점을 받아요.
+        0 비드는 트릭을 하나도 따지 않으면 100점을 얻고 하나라도 따면 100점을 잃으며, 이때 따낸 트릭은 파트너의 비드 달성을 돕지 않고 초과 트릭으로 계산돼요.
+        핸드 종료 후 어느 팀이든 200점 이상에 도달하거나 −200점 이하로 떨어지면 높은 점수의 팀이 승리하고 낮은 팀은 패배하며, 동점이면 한 핸드를 더 진행해요.
+        쉬움은 가장 적게 탐색해 약한 수를 자주 고르거나 비드를 조절하고, 보통과 어려움은 점점 더 많이 탐색해 그 빈도가 줄며, 전문가는 가장 많이 탐색해 최선의 수와 추정 비드를 사용해요.
+        패배하면 레벨에 실패하며 계속하기로 마지막 선택으로 돌아갈 수 있어요.
+    </string>
+    <string name="spades_score_line">나 %1$d (%2$d) · 상대 %3$d (%4$d) · 목표 %5$d</string>
+    <string name="spades_score_line_accessibility">우리 팀 %1$d점, 백 %2$d개, 상대 %3$d점, 백 %4$d개, 목표 %5$d점</string>
+    <string name="spades_hand_number">%1$d번째 핸드</string>
+    <string name="spades_bid_prompt">비드 선택</string>
+</resources>

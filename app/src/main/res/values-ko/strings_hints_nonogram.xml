@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Explains why every cell in a clue-free line is crossed. -->
+    <string name="hint_nonogram_empty_line">%1$s에는 채울 칸이 없으므로 모든 칸에 X 표시를 해야 해요.</string>
+    <!-- Explains cells shared by every valid run placement. -->
+    <string name="hint_nonogram_overlap">%1$s의 연속 칸을 어떻게 배치하든 %2$s은(는) 항상 채워지므로 겹치는 부분을 채워야 해요.</string>
+    <!-- Explains why cells next to a completed run are crossed. -->
+    <string name="hint_nonogram_edge_rule">%1$s의 완성된 연속 칸 옆의 빈 칸은 X 표시로 확정돼요.</string>
+    <!-- Explains a deduction forced by all remaining line placements. -->
+    <string name="hint_nonogram_line_by_line">%1$s의 남은 유효한 배치들을 보면 강조된 칸들이 단서와 일치하도록 확정돼요.</string>
+    <!-- Labels a row of the puzzle grid. -->
+    <string name="hint_nonogram_row">%1$s행</string>
+    <!-- Labels a column of the puzzle grid. -->
+    <string name="hint_nonogram_column">%1$s열</string>
+    <!-- Lists columns in which forced cells occur. -->
+    <string name="hint_nonogram_positions_columns">%1$s열</string>
+    <!-- Lists rows in which forced cells occur. -->
+    <string name="hint_nonogram_positions_rows">%1$s행</string>
+    <!-- Joins the last two positions in a list. -->
+    <string name="hint_nonogram_and_separator">", "</string>
+    <!-- Formats one position number in a list. -->
+    <string name="hint_nonogram_position">%1$s</string>
+    <!-- Joins 2 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_two">%1$s, %2$s</string>
+    <!-- Joins 3 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_three">%1$s, %2$s, %3$s</string>
+    <!-- Joins 4 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_four">%1$s, %2$s, %3$s, %4$s</string>
+    <!-- Joins 5 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_five">%1$s, %2$s, %3$s, %4$s, %5$s</string>
+    <!-- Joins 6 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_six">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s</string>
+    <!-- Joins 7 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_seven">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s</string>
+    <!-- Joins 8 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_eight">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s</string>
+    <!-- Joins 9 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_nine">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s</string>
+    <!-- Joins 10 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_ten">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s, %10$s</string>
+    <!-- Joins 11 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_eleven">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s, %10$s, %11$s</string>
+    <!-- Joins 12 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_twelve">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s, %10$s, %11$s, %12$s</string>
+    <!-- Joins 13 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_thirteen">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s, %10$s, %11$s, %12$s, %13$s</string>
+    <!-- Joins 14 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_fourteen">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s, %10$s, %11$s, %12$s, %13$s, %14$s</string>
+    <!-- Joins 15 line positions with the localized list separator. -->
+    <string name="hint_nonogram_positions_fifteen">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s, %9$s, %10$s, %11$s, %12$s, %13$s, %14$s, %15$s</string>
+    <string name="hint_technique_nonogram_overlap">겹침</string>
+    <string name="hint_technique_nonogram_edge_rules">가장자리 규칙</string>
+    <string name="hint_technique_nonogram_line_by_line">한 줄씩 풀이</string>
+</resources>

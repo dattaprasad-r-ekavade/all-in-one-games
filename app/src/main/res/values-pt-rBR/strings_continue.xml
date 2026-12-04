@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="continue_rewarded_nutsbolts">Assista a um anúncio para continuar com um parafuso vazio extra</string>
+    <string name="continue_premium_nutsbolts">Continuar com Premium e um parafuso vazio extra</string>
+    <string name="continue_credit_nutsbolts">Continuar com um crédito salvo e um parafuso vazio extra</string>
+    <string name="continue_explanation_nutsbolts">Continue com um parafuso vazio extra ou reinicie com um novo tabuleiro.</string>
+    <string name="continue_rewarded_minesweeper">Assista a um anúncio para continuar com a mina aberta marcada</string>
+    <string name="continue_premium_minesweeper">Continuar com Premium e a mina aberta marcada</string>
+    <string name="continue_credit_minesweeper">Continuar com um crédito salvo e a mina aberta marcada</string>
+    <string name="continue_explanation_minesweeper">Continue com a mina aberta marcada ou reinicie com um novo tabuleiro.</string>
+    <string name="continue_rewarded_numbermerge">Assista a um anúncio para continuar com as duas menores peças removidas</string>
+    <string name="continue_premium_numbermerge">Continuar com Premium e as duas menores peças removidas</string>
+    <string name="continue_credit_numbermerge">Continuar com um crédito salvo e as duas menores peças removidas</string>
+    <string name="continue_explanation_numbermerge">Continue com as duas menores peças removidas ou reinicie com um novo tabuleiro.</string>
+    <string name="continue_rewarded_yatzy">Assista a um anúncio para continuar com uma jogada extra</string>
+    <string name="continue_premium_yatzy">Continuar com Premium e uma jogada extra</string>
+    <string name="continue_credit_yatzy">Continuar com um crédito salvo e uma jogada extra</string>
+    <string name="continue_explanation_yatzy">Continue com uma jogada extra ou reinicie com um novo tabuleiro.</string>
+    <string name="continue_rewarded_memory">Assista a um anúncio para continuar com cinco viradas extras</string>
+    <string name="continue_premium_memory">Continuar com Premium e cinco viradas extras</string>
+    <string name="continue_credit_memory">Continuar com um crédito salvo e cinco viradas extras</string>
+    <string name="continue_explanation_memory">Continue com cinco viradas extras ou reinicie com um novo tabuleiro.</string>
+    <string name="continue_rewarded_hangman">Assista a um anúncio para continuar com um palpite errado extra</string>
+    <string name="continue_premium_hangman">Continuar com Premium e um palpite errado extra</string>
+    <string name="continue_credit_hangman">Continuar com um crédito salvo e um palpite errado extra</string>
+    <string name="continue_explanation_hangman">Continue com um palpite errado extra ou reinicie com um novo tabuleiro.</string>
+</resources>

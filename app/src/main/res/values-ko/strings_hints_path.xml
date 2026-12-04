@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Identifies the only shared route between a pair's endpoints. -->
+    <string name="hint_path_endpoint_common">쌍 %1$s의 끝점들이 연결될 수 있는 유일한 경로는 %2$s을(를) 지나는 길이에요.</string>
+    <!-- Identifies the only route from an endpoint to its partner. -->
+    <string name="hint_path_endpoint_only">쌍 %1$s의 끝점 사이의 유일한 경로는 %2$s을(를) 지나가요.</string>
+    <!-- Explains the only legal continuation from a path head. -->
+    <string name="hint_path_head_continuation">%2$s에 있는 쌍 %1$s의 경로는 %3$s(으)로만 이어질 수 있어요.</string>
+    <!-- Explains a forced connection through a cell with two usable neighbours. -->
+    <string name="hint_path_two_neighbours">빈 칸 %1$s은(는) 사용할 수 있는 인접 칸이 두 개뿐이므로 %3$s의 쌍 %2$s과(와) 연결되어야 해요.</string>
+    <!-- Explains which pair must enter an empty cell. -->
+    <string name="hint_path_only_pair">빈 칸 %2$s에는 쌍 %1$s만 들어갈 수 있어요.</string>
+    <!-- Explains a move that avoids leaving a cell with too few usable neighbours. -->
+    <string name="hint_path_avoid_dead_end">%2$s에 있는 쌍 %1$s은(는) %4$s에 사용할 수 있는 인접 칸이 두 개 미만으로 남지 않도록 %3$s(으)로 이동해야 해요.</string>
+    <!-- Explains which pair must take an isolated empty region. -->
+    <string name="hint_path_region">%1$s을(를) 포함하는 빈 영역에는 쌍 %2$s만 도달할 수 있으므로 그 색으로 채워야 해요.</string>
+    <!-- Formats a one-based path grid coordinate. -->
+    <string name="hint_path_cell_name">r%1$sc%2$s</string>
+    <!-- Generic witness when no specific cell is available. -->
+    <string name="hint_path_empty_cell">빈 칸</string>
+    <string name="hint_technique_path_endpoint_extension">끝점 연장</string>
+    <string name="hint_technique_path_forced_neighbour">필수 인접 칸</string>
+    <string name="hint_technique_path_dead_end_avoidance">막다른 길 회피</string>
+    <string name="hint_technique_path_last_empty_cell">영역의 마지막 빈 칸</string>
+</resources>

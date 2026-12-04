@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_numbermerge">Number Merge</string>
+    <string name="intro_coach_numbermerge">Glissez pour que deux tuiles égales coulissent ensemble et fusionnent.</string>
+    <string name="play_rules_numbermerge">Glissez pour faire coulisser toutes les tuiles vers ce bord. Deux tuiles égales qui se rencontrent fusionnent en une tuile de la valeur suivante. Chaque glissement ajoute ensuite un 2, ou parfois un 4, dans une case vide, et le même niveau ajoute toujours les mêmes tuiles. Un niveau commence avec deux tuiles. Facile utilise un plateau 5×5 avec un objectif de 256, Moyen un plateau 4×4 avec 512, Difficile 1024 et Expert 4096. Vous gagnez dès qu\'une tuile atteint l\'objectif. Le niveau échoue quand aucun glissement ne peut déplacer une tuile. Continuer retire les deux plus petites tuiles.</string>
+    <string name="numbermerge_cell_accessibility">Ligne %1$d, colonne %2$d, %3$s</string>
+    <string name="numbermerge_cell_empty">vide</string>
+    <string name="numbermerge_cell_value">%1$d</string>
+    <string name="numbermerge_swipe_left">Glisser à gauche</string>
+    <string name="numbermerge_swipe_right">Glisser à droite</string>
+    <string name="numbermerge_swipe_up">Glisser vers le haut</string>
+    <string name="numbermerge_swipe_down">Glisser vers le bas</string>
+</resources>

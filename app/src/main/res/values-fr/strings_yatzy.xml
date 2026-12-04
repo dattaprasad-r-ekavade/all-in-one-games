@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_yatzy">Yatzy</string>
+    <string name="intro_coach_yatzy">Touchez des dés pour les garder, puis relancez les autres.</string>
+    <string name="play_rules_yatzy">Lancez cinq dés jusqu\'à trois fois par tour, en gardant les dés de votre choix entre les lancers. Remplissez une case inutilisée à chaque tour, en marquant zéro si les dés ne correspondent pas. Marquez les dés correspondants dans les six cases numériques, ou utilisez les neuf cases pour les paires, brelans, carrés, suites, full et chance. Cinq dés identiques rapportent 50 points, et 63 points ou plus sur les six cases numériques rapportent un bonus de 50 points. Une fois les 15 cases remplies, vous gagnez à 150 points en Facile, 190 en Moyen, 210 en Difficile et 250 en Expert. Un score inférieur fait échouer le niveau, et Continuer rouvre votre dernière case et vous donne une relance supplémentaire.</string>
+    <string name="yatzy_score_prompt">Lancer %1$d sur %2$d · Choisissez une catégorie</string>
+</resources>

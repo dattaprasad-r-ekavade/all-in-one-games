@@ -223,14 +223,14 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | LOC2C | Hard-coded UI text into string resources (outside Home, play screen, hints) | M | Codex | Claude | LOC1 | done (compiled, tested, and emulator-verified 4 Dec) |
 | LOC2D | Same sweep for Home and the play screen, plus the English-only notice on Word Search and Secret Word | M | Codex | Claude | LOC2C, BAN1b | done (task/LOC2D merged, tested, and emulator-verified 4 Dec; fixed GameViewModel empty-catalog recreation crash) |
 | LOC3 | German and Japanese | M | Codex | Claude | LOC2 | done (merged, check_translations 0 problems, bundleRelease + emulator de/ja verified 4 Dec; fluent human review pending before release) |
-| LOC4 | French and Korean | M | Codex | Claude | LOC3 | todo |
-| LOC5 | Spanish and Brazilian Portuguese | M | Codex | Claude | LOC3 | todo |
+| LOC4 | French and Korean | M | Codex | Claude | LOC3 | done (values-fr + values-ko, check_translations 0 problems, lintDebug + bundleRelease + emulator fr/ko verified 4 Dec; fluent review & HTPL follow-up pending before release) |
+| LOC5 | Spanish and Brazilian Portuguese | M | Codex | Claude | LOC3 | done (values-es + values-pt-rBR, check_translations 0 problems, lintDebug + bundleRelease + emulator es/pt-BR verified 4 Dec; fluent review & HTPL follow-up pending before release) |
 | H13 | Translate the Play store listing into the six languages | Human | — | — | H0.1 | todo |
 | **How to play (owner, 4 Dec 2026, plan 6.6)** |||||||
 | HTP1 | How to play sheet: content model, shown once per game, play-screen and game-page entry, Settings reset; content for the 14 launch games | H | Codex | Claude | — | review (PC 1 code done; PC 2 to build, branch task/HTP) |
 | HTP2 | How to play content for the other 27 games | M | Codex | Claude | HTP1 | review (PC 1 code done; PC 2 to build, branch task/HTP) |
 | INT1 | Remove the guided intro levels; Easy level 1 tip for nine logic grids; no New badge | H | Codex | Claude | HTP1 | review (PC 1 code done; PC 2 to build, branch task/HTP) |
-| HTPL | German and Japanese for the new How to play and tip strings | M | Claude | — | HTP2, INT1 | review (PC 1 done; PC 2 to build, branch task/HTP) |
+| HTPL | German, Japanese, French, Korean, Spanish and Brazilian Portuguese for the new How to play and tip strings | M | Claude | — | HTP2, INT1 | active (PC 1, branch task/HTP: de, ja done; fr, ko, es, pt-rBR after the LOC4/LOC5 merge) |
 | TST2 | androidTest suite green after INT1 (the 17 failures in the PC 2 note of 4 Dec, item 9) | M | Codex | Claude | INT1, TST1 | todo |
 
 ---

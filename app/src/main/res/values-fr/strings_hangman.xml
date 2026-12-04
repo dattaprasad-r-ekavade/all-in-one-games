@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_hangman">Secret Word</string>
+    <string name="intro_coach_hangman">Touchez une lettre. Une bonne réponse remplit ses blancs.</string>
+    <string name="play_rules_hangman">Devinez une lettre à la fois. Une bonne lettre remplit chaque emplacement où elle se trouve, et une mauvaise lettre fait brûler une bougie. Six mauvaises lettres font échouer le niveau. Les mots en Facile ont 3 ou 4 lettres, en Moyen 5 ou 6, en Difficile 7 ou 8, et en Expert 9 à 12. Vous gagnez quand chaque blanc est rempli. Continuer ajoute une bougie supplémentaire, autorisant une erreur de plus.</string>
+    <string name="hangman_wrong_left">Erreurs restantes : %1$d</string>
+    <string name="hangman_blank">blanc</string>
+    <string name="hangman_letter">%1$s</string>
+    <string name="hangman_key_unused">%1$s, non proposée</string>
+    <string name="hangman_key_correct">%1$s, dans le mot</string>
+    <string name="hangman_key_wrong">%1$s, pas dans le mot</string>
+    <string name="hangman_candle_lit">Bougie %1$d sur %2$d, allumée</string>
+    <string name="hangman_candle_burned">Bougie %1$d sur %2$d, brûlée</string>
+</resources>

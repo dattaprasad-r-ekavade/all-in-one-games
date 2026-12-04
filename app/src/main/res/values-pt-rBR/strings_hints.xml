@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hint_nutsbolts">Mova as porcas do topo do parafuso %1$d para o parafuso %2$d.</string>
+    <string name="hint_minesweeper_open">Linha %1$d, coluna %2$d é segura. Abra-a.</string>
+    <string name="hint_minesweeper_flag">Linha %1$d, coluna %2$d é uma mina. Marque-a com bandeira.</string>
+    <string name="hint_memory">Vire a carta na linha %1$d, coluna %2$d.</string>
+    <string name="hint_sliding">Deslize a peça %1$d.</string>
+    <string name="hint_move_card">Mova %1$s de %2$s da coluna %3$d para a coluna %4$d.</string>
+    <string name="hint_move_run">Mova a sequência que começa em %1$s de %2$s da coluna %3$d para a coluna %4$d.</string>
+    <string name="hint_spider_deal">Distribua uma nova fileira do monte.</string>
+    <string name="hint_freecell_park">Guarde a carta do topo da coluna %1$d na célula livre marcada.</string>
+    <string name="hint_freecell_column_up">Mova a carta do topo da coluna %1$d para a sua fundação.</string>
+    <string name="hint_freecell_unpark">Mova a carta da célula livre %1$d para a coluna %2$d.</string>
+    <string name="hint_freecell_cell_up">Mova a carta da célula livre %1$d para a sua fundação.</string>
+    <string name="hint_freecell_cells">Mova a carta da célula livre %1$d para a célula livre %2$d.</string>
+    <string name="hint_blockescape_left">Deslize o bloco marcado para a esquerda. Células: %1$d.</string>
+    <string name="hint_blockescape_right">Deslize o bloco marcado para a direita. Células: %1$d.</string>
+    <string name="hint_blockescape_up">Deslize o bloco marcado para cima. Células: %1$d.</string>
+    <string name="hint_blockescape_down">Deslize o bloco marcado para baixo. Células: %1$d.</string>
+    <string name="hint_blockescape_exit">Deslize o bloco marcado pela saída.</string>
+    <string name="hint_yatzy_score">Marque %1$s.</string>
+    <string name="hint_yatzy_roll_all">Role todos os cinco dados.</string>
+    <string name="hint_yatzy_keep">Segure %1$s e role os outros dados.</string>
+    <string name="hint_wordsearch">Encontre %1$s da linha %2$d, coluna %3$d até a linha %4$d, coluna %5$d.</string>
+    <string name="hint_hangman">Tente a letra %1$s.</string>
+    <string name="hint_sentence">%1$s.</string>
+</resources>

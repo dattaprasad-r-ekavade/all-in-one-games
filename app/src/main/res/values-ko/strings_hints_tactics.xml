@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Explains a forced reply and mating continuation. -->
+    <string name="hint_tactics_forces_one">%1$s 수로 인해 상대는 %2$s만 둘 수 있으며 %3$s로 이어져요.</string>
+    <!-- Explains a mating continuation that works against every reply. -->
+    <string name="hint_tactics_forces_all">%1$s 수 이후 %3$s 뒤의 %2$s을(를) 포함해 상대의 모든 응수에 대해 메이트로 이어지는 수가 남아요.</string>
+    <!-- Describes a knight mate where friendly pieces block the king's escape. -->
+    <string name="hint_tactics_smothered">%1$s의 나이트가 스머더드 메이트를 완성해요. 킹 자신의 기물들이 모든 도주 칸을 막고 있기 때문이에요.</string>
+    <!-- Describes mate delivered along the back rank. -->
+    <string name="hint_tactics_back_rank">%1$s로의 수가 백랭크 메이트를 완성해요. 킹 자신의 기물들이 랭크에서 벗어나는 길을 막고 있기 때문이에요.</string>
+    <!-- Describes the named rook and knight mating pattern. -->
+    <string name="hint_tactics_anastasia">%1$s의 룩이 아나스타시아 메이트를 완성해요. 나이트와 폰이 인접한 파일을 막고 있기 때문이에요.</string>
+    <!-- Describes the named rook and knight mating pattern. -->
+    <string name="hint_tactics_arabian">%1$s의 룩이 구석 도주 경로도 차단하는 나이트의 보호를 받으며 아라비안 메이트를 완성해요.</string>
+    <!-- Describes checkmate and identifies the king's square. -->
+    <string name="hint_tactics_checkmate">%1$s로의 수가 체크메이트를 완성해요. %2$s에 있는 킹에게 합법적인 방어 수가 없기 때문이에요.</string>
+    <!-- Names a capture action and its destination square. -->
+    <string name="hint_tactics_action_capture">%1$s에서의 잡기</string>
+    <!-- Names a checking action and its destination square. -->
+    <string name="hint_tactics_action_check">%1$s로의 체크</string>
+    <!-- Describes a chess move using its origin and destination squares. -->
+    <string name="hint_tactics_move">%1$s에서 %2$s로의 수</string>
+    <!-- Names a checking continuation and its destination square. -->
+    <string name="hint_tactics_follow_check">%1$s 체크</string>
+    <!-- Names a capture continuation and its destination square. -->
+    <string name="hint_tactics_follow_capture">%1$s 잡기</string>
+    <!-- Names a mating continuation and its destination square. -->
+    <string name="hint_tactics_follow_mate">%2$s %1$s</string>
+    <!-- Names the general forced-mate technique inside a sentence. -->
+    <string name="hint_tactics_forces_mate_name">강제 메이트</string>
+    <!-- Names checkmate inside a sentence. -->
+    <string name="hint_tactics_checkmate_name">체크메이트</string>
+    <!-- Names back-rank mate inside a sentence. -->
+    <string name="hint_tactics_back_rank_name">백랭크 메이트</string>
+    <!-- Names smothered mate inside a sentence. -->
+    <string name="hint_tactics_smothered_name">스머더드 메이트</string>
+    <!-- Names the Anastasia mating pattern inside a sentence. -->
+    <string name="hint_tactics_anastasia_name">아나스타시아 메이트</string>
+    <!-- Names the Arabian mating pattern inside a sentence. -->
+    <string name="hint_tactics_arabian_name">아라비안 메이트</string>
+    <!-- Lowercase named mate pattern used after a sentence's opening phrase. -->
+    <string name="hint_tactics_anastasia_follow_name">아나스타시아 메이트</string>
+    <!-- Lowercase named mate pattern used after a sentence's opening phrase. -->
+    <string name="hint_tactics_arabian_follow_name">아라비안 메이트</string>
+    <string name="hint_technique_tactics_check">체크</string>
+    <string name="hint_technique_tactics_capture">강제 잡기</string>
+    <string name="hint_technique_tactics_forces_mate">강제 메이트</string>
+    <string name="hint_technique_tactics_checkmate">체크메이트</string>
+    <string name="hint_technique_tactics_back_rank_mate">백랭크 메이트</string>
+    <string name="hint_technique_tactics_smothered_mate">스머더드 메이트</string>
+    <string name="hint_technique_tactics_anastasia_mate">아나스타시아 메이트</string>
+    <string name="hint_technique_tactics_arabian_mate">아라비안 메이트</string>
+</resources>

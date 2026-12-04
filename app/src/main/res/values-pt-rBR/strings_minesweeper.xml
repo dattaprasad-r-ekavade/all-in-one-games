@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_minesweeper">Minesweeper</string>
+    <string name="intro_coach_minesweeper">Toque em uma célula coberta para abri-la. A primeira área aberta é segura.</string>
+    <string name="play_rules_minesweeper">Use Abrir/Bandeira para escolher se um toque abre uma célula ou alterna uma bandeira; pressionar e segurar sempre alterna uma bandeira. Um número indica quantas minas tocam aquela célula. Cada nível abre uma área segura, e o tabuleiro pode ser resolvido por dedução sem chutes. Fácil é 8 por 8 com 10 minas, Médio é 12 por 12 com 25, Difícil é 16 por 16 com 45 e Especialista é 16 por 24 com 80. Você vence quando todas as células seguras estiverem abertas. Você perde se abrir uma mina. Continuar marca essa mina com bandeira e o jogo segue.</string>
+    <string name="minesweeper_mode_dig">Abrir células</string>
+    <string name="minesweeper_mode_flag">Colocar bandeiras</string>
+</resources>

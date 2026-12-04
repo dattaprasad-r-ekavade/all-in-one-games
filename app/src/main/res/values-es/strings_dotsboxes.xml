@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_dotsboxes">Dots and Boxes</string>
+    <string name="intro_coach_dotsboxes">Toca entre dos puntos vecinos para trazar una línea.</string>
+    <string name="play_rules_dotsboxes">
+        Traza una línea horizontal o vertical entre puntos vecinos en cada jugada.
+        Si trazas el último lado de un cuadro, reclama todos los cuadros que cerraste y vuelve a trazar.
+        Fácil tiene 4×4 cuadros, Medio y Difícil tienen 5×5, y Experto tiene 6×6.
+        Cuando todos los cuadros están reclamados, gana quien tenga más, y cantidades iguales empatan.
+        En Fácil la computadora analiza menos jugadas por adelantado y suele elegir movimientos más débiles.
+        Medio analiza más adelante y elige jugadas débiles con menos frecuencia, Difícil analiza aún más y rara vez elige jugadas débiles, y Experto analiza al máximo y siempre elige la mejor jugada que encuentra.
+        Una derrota falla el nivel, y puedes reiniciar gratis o usar Continuar con un crédito guardado, un anuncio con recompensa o Premium para volver a tu última elección.
+    </string>
+</resources>

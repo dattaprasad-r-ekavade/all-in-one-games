@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_coach_crazyeights">Jogue uma carta que combine com o naipe ou valor no topo da pilha, ou compre se não tiver jogada.</string>
+    <string name="play_rules_crazyeights_match">
+        Comece com sete cartas e combine com o naipe, valor ou ação ativos na pilha de descarte.
+        Oitos e cartas Prisma podem ser jogados sobre qualquer carta e permitem escolher o próximo naipe.
+        Cometa pula o próximo jogador, Espelho inverte o sentido do jogo e Pedágio faz o próximo jogador comprar duas cartas, se disponíveis, e perder a vez.
+        Se não puder jogar, compre uma carta e encerre sua vez, reutilizando descartes antigos quando o monte acabar ou passando se não houver cartas disponíveis.
+        O primeiro jogador a esvaziar a mão vence e todos os outros perdem.
+        Com 300 ações, vence o jogador com menos cartas, empates pelo menor número empatam entre si e os demais perdem, enquanto quatro passes seguidos antes do limite empatam a partida.
+        Fácil analisa menos e costuma escolher jogadas mais fracas, Médio e Difícil analisam mais e escolhem jogadas mais fracas com menos frequência, e Especialista analisa ao máximo e escolhe sua melhor jogada.
+        Uma derrota encerra o nível, e Continuar volta à sua última escolha.
+    </string>
+    <string name="crazyeights_hint_draw">Comprar uma carta</string>
+    <string name="crazyeights_hint_pass">Passar</string>
+    <string name="crazyeights_hint_card">Jogar %1$s de %2$s</string>
+    <string name="crazyeights_hint_wild">Jogar %1$s de %2$s e pedir %3$s</string>
+    <string name="crazyeights_hint_wild_unsuited">Jogar %1$s e pedir %2$s</string>
+    <string name="crazyeights_stock_draw">Monte de compras, %1$d cartas</string>
+    <string name="crazyeights_stock_pass">Passar</string>
+    <string name="crazyeights_stock_action_draw">Comprar · %1$d</string>
+    <string name="crazyeights_turn_you">Sua vez</string>
+    <string name="crazyeights_turn_player">Vez do Jogador %1$d</string>
+    <string name="crazyeights_direction_clockwise">Sentido horário</string>
+    <string name="crazyeights_direction_counterclockwise">Sentido anti-horário</string>
+    <string name="crazyeights_turn_direction">%1$s · %2$s</string>
+    <string name="crazyeights_opponent_hand_count">Jogador %1$d · %2$d cartas</string>
+    <string name="crazyeights_active_suit">Naipe pedido, %1$s</string>
+    <string name="crazyeights_discard_accessibility">%1$s, naipe pedido %2$s</string>
+    <string name="crazyeights_wild_suit">curinga</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_hangman">Secret Word</string>
+    <string name="intro_coach_hangman">Toque em uma letra. Um palpite certo preenche os espaços dela.</string>
+    <string name="play_rules_hangman">Adivinhe uma letra por vez. Uma letra correta preenche todos os espaços onde ela aparece, e uma letra errada queima uma vela. Seis letras erradas encerram o nível. Palavras no Fácil têm 3 ou 4 letras, no Médio têm 5 ou 6, no Difícil têm 7 ou 8, e no Especialista têm de 9 a 12. Você vence quando todos os espaços forem preenchidos. Continuar adiciona uma vela extra, permitindo mais uma letra errada.</string>
+    <string name="hangman_wrong_left">Erros restantes: %1$d</string>
+    <string name="hangman_blank">vazio</string>
+    <string name="hangman_letter">%1$s</string>
+    <string name="hangman_key_unused">%1$s, não tentada</string>
+    <string name="hangman_key_correct">%1$s, na palavra</string>
+    <string name="hangman_key_wrong">%1$s, fora da palavra</string>
+    <string name="hangman_candle_lit">Vela %1$d de %2$d, acesa</string>
+    <string name="hangman_candle_burned">Vela %1$d de %2$d, queimada</string>
+</resources>

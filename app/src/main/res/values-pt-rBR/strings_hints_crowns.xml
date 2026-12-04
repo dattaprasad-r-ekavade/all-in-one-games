@@ -1,0 +1,59 @@
+<resources>
+    <!-- Explains that a placed crown removes touching cells from consideration. -->
+    <string name="hint_crowns_touch">Uma coroa exclui todas as células que a tocam, inclusive nas diagonais.</string>
+    <!-- Region letters are fixed puzzle labels. -->
+    <string name="hint_crowns_region_single">A região %1$s tem apenas uma célula válida, então coloque uma coroa ali.</string>
+    <!-- Region letters and line names identify fixed puzzle locations. -->
+    <string name="hint_crowns_region_line">A região %1$s está restrita à %2$s %3$s, portanto outras regiões não podem usar essa linha.</string>
+    <!-- Region letters and line numbers identify fixed puzzle locations. -->
+    <string name="hint_crowns_regions_rows">As regiões %1$s podem colocar suas coroas apenas nas linhas %2$s, portanto outras regiões não podem usar essas linhas.</string>
+    <!-- Region letters and line numbers identify fixed puzzle locations. -->
+    <string name="hint_crowns_regions_columns">As regiões %1$s podem colocar suas coroas apenas nas colunas %2$s, portanto outras regiões não podem usar essas colunas.</string>
+    <!-- Joins fixed region letters and line numbers in a list. -->
+    <string name="hint_crowns_and_separator">" e "</string>
+    <!-- Names a row in a region-line deduction. -->
+    <string name="hint_crowns_row">linha</string>
+    <!-- Names a column in a region-line deduction. -->
+    <string name="hint_crowns_column">coluna</string>
+    <!-- Displays a numbered row or column in a list. -->
+    <string name="hint_crowns_line_number">%1$s</string>
+    <!-- Fixed label for puzzle region A. -->
+    <string name="hint_crowns_region_a">A</string>
+    <!-- Fixed label for puzzle region B. -->
+    <string name="hint_crowns_region_b">B</string>
+    <!-- Fixed label for puzzle region C. -->
+    <string name="hint_crowns_region_c">C</string>
+    <!-- Fixed label for puzzle region D. -->
+    <string name="hint_crowns_region_d">D</string>
+    <!-- Fixed label for puzzle region E. -->
+    <string name="hint_crowns_region_e">E</string>
+    <!-- Fixed label for puzzle region F. -->
+    <string name="hint_crowns_region_f">F</string>
+    <!-- Fixed label for puzzle region G. -->
+    <string name="hint_crowns_region_g">G</string>
+    <!-- Fixed label for puzzle region H. -->
+    <string name="hint_crowns_region_h">H</string>
+    <!-- Fixed label for puzzle region I. -->
+    <string name="hint_crowns_region_i">I</string>
+    <!-- Fixed label for puzzle region J. -->
+    <string name="hint_crowns_region_j">J</string>
+    <!-- Joins two region labels or line numbers. -->
+    <string name="hint_crowns_list_two">%1$s e %2$s</string>
+    <!-- Joins three region labels or line numbers. -->
+    <string name="hint_crowns_list_three">%1$s, %2$s e %3$s</string>
+    <!-- Joins four region labels or line numbers. -->
+    <string name="hint_crowns_list_four">%1$s, %2$s, %3$s e %4$s</string>
+    <!-- Joins five region labels or line numbers. -->
+    <string name="hint_crowns_list_five">%1$s, %2$s, %3$s, %4$s e %5$s</string>
+    <!-- Joins six region labels or line numbers. -->
+    <string name="hint_crowns_list_six">%1$s, %2$s, %3$s, %4$s, %5$s e %6$s</string>
+    <!-- Joins seven region labels or line numbers. -->
+    <string name="hint_crowns_list_seven">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s e %7$s</string>
+    <!-- Joins eight region labels or line numbers. -->
+    <string name="hint_crowns_list_eight">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s e %8$s</string>
+    <!-- Joins nine region labels or line numbers. -->
+    <string name="hint_crowns_list_nine">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s, %7$s, %8$s e %9$s</string>
+    <string name="hint_technique_crowns_touch_exclusion">Exclusão por toque</string>
+    <string name="hint_technique_crowns_region_line">Região restrita a uma linha</string>
+    <string name="hint_technique_crowns_k_regions_k_lines">k regiões em k linhas</string>
+</resources>

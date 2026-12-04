@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_card_count">%1$d cartes</string>
+    <string name="game_card_count_range">%1$d à %2$d cartes</string>
+    <string name="game_bolt_count">%1$d boulons</string>
+    <string name="game_bolt_count_range">%1$d à %2$d boulons</string>
+    <string name="game_block_count">%1$d blocs</string>
+    <string name="game_block_count_range">%1$d à %2$d blocs</string>
+    <string name="game_dice_count">%1$d dés</string>
+    <string name="game_dice_count_range">%1$d à %2$d dés</string>
+    <string name="game_letter_count">%1$d lettres</string>
+    <string name="game_letter_count_range">%1$d à %2$d lettres</string>
+</resources>

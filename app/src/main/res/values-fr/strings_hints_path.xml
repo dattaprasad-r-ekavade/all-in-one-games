@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Identifies the only shared route between a pair's endpoints. -->
+    <string name="hint_path_endpoint_common">Les extrémités de la paire %1$s passent obligatoirement par %2$s comme seul itinéraire.</string>
+    <!-- Identifies the only route from an endpoint to its partner. -->
+    <string name="hint_path_endpoint_only">Le seul itinéraire entre les extrémités de la paire %1$s passe par %2$s.</string>
+    <!-- Explains the only legal continuation from a path head. -->
+    <string name="hint_path_head_continuation">Le chemin de la paire %1$s en %2$s ne peut continuer que vers %3$s.</string>
+    <!-- Explains a forced connection through a cell with two usable neighbours. -->
+    <string name="hint_path_two_neighbours">La case vide %1$s n\'a que deux voisines utilisables et doit se connecter à la paire %2$s en %3$s.</string>
+    <!-- Explains which pair must enter an empty cell. -->
+    <string name="hint_path_only_pair">Seule la paire %1$s peut entrer dans la case vide %2$s.</string>
+    <!-- Explains a move that avoids leaving a cell with too few usable neighbours. -->
+    <string name="hint_path_avoid_dead_end">La paire %1$s en %2$s doit aller en %3$s pour éviter de laisser %4$s avec moins de deux voisines utilisables.</string>
+    <!-- Explains which pair must take an isolated empty region. -->
+    <string name="hint_path_region">La zone vide contenant %1$s n\'est accessible que par la paire %2$s et doit donc prendre cette couleur.</string>
+    <!-- Formats a one-based path grid coordinate. -->
+    <string name="hint_path_cell_name">l%1$sc%2$s</string>
+    <!-- Generic witness when no specific cell is available. -->
+    <string name="hint_path_empty_cell">une case vide</string>
+    <string name="hint_technique_path_endpoint_extension">Extension d\'extrémité</string>
+    <string name="hint_technique_path_forced_neighbour">Voisine forcée</string>
+    <string name="hint_technique_path_dead_end_avoidance">Évitement d\'impasse</string>
+    <string name="hint_technique_path_last_empty_cell">Dernière case vide d\'une zone</string>
+</resources>

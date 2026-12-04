@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_shikaku">Shikaku</string>
+    <string name="intro_coach_shikaku">Tracez un rectangle autour d\'un indice en couvrant autant de cases que son nombre.</string>
+    <string name="play_rules_shikaku">Glissez pour diviser toute la grille en rectangles sans vide ni chevauchement. Chaque rectangle doit contenir exactement un indice, et son aire en cases doit égaler ce nombre. Facile est en 7×7, Moyen en 10×10, Difficile en 12×12 et Expert en 15×15. La limite d\'erreurs est désactivée par défaut. Si vous l\'activez, trois erreurs font échouer le niveau. Continuer accorde une erreur autorisée supplémentaire et conserve la grille en l\'état.</string>
+    <string name="shikaku_cell_clue_accessibility">Ligne %1$d, colonne %2$d, indice %3$d</string>
+    <string name="shikaku_cell_assigned_accessibility">Ligne %1$d, colonne %2$d, rectangle %3$d</string>
+    <string name="shikaku_cell_empty_accessibility">Ligne %1$d, colonne %2$d, vide</string>
+</resources>

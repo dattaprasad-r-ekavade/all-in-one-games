@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_memory">Memory Pairs</string>
+    <string name="intro_coach_memory">Vire duas cartas. Um par igual permanece virado para cima.</string>
+    <string name="play_rules_memory">Vire as cartas uma de cada vez. Duas cartas viradas que combinam permanecem visíveis, e um par diferente vira de volta no próximo toque. As figuras são formas e cores. Fácil é 4 por 4 e Médio é 4 por 6, sem limite de viradas. Difícil é 5 por 6 e permite 36 viradas de carta, e Especialista é 6 por 6 e permite 42. Você vence quando todos os pares forem encontrados. Usar a última virada permitida sem vencer encerra o nível. Continuar adiciona cinco viradas extras.</string>
+    <string name="memory_card_matched_accessibility_label">Carta %1$d, símbolo %2$d, combinada</string>
+    <string name="memory_card_face_up_accessibility_label">Carta %1$d, símbolo %2$d, virada para cima</string>
+    <string name="memory_card_face_down_accessibility_label">Carta %1$d, virada para baixo</string>
+</resources>

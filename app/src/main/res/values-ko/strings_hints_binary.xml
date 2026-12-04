@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Technique names shown as the title of a Binary hint. -->
+    <string name="hint_technique_binary_pair_cap">연속 쌍 제한</string>
+    <string name="hint_technique_binary_gap_fill">사이 칸 채우기</string>
+    <string name="hint_technique_binary_count_completion">개수 완성</string>
+    <string name="hint_technique_binary_line_comparison">행과 열 비교</string>
+    <!-- A matching pair at a line edge forces the adjacent symbol to be the opposite one. -->
+    <string name="hint_binary_pair_cap">%1$s에 기호 %2$s 쌍이 있으므로 인접한 칸은 %3$s여야 해요.</string>
+    <!-- Two matching symbols around a single empty cell force the opposite symbol in the gap. -->
+    <string name="hint_binary_gap_fill">%1$s에 빈 칸 하나를 사이에 두고 두 개의 %2$s 기호가 있으므로 가운데 칸은 %3$s여야 해요.</string>
+    <!-- A line that has reached its limit of one symbol type must use the other in all empty cells. -->
+    <string name="hint_binary_count_completion">%1$s에 이미 %3$s 기호가 %2$s개 있으므로 모든 빈 칸은 %4$s여야 해요.</string>
+    <!-- Two otherwise matching lines must differ in the order of their two remaining symbols. -->
+    <string name="hint_binary_line_comparison">%1$s은(는) %3$s을(를) 제외하면 %2$s과(와) 같으므로 줄이 겹치지 않도록 빈 칸에 반대 순서를 사용해야 해요.</string>
+    <!-- Identifies a numbered row in a Binary grid. -->
+    <string name="hint_binary_row_label">%1$s행</string>
+    <!-- Identifies a numbered column in a Binary grid. -->
+    <string name="hint_binary_column_label">%1$s열</string>
+    <!-- Names two row positions that differ between otherwise matching lines. -->
+    <string name="hint_binary_row_positions">%1$s행과 %2$s행</string>
+    <!-- Names two column positions that differ between otherwise matching lines. -->
+    <string name="hint_binary_column_positions">%1$s열과 %2$s열</string>
+    <!-- Names the first Binary symbol. -->
+    <string name="hint_binary_symbol_a">A</string>
+    <!-- Names the second Binary symbol. -->
+    <string name="hint_binary_symbol_b">B</string>
+    <!-- Describes an empty Binary symbol position when a rule refers to one. -->
+    <string name="hint_binary_symbol_empty">빈 칸</string>
+</resources>

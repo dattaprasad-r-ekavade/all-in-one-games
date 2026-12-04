@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chainburst_cell_accessibility_label">Fila %1$d, columna %2$d, %3$s, %4$d orbes</string>
+    <string name="chainburst_owner_empty">vacía</string>
+    <string name="chainburst_owner_human">tuya</string>
+    <string name="chainburst_owner_computer">de la computadora</string>
+    <string name="chainburst_legend_you">Tú</string>
+    <string name="chainburst_legend_computer">Computadora</string>
+    <string name="game_chainburst">Chain Burst</string>
+    <string name="intro_coach_chainburst">Toca una celda vacía para colocar tu primer orbe.</string>
+    <string name="play_rules_chainburst">En una cuadrícula de 6 por 6, toca una celda vacía o una de las tuyas para agregar un orbe. Una celda explota cuando sus orbes alcanzan la cantidad de celdas vecinas: dos en una esquina, tres en un borde y cuatro en el centro. Una explosión envía un orbe a cada vecina y convierte esas celdas a tu color. Ganas cuando solo quedan tus orbes después de que ambos jugadores hayan movido, y pierdes cuando solo quedan orbes de la computadora. No hay empate. Fácil analiza pocas posiciones y suele jugar peor; Medio debilita su jugada cerca de la mitad de las veces; Difícil rara vez se debilita; y Experto siempre juega su mejor movimiento. Una derrota falla la partida: Continuar te devuelve a tu última elección tras un anuncio con recompensa, o gratis con Premium, y Reiniciar es gratis.</string>
+</resources>

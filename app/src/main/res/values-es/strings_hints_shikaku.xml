@@ -1,0 +1,8 @@
+<resources>
+    <string name="hint_shikaku_single">La pista %1$s tiene un único rectángulo que encaja, así que asigna sus celdas restantes al rectángulo %1$s.</string>
+    <string name="hint_shikaku_reachability">La celda %1$s solo puede ser alcanzada por la pista %2$s, así que asígnala al rectángulo %2$s.</string>
+    <string name="hint_shikaku_overlap">Cada rectángulo válido para la pista %1$s cubre %2$s, así que asígnala al rectángulo %1$s.</string>
+    <string name="hint_technique_shikaku_single_fitting_rectangle">Único rectángulo válido</string>
+    <string name="hint_technique_shikaku_cell_reachability">Celda alcanzable por una sola pista</string>
+    <string name="hint_technique_shikaku_placement_overlap">Superposición de todas las ubicaciones</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_spider">Spider Solitaire</string>
+    <string name="intro_coach_spider">Déplacez une carte face visible sur une carte de rang immédiatement supérieur.</string>
+    <string name="play_rules_spider">Empilez en ordre décroissant sur dix colonnes, quelle que soit la couleur, et ne déplacez plusieurs cartes ensemble que si elles forment une suite face visible d\'une même couleur. Déplacez une carte ou une suite valide vers une colonne vide, et distribuez une carte sur chaque colonne depuis la pioche uniquement quand toutes les colonnes sont occupées. Une carte nouvellement découverte se retourne face visible, et une suite complète de même couleur du roi à l\'as disparaît automatiquement. Éliminez les huit suites pour gagner. Facile utilise une couleur, Moyen deux, et Difficile et Expert quatre, avec une carte face visible supplémentaire dans chaque colonne en Difficile. S\'il ne reste plus ni donne ni coup utile, le niveau échoue, car déplacer toute une pile vers une colonne vide ne fait que réorganiser les colonnes. Continuer offre une annulation supplémentaire.</string>
+</resources>

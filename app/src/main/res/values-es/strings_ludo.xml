@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ludo_die_value_accessibility">Salió %1$d</string>
+    <string name="ludo_token_accessibility_with_location">Jugador %1$d, ficha %2$d, %3$s, %4$s</string>
+    <string name="ludo_token_location_yard">en la base</string>
+    <string name="ludo_token_location_track">en la casilla %1$d del recorrido</string>
+    <string name="ludo_token_location_home_lane">en la casilla %1$d de la recta final</string>
+    <string name="ludo_token_location_finished">en la meta</string>
+    <string name="ludo_token_movable">se puede mover</string>
+    <string name="ludo_token_not_movable">no se puede mover</string>
+    <string name="game_ludo">Ludo</string>
+    <string name="intro_coach_ludo">Toca el dado para lanzar y luego toca una ficha que pueda usar ese resultado.</string>
+    <string name="play_rules_ludo">Tú y tres jugadores de la computadora tienen cuatro fichas cada uno. Lanza el dado y mueve una ficha esa cantidad de pasos. Si ninguna ficha puede usar el resultado, pasa el turno. Un seis saca una ficha de la base y da otro lanzamiento, igual que una captura. Caer sobre una ficha oponente fuera de una casilla segura la devuelve a su base, y una ficha necesita un tiro exacto para entrar a la meta. Ganas cuando tus cuatro fichas llegan primero a la meta y pierdes cuando otro jugador termina primero. No hay empate. Fácil prueba pocas partidas de muestra y suele jugar peor; Medio y Difícil prueban más y se debilitan con menos frecuencia; y Experto prueba al máximo y siempre juega su mejor movimiento. Una derrota falla la partida: Continuar te devuelve a tu última elección tras un anuncio con recompensa, o gratis con Premium, y Reiniciar es gratis.</string>
+</resources>

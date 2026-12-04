@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_mazepaint">Maze Paint</string>
+    <string name="intro_coach_mazepaint">Glissez pour faire rouler la bille jusqu\'à un mur et peindre chaque case libre.</string>
+    <string name="play_rules_mazepaint">Glissez et la bille file dans cette direction jusqu\'à ce qu\'un mur ou le bord l\'arrête, en peignant chaque case libre traversée. Vous gagnez quand toutes les cases libres sont peintes. Facile est en 5×5, Moyen et Difficile en 6×6, et Expert en 7×7. Les packs plus difficiles demandent plus de lancers. Vous ne pouvez pas échouer un niveau.</string>
+    <string name="mazepaint_cell_accessibility">Ligne %1$d, colonne %2$d, %3$s</string>
+    <string name="mazepaint_cell_wall">mur</string>
+    <string name="mazepaint_cell_painted">peinte</string>
+    <string name="mazepaint_cell_unpainted">non peinte</string>
+    <string name="mazepaint_cell_ball">bille</string>
+    <string name="mazepaint_cell_ball_painted">bille, peinte</string>
+    <string name="mazepaint_roll_up">Rouler vers le haut</string>
+    <string name="mazepaint_roll_down">Rouler vers le bas</string>
+    <string name="mazepaint_roll_left">Rouler à gauche</string>
+    <string name="mazepaint_roll_right">Rouler à droite</string>
+</resources>

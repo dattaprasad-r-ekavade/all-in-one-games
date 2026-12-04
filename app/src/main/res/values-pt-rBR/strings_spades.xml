@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_spades">Spades</string>
+    <string name="intro_coach_spades">Observe sua mão e aposte quantas vazas você espera ganhar.</string>
+    <string name="play_rules_spades">
+        Aposte quantas vazas espera fazer, tendo o jogador à sua frente como parceiro.
+        Abra com o dois de paus e siga o naipe quando puder, começando com espadas apenas depois que uma carta de espadas já tiver sido jogada ou se você tiver apenas espadas.
+        A maior carta de espadas vence a vaza se alguma tiver sido jogada; caso contrário, vence a maior carta do naipe pedido.
+        Sua dupla ganha ou perde 10 pontos por vaza apostada ao cumprir ou falhar na aposta, com um ponto e um saco (bag) por vaza extra e uma penalidade de 100 pontos a cada 10 sacos.
+        Uma aposta zero rende 100 se você não fizer nenhuma vaza ou perde 100 se fizer alguma, com cada uma dessas vazas contando como vaza extra em vez de ajudar seu parceiro a cumprir a aposta dele.
+        Após uma mão, vence a maior pontuação e perde a menor assim que uma dupla atingir 200 ou cair para −200 ou menos, e duplas empatadas jogam mais uma mão.
+        Fácil analisa menos e escolhe com mais frequência jogadas mais fracas ou ajusta apostas, Médio e Difícil analisam mais e fazem isso com menos frequência, e Especialista analisa ao máximo e usa sua melhor jogada ou aposta estimada.
+        Uma derrota encerra o nível, e Continuar volta à sua última escolha.
+    </string>
+    <string name="spades_score_line">Você %1$d (%2$d) · Opon. %3$d (%4$d) · Meta %5$d</string>
+    <string name="spades_score_line_accessibility">Sua dupla %1$d pontos e %2$d sacos, oponentes %3$d pontos e %4$d sacos, partida até %5$d</string>
+    <string name="spades_hand_number">Mão %1$d</string>
+    <string name="spades_bid_prompt">Escolha sua aposta</string>
+</resources>

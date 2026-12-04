@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A zero-based engine cell is shown to players with one-based row and column numbers. -->
+    <string name="hint_common_cell">%1$s행 %2$s열</string>
+    <!-- Separates multiple independent hint details when a sentence lists them together. -->
+    <string name="hint_common_joiner">", 그리고 "</string>
+</resources>

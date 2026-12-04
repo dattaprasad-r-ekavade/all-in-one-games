@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="result_solved">Résolu</string>
+    <string name="result_won">Vous avez gagné</string>
+    <string name="result_lost">L\'ordinateur a gagné</string>
+    <string name="result_draw">Match nul</string>
+    <string name="result_time_label">Temps</string>
+    <string name="result_unavailable">—</string>
+    <string name="result_next">Suivant</string>
+    <string name="result_back_to_packs">Retour</string>
+    <string name="result_details">Détails</string>
+    <string name="result_hide_details">Masquer les détails</string>
+    <string name="result_level_label">%1$s · %2$s · Niveau %3$d</string>
+    <string name="result_daily_label">%1$s · %2$s · Défi du jour</string>
+    <plurals name="result_hints_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Indice utilisé</item>
+        <item quantity="other">Indices utilisés</item>
+    </plurals>
+    <plurals name="result_mistakes_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Erreur</item>
+        <item quantity="other">Erreurs</item>
+    </plurals>
+</resources>

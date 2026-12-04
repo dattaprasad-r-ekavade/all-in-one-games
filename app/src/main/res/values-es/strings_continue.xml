@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="continue_rewarded_nutsbolts">Mira un anuncio para continuar con un perno vacío adicional</string>
+    <string name="continue_premium_nutsbolts">Continuar con Premium y un perno vacío adicional</string>
+    <string name="continue_credit_nutsbolts">Continuar con un crédito guardado y un perno vacío adicional</string>
+    <string name="continue_explanation_nutsbolts">Continúa con un perno vacío adicional o reinicia con un tablero nuevo.</string>
+    <string name="continue_rewarded_minesweeper">Mira un anuncio para continuar con la mina abierta marcada con bandera</string>
+    <string name="continue_premium_minesweeper">Continuar con Premium y la mina abierta marcada con bandera</string>
+    <string name="continue_credit_minesweeper">Continuar con un crédito guardado y la mina abierta marcada con bandera</string>
+    <string name="continue_explanation_minesweeper">Continúa con la mina abierta marcada con bandera o reinicia con un tablero nuevo.</string>
+    <string name="continue_rewarded_numbermerge">Mira un anuncio para continuar quitando las dos fichas más pequeñas</string>
+    <string name="continue_premium_numbermerge">Continuar con Premium quitando las dos fichas más pequeñas</string>
+    <string name="continue_credit_numbermerge">Continuar con un crédito guardado quitando las dos fichas más pequeñas</string>
+    <string name="continue_explanation_numbermerge">Continúa quitando las dos fichas más pequeñas o reinicia con un tablero nuevo.</string>
+    <string name="continue_rewarded_yatzy">Mira un anuncio para continuar con un relanzamiento adicional</string>
+    <string name="continue_premium_yatzy">Continuar con Premium y un relanzamiento adicional</string>
+    <string name="continue_credit_yatzy">Continuar con un crédito guardado y un relanzamiento adicional</string>
+    <string name="continue_explanation_yatzy">Continúa con un relanzamiento adicional o reinicia con un tablero nuevo.</string>
+    <string name="continue_rewarded_memory">Mira un anuncio para continuar con cinco giros adicionales</string>
+    <string name="continue_premium_memory">Continuar con Premium y cinco giros adicionales</string>
+    <string name="continue_credit_memory">Continuar con un crédito guardado y cinco giros adicionales</string>
+    <string name="continue_explanation_memory">Continúa con cinco giros adicionales o reinicia con un tablero nuevo.</string>
+    <string name="continue_rewarded_hangman">Mira un anuncio para continuar con un intento fallido adicional</string>
+    <string name="continue_premium_hangman">Continuar con Premium y un intento fallido adicional</string>
+    <string name="continue_credit_hangman">Continuar con un crédito guardado y un intento fallido adicional</string>
+    <string name="continue_explanation_hangman">Continúa con un intento fallido adicional o reinicia con un tablero nuevo.</string>
+</resources>

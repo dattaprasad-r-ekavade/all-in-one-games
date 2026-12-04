@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_spider">Spider Solitaire</string>
+    <string name="intro_coach_spider">Mova uma carta virada para cima sobre uma carta um valor acima.</string>
+    <string name="play_rules_spider">Monte em ordem decrescente por valor em dez colunas, usando qualquer naipe, e mova várias cartas juntas apenas se formarem uma sequência virada para cima do mesmo naipe. Mova uma carta ou sequência válida para uma coluna vazia, e distribua uma carta para cada coluna a partir do monte somente quando todas as colunas estiverem ocupadas. Uma carta recém-descoberta é virada para cima, e uma sequência do mesmo naipe do rei ao ás é limpa automaticamente. Limpe todas as oito sequências para vencer. Fácil usa um naipe, Médio usa dois, e Difícil e Especialista usam quatro, com uma carta extra virada para cima em cada coluna do Difícil. Se não restar nenhuma distribuição nem jogada útil, o nível é perdido, pois mover uma pilha inteira para uma coluna vazia apenas reorganiza as colunas. Continuar dá um desfazer extra.</string>
+</resources>

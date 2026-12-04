@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_memory">Memory Pairs</string>
+    <string name="intro_coach_memory">Voltea dos cartas. Un par igual permanece boca arriba.</string>
+    <string name="play_rules_memory">Voltea las cartas una a la vez. Dos cartas boca arriba que coinciden permanecen visibles, y si no coinciden se voltean en el siguiente toque. Las imágenes son formas y colores. Fácil es de 4 por 4 y Medio es de 4 por 6, sin límite de giros. Difícil es de 5 por 6 y permite 36 giros de carta, y Experto es de 6 por 6 y permite 42. Ganas cuando todos los pares están emparejados. Usar el último giro permitido sin ganar falla el nivel. Continuar agrega cinco giros adicionales.</string>
+    <string name="memory_card_matched_accessibility_label">Carta %1$d, símbolo %2$d, emparejada</string>
+    <string name="memory_card_face_up_accessibility_label">Carta %1$d, símbolo %2$d, boca arriba</string>
+    <string name="memory_card_face_down_accessibility_label">Carta %1$d, boca abajo</string>
+</resources>

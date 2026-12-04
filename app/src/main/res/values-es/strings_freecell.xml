@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_freecell">FreeCell</string>
+    <string name="intro_coach_freecell">Mueve un as a su base o usa una celda libre para descubrir uno.</string>
+    <string name="play_rules_freecell">Todas las cartas empiezan boca arriba repartidas en ocho columnas. Construye en orden descendente alternando rojo y negro, o usa una columna vacía, y usa las cuatro celdas libres para guardar una carta en cada una. Mueve una escalera solo cuando haya suficientes celdas libres y columnas vacías para mover sus cartas de una en una. Construye las cuatro bases por palo del as al rey para ganar. Fácil tiene soluciones más cortas con una celda libre de sobra, mientras que Medio puede tardar más o usar todas las celdas libres. Difícil y Experto usan todas las celdas libres en algún momento, y Experto requiere más jugadas para resolverse. Si no te queda ninguna jugada más allá de mover una pila entera a una columna vacía, la partida falla. Continuar te da un deshacer adicional.</string>
+    <string name="freecell_select_suffix">Seleccionar %1$s</string>
+</resources>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Translation: Naked single hint sentence. -->
+    <string name="hint_sudoku_naked_single">%2$s에는 숫자 %1$s만 들어갈 수 있어요.</string>
+    <!-- Translation: Hidden single hint sentence. -->
+    <string name="hint_sudoku_hidden_single">%2$s에서 숫자 %1$s은(는) 한 칸에만 들어갈 수 있어요: %3$s.</string>
+    <!-- Translation: Conclusion after a naked single in a multi-step hint. -->
+    <string name="hint_sudoku_naked_conclusion">그러면 %1$s에는 숫자 %2$s만 남아요</string>
+    <!-- Translation: Conclusion after a hidden single in a multi-step hint. -->
+    <string name="hint_sudoku_hidden_conclusion">그러면 %3$s에서 숫자 %2$s가 들어갈 수 있는 곳은 %1$s만 남아요</string>
+    <!-- Translation: Combines earlier deductions with the final placement. -->
+    <string name="hint_sudoku_multi_deduction_conclusion">%1$s. %2$s.</string>
+    <!-- Translation: Locked candidate deduction from a box into a row. -->
+    <string name="hint_sudoku_locked_box_row">상자 %2$s의 숫자 %1$s은(는) %3$s행에만 놓을 수 있으므로 그 행의 다른 칸에서 제거돼요</string>
+    <!-- Translation: Locked candidate deduction from a box into a column. -->
+    <string name="hint_sudoku_locked_box_column">상자 %2$s의 숫자 %1$s은(는) %3$s열에만 놓을 수 있으므로 그 열의 다른 칸에서 제거돼요</string>
+    <!-- Translation: Locked candidate deduction from a row or column into a box. -->
+    <string name="hint_sudoku_locked_line_box">%2$s의 숫자 %1$s은(는) 상자 %3$s에만 놓을 수 있으므로 그 상자의 다른 칸에서 제거돼요</string>
+    <!-- Translation: Naked pair deduction. -->
+    <string name="hint_sudoku_naked_pair">%1$s과(와) %2$s이(가) %3$s에서 드러난 쌍을 이루므로 해당 구역의 다른 칸에서 숫자 %4$s가 제거돼요</string>
+    <!-- Translation: Hidden pair deduction. -->
+    <string name="hint_sudoku_hidden_pair">%3$s에서 숫자 %1$s과(와) %2$s가 %4$s, %5$s에만 들어가는 숨은 쌍을 이루므로 그 칸들의 다른 후보가 제거돼요</string>
+    <!-- Translation: Naked triple deduction. -->
+    <string name="hint_sudoku_naked_triple">%1$s, %2$s, %3$s이(가) %4$s에서 드러난 세 쌍을 이루므로 해당 구역의 다른 칸에서 숫자 %5$s가 제거돼요</string>
+    <!-- Translation: X-Wing deduction, where the two directions are rows and columns. -->
+    <string name="hint_sudoku_x_wing">숫자 %1$s이(가) %3$s, %4$s%2$s과 %6$s, %7$s%5$s에서 X-Wing을 이루므로 해당 %5$s의 다른 칸에서 제거돼요</string>
+    <!-- Translation: Lowercase label for a numbered row. -->
+    <string name="hint_sudoku_row_label">%1$s행</string>
+    <!-- Translation: Lowercase label for a numbered column. -->
+    <string name="hint_sudoku_column_label">%1$s열</string>
+    <!-- Translation: Lowercase label for a numbered box. -->
+    <string name="hint_sudoku_box_label">상자 %1$s</string>
+    <!-- Translation: Two candidate digits joined in a list. -->
+    <string name="hint_sudoku_two_digits">%1$s, %2$s</string>
+    <!-- Translation: Three candidate digits joined in a list. -->
+    <string name="hint_sudoku_triple_digits">%1$s, %2$s, %3$s</string>
+    <!-- Translation: Plural label used by X-Wing hints. -->
+    <string name="hint_sudoku_rows_label">행</string>
+    <!-- Translation: Plural label used by X-Wing hints. -->
+    <string name="hint_sudoku_columns_label">열</string>
+    <!-- Translation: Compact row and column coordinate used in deduction explanations. -->
+    <string name="hint_sudoku_cell_reference">r%1$sc%2$s</string>
+
+    <!-- Technique names shown as hint dialog titles. -->
+    <string name="hint_technique_sudoku_naked_single">단일 후보</string>
+    <string name="hint_technique_sudoku_hidden_single">유일한 칸</string>
+    <string name="hint_technique_sudoku_locked_candidates">잠긴 후보</string>
+    <string name="hint_technique_sudoku_naked_pair">드러난 쌍</string>
+    <string name="hint_technique_sudoku_hidden_pair">숨은 쌍</string>
+    <string name="hint_technique_sudoku_naked_triple">드러난 세 쌍</string>
+    <string name="hint_technique_sudoku_x_wing">X-Wing</string>
+</resources>

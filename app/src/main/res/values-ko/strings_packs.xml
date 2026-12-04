@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_card_count">카드 %1$d장</string>
+    <string name="game_card_count_range">카드 %1$d~%2$d장</string>
+    <string name="game_bolt_count">볼트 %1$d개</string>
+    <string name="game_bolt_count_range">볼트 %1$d~%2$d개</string>
+    <string name="game_block_count">블록 %1$d개</string>
+    <string name="game_block_count_range">블록 %1$d~%2$d개</string>
+    <string name="game_dice_count">주사위 %1$d개</string>
+    <string name="game_dice_count_range">주사위 %1$d~%2$d개</string>
+    <string name="game_letter_count">%1$d글자</string>
+    <string name="game_letter_count_range">%1$d~%2$d글자</string>
+</resources>
