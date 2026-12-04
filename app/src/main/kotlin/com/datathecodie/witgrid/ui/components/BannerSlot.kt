@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +50,7 @@ fun BannerSlot(
     val minimumUptimeSeconds = DefaultConfig.int(ConfigKeys.BANNER_MIN_UPTIME_SEC)
     val enabled = DefaultConfig.boolean(ConfigKeys.BANNER_ENABLED)
     var uptimeMillis by remember(app) { mutableIntStateOf(0) }
-    val consent by app.adService.consentState.collectAsState()
+    val adsReady by loader.ready.collectAsState()
     val online by loader.online.collectAsState()
     var loadedHeightPixels by remember(loader) { mutableIntStateOf(0) }
     var session by remember(loader) { mutableStateOf<BannerAdSession?>(null) }
@@ -73,7 +74,7 @@ fun BannerSlot(
             minimumUptimeSeconds = minimumUptimeSeconds,
             premiumEnabled = isPremium,
             online = online,
-            consentAllowsAds = consent.canRequestAds,
+            consentAllowsAds = adsReady,
         ),
     )
 
@@ -103,10 +104,12 @@ fun BannerSlot(
         val loadedSession = session
         if (mayShow && loadedSession != null && loadedHeightPixels > 0) {
             val height = with(LocalDensity.current) { loadedHeightPixels.toDp() }
-            AndroidView(
-                factory = { loadedSession.view },
-                modifier = Modifier.fillMaxWidth().height(height),
-            )
+            key(loadedSession) {
+                AndroidView(
+                    factory = { loadedSession.view },
+                    modifier = Modifier.fillMaxWidth().height(height),
+                )
+            }
         }
     }
 }

@@ -8,6 +8,10 @@ import kotlinx.coroutines.flow.StateFlow
 interface BannerAdLoader {
     val online: StateFlow<Boolean>
 
+    /** True once consent allows ads and the SDK is initialised; a load before that fails quietly. */
+    val ready: StateFlow<Boolean>
+
+    /** Callbacks arrive on the main thread. Never throws: a load that cannot start calls [onFailed]. */
     fun load(
         activity: Activity,
         widthDp: Int,

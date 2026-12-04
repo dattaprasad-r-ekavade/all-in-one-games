@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 class FakeBannerAdLoader : BannerAdLoader {
     private val mutableOnline = MutableStateFlow(true)
     override val online = mutableOnline.asStateFlow()
+    override val ready = MutableStateFlow(false).asStateFlow()
 
     override fun load(
         activity: Activity,

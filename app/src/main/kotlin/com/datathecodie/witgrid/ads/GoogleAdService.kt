@@ -5,6 +5,8 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.Handler
+import android.os.Looper
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
@@ -55,11 +57,14 @@ class GoogleAdService(
     private val preloadAgePolicy = AdPreloadAgePolicy()
     private val mutableConsentState = MutableStateFlow(AdConsentState())
     private val mutableOnline = MutableStateFlow(false)
+    private val mutableBannerReady = MutableStateFlow(false)
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var sdkInitialized = false
     private var networkCallbackRegistered = false
 
     override val consentState = mutableConsentState.asStateFlow()
     override val online = mutableOnline.asStateFlow()
+    override val ready = mutableBannerReady.asStateFlow()
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
@@ -86,39 +91,36 @@ class GoogleAdService(
         onLoaded: (heightPixels: Int) -> Unit,
         onFailed: () -> Unit,
     ): BannerAdSession {
-        check(consentState.value.canRequestAds && sdkInitialized && hasValidatedInternet()) {
-            "Banner requested before consent, SDK initialization, or connectivity was ready"
-        }
-        require(widthDp > 0) { "Banner width must be positive" }
-        val adSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp)
         val adView = AdView(activity)
-        var bannerAd: BannerAd? = null
-        adView.loadAd(
-            BannerAdRequest.Builder(TestAdIds.BANNER, adSize).build(),
-            object : AdLoadCallback<BannerAd>() {
-                override fun onAdLoaded(ad: BannerAd) {
-                    bannerAd = ad
-                    val adContentView = ad.getView(activity)
-                    if (adContentView.parent !== adView) {
-                        adView.removeAllViews()
-                        adView.addView(adContentView)
-                    }
-                    onLoaded(adSize.getHeightInPixels(activity))
-                }
-
-                override fun onAdFailedToLoad(adError: LoadAdError) {
-                    onFailed()
-                }
-            },
-        )
-        return object : BannerAdSession {
+        var destroyed = false
+        val session = object : BannerAdSession {
             override val view = adView
 
             override fun destroy() {
-                bannerAd?.destroy()
+                destroyed = true
                 adView.destroy()
             }
         }
+        // A stale "ready" or a lost connection must never crash the screen: fail quietly instead.
+        if (!consentState.value.canRequestAds || !sdkInitialized || !hasValidatedInternet() || widthDp <= 0) {
+            mainHandler.post { if (!destroyed) onFailed() }
+            return session
+        }
+        val adSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp)
+        // The SDK may call back on a background thread; the slot's state and views belong to the main thread.
+        adView.loadAd(
+            BannerAdRequest.Builder(TestAdIds.BANNER, adSize).build(),
+            object : AdLoadCallback<BannerAd> {
+                override fun onAdLoaded(ad: BannerAd) {
+                    mainHandler.post { if (!destroyed) onLoaded(adSize.getHeightInPixels(activity)) }
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    mainHandler.post { if (!destroyed) onFailed() }
+                }
+            },
+        )
+        return session
     }
 
     override suspend fun requestConsent(activity: Activity): AdConsentState {
@@ -142,6 +144,7 @@ class GoogleAdService(
             }
         }
         mutableConsentState.value = state
+        refreshBannerReady()
         if (state.canRequestAds) {
             initializeSdkIfNeeded()
             startPreloadingIfAllowed()
@@ -162,6 +165,7 @@ class GoogleAdService(
             }
         }
         mutableConsentState.value = state
+        refreshBannerReady()
         if (state.canRequestAds) {
             initializeSdkIfNeeded()
             startPreloadingIfAllowed()
@@ -282,6 +286,11 @@ class GoogleAdService(
             }
         }
         sdkInitialized = true
+        refreshBannerReady()
+    }
+
+    private fun refreshBannerReady() {
+        mutableBannerReady.value = consentState.value.canRequestAds && sdkInitialized
     }
 
     private suspend fun startPreloadingIfAllowed() {
@@ -336,6 +345,7 @@ class GoogleAdService(
 
     private fun refreshPrivacyOptionsState() {
         mutableConsentState.value = currentConsentState()
+        refreshBannerReady()
     }
 
     private fun hasValidatedInternet(): Boolean {
