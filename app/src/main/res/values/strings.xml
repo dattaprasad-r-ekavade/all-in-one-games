@@ -385,13 +385,13 @@
     <string name="hint_klondike_move_card">Move the %1$s of %2$s to %3$s.</string>
     <string name="stats_solved_label">Levels solved</string>
     <string name="stats_daily_label">Daily solves</string>
-    <string name="stats_wins_count">%1$d</string>
-    <string name="stats_losses_count">%1$d</string>
-    <string name="stats_draws_count">%1$d</string>
-    <string name="stats_solved_count">%1$d</string>
-    <string name="stats_daily_count">%1$d</string>
-    <string name="result_hints_count">%1$d</string>
-    <string name="result_mistakes_count">%1$d</string>
+    <string name="stats_wins_count" translatable="false">%1$d</string>
+    <string name="stats_losses_count" translatable="false">%1$d</string>
+    <string name="stats_draws_count" translatable="false">%1$d</string>
+    <string name="stats_solved_count" translatable="false">%1$d</string>
+    <string name="stats_daily_count" translatable="false">%1$d</string>
+    <string name="result_hints_count" translatable="false">%1$d</string>
+    <string name="result_mistakes_count" translatable="false">%1$d</string>
     <string name="stats_average_label">Average best</string>
     <string name="calendar_solved">Solved · play again</string>
     <string name="calendar_ready">Ready to play</string>
@@ -511,7 +511,7 @@
     <string name="spades_bid_accessibility">Bid %1$s</string>
     <string name="spades_bid_tricks_display">%1$d / %2$d</string>
     <string name="spades_unbid_tricks_display">- / %1$d</string>
-    <string name="calendar_day_number">%1$d</string>
+    <string name="calendar_day_number" translatable="false">%1$d</string>
     <!-- Area, then the clue's row and column. -->
     <string name="shikaku_clue_chip">%1$d / %2$d,%3$d</string>
     <string name="spades_tricks_accessibility">Tricks won: %1$d</string>
