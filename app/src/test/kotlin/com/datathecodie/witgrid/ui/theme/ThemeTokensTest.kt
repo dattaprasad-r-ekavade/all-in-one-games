@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,6 +81,25 @@ class ThemeTokensTest {
         roles.drop(7).forEach { assertEquals(InterFamily, it.fontFamily) }
         assertEquals(DisplayFamily, NumberStyles.display.fontFamily)
         assertTrue(roles.all { it.fontSize.value >= 14f })
+    }
+
+    @Test
+    fun japaneseAndKoreanHeadingsUseTheBoldSystemFaceAndOthersKeepTheDisplayFace() {
+        listOf("en", "de", "fr", "es", "pt").forEach { language ->
+            assertTrue(witgridTypographyFor(language) === WitgridTypography, language)
+        }
+        listOf("ja", "ko").forEach { language ->
+            val typography = witgridTypographyFor(language)
+            val headings = with(typography) {
+                listOf(displayLarge, displayMedium, displaySmall, headlineLarge, headlineMedium, headlineSmall, titleLarge)
+            }
+            headings.forEach {
+                assertEquals(FontFamily.Default, it.fontFamily, language)
+                assertEquals(FontWeight.Bold, it.fontWeight, language)
+            }
+            assertEquals(WitgridTypography.bodyMedium, typography.bodyMedium, language)
+            assertEquals(WitgridTypography.titleLarge.fontSize, typography.titleLarge.fontSize, language)
+        }
     }
 
     @Test
