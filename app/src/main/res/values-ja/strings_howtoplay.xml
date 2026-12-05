@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="htp_crowns_goal">各行、各列、各領域に王冠を1つずつ、隣り合わないように置きます。</string>
+    <string name="htp_crowns_goal">各行、各列、各領域に王冠を1つずつ、王冠どうしが接しないように置きます。</string>
     <string name="htp_crowns_step_1">1回タップで×、2回で王冠、3回で消えます。</string>
     <string name="htp_crowns_step_2">マスをなぞると×を付けられます。長押しでマスを消します。</string>
     <string name="htp_crowns_step_3">各行、各列、各領域に置ける王冠は1つだけです。</string>
@@ -11,7 +11,7 @@
     <string name="htp_binary_step_2">各行と各列の点と輪は同じ数です。同じ記号を3つ続けて並べてはいけません。</string>
     <string name="htp_binary_step_3">同じ並びの行や列があってはいけません。</string>
     <string name="htp_binary_step_4">一方の記号がマスの半分に達した行や列は、残りをもう一方で埋めましょう。</string>
-    <string name="htp_nonogram_goal">連続のヒントに合わせて、絵柄を浮かび上がらせます。</string>
+    <string name="htp_nonogram_goal">ヒント数字に合わせてマスを塗り、絵を完成させます。</string>
     <string name="htp_nonogram_step_1">タップでマスを塗ります。空のマスに印を付けるには×モードに切り替えます。</string>
     <string name="htp_nonogram_step_2">数字は、各行と各列で塗られたマスが続く長さを表します。</string>
     <string name="htp_nonogram_step_3">連続の合計がその行や列をほぼ埋めるヒントから始めましょう。</string>
@@ -41,7 +41,7 @@
     <string name="htp_killersudoku_step_3">ケージ内の数字の合計は、角に書かれた数字になります。</string>
     <string name="htp_killersudoku_step_4">合計から入る数字が絞られるケージから始めましょう。</string>
     <string name="htp_mosaic_goal">どの数字も周りの塗られたマスの数と合うようにマスを塗ります。</string>
-    <string name="htp_mosaic_step_1">塗るか×モードを選び、マスをタップまたはなぞります。長押しで消えます。</string>
+    <string name="htp_mosaic_step_1">「塗る」か「×モード」を選び、マスをタップまたはなぞります。長押しで消えます。</string>
     <string name="htp_mosaic_step_2">数字は、自分のマスを含む3×3の範囲で塗られたマスの数です。</string>
     <string name="htp_mosaic_step_3">0と9のヒントから始めましょう。周りのマスがすべて決まります。</string>
     <string name="htp_tactics_goal">1手、2手、または3手の強制チェックメイトを見つけます。</string>
@@ -76,14 +76,14 @@
     <string name="htp_mazepaint_goal">ボールを転がして、すべての空きマスを塗ります。</string>
     <string name="htp_mazepaint_step_1">スワイプすると、ボールは壁か端で止まるまで転がります。</string>
     <string name="htp_mazepaint_step_2">ボールが通った空きマスはすべて塗られます。</string>
-    <string name="htp_mazepaint_step_3">次に転がしたとき未塗装のマスに届くよう、止まる位置を考えましょう。</string>
+    <string name="htp_mazepaint_step_3">次に転がしたときまだ塗っていないマスに届くよう、止まる位置を考えましょう。</string>
     <string name="htp_memory_goal">同じ絵柄のカードのペアをすべて見つけます。</string>
     <string name="htp_memory_step_1">カードを2枚タップして、形と色を確かめます。</string>
     <string name="htp_memory_step_2">そろったペアは表向きのままです。そろわないカードは次のタップで裏に戻ります。</string>
     <string name="htp_memory_step_3">むずかしいとエキスパートでは、めくれる回数がなくなる前にすべてのペアを見つけます。</string>
     <string name="htp_memory_step_4">カードの位置を覚えておくと、少ない回数でペアを見つけられます。</string>
     <string name="htp_minesweeper_goal">地雷を掘り当てずに、安全なマスをすべて開けます。</string>
-    <string name="htp_minesweeper_step_1">マスを開けるか旗を立てるを選んでマスをタップします。長押しでも旗を立てられます。</string>
+    <string name="htp_minesweeper_step_1">「マスを開ける」か「旗を立てる」を選んでマスをタップします。長押しでも旗を立てられます。</string>
     <string name="htp_minesweeper_step_2">数字は、斜めを含めてそのマスに接する地雷の数です。</string>
     <string name="htp_minesweeper_step_3">近くの数字を比べて、安全なマスと地雷の位置を推理しましょう。</string>
     <string name="htp_numbermerge_goal">タイルを合体させ、レベルの目標の数字を作ります。</string>
@@ -119,7 +119,7 @@
     <string name="htp_chainburst_goal">盤面にオーブを残した最後のプレイヤーになります。</string>
     <string name="htp_chainburst_step_1">自分の番に、空のマスか自分のマスをタップします。</string>
     <string name="htp_chainburst_step_2">いっぱいになったマスは隣へはじけ、そのマスを自分の色に変えます。</string>
-    <string name="htp_chainburst_step_3">角や辺の近くに置きましょう。少ないオーブではじけます。</string>
+    <string name="htp_chainburst_step_3">角や辺のマスは少ないオーブではじけるので、その近くに置きましょう。</string>
     <string name="htp_checkers_goal">コンピューターの駒を取るか動けなくして、対戦に勝ちます。</string>
     <string name="htp_checkers_step_1">駒をタップしてから斜めのマスをタップします。普通の駒は前へ、キングは前後に動けます。</string>
     <string name="htp_checkers_step_2">取れる駒があれば必ず跳び越えて取り、同じ駒で続けて跳びます。</string>
@@ -137,7 +137,7 @@
     <string name="htp_crazyeights_step_2">8とプリズムはいつでも出せます。次のスートを選びます。</string>
     <string name="htp_crazyeights_step_3">コメットはスキップ、ミラーは逆回り、トールは次のプレイヤーに2枚引かせて1回休みにします。</string>
     <string name="htp_crazyeights_step_4">使いやすいカードは、普通のカードが出せない番のために取っておきましょう。</string>
-    <string name="htp_dominoes_goal">最初に手持ちをなくすか、行き詰まったときに目の合計を少なくします。</string>
+    <string name="htp_dominoes_goal">最初に手持ちをなくすか、行き詰まったときに目の合計が一番少なくなるようにします。</string>
     <string name="htp_dominoes_step_1">タイルの片方の目を、列の空いている端のどちらかに合わせます。</string>
     <string name="htp_dominoes_step_2">合うタイルが出るまで引きます。山がなくなっても合わなければパスします。</string>
     <string name="htp_dominoes_step_3">コンピューターが必要な目に注目し、役立つタイルを残しましょう。</string>
@@ -169,10 +169,10 @@
     <string name="htp_reversi_step_2">はさんだディスクは自分の色に変わります。置ける場所がなければパスします。</string>
     <string name="htp_reversi_step_3">角は返されにくいので、取れるときに取りましょう。</string>
     <string name="htp_seabattle_goal">自分の船が沈む前に、コンピューターの船をすべて沈めます。</string>
-    <string name="htp_seabattle_step_1">艦隊を配置で船を置き、交互に1マスずつ撃ちます。</string>
+    <string name="htp_seabattle_step_1">「艦隊を配置」で船を置き、交互に1マスずつ撃ちます。</string>
     <string name="htp_seabattle_step_2">船のマスをすべて当てれば勝ちです。自分の艦隊を失うと負けです。</string>
     <string name="htp_seabattle_step_3">命中したら近くのマスを撃って、その船の残りを探しましょう。</string>
-    <string name="htp_spades_goal">どちらかのチームが200点に達するか-200点まで下がったとき、得点で上回ります。</string>
+    <string name="htp_spades_goal">どちらかのチームが200点に達するかマイナス200点まで下がったとき、得点で上回ります。</string>
     <string name="htp_spades_step_1">取るトリック数をビッドします。あなたのビッドはパートナーのビッドと合算されます。</string>
     <string name="htp_spades_step_2">クラブの2から始めます。出せるときは同じスートを出し、一番強いスペードか最初のスートのカードが勝ちます。</string>
     <string name="htp_spades_step_3">ビッドで1トリック10点を得るか失います。余分なトリックはバッグになり、10個で100点減ります。</string>
@@ -181,8 +181,8 @@
     <string name="htp_tictactoe_step_1">交互に空いているマスへ印を置きます。</string>
     <string name="htp_tictactoe_step_2">横、縦、斜めに一列で勝ちです。盤面が埋まると引き分けになることがあります。</string>
     <string name="htp_tictactoe_step_3">かんたん: 3×3で3つ。ふつう: 5×5で4つ。むずかしいとエキスパート: 7×7で5つ。</string>
-    <string name="htp_tictactoe_step_4">自分の列を作りながら、コンピューターの空いた列をふさぎましょう。</string>
-    <string name="htp_family_logic">どのパズルも答えは1つだけで、当て推量は必要ありません。</string>
+    <string name="htp_tictactoe_step_4">自分の列を作りながら、コンピューターがそろえかけている列をふさぎましょう。</string>
+    <string name="htp_family_logic">どのパズルも答えは1つだけで、勘で埋める必要はありません。</string>
     <string name="htp_family_match">パックでコンピューターの強さが変わります: かんたん、ふつう、むずかしい、エキスパート。</string>
     <string name="htp_play">プレイ</string>
 </resources>

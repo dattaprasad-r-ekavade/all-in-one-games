@@ -221,7 +221,7 @@
     <string name="level_tip_nonogram">各ヒントは塗られたマスの連続を順に表します。連続と連続の間には空のマスが1つ以上あります。</string>
     <string name="level_tip_futoshiki">各行と各列に1から5を1つずつ入れます。隣り合うマスの間の不等号に従いましょう。</string>
     <string name="level_tip_path">同じ番号のペアをすべてつなぎ、空きマスをすべて埋めます。線は交差できず、同じ線のほかの部分に接することもできません。</string>
-    <string name="level_tip_mosaic">数字は、そのマスと周りのマスのうち塗られたマスの数です。塗るか×モードを使って、すべてのヒントを満たしましょう。</string>
+    <string name="level_tip_mosaic">数字は、そのマスと周りのマスのうち塗られたマスの数です。「塗る」か「×モード」を使って、すべてのヒントを満たしましょう。</string>
 <string name="reminder_notification_channel_name">デイリーパズルのリマインダー</string>
     <string name="reminder_notification_channel_description">あなたが決めた時間にお知らせします。</string>
     <string name="reminder_notification_title">デイリーパズルの準備ができました</string>

@@ -217,7 +217,7 @@
     <string name="game_klondike">Solitaire</string>
     <string name="game_tactics">Chess Puzzles</string>
     <string name="game_unknown">Juego</string>
-    <string name="level_tip_crowns">Coloca una corona en cada fila, columna y región de color; las coronas nunca se tocan, ni siquiera en diagonal. Toca una celda vacía para poner una X, toca otra vez para colocar una corona y toca una vez más para limpiar.</string>
+    <string name="level_tip_crowns">Coloca una corona en cada fila, columna y región de color; las coronas nunca se tocan, ni siquiera en diagonal. Toca una celda vacía para poner una X, toca otra vez para colocar una corona y toca una vez más para borrar.</string>
     <string name="level_tip_binary">Cada fila y columna necesita tres de cada símbolo, y no pueden tocarse tres iguales.</string>
     <string name="level_tip_nonogram">Cada pista indica en orden los grupos rellenos; los grupos están separados por al menos una celda vacía.</string>
     <string name="level_tip_skyscrapers">Desde cada borde, cuenta los edificios que puedes ver; los más altos ocultan a los que están detrás.</string>
@@ -382,8 +382,8 @@
     <string name="settings_sound_subtitle">Reproduce un sonido al marcar una celda</string>
     <string name="settings_motion_subtitle">Usar menos animaciones</string>
     <string name="settings_more">Más</string>
-    <string name="settings_show_how_to_play_again">Mostrar Cómo jugar de nuevo</string>
-    <string name="settings_show_how_to_play_again_summary">Cada juego muestra Cómo jugar una vez más.</string>
+    <string name="settings_show_how_to_play_again">Volver a mostrar Cómo jugar</string>
+    <string name="settings_show_how_to_play_again_summary">Cada juego volverá a mostrar Cómo jugar una vez.</string>
     <string name="settings_show_how_to_play_again_done">Listo. Lo verás la próxima vez que juegues cada juego.</string>
     <string name="settings_off">Desactivado</string>
     <string name="settings_premium_active">Activo</string>

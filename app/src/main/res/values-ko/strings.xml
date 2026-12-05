@@ -215,7 +215,7 @@
     <string name="game_tactics">Chess Puzzles</string>
     <string name="game_unknown">게임</string>
     <string name="level_tip_crowns">각 행, 열, 색상 영역에 왕관을 1개씩 놓으세요. 왕관은 대각선으로도 맞닿을 수 없어요. 빈 칸을 탭하면 X, 다시 탭하면 왕관, 한 번 더 탭하면 비워져요.</string>
-    <string name="level_tip_binary">모든 행과 열에 두 기호가 각각 3개씩 필요하며, 같은 기호 3개가 연속으로 닿을 수 없어요.</string>
+    <string name="level_tip_binary">모든 행과 열에 두 기호가 각각 3개씩 필요하며, 같은 기호가 3개 연속될 수 없어요.</string>
     <string name="level_tip_nonogram">각 단서는 채워지는 연속 칸의 길이를 순서대로 나타내며, 연속 구간 사이에는 빈 칸이 1개 이상 있어요.</string>
     <string name="level_tip_skyscrapers">각 가장자리에서 보이는 건물의 수를 세세요. 높은 건물은 뒤에 있는 건물을 가려요.</string>
     <string name="level_tip_futoshiki">각 행과 열을 1부터 5까지 한 번씩 채우세요. 인접한 칸 사이의 부등호를 따르세요.</string>
