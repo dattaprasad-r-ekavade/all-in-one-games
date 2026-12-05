@@ -13,6 +13,14 @@ This file records the 1–3 Dec 2026 sessions. `docs/handover/HANDOVER.md` is th
 
 **Verified checkpoint.** `3f06a85e` is the code and tracking checkpoint. The 3 Dec gate ran `./gradlew check :app:compileDebugAndroidTestKotlin` and passed in 32 min 49 s. The reports show 1,803 engine tests (9 skipped), 70 bankgen tests and 704 app tests, with zero failures. Lint passed and the validator checked 26,082 puzzles in 162 files. The PC 2 log is `../witgrid-wt/_logs/pc2-gate3.txt`. Android tests were compiled. Device execution and a current debug APK are still pending.
 
+### PC 2, 5 Dec (latest)
+
+- **HTPT** merged: the How to play flow test passes on the API 35 emulator.
+- **LOCR** merged: `scripts/check_translations.py` reports 0 problems in six languages; `:app:lintDebug` passes.
+- **TST3** merged: the device suite is green, **53 of 53** on `Witgrid_LOC1_API35` (`emulator-5580`), with app unit tests and lint. Real fixes: keypad keys keep the 18 sp digit and the count (Sudoku, Killer Sudoku, Futoshiki, Towers); Futoshiki and Shikaku give their controls space before the board (Shikaku clue chips were hidden in short landscape); Towers and Nonogram clues keep their text floors. Test note: use `clipsText()` (`app/src/androidTest/.../games/TextClipping.kt`), not `hasVisualOverflow`, which reports width overflow for text narrower than its maximum width in this Compose version.
+- Open cards are now only owner and launch cards (H0.1, H1, H4, M6, M7, S3, H5, H6, H7, H9, H10, H11, H13).
+- Leftover: the folder `D:\cash-grabs\witgrid-wt\VER5` could not be deleted (path too long); the owner deletes it. Nothing uses it.
+
 ### Bring the checkpoint across
 
 The transfer file `witgrid-pc2-handoff-2026-12-03.bundle` contains the commits on PC 2 `main` after `6642df57`, including this handoff. The receiving checkout needs that base commit. Copy the file to PC 1 and run these commands from the checkout, using the actual path to the copied file.
