@@ -196,7 +196,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | BAN1 | Bottom banner on Home and play (plan 8.1a): slot below the play bar, only after 90 s of foreground uptime, none for Premium, collapses when offline; `banner_min_uptime_sec` config key + policy unit tests; test ad unit IDs only | M | Codex | Claude | plan 8.1a | done (compiled and tested 3 Dec): `BannerPolicy`, `ForegroundUptimeClock` wired in `WitgridApp`, config keys, test ad ID |
 | BAN1b | Banner view and slot: adaptive banner from the Next-Gen ads SDK (`TestAdIds.BANNER`) in a bottom slot on Home and play, requested only when `BannerPolicy.shouldRequest` (wait `millisUntilAllowed`), zero height until loaded or offline; needs the compiler to check the SDK API | M | Codex | Claude | BAN1 | done (compiled, tested, and emulator-verified 4 Dec) |
 | BAN2 | Play screen reserves the banner height from puzzle start (portrait, online, not Premium) so the board never moves; no play banner in landscape (plan 8.1a) | M | Codex | Claude | BAN1b | done (merged, fixed AdSize.height and BoxWithConstraints scoping, compiled, tested, and emulator-verified 4 Dec) |
-| TST1 | Bring the instrumented UI tests up to date (stale UX8/RN1/FIX10 assertions, board-grid text floor 8 sp, reminder dialog at 2.0x font) so the androidTest suite is green | M | Codex | Claude | — | active (merged into main, compiled; ExpansionSmokeTest passes, 37/54 androidTests pass, 17 failures remain — see SESSION_HANDOFF section 0 item 9) |
+| TST1 | Bring the instrumented UI tests up to date (stale UX8/RN1/FIX10 assertions, board-grid text floor 8 sp, reminder dialog at 2.0x font) so the androidTest suite is green | M | Codex | Claude | — | done (TST2 then TST3 continue it; 42 of 53 pass on 5 Dec) |
 | ST2 | Sticker restyle and motion: Dots and Boxes, Mancala, Checkers | M | Codex | Claude | ST1 | done (merged, fixed MancalaMotionTest and match-key reset in DotsBoxes/Checkers/Mancala, ExpansionSmokeTest + emulator verified 4 Dec) |
 | ST1 | Sticker drawing kit (`ui/style`), shared motion timings, win burst on the result screen. Brief: `docs/handover/briefs/ST1.extra.md` | M | Codex (code only) | Claude | owner 3 Dec | done (compiled and tested 3 Dec) |
 | ICN1 | Real icons in place of hand-drawn and glyph icons (play bar, Minesweeper, Crazy Eights, Home daily rows, calendar, chess thumbnails). Brief: `ICN1.extra.md` | M | Codex (code only) | Claude | ICN0 | done (compiled and tested 3 Dec) |
@@ -232,8 +232,9 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | INT1 | Remove the guided intro levels; Easy level 1 tip for nine logic grids; no New badge | H | Codex | Claude | HTP1 | done (merged origin/task/HTP, updated ArrowsPlayHostTest, validate --all 26,055 puzzles + emulator-verified 4 Dec) |
 | HTPL | German, Japanese, French, Korean, Spanish and Brazilian Portuguese for the new How to play and tip strings | M | Claude | — | HTP2, INT1 | done (merged origin/task/HTP + synced LOC4/LOC5; check_translations 0 problems across de, es, fr, ja, ko, pt-rBR) |
 | TST2 | androidTest suite green after INT1 (the 17 failures in the PC 2 note of 4 Dec, item 9) | M | Codex | Claude | INT1, TST1 | done (PC 2, b16cdd06 on main; PC 1 branch task/TST2 dropped) |
-| HTPT | How to play flow test: the sheet opens by itself once on Pet Crowns, Play closes it, it does not reopen, the info button reopens it (plan 6.6) | L | Claude | — | TST2 | review (PC 1 code done; PC 2 to run, branch task/HTPT) |
-| LOCR | Lead language review of the How to play, tip and Settings strings in all six languages | M | Claude | — | HTPL | review (PC 1 done for de, ja, fr, ko, es, pt-rBR; PC 2 to build, branch task/LOCR) |
+| HTPT | How to play flow test: the sheet opens by itself once on Pet Crowns, Play closes it, it does not reopen, the info button reopens it (plan 6.6) | L | Claude | — | TST2 | done (PC 2, 5 Dec: passes on API 35 emulator) |
+| LOCR | Lead language review of the How to play, tip and Settings strings in all six languages | M | Claude | — | HTPL | done (PC 2, 5 Dec: check_translations 0 problems, lintDebug pass) |
+| TST3 | Last 11 androidTest failures after TST2 (digit pads squashed to 0 height, 8 sp floors, reminder dialog, screenshot timeouts) | M | Codex | Claude | TST2 | active (PC 2) |
 
 ---
 
@@ -302,6 +303,21 @@ The owner replaced the guided intro levels with one How to play sheet per game (
 **Read:** `docs/SESSION_HANDOFF.md` item 9 (PC 2, 4 Dec).
 **Do:** Update the intro-based tests to the How to play flow, fix the highlight and swipe assertions, and resolve the font-floor layout failures (fix the layout, or change the assertion when the spec allows it).
 **Done when:** `./gradlew connectedDebugAndroidTest` is green on PC 2 (the three harness tests may be skipped with a reason).
+
+### TST3 — last androidTest failures
+**Owns:** `app/src/androidTest/`, plus a production layout fix where a test finds a real bug (explain it in the handoff).
+**Read:** plan 6.6 and the FIX10 notes; `FittedBoardText` and the digit pad code used by Sudoku, Towers (skyscrapers) and Futoshiki.
+**Facts (PC 2, 5 Dec, emulator API 35, main at 2baa4ff3):** 42 of 53 device tests pass. The 11 failures:
+1. `PlayLayoutMatrixTest.everyGameFitsPhoneSizesThemesAndFontScales`: Futoshiki digit pad labels ("1", "6 left") have height 0 at 360 x 780, font scale 1.0 and 1.3. Real bug: the digit pad keys are squashed.
+2. `PlayLayoutMatrixTest.everyGameFitsLandscapeAtShortScreenWithLargeFont`: "1 respects its 8.0.sp text floor".
+3. `SudokuBoardLayoutTest.nineDigitPadShowsEveryRemainingCountAtDoubleFontScale` and `SkyscrapersBoardLayoutTest.sevenDigitPadShowsEveryRemainingCountAtDoubleFontScale`: "Key 1 must show the full count".
+4. `SkyscrapersBoardLayoutTest.constrainedBoardKeepsTheDigitPadAndModeControlsVisibleAtLargeFontScale`: assertFalse failed ("4").
+5. `NonogramBoardTest.denseExpertCluesFitTheirCellsWithLargeSystemText`: "Grid clue 1 must respect the 8 sp readability floor".
+6. `MosaicBoardTest.expertFitsAboveBothControlsAndSupportsDragAndZoomInLargeTextPortrait`: "Row 1, column 15, empty" is not displayed.
+7. `UtilityScreensTest.reminderDialogScrollsAtSystemFontScaleAndKeepsCloseVisible` (assertTrue) and `captureFiveScreensInLightDarkAndLargeText` ("no parent layout with a Scroll SemanticsAction").
+8. `BoardVisualsTest.markedBoardsInBothThemes` (10 s timeout) and `ScreenshotCaptureTest.capturesScreenProfile` (30 s timeout).
+**Do:** Fix the digit pad so each key keeps a readable height and shows its full count (items 1 to 4). For the other items, fix the layout, or change the assertion only when it is stale against the current spec (FittedBoardText has an 11 sp floor for board text; grid clues may use the 8 sp floor). Say for each item which one you did and why.
+**Done when:** `./gradlew :app:compileDebugAndroidTestKotlin :app:testDebugUnitTest` pass and `connectedDebugAndroidTest` is green on PC 2 (the lead runs the device tests).
 
 ---
 ## UX pass — owner feedback (1 Dec 2026)
