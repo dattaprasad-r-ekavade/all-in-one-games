@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Cell
 import com.datathecodie.witgrid.engine.core.Mark
@@ -101,17 +102,14 @@ fun NonogramBoard(
     val boardContent: @Composable () -> Unit = {
         val measurer = rememberTextMeasurer()
         val density = LocalDensity.current
-        val largestClue = maxOf(
-            puzzle.rowClues.maxOf { it.maxOrNull() ?: 0 },
-            puzzle.columnClues.maxOf { it.maxOrNull() ?: 0 },
-        )
         val emptyClue = stringResource(R.string.nonogram_no_run_marker)
-        val minimumClueSize = with(density) {
-            val style = clueStyle(MinimumBoardGridTextSize)
-            listOf(largestClue.toString(), emptyClue).maxOf { label ->
-                val size = measurer.measure(label, style, softWrap = false, maxLines = 1).size
-                maxOf(size.width, size.height)
-            }.toDp()
+        val distinctClueLabels = remember(puzzle, emptyClue) {
+            (puzzle.rowClues.flatten() + puzzle.columnClues.flatten()).distinct().map(Int::toString) + emptyClue
+        }
+        val minimumClueStyle = clueStyle(MinimumBoardGridTextSize)
+        val minimumCluePixels = distinctClueLabels.maxOf { label ->
+            val size = measurer.measure(label, minimumClueStyle, softWrap = false, maxLines = 1).size
+            maxOf(size.width, size.height)
         }
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val viewportMode = LocalBoardViewportMode.current
@@ -120,12 +118,17 @@ fun NonogramBoard(
                 puzzle.columnClues.maxOf { clues -> clues.size },
                 MIN_CLUE_COUNT,
             )
-            val margin = if (viewportMode.embedded) 0.dp else Spacing.screenMargin
+            val margin = if (viewportMode.embedded) 0.dp else with(density) {
+                Spacing.screenMargin.roundToPx().toDp()
+            }
             val availableSide = if (maxHeight == Dp.Infinity) maxWidth else minOf(maxWidth, maxHeight)
-            val fitCellSize = ((availableSide - margin * 2) / (puzzle.size + maxClueCount))
-                .coerceAtLeast(1.dp)
+            val fitCellSize = with(density) {
+                // Equal pixel widths keep every clue aligned with the separately laid out grid.
+                ((availableSide.roundToPx() - margin.roundToPx() * 2) / (puzzle.size + maxClueCount))
+                    .coerceAtLeast(1).toDp()
+            }
             // The viewport can pan when readable clues need more room than the overview provides.
-            val readableCellSize = maxOf(fitCellSize, minimumClueSize)
+            val readableCellSize = maxOf(fitCellSize, with(density) { minimumCluePixels.toDp() })
             val cellSize = if (viewportMode.enlarged) {
                 maxOf(readableCellSize, MIN_BOARD_CELL_SIZE)
             } else {
@@ -345,7 +348,7 @@ private fun clueLabels(clues: List<Int>): List<String> = if (clues.isEmpty()) {
 private fun ClueLabel(label: String, cellSize: Dp, color: Color) {
     val maximumFontSize = with(LocalDensity.current) { (cellSize * CLUE_FONT_SIZE_FRACTION).toSp() }
     val preferredFontSize = NumberStyles.clue.fontSize
-    val fontSize = if (maximumFontSize.value < preferredFontSize.value) maximumFontSize else preferredFontSize
+    val fontSize = maximumFontSize.value.coerceIn(MinimumBoardGridTextSize.value, preferredFontSize.value).sp
     Box(modifier = Modifier.size(cellSize), contentAlignment = Alignment.Center) {
         FittedBoardText(
             text = label,
@@ -353,11 +356,8 @@ private fun ClueLabel(label: String, cellSize: Dp, color: Color) {
             style = clueStyle(fontSize),
             color = color,
             textAlign = TextAlign.Center,
-            minimumFontSize = if (maximumFontSize.value < MinimumBoardGridTextSize.value) {
-                maximumFontSize
-            } else {
-                MinimumBoardGridTextSize
-            },
+            minimumFontSize = MinimumBoardGridTextSize,
+            singleLine = true,
         )
     }
 }
@@ -365,6 +365,7 @@ private fun ClueLabel(label: String, cellSize: Dp, color: Color) {
 private fun clueStyle(fontSize: TextUnit): TextStyle = NumberStyles.clue.copy(
     fontSize = fontSize,
     lineHeight = fontSize * CLUE_LINE_HEIGHT_FRACTION,
+    textAlign = TextAlign.Center,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
 

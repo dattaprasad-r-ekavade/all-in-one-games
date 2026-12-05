@@ -1,7 +1,6 @@
 package com.datathecodie.witgrid.games
 
 import android.graphics.Bitmap
-import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -11,9 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -68,27 +69,24 @@ class BoardVisualsTest {
                 }
             }
         }
-        SystemClock.sleep(2_000)
         listOf(false, true).forEach { darkTheme ->
             GameRegistry.games.forEach { module ->
-                composeRule.runOnIdle { gameId = module.id; dark = darkTheme }
-                composeRule.waitForIdle()
+                composeRule.runOnIdle {
+                    gameId = module.id
+                    dark = darkTheme
+                }
                 if (module.id == "minisudoku" || module.id == "nonogram") {
                     composeRule.onNodeWithContentDescription("Row 3, column 4", substring = true).performClick()
                 }
-                composeRule.waitUntil(timeoutMillis = 10_000) { composeRule.activity.hasWindowFocus() }
                 composeRule.onNodeWithTag("play-board").assertIsDisplayed()
                 composeRule.onNodeWithTag("play-toolbar").assertIsDisplayed()
-                // UiAutomation captures the display after Compose has submitted its frame.
-                SystemClock.sleep(1_000)
-                val bounds = composeRule.onNodeWithTag("sample").fetchSemanticsNode().boundsInWindow
-                val screen = requireNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
-                val bitmap = Bitmap.createBitmap(screen, bounds.left.toInt(), bounds.top.toInt(),
-                    bounds.width.toInt(), bounds.height.toInt())
-                File(directory, "${module.id}-${if (darkTheme) "dark" else "light"}.png")
-                    .outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                bitmap.recycle()
-                screen.recycle()
+                val bitmap = composeRule.onNodeWithTag("sample").captureToImage().asAndroidBitmap()
+                try {
+                    File(directory, "${module.id}-${if (darkTheme) "dark" else "light"}.png")
+                        .outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                } finally {
+                    bitmap.recycle()
+                }
             }
         }
     }
@@ -125,7 +123,7 @@ private fun VisualPlay(gameId: String, bank: AssetBankSource) {
     val frame: @Composable (@Composable () -> Unit, @Composable () -> Unit, (@Composable () -> Unit)?) -> Unit = { board, controls, tools ->
         PlayScreenLayout(ref, 123_000, true, false, false, null, playPuzzleStatus(state), false,
             board = board, gameControls = controls, onUndo = {}, onRedo = {}, onRequestHint = {},
-            onBack = {}, hintCredits = "3", modeTools = tools)
+            onBack = {}, hintCredits = "3", modeTools = tools, autoShowHowToPlay = false)
     }
     CompositionLocalProvider(LocalBoardViewportMode provides BoardViewportMode(embedded = true)) {
         when (state) {

@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -175,11 +177,14 @@ class NonogramBoardTest {
             .assertCountEquals(7)
         listOf("1", "15", context.getString(R.string.nonogram_no_run_marker)).forEach { label ->
             val labels = composeRule.onAllNodesWithText(label, useUnmergedTree = true)
-            repeat(labels.fetchSemanticsNodes().size) { index ->
+            val labelCount = labels.fetchSemanticsNodes().size
+            assertTrue("The dense fixture must contain clue $label", labelCount > 0)
+            repeat(labelCount) { index ->
                 val layouts = mutableListOf<TextLayoutResult>()
                 labels[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
                 assertTrue(layouts.isNotEmpty())
                 val layout = layouts.single()
+                assertEquals("Grid clue $label must stay on one line", 1, layout.lineCount)
                 assertTrue("Grid clue $label must respect the 8 sp readability floor", layout.layoutInput.style.fontSize >= MinimumBoardGridTextSize)
                 assertFalse(
                     "Clue $label must fit its allocated cell: size=${layout.size}, " +
@@ -193,18 +198,23 @@ class NonogramBoardTest {
             val row = composeRule.onNodeWithContentDescription(
                 context.getString(R.string.nonogram_row_clues_accessibility, line + 1, rows[line].joinToString(", ")),
             ).fetchSemanticsNode().boundsInRoot
+            val firstInRow = composeRule.onNodeWithContentDescription(cellDescription(context, puzzle, state, line * size))
+                .fetchSemanticsNode().boundsInRoot
+            assertEquals(firstInRow.center.y, row.center.y, tolerancePixels)
+        }
+        listOf(0, 7, 14).forEach { line ->
             val columnText = columns[line].joinToString(", ").ifEmpty {
                 context.getString(R.string.nonogram_no_run_clues)
             }
             val column = composeRule.onNodeWithContentDescription(
                 context.getString(R.string.nonogram_column_clues_accessibility, line + 1, columnText),
-            ).fetchSemanticsNode().boundsInRoot
-            val firstInRow = composeRule.onNodeWithContentDescription(cellDescription(context, puzzle, state, line * size))
-                .fetchSemanticsNode().boundsInRoot
+            )
+            // A readable clue band can extend past the fit viewport on a narrow screen.
+            if (column.fetchSemanticsNode().boundsInRoot.width == 0f) column.performScrollTo()
             val firstInColumn = composeRule.onNodeWithContentDescription(cellDescription(context, puzzle, state, line))
-                .fetchSemanticsNode().boundsInRoot
-            assertEquals(firstInRow.center.y, row.center.y, tolerancePixels)
-            assertEquals(firstInColumn.center.x, column.center.x, tolerancePixels)
+                .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            val clueBounds = column.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            assertEquals(firstInColumn.center.x, clueBounds.center.x, tolerancePixels)
         }
     }
 

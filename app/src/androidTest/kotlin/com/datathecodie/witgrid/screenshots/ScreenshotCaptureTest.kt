@@ -24,10 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
@@ -193,10 +192,7 @@ class ScreenshotCaptureTest {
                 onPlayDaily = {},
             ) }
         }
-        waitForText(InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.home_today))
-        composeRule.onNodeWithText(
-            InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.home_today),
-        ).performScrollTo()
+        composeRule.onNodeWithText(contextString(R.string.home_daily_puzzles)).performScrollTo().assertIsDisplayed()
     }
 
     private fun <P : Any, S : Any> captureBoard(
@@ -213,19 +209,16 @@ class ScreenshotCaptureTest {
         setScreenContent {
             BoardCaptureContent(module = module, levelRef = levelRef, state = state)
         }
-        composeRule.waitUntil(WAIT_TIMEOUT_MILLIS) {
-            composeRule.onAllNodes(
-                hasContentDescription(ROW_ONE_CELL_DESCRIPTION, substring = true),
-                useUnmergedTree = true,
-            ).fetchSemanticsNodes().isNotEmpty()
-        }
+        val board = composeRule.onNodeWithTag("play-board").assertIsDisplayed()
         captureScreenshot(name, context)
         assertToolbarLabels()
         if (module.id == "minisudoku") {
-            val board = composeRule.onAllNodesWithTag("play-board").fetchSemanticsNodes().single().boundsInRoot
-            println("Mini Sudoku board: ${board.width / composeRule.density.density}dp x ${board.height / composeRule.density.density}dp")
-            val minimum = 118 * composeRule.density.density
-            assertTrue("Mini Sudoku must retain at least a 118dp board", board.width >= minimum && board.height >= minimum)
+            val bounds = board.fetchSemanticsNode().boundsInRoot
+            val density = composeRule.density.density
+            val width = bounds.width / density
+            val height = bounds.height / density
+            assertTrue("Mini Sudoku board is ${width}dp x ${height}dp. It needs at least 118dp per side.",
+                width >= 118f && height >= 118f)
         }
     }
 
@@ -445,6 +438,7 @@ class ScreenshotCaptureTest {
                     onRedo = {},
                     onRequestHint = {},
                     onBack = {},
+                    autoShowHowToPlay = false,
                 )
             }
 
@@ -484,7 +478,6 @@ class ScreenshotCaptureTest {
     private companion object {
         const val SCREENSHOT_DIRECTORY_NAME = "WitgridCapture"
         val PICTURES_DIRECTORY = Environment.DIRECTORY_PICTURES
-        const val ROW_ONE_CELL_DESCRIPTION = "Row 1, column"
         const val WAIT_TIMEOUT_MILLIS = 30_000L
         const val ANIMATION_SETTLE_MILLIS = 1_500L
         val SCREENSHOT_NAMES = listOf(

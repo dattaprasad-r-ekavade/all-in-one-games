@@ -19,6 +19,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.games.clipsText
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersPackBands
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersPuzzle
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersRules
@@ -62,13 +64,15 @@ class SkyscrapersBoardLayoutTest {
                 .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
             composeRule.onNodeWithText(context.getString(R.string.minisudoku_mode_notes)).assertIsDisplayed()
             composeRule.onNodeWithText(context.getString(R.string.minisudoku_mode_digits)).assertIsDisplayed()
-            val cell = composeRule.onNodeWithContentDescription(cellDescription(context, boardSize, 1))
-                .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-            assertTrue(cell.bottom <= clear.top)
+            val lastRowCell = composeRule.onNodeWithContentDescription(cellDescription(context, boardSize, 1))
+            // The board can pan to keep its clues readable in the space left above the controls.
+            if (lastRowCell.fetchSemanticsNode().boundsInRoot.height == 0f) lastRowCell.performScrollTo()
+            assertTrue(lastRowCell.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.bottom <= clear.top)
             for (digit in 1..boardSize) {
-                composeRule.onNodeWithContentDescription(
+                val key = composeRule.onNodeWithContentDescription(
                     context.getString(R.string.minisudoku_digit_button_accessibility, digit),
-                ).assertIsDisplayed()
+                ).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+                assertTrue("Key $digit must reserve its full touch height", key.height >= 48f)
             }
             composeRule.onAllNodes(hasText("", substring = true), useUnmergedTree = true)
                 .fetchSemanticsNodes().forEach { node ->
@@ -76,7 +80,7 @@ class SkyscrapersBoardLayoutTest {
                         val results = mutableListOf<TextLayoutResult>()
                         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
                         results.forEach {
-                            assertFalse(it.layoutInput.text.text, it.hasVisualOverflow)
+                            assertFalse("Size $boardSize label ${it.layoutInput.text} must fit", it.clipsText())
                             val minimum = if (it.layoutInput.text.text in (1..boardSize).map(Int::toString)) {
                                 MinimumBoardGridTextSize
                             } else {
@@ -110,7 +114,8 @@ class SkyscrapersBoardLayoutTest {
             val layouts = mutableListOf<TextLayoutResult>()
             label.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             val layout = layouts.single()
-            assertFalse("Key ${index + 1} must show the full count", layout.hasVisualOverflow)
+            assertEquals("Key ${index + 1} count must fit on one line", 1, layout.lineCount)
+            assertFalse("Key ${index + 1} must show the full count", layout.clipsText())
             assertTrue(label.fetchSemanticsNode().boundsInRoot.height >= layout.size.height - 1f)
             assertTrue("Remaining count text keeps the 11 sp running-text floor", layout.layoutInput.style.fontSize >= MinimumBoardTextSize)
         }

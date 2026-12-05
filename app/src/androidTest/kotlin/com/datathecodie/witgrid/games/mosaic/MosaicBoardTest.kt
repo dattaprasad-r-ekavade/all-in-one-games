@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,7 +20,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
-import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -58,29 +58,35 @@ class MosaicBoardTest {
             ) {
                 WitgridTheme {
                     Box(Modifier.requiredSize(360.dp, 780.dp)) {
-                        PlayScreenLayout(
-                            levelRef = LevelRef("mosaic", state.puzzle.id, Pack.EXPERT, levelNumber = 1),
-                            elapsedTimeMillis = 0L,
-                            canUndo = false,
-                            canRedo = false,
-                            saveFailed = false,
-                            firstLevelTip = null,
-                            statusMessage = null,
-                            hintOperationPending = false,
-                            enlargedBoardMode = enlarged,
-                            onToggleEnlargedBoard = { enlarged = !enlarged },
-                            board = {
-                                MosaicGameModule.Board(state, onMoves = { moves ->
-                                    gestures.add(moves)
-                                    state = moves.fold(state, MosaicState::withMove)
-                                }, onUndo = {})
+                        MosaicBoard(
+                            state = state,
+                            onMoves = { moves ->
+                                gestures.add(moves)
+                                state = moves.fold(state, MosaicState::withMove)
                             },
-                            gameControls = {},
                             onUndo = {},
-                            onRedo = {},
-                            onRequestHint = {},
-                            onBack = {},
-                            autoShowHowToPlay = false,
+                            options = MosaicBoardOptions(hapticsEnabled = false, reduceMotion = true),
+                            playLayout = { board, controls ->
+                                PlayScreenLayout(
+                                    levelRef = LevelRef("mosaic", state.puzzle.id, Pack.EXPERT, levelNumber = 1),
+                                    elapsedTimeMillis = 0L,
+                                    canUndo = false,
+                                    canRedo = false,
+                                    saveFailed = false,
+                                    firstLevelTip = null,
+                                    statusMessage = null,
+                                    hintOperationPending = false,
+                                    enlargedBoardMode = enlarged,
+                                    onToggleEnlargedBoard = { enlarged = !enlarged },
+                                    board = board,
+                                    gameControls = controls,
+                                    onUndo = {},
+                                    onRedo = {},
+                                    onRequestHint = {},
+                                    onBack = {},
+                                    autoShowHowToPlay = false,
+                                )
+                            },
                         )
                     }
                 }
@@ -127,7 +133,11 @@ class MosaicBoardTest {
             .performTouchInput { click() }
         assertEquals(48f, cellBounds(2).width, 1f)
         assertEquals(48f, cellBounds(2).height, 1f)
-        repeat(6) { slot.performTouchInput { swipeLeft() } }
+        val viewport = slot.fetchSemanticsNode().boundsInRoot
+        val firstRowY = cellBounds(2).center.y - viewport.top
+        val swipeStart = Offset(viewport.width * 0.8f, firstRowY)
+        val swipeEnd = Offset(viewport.width * 0.2f, firstRowY)
+        repeat(6) { slot.performTouchInput { swipe(swipeStart, swipeEnd, durationMillis = 350) } }
         composeRule.onNodeWithContentDescription(mosaicCellLabel(14)).assertIsDisplayed()
         composeRule.runOnIdle { assertEquals("Panning must not paint", 2, gestures.size) }
 

@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.ui.board
 
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,6 +37,7 @@ internal fun FittedBoardText(
     textAlign: TextAlign = TextAlign.Center,
     textDecoration: TextDecoration? = null,
     minimumFontSize: TextUnit = MinimumBoardTextSize,
+    singleLine: Boolean = false,
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -46,6 +48,7 @@ internal fun FittedBoardText(
         val (fittedStyle, wrap) = with(density) {
             val originalFontSize = style.fontSize
             fun styleAt(fontSize: TextUnit): TextStyle = style.copy(
+                textAlign = textAlign,
                 fontSize = fontSize,
                 lineHeight = if (
                     style.lineHeight.isSp && originalFontSize.isSp && originalFontSize.value > 0f
@@ -70,13 +73,13 @@ internal fun FittedBoardText(
                 fontSize = boardTextFontSize((fontSize.toPx() * fraction * 0.98f).toSp(), minimumFontSize)
                 candidate = styleAt(fontSize)
             }
-            candidate to wrap
+            candidate to (wrap && !singleLine)
         }
         Text(
             text = text,
+            modifier = if (singleLine) Modifier.fillMaxWidth() else Modifier,
             style = fittedStyle,
             color = color,
-            textAlign = textAlign,
             textDecoration = textDecoration,
             maxLines = if (wrap) 2 else 1,
             softWrap = wrap,
