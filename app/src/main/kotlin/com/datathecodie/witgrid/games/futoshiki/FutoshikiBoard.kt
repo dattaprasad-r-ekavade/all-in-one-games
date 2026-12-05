@@ -2,6 +2,7 @@ package com.datathecodie.witgrid.games.futoshiki
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
@@ -40,7 +41,6 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Cell
@@ -49,8 +49,7 @@ import com.datathecodie.witgrid.engine.futoshiki.FutoshikiRules
 import com.datathecodie.witgrid.engine.futoshiki.FutoshikiSign
 import com.datathecodie.witgrid.engine.futoshiki.FutoshikiState
 import com.datathecodie.witgrid.ui.board.BoardCanvas
-import com.datathecodie.witgrid.ui.board.FittedBoardText
-import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
+import com.datathecodie.witgrid.ui.board.SudokuKeypadLabels
 import com.datathecodie.witgrid.ui.board.SudokuKeypadRows
 import com.datathecodie.witgrid.ui.board.SudokuPlayActions
 import com.datathecodie.witgrid.ui.theme.NumberStyles
@@ -224,7 +223,7 @@ fun FutoshikiBoard(
 
             Spacer(Modifier.height(Spacing.xs))
 
-            SudokuKeypadRows(puzzle.size, gap = 4.dp) { digit ->
+            SudokuKeypadRows(puzzle.size, gap = 4.dp, showRemainingCounts = true) { digit ->
                 val remaining = (puzzle.size - state.digits.count { it == digit }).coerceAtLeast(0)
                 val buttonDescription = stringResource(
                     if (notesMode) {
@@ -255,23 +254,7 @@ fun FutoshikiBoard(
                     contentColor = colors.accent,
                     border = BorderStroke(1.dp, colors.cardEdge),
                 ) {
-                    Column(
-                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        FittedBoardText(
-                            text = digit.toString(),
-                            style = NumberStyles.keypadDigit,
-                            minimumFontSize = MinimumBoardGridTextSize,
-                        )
-                        FittedBoardText(
-                            text = stringResource(R.string.play_digit_left, remaining),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.mutedInk,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
+                    SudokuKeypadLabels(digit, remaining, colors.mutedInk)
                 }
             }
         }
@@ -303,7 +286,8 @@ fun FutoshikiBoard(
             modifier = modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            boardContent()
+            // The controls need their natural height before the square board is sized.
+            Box(Modifier.weight(1f, fill = false)) { boardContent() }
             Spacer(Modifier.height(Spacing.sm))
             controlsContent()
         }

@@ -70,8 +70,10 @@ class SudokuBoardLayoutTest {
         }
         for (digit in 1..9) {
             val key = composeRule.onNodeWithText(digit.toString(), useUnmergedTree = true)
+                .assertIsDisplayed()
             val layouts = mutableListOf<TextLayoutResult>()
             key.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertFalse("Key $digit must show its digit", layouts.single().hasVisualOverflow)
             assertTrue("Digit pad digit must respect the 8 sp grid-text floor", layouts.single().layoutInput.style.fontSize >= MinimumBoardGridTextSize)
         }
     }

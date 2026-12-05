@@ -77,6 +77,7 @@ class PlayLayoutMatrixTest {
         val toolLabels = listOf(R.string.button_undo, R.string.button_redo, R.string.button_restart,
             R.string.button_hint, R.string.minisudoku_mode_notes, R.string.play_erase)
             .map(context::getString)
+        val countLabels = (0..9).map { context.getString(R.string.play_digit_left, it) }
         directory.listFiles()?.forEach { file -> if (file.extension == "png") file.delete() }
         val widths = listOf(360 to 780, 432 to 936)
         widths.forEach { (width, height) ->
@@ -105,6 +106,12 @@ class PlayLayoutMatrixTest {
                             assertTrue("Digit pad fits above tools", digits.bottom <= tools.top)
                             composeRule.onNodeWithText(context.getString(R.string.play_erase)).assertIsDisplayed()
                         }
+                        if (module.id == "futoshiki") {
+                            val key = composeRule.onNodeWithContentDescription(
+                                context.getString(R.string.minisudoku_digit_button_accessibility, 1),
+                            ).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+                            assertTrue("Futoshiki must reserve a full digit key height in $sample", key.height >= 48f)
+                        }
                         // All labels, including every row and column clue, must fit their measured boxes.
                         composeRule.onAllNodes(hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().forEach { node ->
                             val results = mutableListOf<TextLayoutResult>()
@@ -116,13 +123,15 @@ class PlayLayoutMatrixTest {
                                         result.getLineBottom(line) <= result.size.height + 1f &&
                                         !result.isLineEllipsized(line)
                                 }
-                                val minimumFontSize = if (result.layoutInput.text.text in toolLabels) {
+                                val minimumFontSize = if (result.layoutInput.text.text in toolLabels ||
+                                    result.layoutInput.text.text in countLabels
+                                ) {
                                     MinimumBoardTextSize
                                 } else {
                                     MinimumBoardGridTextSize
                                 }
                                 assertTrue(
-                                    "${result.layoutInput.text} respects its $minimumFontSize text floor",
+                                    "$sample: ${result.layoutInput.text} respects its $minimumFontSize text floor",
                                     result.layoutInput.style.fontSize >= minimumFontSize,
                                 )
                                 if (!fits || (result.layoutInput.text.text in toolLabels && result.lineCount != 1)) clippedLabels.add("$sample: ${result.layoutInput.text}; size=${result.size}")
@@ -213,6 +222,7 @@ class PlayLayoutMatrixTest {
             R.string.button_undo, R.string.button_redo, R.string.button_restart,
             R.string.button_hint, R.string.minisudoku_mode_notes, R.string.play_erase,
         ).map(context::getString)
+        val countLabels = (0..9).map { context.getString(R.string.play_digit_left, it) }
 
         val gamesToTest = GameRegistry.games.map { it.id }
         gamesToTest.forEach { gameId ->
@@ -262,13 +272,15 @@ class PlayLayoutMatrixTest {
                                 result.getLineBottom(line) <= result.size.height + 1f &&
                                 !result.isLineEllipsized(line)
                         }
-                        val minimumFontSize = if (result.layoutInput.text.text in toolLabels) {
+                        val minimumFontSize = if (result.layoutInput.text.text in toolLabels ||
+                            result.layoutInput.text.text in countLabels
+                        ) {
                             MinimumBoardTextSize
                         } else {
                             MinimumBoardGridTextSize
                         }
                         assertTrue(
-                            "${result.layoutInput.text} respects its $minimumFontSize text floor",
+                            "$sample: ${result.layoutInput.text} respects its $minimumFontSize text floor",
                             result.layoutInput.style.fontSize >= minimumFontSize,
                         )
                         if (!fits || (result.layoutInput.text.text in toolLabels && result.lineCount != 1)) {

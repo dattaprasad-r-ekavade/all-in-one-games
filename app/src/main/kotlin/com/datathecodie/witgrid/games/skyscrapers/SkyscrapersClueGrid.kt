@@ -18,9 +18,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.datathecodie.witgrid.R
@@ -47,6 +49,11 @@ internal fun SkyscrapersClueGrid(
     val margin = if (viewportMode.embedded) 0.dp else Spacing.screenMargin
     val size = state.puzzle.size
     val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val minimumBand = (1..size).maxOf { clue ->
+        val bounds = measurer.measure(clue.toString(), clueStyle(MinimumBoardGridTextSize)).size
+        maxOf(bounds.width, bounds.height)
+    }
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth().padding(horizontal = margin),
         contentAlignment = Alignment.TopCenter,
@@ -54,9 +61,10 @@ internal fun SkyscrapersClueGrid(
         val enlargedSide = with(density) { MIN_BOARD_CELL_SIZE.roundToPx() } * (size + 2)
         val availableSide = minOf(constraints.maxWidth, constraints.maxHeight)
             .let { if (it == Constraints.Infinity) enlargedSide else it }
-        if (availableSide < size + 2 && !viewportMode.enlarged) return@BoxWithConstraints
         if (availableSide == 0) return@BoxWithConstraints
-        val contentSide = if (viewportMode.enlarged) maxOf(availableSide, enlargedSide) else availableSide
+        // A short viewport can pan without shrinking the clue bands below their text floor.
+        val minimumSide = if (viewportMode.enlarged) enlargedSide else minimumBand * (size + 2)
+        val contentSide = maxOf(availableSide, minimumSide)
         val contentSize = with(density) { contentSide.toDp() }
         val canPan = contentSide > availableSide
 
@@ -180,20 +188,23 @@ private fun ClueLabel(
     ) {
         if (clue != null) {
             val description = stringResource(accessibilityLabel, clue, index + 1)
-    // Clue text follows its band size so large font scales cannot clip it.
-    val maximumFontSize = with(LocalDensity.current) { (bandSize * 0.65f).toSp() }
-            val fontSize = minOf(NumberStyles.clue.fontSize.value, maximumFontSize.value).sp
+            val maximumFontSize = with(LocalDensity.current) { (bandSize * 0.65f).toSp() }
+            val fontSize = maximumFontSize.value
+                .coerceIn(MinimumBoardGridTextSize.value, NumberStyles.clue.fontSize.value).sp
             FittedBoardText(
                 text = clue.toString(),
                 modifier = Modifier.clearAndSetSemantics { contentDescription = description },
-                style = NumberStyles.clue.copy(
+                style = clueStyle(fontSize).copy(
                     color = if (satisfied) colors.mutedInk.copy(alpha = 0.5f) else colors.ink,
-                    fontSize = fontSize,
-                    lineHeight = fontSize * 1.1f,
-                    platformStyle = PlatformTextStyle(includeFontPadding = false),
                 ),
                 minimumFontSize = MinimumBoardGridTextSize,
             )
         }
     }
 }
+
+private fun clueStyle(fontSize: TextUnit) = NumberStyles.clue.copy(
+    fontSize = fontSize,
+    lineHeight = fontSize * 1.1f,
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
+)

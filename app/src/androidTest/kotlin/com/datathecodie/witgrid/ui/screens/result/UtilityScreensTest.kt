@@ -13,13 +13,14 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
@@ -122,12 +123,8 @@ class UtilityScreensTest {
     }
 
     @Test
-    fun reminderDialogScrollsAtSystemFontScaleAndKeepsCloseVisible() {
-        val configuration = composeRule.activity.resources.configuration
-        val deviceWidthDp = configuration.screenWidthDp
-        assertTrue(configuration.fontScale >= 1.8f)
-        assertTrue(deviceWidthDp == 360 || deviceWidthDp == 480)
-
+    fun reminderDialogScrollsAtDoubleFontScaleAndKeepsCloseVisible() {
+        val deviceWidthDp = composeRule.activity.resources.configuration.screenWidthDp
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val permissionMessage = context.getString(R.string.settings_reminder_permission_denied)
         val directory = File(requireNotNull(context.getExternalFilesDir(null)), "u7-reminder-dialog").apply {
@@ -135,19 +132,22 @@ class UtilityScreensTest {
         }
         var dark by mutableStateOf(false)
         composeRule.setContent {
-            WitgridTheme(darkTheme = dark) {
-                WitgridScreenFrame({ WitgridTopBar("Settings", onBack = {}) }) {
-                    SettingsScreen(
-                        AppSettings(),
-                        ReminderSettings(true, 20, 0),
-                        R.string.settings_reminder_permission_denied,
-                        true,
-                        {},
-                        { ReminderEnableResult.Enabled },
-                        {},
-                        { _, _ -> },
-                        {},
-                    )
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 2f)) {
+                WitgridTheme(darkTheme = dark) {
+                    WitgridScreenFrame({ WitgridTopBar(context.getString(R.string.screen_settings), onBack = {}) }) {
+                        SettingsScreen(
+                            AppSettings(),
+                            ReminderSettings(true, 20, 0),
+                            R.string.settings_reminder_permission_denied,
+                            true,
+                            {},
+                            { ReminderEnableResult.Enabled },
+                            {},
+                            { _, _ -> },
+                            {},
+                        )
+                    }
                 }
             }
         }
@@ -155,14 +155,16 @@ class UtilityScreensTest {
         listOf(false, true).forEach { darkTheme ->
             composeRule.runOnIdle { dark = darkTheme }
             composeRule.waitForIdle()
-            composeRule.onNodeWithText("Daily reminder").performScrollTo().performClick()
-            composeRule.onNodeWithText("Remind me each day").assertIsDisplayed()
-            composeRule.onAllNodesWithText(permissionMessage).assertCountEquals(2)
-            composeRule.onAllNodesWithText(permissionMessage)[1].performScrollTo().assertIsDisplayed()
-            composeRule.onNodeWithText("Close").assertIsDisplayed()
+            composeRule.onNodeWithText(context.getString(R.string.settings_reminder)).performScrollTo().performClick()
+            val inDialog = hasAnyAncestor(isDialog())
+            composeRule.onNode(hasText(context.getString(R.string.settings_daily_reminder)) and inDialog)
+                .assertIsDisplayed()
+            composeRule.onNode(hasText(permissionMessage) and inDialog).performScrollTo().assertIsDisplayed()
+            val close = composeRule.onNode(hasText(context.getString(R.string.button_close)) and inDialog)
+                .assertIsDisplayed()
             val themeName = if (darkTheme) "dark" else "light"
             captureDeviceScreenshot(directory, "settings-reminder-$themeName-${deviceWidthDp}dp-font2.0")
-            composeRule.onNodeWithText("Close").performClick()
+            close.performClick()
         }
     }
 
@@ -227,13 +229,14 @@ class UtilityScreensTest {
                         composeRule.onNodeWithText("Credits and licences").performScrollTo().assertIsDisplayed()
                         capture(directory, "settings-more-$suffix")
                     } else if (scale == 2f) {
-                        val bottom = when (name) {
-                            "result" -> "Back"
-                            "failed" -> "Restart"
-                            "calendar" -> "Mini Sudoku"
-                            else -> "Mini Sudoku"
+                        val bottomResource = when (name) {
+                            "result" -> R.string.result_back_to_packs
+                            "failed" -> R.string.button_restart
+                            else -> R.string.game_minisudoku
                         }
-                        composeRule.onNodeWithText(bottom).performScrollTo().assertIsDisplayed()
+                        val bottom = composeRule.onNodeWithText(context.getString(bottomResource))
+                        if (name != "result") bottom.performScrollTo()
+                        bottom.assertIsDisplayed()
                         capture(directory, "$name-bottom-$suffix")
                     }
                 }

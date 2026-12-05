@@ -39,7 +39,6 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Cell
@@ -47,8 +46,7 @@ import com.datathecodie.witgrid.engine.core.Move
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuRules
 import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuState
 import com.datathecodie.witgrid.ui.board.BoardCanvas
-import com.datathecodie.witgrid.ui.board.FittedBoardText
-import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
+import com.datathecodie.witgrid.ui.board.SudokuKeypadLabels
 import com.datathecodie.witgrid.ui.board.SudokuKeypadRows
 import com.datathecodie.witgrid.ui.board.SudokuPlayActions
 import com.datathecodie.witgrid.ui.theme.NumberStyles
@@ -199,7 +197,7 @@ fun KillerSudokuBoard(
 
             Spacer(Modifier.height(Spacing.xs))
 
-            SudokuKeypadRows(KILLER_SUDOKU_SIZE, gap = 2.dp, preferredColumns = KILLER_SUDOKU_SIZE) { digit ->
+            SudokuKeypadRows(KILLER_SUDOKU_SIZE, gap = 2.dp, preferredColumns = KILLER_SUDOKU_SIZE, showRemainingCounts = true) { digit ->
                 val remaining = (KILLER_SUDOKU_SIZE - state.digits.count { it == digit }).coerceAtLeast(0)
                 val buttonDescription = stringResource(
                     if (notesMode) {
@@ -235,23 +233,7 @@ fun KillerSudokuBoard(
                     contentColor = colors.accent,
                     border = BorderStroke(1.dp, colors.cardEdge),
                 ) {
-                    Column(
-                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 1.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        FittedBoardText(
-                            text = digit.toString(),
-                            style = NumberStyles.keypadDigit,
-                            minimumFontSize = MinimumBoardGridTextSize,
-                        )
-                        FittedBoardText(
-                            text = stringResource(R.string.play_digit_left, remaining),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.mutedInk,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
+                    SudokuKeypadLabels(digit, remaining, colors.mutedInk)
                 }
             }
         }

@@ -66,9 +66,10 @@ class SkyscrapersBoardLayoutTest {
                 .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
             assertTrue(cell.bottom <= clear.top)
             for (digit in 1..boardSize) {
-                composeRule.onNodeWithContentDescription(
+                val key = composeRule.onNodeWithContentDescription(
                     context.getString(R.string.minisudoku_digit_button_accessibility, digit),
-                ).assertIsDisplayed()
+                ).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+                assertTrue("Key $digit must reserve its full touch height", key.height >= 48f)
             }
             composeRule.onAllNodes(hasText("", substring = true), useUnmergedTree = true)
                 .fetchSemanticsNodes().forEach { node ->
@@ -76,7 +77,7 @@ class SkyscrapersBoardLayoutTest {
                         val results = mutableListOf<TextLayoutResult>()
                         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
                         results.forEach {
-                            assertFalse(it.layoutInput.text.text, it.hasVisualOverflow)
+                            assertFalse("Size $boardSize label ${it.layoutInput.text} must fit", it.hasVisualOverflow)
                             val minimum = if (it.layoutInput.text.text in (1..boardSize).map(Int::toString)) {
                                 MinimumBoardGridTextSize
                             } else {
