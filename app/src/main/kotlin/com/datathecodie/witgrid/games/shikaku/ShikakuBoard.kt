@@ -1,6 +1,7 @@
 package com.datathecodie.witgrid.games.shikaku
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -57,125 +58,128 @@ fun ShikakuBoard(
     }
 
     Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        BoardCanvas(
-            gridSize = puzzle.size,
-            cellDescription = { cell -> describeShikakuCell(state, cell) },
-            solved = ShikakuRules.isSolved(puzzle, state),
-            reduceMotion = options.reduceMotion,
-            hapticsEnabled = options.hapticsEnabled,
-            dragPaintEnabled = true,
-            drawCell = { cell, bounds ->
-                val id = clueIdByCell[cell.index].takeIf { it != 0 }
-                    ?: state.rectangleIds[cell.index]
-                val regionColor = id?.let { colors.regions[(it - 1) % colors.regions.size].color }
-                drawRect(
-                    color = if (regionColor == null) colors.card else regionColor.copy(alpha = REGION_FILL_ALPHA),
-                    topLeft = bounds.topLeft,
-                    size = bounds.size,
-                )
-                val clue = shikakuVisibleClue(state, cell)
-                if (clue != null) {
-                    val text = textMeasurer.measure(
-                        AnnotatedString(clue.toString()),
-                        style = NumberStyles.cell.copy(color = colors.ink),
+        // The clue chips need their natural height before the square board is sized.
+        Box(Modifier.weight(1f, fill = false)) {
+            BoardCanvas(
+                gridSize = puzzle.size,
+                cellDescription = { cell -> describeShikakuCell(state, cell) },
+                solved = ShikakuRules.isSolved(puzzle, state),
+                reduceMotion = options.reduceMotion,
+                hapticsEnabled = options.hapticsEnabled,
+                dragPaintEnabled = true,
+                drawCell = { cell, bounds ->
+                    val id = clueIdByCell[cell.index].takeIf { it != 0 }
+                        ?: state.rectangleIds[cell.index]
+                    val regionColor = id?.let { colors.regions[(it - 1) % colors.regions.size].color }
+                    drawRect(
+                        color = if (regionColor == null) colors.card else regionColor.copy(alpha = REGION_FILL_ALPHA),
+                        topLeft = bounds.topLeft,
+                        size = bounds.size,
                     )
-                    val labelScale = minOf(
-                        1f,
-                        bounds.width * LABEL_SIZE_FRACTION / text.size.width.coerceAtLeast(1),
-                        bounds.height * LABEL_SIZE_FRACTION / text.size.height.coerceAtLeast(1),
-                    )
-                    scale(labelScale, pivot = bounds.center) {
-                        drawText(
-                            text,
-                            topLeft = Offset(
-                                bounds.center.x - text.size.width / 2f,
-                                bounds.center.y - text.size.height / 2f,
-                            ),
+                    val clue = shikakuVisibleClue(state, cell)
+                    if (clue != null) {
+                        val text = textMeasurer.measure(
+                            AnnotatedString(clue.toString()),
+                            style = NumberStyles.cell.copy(color = colors.ink),
+                        )
+                        val labelScale = minOf(
+                            1f,
+                            bounds.width * LABEL_SIZE_FRACTION / text.size.width.coerceAtLeast(1),
+                            bounds.height * LABEL_SIZE_FRACTION / text.size.height.coerceAtLeast(1),
+                        )
+                        scale(labelScale, pivot = bounds.center) {
+                            drawText(
+                                text,
+                                topLeft = Offset(
+                                    bounds.center.x - text.size.width / 2f,
+                                    bounds.center.y - text.size.height / 2f,
+                                ),
+                            )
+                        }
+                    }
+
+                    if (id == selectedRectangleId) {
+                        drawRect(
+                            color = colors.accent.copy(alpha = SELECTED_FILL_ALPHA),
+                            topLeft = bounds.topLeft,
+                            size = bounds.size,
                         )
                     }
-                }
-
-                if (id == selectedRectangleId) {
-                    drawRect(
-                        color = colors.accent.copy(alpha = SELECTED_FILL_ALPHA),
-                        topLeft = bounds.topLeft,
-                        size = bounds.size,
-                    )
-                }
-                val row = cell.index / puzzle.size
-                val column = cell.index % puzzle.size
-                val borderWidth = REGION_BORDER_DP.dp.toPx()
-                if (column > 0 && id != state.rectangleIds[cell.index - 1]) {
-                    drawLine(
-                        colors.ink.copy(alpha = REGION_BORDER_ALPHA),
-                        bounds.topLeft,
-                        Offset(bounds.left, bounds.bottom),
-                        borderWidth,
-                    )
-                }
-                if (row > 0 && id != state.rectangleIds[cell.index - puzzle.size]) {
-                    drawLine(
-                        colors.ink.copy(alpha = REGION_BORDER_ALPHA),
-                        bounds.topLeft,
-                        Offset(bounds.right, bounds.top),
-                        borderWidth,
-                    )
-                }
-                if (column == puzzle.size - 1) {
-                    drawLine(
-                        colors.ink.copy(alpha = REGION_BORDER_ALPHA),
-                        Offset(bounds.right, bounds.top),
-                        bounds.bottomRight,
-                        borderWidth,
-                    )
-                }
-                if (row == puzzle.size - 1) {
-                    drawLine(
-                        colors.ink.copy(alpha = REGION_BORDER_ALPHA),
-                        Offset(bounds.left, bounds.bottom),
-                        bounds.bottomRight,
-                        borderWidth,
-                    )
-                }
-                if (clueIdByCell[cell.index] == selectedRectangleId) {
-                    drawRect(
-                        color = colors.accent,
-                        topLeft = bounds.topLeft,
-                        size = bounds.size,
-                        style = Stroke(width = SELECTED_BORDER_DP.dp.toPx()),
-                    )
-                }
-            },
-            onCellTap = { cell ->
-                val clueId = clueIdByCell[cell.index]
-                if (clueId != 0) {
-                    selectedRectangleId = clueId
-                } else {
-                    ShikakuBoardInput.tapMoves(state, cell, selectedRectangleId)
-                        .takeIf { it.isNotEmpty() }?.let {
-                            haptics.placement()
-                            onMoves(it)
-                        }
-                }
-            },
-            onDragPaint = { path ->
-                val rectangleId = ShikakuBoardInput.dragRectangleId(state, path, selectedRectangleId)
-                if (rectangleId != selectedRectangleId) selectedRectangleId = rectangleId
-                val moves = ShikakuBoardInput.dragMoves(state, path, rectangleId)
-                if (moves.isNotEmpty()) {
-                    selectedRectangleId = rectangleId
-                    haptics.placement()
-                    onMoves(moves)
-                }
-            },
-            onLongPress = { cell ->
-                ShikakuBoardInput.clearMoves(state, cell).takeIf { it.isNotEmpty() }?.let {
-                    haptics.clear()
-                    onMoves(it)
-                }
-            },
-            onUndo = onUndo,
-        )
+                    val row = cell.index / puzzle.size
+                    val column = cell.index % puzzle.size
+                    val borderWidth = REGION_BORDER_DP.dp.toPx()
+                    if (column > 0 && id != state.rectangleIds[cell.index - 1]) {
+                        drawLine(
+                            colors.ink.copy(alpha = REGION_BORDER_ALPHA),
+                            bounds.topLeft,
+                            Offset(bounds.left, bounds.bottom),
+                            borderWidth,
+                        )
+                    }
+                    if (row > 0 && id != state.rectangleIds[cell.index - puzzle.size]) {
+                        drawLine(
+                            colors.ink.copy(alpha = REGION_BORDER_ALPHA),
+                            bounds.topLeft,
+                            Offset(bounds.right, bounds.top),
+                            borderWidth,
+                        )
+                    }
+                    if (column == puzzle.size - 1) {
+                        drawLine(
+                            colors.ink.copy(alpha = REGION_BORDER_ALPHA),
+                            Offset(bounds.right, bounds.top),
+                            bounds.bottomRight,
+                            borderWidth,
+                        )
+                    }
+                    if (row == puzzle.size - 1) {
+                        drawLine(
+                            colors.ink.copy(alpha = REGION_BORDER_ALPHA),
+                            Offset(bounds.left, bounds.bottom),
+                            bounds.bottomRight,
+                            borderWidth,
+                        )
+                    }
+                    if (clueIdByCell[cell.index] == selectedRectangleId) {
+                        drawRect(
+                            color = colors.accent,
+                            topLeft = bounds.topLeft,
+                            size = bounds.size,
+                            style = Stroke(width = SELECTED_BORDER_DP.dp.toPx()),
+                        )
+                    }
+                },
+                onCellTap = { cell ->
+                    val clueId = clueIdByCell[cell.index]
+                    if (clueId != 0) {
+                        selectedRectangleId = clueId
+                    } else {
+                        ShikakuBoardInput.tapMoves(state, cell, selectedRectangleId)
+                            .takeIf { it.isNotEmpty() }?.let {
+                                haptics.placement()
+                                onMoves(it)
+                            }
+                    }
+                },
+                onDragPaint = { path ->
+                    val rectangleId = ShikakuBoardInput.dragRectangleId(state, path, selectedRectangleId)
+                    if (rectangleId != selectedRectangleId) selectedRectangleId = rectangleId
+                    val moves = ShikakuBoardInput.dragMoves(state, path, rectangleId)
+                    if (moves.isNotEmpty()) {
+                        selectedRectangleId = rectangleId
+                        haptics.placement()
+                        onMoves(moves)
+                    }
+                },
+                onLongPress = { cell ->
+                    ShikakuBoardInput.clearMoves(state, cell).takeIf { it.isNotEmpty() }?.let {
+                        haptics.clear()
+                        onMoves(it)
+                    }
+                },
+                onUndo = onUndo,
+            )
+        }
 
         Spacer(Modifier.height(Spacing.sm))
         Row(

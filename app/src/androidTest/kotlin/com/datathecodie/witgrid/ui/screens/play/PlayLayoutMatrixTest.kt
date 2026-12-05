@@ -29,19 +29,25 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.engine.core.Pack
+import com.datathecodie.witgrid.engine.futoshiki.FutoshikiState
+import com.datathecodie.witgrid.engine.killersudoku.KillerSudokuState
 import com.datathecodie.witgrid.engine.minisudoku.MiniSudokuState
 import com.datathecodie.witgrid.engine.nonogram.NonogramState
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersPackBands
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersPuzzle
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersRules
 import com.datathecodie.witgrid.engine.skyscrapers.SkyscrapersState
+import com.datathecodie.witgrid.engine.sudoku.SudokuState
 import com.datathecodie.witgrid.games.AssetBankSource
 import com.datathecodie.witgrid.games.GameModule
 import com.datathecodie.witgrid.games.GameRegistry
 import com.datathecodie.witgrid.games.LevelRef
+import com.datathecodie.witgrid.games.futoshiki.FutoshikiBoard
+import com.datathecodie.witgrid.games.killersudoku.KillerSudokuBoard
 import com.datathecodie.witgrid.games.minisudoku.MiniSudokuBoard
 import com.datathecodie.witgrid.games.nonogram.NonogramBoard
 import com.datathecodie.witgrid.games.skyscrapers.SkyscrapersBoard
+import com.datathecodie.witgrid.games.sudoku.SudokuBoard
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
 import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
@@ -257,6 +263,18 @@ class PlayLayoutMatrixTest {
                     composeRule.onNodeWithText(context.getString(R.string.play_erase)).assertIsDisplayed()
                 }
 
+                if (gameId == "sudoku") {
+                    val digits = composeRule.onNodeWithTag("play-digit-pad").assertIsDisplayed()
+                        .fetchSemanticsNode().boundsInRoot
+                    assertTrue("Sudoku keypad must be in the side column", digits.left >= board.right)
+                    for (digit in 1..9) {
+                        val key = composeRule.onNodeWithContentDescription(
+                            context.getString(R.string.minisudoku_digit_button_accessibility, digit),
+                        ).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+                        assertTrue("Sudoku key $digit must have its full touch height", key.height >= 48f)
+                    }
+                }
+
                 if (gameId == "skyscrapers") {
                     composeRule.onNodeWithText(context.getString(R.string.minisudoku_clear_cell)).assertIsDisplayed()
                     composeRule.onNodeWithText(context.getString(R.string.minisudoku_mode_notes)).assertIsDisplayed()
@@ -326,6 +344,15 @@ private fun SamplePlay(sample: Sample, bank: AssetBankSource) {
                 when (gameState) {
                     is MiniSudokuState -> MiniSudokuBoard(gameState, {}, {}, playLayout = { board, actions ->
                         layout(board, { PlaySudokuDigits(gameState, actions) }, { PlaySudokuTools(actions) })
+                    })
+                    is SudokuState -> SudokuBoard(gameState, {}, {}, playLayout = { board, actions ->
+                        layout(board, { PlaySudokuDigits(gameState.puzzle.size, gameState.digits, actions) }, { PlaySudokuTools(actions) })
+                    })
+                    is KillerSudokuState -> KillerSudokuBoard(gameState, {}, {}, playLayout = { board, actions ->
+                        layout(board, { PlaySudokuDigits(gameState.puzzle.size, gameState.digits, actions) }, { PlaySudokuTools(actions) })
+                    })
+                    is FutoshikiState -> FutoshikiBoard(gameState, {}, {}, playLayout = { board, actions ->
+                        layout(board, { PlaySudokuDigits(gameState.puzzle.size, gameState.digits, actions) }, { PlaySudokuTools(actions) })
                     })
                     is NonogramState -> NonogramBoard(gameState, {}, {}, layout = { board, controls -> layout(board, controls, null) })
                     is SkyscrapersState -> SkyscrapersBoard(gameState, {}, {}, layout = { board, controls -> layout(board, controls, null) })

@@ -168,7 +168,12 @@ fun SkyscrapersBoard(
 
             Spacer(Modifier.height(Spacing.xs))
 
-            SudokuKeypadRows(puzzle.size, gap = 4.dp, showRemainingCounts = true) { digit ->
+            SudokuKeypadRows(
+                puzzle.size,
+                gap = 4.dp,
+                preferredColumns = puzzle.size,
+                showRemainingCounts = true,
+            ) { digit ->
                 val remaining = (puzzle.size - state.digits.count { it == digit }).coerceAtLeast(0)
                 val buttonDescription = stringResource(
                     if (notesMode) {

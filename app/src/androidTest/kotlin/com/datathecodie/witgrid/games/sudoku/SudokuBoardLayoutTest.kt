@@ -24,13 +24,14 @@ import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.games.clipsText
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.engine.sudoku.SudokuPuzzle
 import com.datathecodie.witgrid.engine.sudoku.SudokuState
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
-import com.datathecodie.witgrid.ui.board.MinimumBoardGridTextSize
 import com.datathecodie.witgrid.ui.board.MinimumBoardTextSize
+import com.datathecodie.witgrid.ui.theme.NumberStyles
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -64,7 +65,8 @@ class SudokuBoardLayoutTest {
             val layouts = mutableListOf<TextLayoutResult>()
             label.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             val layout = layouts.single()
-            assertFalse("Key ${index + 1} must show the full count", layout.hasVisualOverflow)
+            assertEquals("Key ${index + 1} count must fit on one line", 1, layout.lineCount)
+            assertFalse("Key ${index + 1} must show the full count", layout.clipsText())
             assertTrue(label.fetchSemanticsNode().boundsInRoot.height >= layout.size.height - 1f)
             assertTrue("Remaining count text keeps the 11 sp running-text floor", layout.layoutInput.style.fontSize >= MinimumBoardTextSize)
         }
@@ -73,8 +75,10 @@ class SudokuBoardLayoutTest {
                 .assertIsDisplayed()
             val layouts = mutableListOf<TextLayoutResult>()
             key.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-            assertFalse("Key $digit must show its digit", layouts.single().hasVisualOverflow)
-            assertTrue("Digit pad digit must respect the 8 sp grid-text floor", layouts.single().layoutInput.style.fontSize >= MinimumBoardGridTextSize)
+            val layout = layouts.single()
+            assertFalse("Key $digit must show its digit", layout.clipsText())
+            assertTrue(key.fetchSemanticsNode().boundsInRoot.height >= layout.size.height - 1f)
+            assertEquals(NumberStyles.keypadDigit.fontSize, layout.layoutInput.style.fontSize)
         }
     }
 

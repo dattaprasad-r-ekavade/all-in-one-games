@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
@@ -51,7 +52,9 @@ internal fun SkyscrapersClueGrid(
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
     val minimumBand = (1..size).maxOf { clue ->
-        val bounds = measurer.measure(clue.toString(), clueStyle(MinimumBoardGridTextSize)).size
+        val bounds = measurer.measure(
+            clue.toString(), clueStyle(MinimumBoardGridTextSize), softWrap = false, maxLines = 1,
+        ).size
         maxOf(bounds.width, bounds.height)
     }
     BoxWithConstraints(
@@ -198,6 +201,7 @@ private fun ClueLabel(
                     color = if (satisfied) colors.mutedInk.copy(alpha = 0.5f) else colors.ink,
                 ),
                 minimumFontSize = MinimumBoardGridTextSize,
+                singleLine = true,
             )
         }
     }
@@ -206,5 +210,6 @@ private fun ClueLabel(
 private fun clueStyle(fontSize: TextUnit) = NumberStyles.clue.copy(
     fontSize = fontSize,
     lineHeight = fontSize * 1.1f,
+    textAlign = TextAlign.Center,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )

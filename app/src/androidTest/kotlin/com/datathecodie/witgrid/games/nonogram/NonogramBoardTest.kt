@@ -184,6 +184,7 @@ class NonogramBoardTest {
                 labels[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
                 assertTrue(layouts.isNotEmpty())
                 val layout = layouts.single()
+                assertEquals("Grid clue $label must stay on one line", 1, layout.lineCount)
                 assertTrue("Grid clue $label must respect the 8 sp readability floor", layout.layoutInput.style.fontSize >= MinimumBoardGridTextSize)
                 assertFalse(
                     "Clue $label must fit its allocated cell: size=${layout.size}, " +
