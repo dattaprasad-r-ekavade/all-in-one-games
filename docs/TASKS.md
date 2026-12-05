@@ -316,6 +316,13 @@ The owner replaced the guided intro levels with one How to play sheet per game (
 6. `MosaicBoardTest.expertFitsAboveBothControlsAndSupportsDragAndZoomInLargeTextPortrait`: "Row 1, column 15, empty" is not displayed.
 7. `UtilityScreensTest.reminderDialogScrollsAtSystemFontScaleAndKeepsCloseVisible` (assertTrue) and `captureFiveScreensInLightDarkAndLargeText` ("no parent layout with a Scroll SemanticsAction").
 8. `BoardVisualsTest.markedBoardsInBothThemes` (10 s timeout) and `ScreenshotCaptureTest.capturesScreenProfile` (30 s timeout).
+**Round 2 (PC 2, 5 Dec, after commit on task/TST3):** 48 of 53 pass. Five still fail:
+1. `PlayLayoutMatrixTest.everyGameFitsLandscapeAtShortScreenWithLargeFont`: Sudoku at 840 x 360, font scale 1.3: keypad labels ("7", "9 left") have height 0. The Sudoku keypad gets no height in short landscape, the same fault as Futoshiki in round 1.
+2. `SudokuBoardLayoutTest.nineDigitPadShowsEveryRemainingCountAtDoubleFontScale` and `SkyscrapersBoardLayoutTest.sevenDigitPadShowsEveryRemainingCountAtDoubleFontScale`: "Key 1 must show the full count" (`hasVisualOverflow`). Check the vertical space too, not only the width.
+3. `SkyscrapersBoardLayoutTest.constrainedBoardKeepsTheDigitPadAndModeControlsVisibleAtLargeFontScale`: "Size 4 label 4 must fit".
+4. `NonogramBoardTest.denseExpertCluesFitTheirCellsWithLargeSystemText`: "Clue 1 must fit its allocated cell: size=27 x 51, font=8.0.sp, height=51.0, width=41.0" (the text is taller than its cell).
+Also: round 1 changed the keypad digit in `SudokuKeypadLabels` from `NumberStyles.keypadDigit` (18 sp) to `regionLabel` (12 sp). Restore `keypadDigit`; the digit is the main label of the key. Keys may grow taller than 48 dp to fit.
+
 **Do:** Fix the digit pad so each key keeps a readable height and shows its full count (items 1 to 4). For the other items, fix the layout, or change the assertion only when it is stale against the current spec (FittedBoardText has an 11 sp floor for board text; grid clues may use the 8 sp floor). Say for each item which one you did and why.
 **Done when:** `./gradlew :app:compileDebugAndroidTestKotlin :app:testDebugUnitTest` pass and `connectedDebugAndroidTest` is green on PC 2 (the lead runs the device tests).
 
