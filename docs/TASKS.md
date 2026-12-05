@@ -196,7 +196,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | BAN1 | Bottom banner on Home and play (plan 8.1a): slot below the play bar, only after 90 s of foreground uptime, none for Premium, collapses when offline; `banner_min_uptime_sec` config key + policy unit tests; test ad unit IDs only | M | Codex | Claude | plan 8.1a | done (compiled and tested 3 Dec): `BannerPolicy`, `ForegroundUptimeClock` wired in `WitgridApp`, config keys, test ad ID |
 | BAN1b | Banner view and slot: adaptive banner from the Next-Gen ads SDK (`TestAdIds.BANNER`) in a bottom slot on Home and play, requested only when `BannerPolicy.shouldRequest` (wait `millisUntilAllowed`), zero height until loaded or offline; needs the compiler to check the SDK API | M | Codex | Claude | BAN1 | done (compiled, tested, and emulator-verified 4 Dec) |
 | BAN2 | Play screen reserves the banner height from puzzle start (portrait, online, not Premium) so the board never moves; no play banner in landscape (plan 8.1a) | M | Codex | Claude | BAN1b | done (merged, fixed AdSize.height and BoxWithConstraints scoping, compiled, tested, and emulator-verified 4 Dec) |
-| TST1 | Bring the instrumented UI tests up to date (stale UX8/RN1/FIX10 assertions, board-grid text floor 8 sp, reminder dialog at 2.0x font) so the androidTest suite is green | M | Codex | Claude | — | done (TST2 then TST3 continue it; 42 of 53 pass on 5 Dec) |
+| TST1 | Bring the instrumented UI tests up to date (stale UX8/RN1/FIX10 assertions, board-grid text floor 8 sp, reminder dialog at 2.0x font) so the androidTest suite is green | M | Codex | Claude | — | done (TST2 and TST3 finished it: 53 of 53 pass on 5 Dec) |
 | ST2 | Sticker restyle and motion: Dots and Boxes, Mancala, Checkers | M | Codex | Claude | ST1 | done (merged, fixed MancalaMotionTest and match-key reset in DotsBoxes/Checkers/Mancala, ExpansionSmokeTest + emulator verified 4 Dec) |
 | ST1 | Sticker drawing kit (`ui/style`), shared motion timings, win burst on the result screen. Brief: `docs/handover/briefs/ST1.extra.md` | M | Codex (code only) | Claude | owner 3 Dec | done (compiled and tested 3 Dec) |
 | ICN1 | Real icons in place of hand-drawn and glyph icons (play bar, Minesweeper, Crazy Eights, Home daily rows, calendar, chess thumbnails). Brief: `ICN1.extra.md` | M | Codex (code only) | Claude | ICN0 | done (compiled and tested 3 Dec) |
@@ -234,7 +234,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | TST2 | androidTest suite green after INT1 (the 17 failures in the PC 2 note of 4 Dec, item 9) | M | Codex | Claude | INT1, TST1 | done (PC 2, b16cdd06 on main; PC 1 branch task/TST2 dropped) |
 | HTPT | How to play flow test: the sheet opens by itself once on Pet Crowns, Play closes it, it does not reopen, the info button reopens it (plan 6.6) | L | Claude | — | TST2 | done (PC 2, 5 Dec: passes on API 35 emulator) |
 | LOCR | Lead language review of the How to play, tip and Settings strings in all six languages | M | Claude | — | HTPL | done (PC 2, 5 Dec: check_translations 0 problems, lintDebug pass) |
-| TST3 | Last 11 androidTest failures after TST2 (digit pads squashed to 0 height, 8 sp floors, reminder dialog, screenshot timeouts) | M | Codex | Claude | TST2 | active (PC 2) |
+| TST3 | Last 11 androidTest failures after TST2 (digit pads squashed to 0 height, 8 sp floors, reminder dialog, screenshot timeouts) | M | Codex | Claude | TST2 | done (PC 2, 5 Dec: 53 of 53 device tests, unit tests and lint pass) |
 
 ---
 
