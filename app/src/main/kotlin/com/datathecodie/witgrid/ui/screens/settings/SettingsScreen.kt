@@ -83,8 +83,6 @@ fun SettingsScreen(
     reminder: ReminderSettings,
     reminderActionMessage: Int?,
     privacyOptionsAvailable: Boolean,
-    analyticsOptIn: Boolean = false,
-    onAnalyticsOptInChange: suspend (Boolean) -> Unit = {},
     onUpdateSettings: suspend (AppSettings) -> Unit,
     onEnableReminder: suspend () -> ReminderEnableResult,
     onDisableReminder: suspend () -> Unit,
@@ -95,6 +93,8 @@ fun SettingsScreen(
     onPurchasePremium: () -> Unit = {},
     onRestorePurchases: () -> Unit = {},
     onResetHowToPlaySeen: suspend () -> Unit = {},
+    analyticsOptIn: Boolean = false,
+    onAnalyticsOptInChange: suspend (Boolean) -> Unit = {},
 ) {
     var editedSettings by remember { mutableStateOf(settings) }
     var pendingSettings by remember { mutableStateOf<AppSettings?>(null) }

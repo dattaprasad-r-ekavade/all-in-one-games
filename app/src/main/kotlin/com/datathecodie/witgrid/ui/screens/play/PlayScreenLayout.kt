@@ -60,7 +60,6 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.WitgridApp
 import com.datathecodie.witgrid.domain.config.ConfigKeys
 import com.datathecodie.witgrid.domain.config.DefaultConfig
-import com.datathecodie.witgrid.WitgridApp
 import com.datathecodie.witgrid.domain.monetisation.BannerReservationPolicy
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
