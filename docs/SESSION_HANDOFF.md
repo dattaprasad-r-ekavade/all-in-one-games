@@ -15,6 +15,9 @@ This file records the 1–3 Dec 2026 sessions. `docs/handover/HANDOVER.md` is th
 
 ### PC 2, 7 Dec (latest)
 
+- **S3 and M7** merged (task/LCH1). M7 did not compile as pushed: `SettingsScreen` got two new parameters in the middle of its list (moved to the end) and `PlayScreenLayout.kt` imported `WitgridApp` twice. Gate: `./gradlew check :app:bundleRelease` green (engine 1820, bankgen 68, app 759 tests); `app-release.aab` builds unsigned; `assembleDebug` also builds without `app/google-services.json`. Emulator: with the opt-in off Firebase logs "Event not sent since app measurement is disabled"; after the Settings switch it logs `first_open`, `session_start` and `level_start`.
+- RVD1 (Reversi dark discs) and the store screenshots (`docs/store/screenshots/`) are on `main`.
+
 - **SND1** merged. Sound: ten `res/raw/sfx_*.ogg` files from Kenney CC0 packs (Interface Sounds, Casino Audio, Short jingles), taken from Kenney's own OpenGameArt uploads because kenney.nl answers 403 to command-line downloads. `res/raw/keep.xml` keeps them through resource shrinking. Colour Sort plays POUR, the six card games play CARD_FLIP, a lost level or match plays LOSE once. No music loop yet (`music_main` absent, music off by default). Sources: `docs/assets-licences.md`; courtesy credit in `assets/licences/credits.txt`.
 - **Sound default on update:** builds before 3 Dec saved "sound effects off". A phone updated from such a build keeps them off; switch them on once in Settings. New installs start with effects on.
 - **Icons (5.3 item 5):** done by ICN0 and ICN1; no glyph icons remain in code or strings.

@@ -19,8 +19,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | H1 | Hand-test the bank | Human | — | — | — | ready |
 | H4 | Firebase project, AdMob units, licence tester | Human | — | — | H0.1 Play Console and AdMob accounts only | ready |
 | M6 | Premium purchase and restore | H | Claude | Codex | H4 | blocked |
-| M7 | Analytics, Crashlytics, Remote Config | M | Codex | Claude | M6, H4 | review (PC 1 code done; PC 2 to build, branch task/M7) |
-| S3 | Release build configuration | M | Codex | Claude | M6, M7 | review (production-only ad IDs on task/S3; PC 2 to build) |
+| M7 | Analytics, Crashlytics, Remote Config | M | Codex | Claude | M6, H4 | done (PC 2, 7 Dec: check and bundleRelease green; builds without google-services.json; events reach Firebase only after the Settings opt-in; owner can confirm in DebugView) |
+| S3 | Release build configuration | M | Codex | Claude | M6, M7 | done (PC 2, 7 Dec: unsigned app-release.aab builds; test ad IDs unless -PwitgridProductionAds=true) |
 | H5 | Art, keystore, closed test, production access | Human | — | — | S3 | todo |
 | H7 | Hand-test the launch catalog | Human | — | — | — | ready |
 | H6 | Live ad units, staged rollout, weekly review | Human | — | — | H5, H7 | todo |
