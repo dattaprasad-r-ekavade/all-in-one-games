@@ -27,7 +27,7 @@ Phone: 01 Home, 02 Killer Sudoku (Medium, half filled, notes, a selected cell), 
 
 - No ads are visible: every shot was taken within 90 s of opening the app. Status bar in demo mode (09:30).
 - Shot 08 shows a **staged demo streak**: completions for 1 to 6 Dec and a 6-day streak were written into the emulator's app data, because an emulator on a Play image cannot change its date.
-- Tablet 04 uses Four in a Row, not Reversi: in dark theme the Reversi black discs are not visible (bug card RVD1).
+- Tablet 04 uses Four in a Row, not Reversi: in dark theme the Reversi black discs were not visible when the set was taken (fixed by RVD1 the same day; Reversi can be used in a later set).
 - On a 10-inch tablet, Home and the card boards use only part of the width. The shots show the app as it is today.
 
 ## Phone shot list (in this order; the first 3 matter most)
