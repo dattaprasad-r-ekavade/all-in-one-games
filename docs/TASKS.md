@@ -235,6 +235,7 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | HTPT | How to play flow test: the sheet opens by itself once on Pet Crowns, Play closes it, it does not reopen, the info button reopens it (plan 6.6) | L | Claude | — | TST2 | done (PC 2, 5 Dec: passes on API 35 emulator) |
 | LOCR | Lead language review of the How to play, tip and Settings strings in all six languages | M | Claude | — | HTPL | done (PC 2, 5 Dec: check_translations 0 problems, lintDebug pass) |
 | TST3 | Last 11 androidTest failures after TST2 (digit pads squashed to 0 height, 8 sp floors, reminder dialog, screenshot timeouts) | M | Codex | Claude | TST2 | done (PC 2, 5 Dec: 53 of 53 device tests, unit tests and lint pass) |
+| SND1 | Sound effects from Kenney CC0 packs (ten sfx_* cues, keep rule), POUR / CARD_FLIP / LOSE wired, whole-word game names on Home and the match turn bar | M | Claude | — | — | done (PC 2, 7 Dec: unit, lint, 53 device tests) |
 
 ---
 

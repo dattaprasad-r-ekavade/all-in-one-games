@@ -13,7 +13,21 @@ This file records the 1–3 Dec 2026 sessions. `docs/handover/HANDOVER.md` is th
 
 **Verified checkpoint.** `3f06a85e` is the code and tracking checkpoint. The 3 Dec gate ran `./gradlew check :app:compileDebugAndroidTestKotlin` and passed in 32 min 49 s. The reports show 1,803 engine tests (9 skipped), 70 bankgen tests and 704 app tests, with zero failures. Lint passed and the validator checked 26,082 puzzles in 162 files. The PC 2 log is `../witgrid-wt/_logs/pc2-gate3.txt`. Android tests were compiled. Device execution and a current debug APK are still pending.
 
-### PC 2, 5 Dec (latest)
+### PC 2, 7 Dec (latest)
+
+- **SND1** merged. Sound: ten `res/raw/sfx_*.ogg` files from Kenney CC0 packs (Interface Sounds, Casino Audio, Short jingles), taken from Kenney's own OpenGameArt uploads because kenney.nl answers 403 to command-line downloads. `res/raw/keep.xml` keeps them through resource shrinking. Colour Sort plays POUR, the six card games play CARD_FLIP, a lost level or match plays LOSE once. No music loop yet (`music_main` absent, music off by default). Sources: `docs/assets-licences.md`; courtesy credit in `assets/licences/credits.txt`.
+- **Sound default on update:** builds before 3 Dec saved "sound effects off". A phone updated from such a build keeps them off; switch them on once in Settings. New installs start with effects on.
+- **Icons (5.3 item 5):** done by ICN0 and ICN1; no glyph icons remain in code or strings.
+- **Phone checks, done on the Pixel 6a API 35 emulator (`emulator-5584`):**
+  - Update from the 1 Dec build (`5c9441c`) to SND1: no crash; an in-progress daily Pet Crowns kept its marks and time.
+  - Timer: the How to play sheet was open about 62 s; the saved time grew only by play time (60.4 s total), so the timer pauses.
+  - Rotation: the How to play sheet stays open in landscape and back in portrait.
+  - 320 dp at 2.0x text: four Home names broke inside a word ("Nonogra/m", "Mineswe/eper", "Tic-Tac-T/oe", "Dominoe/s") and the turn bar showed "Comput/er". Fixed with `ui/components/WholeWordText.kt`. Sudoku keypad, How to play sheet and Settings fit.
+  - 363 dp at 1.15x, dark: Home clean.
+  - Minor, not fixed: at 320 dp and 2.0x text the Hearts hand is below the visible board area; it shows after a scroll.
+- Emulator `emulator-5580` was running another project's app on 7 Dec; PC 2 used a second emulator (`Pixel6a_Play`, port 5584). That image crashed its system twice under two emulators; reruns passed.
+
+### PC 2, 5 Dec
 
 - **HTPT** merged: the How to play flow test passes on the API 35 emulator.
 - **LOCR** merged: `scripts/check_translations.py` reports 0 problems in six languages; `:app:lintDebug` passes.
@@ -265,9 +279,9 @@ PC 1 ran `git diff --check`. Gradle and device checks are pending. Run the targe
 ### 5.3 Owner phone feedback still open (2 Dec, 15:30)
 | # | Owner item | Plan |
 |---|---|---|
-| 2 | Text overflows everywhere | FIX10 merged. Phone check pending. |
-| 3, 4, 6 | Home tile spacing, tap feedback, music settings | FIX6, FIX7, FIX9 merged. Audio clips still pending. |
-| 5 | Icons look like repurposed character glyphs; get real assets | Art decision (5.4) + PC 2 asset work (5.5) |
+| 2 | Text overflows everywhere | FIX10 merged; emulator check 7 Dec at 320 dp / 2.0x and 363 dp / 1.15x dark, word breaks fixed by SND1. Phone check optional. |
+| 3, 4, 6 | Home tile spacing, tap feedback, music settings | FIX6, FIX7, FIX9 merged. Sound effects added by SND1 (7 Dec); no music loop yet. |
+| 5 | Icons look like repurposed character glyphs; get real assets | Done: ICN0 and ICN1 (Material Symbols, Phosphor). |
 | 7 | Chess: black vs white hard to tell apart, pieces look poor | Done: ART1 charcoal piece set. Earlier plan: New piece set: our own sticker style, or a permissive set (research section 3) |
 | 8 | Bottom bars too big; owner "thinking of adding a banner ad section" | FIX8 slims the bar. The product plan excludes banners from launch and AGENTS.md prohibits ads during a puzzle. Any banner proposal needs a plan decision. |
 | 10 | Colour Sort needs pour, drop and fill animation (others too) | Done: CS1 (and ST2 for three match games). Earlier plan: Showcase game (research section 5, phase 2) |
