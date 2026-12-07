@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_analytics_opt_in">Nutzungs- und Absturzberichte teilen</string>
+    <string name="settings_analytics_opt_in_summary">Standardmäßig aus. Hilft uns, Abstürze zu beheben und Rätsel zu verbessern. Unabhängig von Werbeeinstellungen.</string>
+</resources>

@@ -85,6 +85,7 @@ data class MonetisationData(
 )
 
 data class PlayerData(
+    val analyticsOptIn: Boolean = false,
     val settings: AppSettings = AppSettings(),
     val streak: StreakData = StreakData(),
     val premiumEnabled: Boolean = false,

@@ -17,13 +17,17 @@ class AllowanceLedger(
     private val isOnline: () -> Boolean,
     private val freeChecksInEasyPack: Boolean,
     private val nowEpochMillis: () -> Long = System::currentTimeMillis,
+    private val onHintSpent: (source: String) -> Unit = {},
+    private val onCheckSpent: (source: String) -> Unit = {},
 ) : Allowance {
     override suspend fun allowHint(hintKey: String): HintAllowanceDecision {
         require(hintKey.isNotBlank()) { "Hint key must not be blank" }
         val todayEpochDay = localEpochDay()
         val online = isOnline()
         var decision: HintAllowanceDecision = HintAllowanceDecision.Denied
+        var source: String? = null
         playerDataRepository.updateMonetisationData { current ->
+            source = null
             val usage = current.allowanceUsage.forDate(todayEpochDay)
             when {
                 hintKey in usage.chargedHintKeys -> {
@@ -33,11 +37,13 @@ class AllowanceLedger(
 
                 current.premiumEnabled -> {
                     decision = HintAllowanceDecision.Allowed
+                    source = SOURCE_PREMIUM
                     current.copy(allowanceUsage = usage.withChargedHint(hintKey))
                 }
 
                 usage.hintsUsedToday < config.int(ConfigKeys.FREE_HINTS_PER_DAY).coerceAtLeast(0) -> {
                     decision = HintAllowanceDecision.Allowed
+                    source = SOURCE_FREE
                     current.copy(
                         allowanceUsage = usage.copy(
                             hintsUsedToday = usage.hintsUsedToday + 1,
@@ -49,6 +55,7 @@ class AllowanceLedger(
                 !online && usage.offlineHintsUsedToday <
                     config.int(ConfigKeys.OFFLINE_FREE_HINTS_PER_DAY).coerceAtLeast(0) -> {
                     decision = HintAllowanceDecision.Allowed
+                    source = SOURCE_OFFLINE
                     current.copy(
                         allowanceUsage = usage.copy(
                             offlineHintsUsedToday = usage.offlineHintsUsedToday + 1,
@@ -59,6 +66,7 @@ class AllowanceLedger(
 
                 (current.rewardBalances[RewardType.HINT] ?: 0) > 0 -> {
                     decision = HintAllowanceDecision.Allowed
+                    source = SOURCE_AD
                     current.copy(
                         rewardBalances = current.rewardBalances +
                             (RewardType.HINT to current.rewardBalances.getValue(RewardType.HINT).dec()),
@@ -69,11 +77,29 @@ class AllowanceLedger(
                 else -> current.copy(allowanceUsage = usage)
             }
         }
+        if (decision == HintAllowanceDecision.Allowed) source?.let(onHintSpent)
         return decision
     }
 
-    override suspend fun allowCheck(): Boolean = updateWithReward(RewardType.CHECK) { current ->
-        current.premiumEnabled || freeChecksInEasyPack
+    override suspend fun allowCheck(): Boolean {
+        var source: String? = null
+        playerDataRepository.updateMonetisationData { current ->
+            val balance = current.rewardBalances[RewardType.CHECK] ?: 0
+            source = when {
+                current.premiumEnabled -> SOURCE_PREMIUM
+                freeChecksInEasyPack -> SOURCE_FREE
+                balance > 0 -> SOURCE_AD
+                else -> null
+            }
+            if (source == SOURCE_AD) {
+                current.copy(rewardBalances = current.rewardBalances + (RewardType.CHECK to balance - 1))
+            } else {
+                current
+            }
+        }
+        val spentFrom = source ?: return false
+        onCheckSpent(spentFrom)
+        return true
     }
 
     suspend fun allowContinue(): Boolean = updateWithReward(RewardType.EXTRA_LIFE) { current ->
@@ -193,4 +219,12 @@ class AllowanceLedger(
 
     private fun AllowanceUsage.withChargedHint(hintKey: String): AllowanceUsage =
         copy(chargedHintKeys = chargedHintKeys + hintKey)
+
+    private companion object {
+        // Plan 10 `source` values for hint_used and check_used.
+        const val SOURCE_FREE = "free"
+        const val SOURCE_AD = "ad"
+        const val SOURCE_PREMIUM = "premium"
+        const val SOURCE_OFFLINE = "offline"
+    }
 }

@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_analytics_opt_in">Compartilhar uso e relatórios de falhas</string>
+    <string name="settings_analytics_opt_in_summary">Desativado por padrão. Ajuda a corrigir falhas e melhorar os quebra-cabeças. Separado das opções de anúncios.</string>
+</resources>

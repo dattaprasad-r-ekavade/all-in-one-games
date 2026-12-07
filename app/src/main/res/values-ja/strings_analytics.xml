@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_analytics_opt_in">利用状況とクラッシュレポートを共有</string>
+    <string name="settings_analytics_opt_in_summary">デフォルトではオフです。クラッシュの修正やパズルの改善に役立ちます。広告の設定とは別です。</string>
+</resources>

@@ -15,6 +15,7 @@ gmaNextGen = "1.6.0"
 ump = "4.0.0"
 billing = "9.1.0"
 appcompat = "1.7.1"
+firebase-bom = "35.2.0"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -41,9 +42,15 @@ gma-next-gen = { module = "com.google.android.libraries.ads.mobile.sdk:ads-mobil
 ump = { module = "com.google.android.ump:user-messaging-platform", version.ref = "ump" }
 billing = { module = "com.android.billingclient:billing", version.ref = "billing" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+firebase-config = { module = "com.google.firebase:firebase-config" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+google-services = { id = "com.google.gms.google-services", version = "4.6.0" }
+firebase-crashlytics = { id = "com.google.firebase.crashlytics", version = "3.0.8" }
