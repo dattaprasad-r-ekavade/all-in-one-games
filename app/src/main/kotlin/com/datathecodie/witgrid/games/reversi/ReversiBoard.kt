@@ -135,7 +135,7 @@ fun ReversiBoard(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Canvas(Modifier.fillMaxWidth().aspectRatio(1f)) {
-                                        drawRect(colors.card)
+                                        drawRect(reversiSquareColor(colors.isDark, colors.card))
                                         drawRect(colors.ink.copy(alpha = 0.58f), style = Stroke(1.dp.toPx()))
                                         if (disc != ReversiDisc.EMPTY) {
                                             drawCircle(
@@ -154,8 +154,10 @@ fun ReversiBoard(
                                         if (hinted) {
                                             drawCircle(colors.accent, radius = size.minDimension * 0.44f, style = Stroke(2.dp.toPx()))
                                         }
-                                        if (disc == ReversiDisc.WHITE) {
-                                            drawCircle(colors.ink, radius = size.minDimension * 0.34f, style = Stroke(1.dp.toPx()))
+                                        if (disc != ReversiDisc.EMPTY) {
+                                            // An ink rim on both colours: in dark theme the ink is light, so a
+                                            // black disc stays visible on the dark board.
+                                            drawCircle(colors.ink, radius = size.minDimension * 0.34f, style = Stroke(1.5.dp.toPx()))
                                         }
                                     }
                                 }
@@ -254,6 +256,10 @@ internal fun reversiDiscCounts(state: ReversiState): ReversiDiscCounts = Reversi
     you = state.board.count { it == ReversiDisc.BLACK },
     computer = state.board.count { it == ReversiDisc.WHITE },
 )
+
+/** A green felt in dark theme, so a black disc does not merge with a near-black square. */
+internal fun reversiSquareColor(isDark: Boolean, lightSquare: Color): Color =
+    if (isDark) Color(0xFF2F5D48) else lightSquare
 
 internal fun reversiDiscColor(disc: ReversiDisc): Color = when (disc) {
     ReversiDisc.BLACK -> Color(0xFF161616)

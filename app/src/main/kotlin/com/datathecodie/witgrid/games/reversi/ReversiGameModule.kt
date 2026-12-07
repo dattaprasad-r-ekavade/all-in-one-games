@@ -66,7 +66,7 @@ object ReversiGameModule : MatchGameModule<ReversiMatch, ReversiState, ReversiAc
     override fun Thumbnail(state: ReversiState, modifier: Modifier) {
         val colors = WitgridTheme.colors
         Canvas(modifier = modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp))) {
-            drawRect(colors.accent.copy(alpha = 0.2f))
+            drawRect(if (colors.isDark) reversiSquareColor(true, colors.card) else colors.accent.copy(alpha = 0.2f))
             val cellSize = size.width / BOARD_SIZE
             for (cell in 0 until BOARD_CELL_COUNT) {
                 val row = cell / BOARD_SIZE
@@ -80,6 +80,13 @@ object ReversiGameModule : MatchGameModule<ReversiMatch, ReversiState, ReversiAc
                         color = reversiDiscColor(disc),
                         radius = cellSize * 0.34f,
                         center = Offset(left + cellSize / 2f, top + cellSize / 2f),
+                    )
+                    // The rim keeps a black disc visible on the dark theme's board.
+                    drawCircle(
+                        color = colors.ink,
+                        radius = cellSize * 0.34f,
+                        center = Offset(left + cellSize / 2f, top + cellSize / 2f),
+                        style = Stroke(1.dp.toPx()),
                     )
                 }
             }
