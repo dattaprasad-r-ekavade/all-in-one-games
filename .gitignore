@@ -31,3 +31,6 @@ Thumbs.db
 # Agent local files
 .claude/settings.local.json
 .claude/worktrees/
+
+# Owner notes with live AdMob IDs (AGENTS.md rule 2: never commit)
+admob.md
