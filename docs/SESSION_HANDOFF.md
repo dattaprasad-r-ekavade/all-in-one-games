@@ -13,7 +13,21 @@ This file records the 1–3 Dec 2026 sessions. `docs/handover/HANDOVER.md` is th
 
 **Verified checkpoint.** `3f06a85e` is the code and tracking checkpoint. The 3 Dec gate ran `./gradlew check :app:compileDebugAndroidTestKotlin` and passed in 32 min 49 s. The reports show 1,803 engine tests (9 skipped), 70 bankgen tests and 704 app tests, with zero failures. Lint passed and the validator checked 26,082 puzzles in 162 files. The PC 2 log is `../witgrid-wt/_logs/pc2-gate3.txt`. Android tests were compiled. Device execution and a current debug APK are still pending.
 
-### PC 2, 7 Dec (latest)
+### PC 1, 7 Dec evening (for PC 2)
+
+Two branches from the screenshot review. Merge CRW1, then TAB1.
+
+- **task/CRW1** (strings only): the Pet Crowns counter now says "crowns placed" in all seven languages. Gate: `./gradlew :app:testDebugUnitTest :app:lintDebug`, `py -I scripts/check_translations.py` for each locale. Then retake **phone shot 06**.
+- **task/TAB1** (layout, not compiled on PC 1):
+  - Play screen, landscape: side column capped at 400 dp; board and column centred together. Tall boards (cards, Colour Sort, Nuts & Bolts) take the width the column leaves.
+  - Match header (You vs Computer) at most 560 dp, centred.
+  - `CardPileLayout`: when the height runs out first, cards narrow with it (floor: 3/4 of the width fit), so they stay card-shaped and centre.
+  - FreeCell, Solitaire, Spider: the Column and drag overlays are wrapped in a content-sized `Box`. Before this, FreeCell and Solitaire put the dragged run at the TopCenter of the board box plus the Column-local drag offset, so it was likely drawn to the right of the finger. Please check a drag in each of the three on the phone emulator.
+  - Home: 3 or 4 tile columns on wide windows (`homeGridColumns`, large text counts as less width); content up to 1040 dp.
+  - Gate: `./gradlew check`, `PlayLayoutMatrixTest` (phone sizes and 840x360 landscape), then on the 1920x1200 tablet emulator look at Home, Sudoku, FreeCell, Spider, Four in a Row, Reversi (dark), Chess. Phone portrait should look unchanged.
+  - Then retake the **tablet shots** (`store-screenshots.sh tablet`); Reversi (dark) can replace Four in a Row now that RVD1 is in.
+
+### PC 2, 7 Dec
 
 - **S3 and M7** merged (task/LCH1). M7 did not compile as pushed: `SettingsScreen` got two new parameters in the middle of its list (moved to the end) and `PlayScreenLayout.kt` imported `WitgridApp` twice. Gate: `./gradlew check :app:bundleRelease` green (engine 1820, bankgen 68, app 759 tests); `app-release.aab` builds unsigned; `assembleDebug` also builds without `app/google-services.json`. Emulator: with the opt-in off Firebase logs "Event not sent since app measurement is disabled"; after the Settings switch it logs `first_open`, `session_start` and `level_start`.
 - RVD1 (Reversi dark discs) and the store screenshots (`docs/store/screenshots/`) are on `main`.

@@ -238,6 +238,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | SND1 | Sound effects from Kenney CC0 packs (ten sfx_* cues, keep rule), POUR / CARD_FLIP / LOSE wired, whole-word game names on Home and the match turn bar | M | Claude | — | — | done (PC 2, 7 Dec: unit, lint, 53 device tests) |
 | HND1 | Card hands stay visible at 320 dp and 2.0x text: only the table scrolls in Hearts, Spades and Crazy Eights; Spades seat names keep whole words | S | Claude | — | SND1 | done (PC 2, 7 Dec: unit, lint, Hearts, Spades and layout matrix device tests) |
 | RVD1 | Reversi in dark theme: the black discs are drawn black on the dark board and cannot be seen (found during store screenshots, 7 Dec) | S | Claude | — | — | done (PC 2, 7 Dec: green felt board in dark theme, ink rim on discs; unit, lint, emulator check) |
+| CRW1 | Pet Crowns counter said "pets placed" while the tip, How to play and hints say crowns; now "crowns placed" in all seven languages (found in store shot 06) | S | Claude | — | — | review (branch task/CRW1; PC 2: unit, lint, retake phone shot 06) |
+| TAB1 | Tablet and landscape layout: side column capped at 400 dp and centred with the board; card boards keep card-shaped cards and centre; dragged card runs drawn under the finger on centred boards; match header capped; Home 3 or 4 columns on wide windows | M | Claude | — | — | review (branch task/TAB1; PC 2: check, layout matrix tests, tablet emulator check, retake tablet shots) |
 
 ---
 
