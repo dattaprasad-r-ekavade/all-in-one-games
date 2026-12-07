@@ -47,6 +47,7 @@ import com.datathecodie.witgrid.games.klondike.rankLabelRes
 import com.datathecodie.witgrid.games.klondike.suitLabelRes
 import com.datathecodie.witgrid.ui.board.FittedBoardText
 import com.datathecodie.witgrid.ui.board.rememberBoardHaptics
+import com.datathecodie.witgrid.ui.components.WholeWordText
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
 
 @Composable
@@ -116,7 +117,6 @@ fun SpadesBoard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .padding(metrics.boardPaddingDp.dp),
             verticalArrangement = Arrangement.spacedBy(metrics.sectionGapDp.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -126,121 +126,130 @@ fun SpadesBoard(
             } else {
                 MaterialTheme.typography.labelLarge
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = metrics.scoreRowHeightDp.dp)
-                    .testTag("spades-score-line")
-                    .semantics(mergeDescendants = true) {
-                        contentDescription = scoreDescription
-                    },
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            // Only the table scrolls. Bids and the hand stay at the bottom, so the player's cards
+            // are always visible on a short screen or with large text.
+            Column(
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(metrics.sectionGapDp.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = stringResource(R.string.spades_hand_number, state.handNumber + 1),
-                    modifier = Modifier.weight(0.7f),
-                    style = scoreStyle,
-                    color = colors.mutedInk,
-                )
-                Text(
-                    text = scoreLine,
-                    modifier = Modifier.weight(1f),
-                    style = scoreStyle,
-                    color = colors.ink,
-                    textAlign = TextAlign.End,
-                )
-            }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = metrics.scoreRowHeightDp.dp)
+                        .testTag("spades-score-line")
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = scoreDescription
+                        },
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.spades_hand_number, state.handNumber + 1),
+                        modifier = Modifier.weight(0.7f),
+                        style = scoreStyle,
+                        color = colors.mutedInk,
+                    )
+                    Text(
+                        text = scoreLine,
+                        modifier = Modifier.weight(1f),
+                        style = scoreStyle,
+                        color = colors.ink,
+                        textAlign = TextAlign.End,
+                    )
+                }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(metrics.seatGapDp.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                state.bids.forEachIndexed { seat, bid ->
-                    val seatLabel = stringResource(SpadesBoardInput.seat(seat).stringResourceId)
-                    val seatDescription = stringResource(R.string.spades_seat_accessibility, seat + 1)
-                    val bidDescription = stringResource(R.string.spades_bid_accessibility, bid?.toString() ?: "-")
-                    val tricksDescription = stringResource(R.string.spades_tricks_accessibility, state.tricksWon[seat])
-                    Box(
-                        modifier = Modifier
-                            .width(metrics.seatWidthDp.dp)
-                            .heightIn(min = metrics.seatHeightDp.dp)
-                            .testTag("spades-seat-$seat")
-                            .semantics {
-                                contentDescription = listOf(seatDescription, bidDescription, tricksDescription)
-                                    .joinToString(", ")
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Canvas(modifier = Modifier.matchParentSize()) {
-                            drawEmptySlot(colors, suit = null, legalDest = seat == state.turn)
-                        }
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            FittedBoardText(
-                                text = seatLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.ink,
-                            )
-                            FittedBoardText(
-                                text = if (bid == null) {
-                                    stringResource(R.string.spades_unbid_tricks_display, state.tricksWon[seat])
-                                } else {
-                                    stringResource(R.string.spades_bid_tricks_display, bid, state.tricksWon[seat])
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(metrics.seatGapDp.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    state.bids.forEachIndexed { seat, bid ->
+                        val seatLabel = stringResource(SpadesBoardInput.seat(seat).stringResourceId)
+                        val seatDescription = stringResource(R.string.spades_seat_accessibility, seat + 1)
+                        val bidDescription = stringResource(R.string.spades_bid_accessibility, bid?.toString() ?: "-")
+                        val tricksDescription = stringResource(R.string.spades_tricks_accessibility, state.tricksWon[seat])
+                        Box(
+                            modifier = Modifier
+                                .width(metrics.seatWidthDp.dp)
+                                .heightIn(min = metrics.seatHeightDp.dp)
+                                .testTag("spades-seat-$seat")
+                                .semantics {
+                                    contentDescription = listOf(seatDescription, bidDescription, tricksDescription)
+                                        .joinToString(", ")
                                 },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.ink,
-                            )
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Canvas(modifier = Modifier.matchParentSize()) {
+                                drawEmptySlot(colors, suit = null, legalDest = seat == state.turn)
+                            }
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                WholeWordText(
+                                    text = seatLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.ink,
+                                    textAlign = TextAlign.Center,
+                                )
+                                FittedBoardText(
+                                    text = if (bid == null) {
+                                        stringResource(R.string.spades_unbid_tricks_display, state.tricksWon[seat])
+                                    } else {
+                                        stringResource(R.string.spades_bid_tricks_display, bid, state.tricksWon[seat])
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.ink,
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            if (metrics.showTrickArea) {
-                val displayedTrick = SpadesBoardInput.displayedTrick(state)
-                Row(
-                    modifier = Modifier.fillMaxWidth().testTag("spades-trick"),
-                    horizontalArrangement = Arrangement.spacedBy(metrics.trickGapDp.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    (0 until SpadesRules.SEAT_COUNT).forEach { seat ->
-                        val card = displayedTrick.firstOrNull { it.seat == seat }?.card
-                        val seatLabel = stringResource(SpadesBoardInput.seat(seat).stringResourceId)
-                        Column(
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .widthIn(min = metrics.trickCardWidthDp.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            FittedBoardText(
-                                text = seatLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.ink,
-                            )
-                            if (card == null) {
-                                Canvas(
-                                    modifier = Modifier.size(
-                                        width = metrics.trickCardWidthDp.dp,
-                                        height = metrics.trickCardHeightDp.dp,
-                                    ),
-                                ) {
-                                    drawEmptySlot(colors, suit = null, legalDest = false)
-                                }
-                            } else {
-                                SpadesCardFace(
-                                    card = card,
-                                    widthDp = metrics.trickCardWidthDp,
-                                    heightDp = metrics.trickCardHeightDp,
-                                    selected = false,
-                                    hinted = false,
-                                    enabled = false,
-                                    options = options,
-                                    onClick = {},
+                if (metrics.showTrickArea) {
+                    val displayedTrick = SpadesBoardInput.displayedTrick(state)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().testTag("spades-trick"),
+                        horizontalArrangement = Arrangement.spacedBy(metrics.trickGapDp.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        (0 until SpadesRules.SEAT_COUNT).forEach { seat ->
+                            val card = displayedTrick.firstOrNull { it.seat == seat }?.card
+                            val seatLabel = stringResource(SpadesBoardInput.seat(seat).stringResourceId)
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f, fill = false)
+                                    .widthIn(min = metrics.trickCardWidthDp.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                FittedBoardText(
+                                    text = seatLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.ink,
                                 )
+                                if (card == null) {
+                                    Canvas(
+                                        modifier = Modifier.size(
+                                            width = metrics.trickCardWidthDp.dp,
+                                            height = metrics.trickCardHeightDp.dp,
+                                        ),
+                                    ) {
+                                        drawEmptySlot(colors, suit = null, legalDest = false)
+                                    }
+                                } else {
+                                    SpadesCardFace(
+                                        card = card,
+                                        widthDp = metrics.trickCardWidthDp,
+                                        heightDp = metrics.trickCardHeightDp,
+                                        selected = false,
+                                        hinted = false,
+                                        enabled = false,
+                                        options = options,
+                                        onClick = {},
+                                    )
+                                }
                             }
                         }
                     }

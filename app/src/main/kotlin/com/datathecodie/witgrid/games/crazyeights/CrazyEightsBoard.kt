@@ -98,29 +98,36 @@ fun CrazyEightsBoard(
         modifier = modifier
             .fillMaxWidth()
             .background(colors.paper)
-            .verticalScroll(rememberScrollState())
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
+        // Only the opponents and the turn line scroll. The piles, the suit choice and the hand
+        // stay at the bottom, so they are always visible on a short screen or with large text.
+        Column(
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            for (player in 1 until state.hands.size) {
-                OpponentHand(
-                    cardCount = state.hands[player].size,
-                    player = player,
-                    modifier = Modifier.weight(1f),
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                for (player in 1 until state.hands.size) {
+                    OpponentHand(
+                        cardCount = state.hands[player].size,
+                        player = player,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
-        }
 
-        Text(
-            stringResource(R.string.crazyeights_turn_direction, turnLabel, directionLabel),
-            modifier = Modifier.testTag("crazyeights-turn-direction"),
-        )
+            Text(
+                stringResource(R.string.crazyeights_turn_direction, turnLabel, directionLabel),
+                modifier = Modifier.testTag("crazyeights-turn-direction"),
+            )
+        }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(24.dp),

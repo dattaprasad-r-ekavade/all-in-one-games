@@ -86,54 +86,61 @@ fun HeartsBoard(
         modifier = modifier
             .fillMaxWidth()
             .animateContentSize(tween(if (options.reduceMotion) 0 else 180))
-            .verticalScroll(rememberScrollState())
             .padding(Spacing.screenMargin),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            state.hands.indices.filter { it != 0 }.forEach { player ->
-                OpponentPile(
-                    cardCount = state.hands[player].size,
-                    label = stringResource(HeartsBoardInput.seat(player).stringResourceId),
-                )
-            }
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+        // Only the table scrolls. The pass prompt and the hand stay at the bottom, so the
+        // player's cards are always visible on a short screen or with large text.
+        Column(
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            HeartsBoardInput.displayedTrick(state).forEach { played ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    PlayingCard(
-                        card = played.card.withFaceUp(true),
-                        selected = false,
-                        highlighted = suggestedAction == HeartsAction.Play(played.card),
-                        enabled = false,
-                        description = stringResource(
-                            R.string.cards_trick_card_accessibility,
-                            stringResource(HeartsBoardInput.seat(played.playerId).stringResourceId),
-                            cardDescription(played.card),
-                        ),
-                        onClick = {},
-                    )
-                    FittedBoardText(
-                        text = stringResource(HeartsBoardInput.seat(played.playerId).stringResourceId),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.ink,
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                state.hands.indices.filter { it != 0 }.forEach { player ->
+                    OpponentPile(
+                        cardCount = state.hands[player].size,
+                        label = stringResource(HeartsBoardInput.seat(player).stringResourceId),
                     )
                 }
             }
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            state.scores.forEachIndexed { player, score ->
-                ScoreChip(
-                    label = stringResource(HeartsBoardInput.seat(player).stringResourceId),
-                    score = score,
-                )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                HeartsBoardInput.displayedTrick(state).forEach { played ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        PlayingCard(
+                            card = played.card.withFaceUp(true),
+                            selected = false,
+                            highlighted = suggestedAction == HeartsAction.Play(played.card),
+                            enabled = false,
+                            description = stringResource(
+                                R.string.cards_trick_card_accessibility,
+                                stringResource(HeartsBoardInput.seat(played.playerId).stringResourceId),
+                                cardDescription(played.card),
+                            ),
+                            onClick = {},
+                        )
+                        FittedBoardText(
+                            text = stringResource(HeartsBoardInput.seat(played.playerId).stringResourceId),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.ink,
+                        )
+                    }
+                }
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                state.scores.forEachIndexed { player, score ->
+                    ScoreChip(
+                        label = stringResource(HeartsBoardInput.seat(player).stringResourceId),
+                        score = score,
+                    )
+                }
             }
         }
         if (state.phase == HeartsPhase.PASSING && passPrompt != null) {
