@@ -43,7 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.repeatOnLifecycle
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.WitgridApp
-import com.datathecodie.witgrid.audio.SoundCue
+import com.datathecodie.witgrid.audio.MoveCues
 import com.datathecodie.witgrid.data.progress.ProgressRepository
 import com.datathecodie.witgrid.engine.core.MatchOutcome
 import com.datathecodie.witgrid.games.LevelRef
@@ -53,6 +53,7 @@ import com.datathecodie.witgrid.play.MatchController
 import com.datathecodie.witgrid.play.MatchHint
 import com.datathecodie.witgrid.ui.board.BoardViewportMode
 import com.datathecodie.witgrid.ui.board.LocalBoardViewportMode
+import com.datathecodie.witgrid.ui.components.WholeWordText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -204,7 +205,7 @@ internal fun <P : Any, S : Any, A : Any> MatchPlayScreenRoute(
     val playAction: (A) -> Unit = { action ->
         hint = null
         perform {
-            if (opened.playHumanAction(action, revision)) gameAudio?.playCue(SoundCue.PLACE)
+            if (opened.playHumanAction(action, revision)) gameAudio?.playCue(MoveCues.forGame(levelRef.gameId))
         }
     }
     PlayScreenLayout(
@@ -369,11 +370,10 @@ private fun MatchScoreSide(
 ) {
     // Each side keeps its place; only the underline moves with the turn.
     Column(modifier, horizontalAlignment = alignment) {
-        Text(
+        WholeWordText(
             label,
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
             color = color,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
             textAlign = if (alignment == Alignment.End) TextAlign.End else TextAlign.Start,
         )
         Spacer(Modifier.height(2.dp))

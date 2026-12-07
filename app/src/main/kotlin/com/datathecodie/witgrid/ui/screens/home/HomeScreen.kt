@@ -66,6 +66,7 @@ import com.datathecodie.witgrid.games.LevelRef
 import com.datathecodie.witgrid.games.gameNameResourceId
 import com.datathecodie.witgrid.ui.components.BannerSlot
 import com.datathecodie.witgrid.ui.components.Chip
+import com.datathecodie.witgrid.ui.components.WholeWordText
 import com.datathecodie.witgrid.ui.components.WitgridCard
 import com.datathecodie.witgrid.ui.layout.AdaptiveScreen
 import com.datathecodie.witgrid.ui.theme.WitgridTheme
@@ -342,10 +343,10 @@ private fun GameTile(game: HomeGameProgress, modifier: Modifier, onSelectGame: (
                     RoundedCornerShape(topStart = 17.dp, topEnd = 17.dp),
                 ),
             )
-            Text(
+            WholeWordText(
                 name,
-                modifier = Modifier.padding(start = 9.dp, top = 8.dp, end = 9.dp, bottom = 8.dp),
                 style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(start = 9.dp, top = 8.dp, end = 9.dp, bottom = 8.dp),
                 minLines = 2,
             )
         }

@@ -116,7 +116,9 @@ fun ResultScreen(
 ) {
     val gameAudio = (LocalContext.current.applicationContext as? WitgridApp)?.gameAudio
     LaunchedEffect(levelRef, elapsedTimeMillis, matchOutcome) {
-        if (elapsedTimeMillis != null && matchOutcome != MatchOutcome.LOSS) {
+        if (matchOutcome == MatchOutcome.LOSS) {
+            gameAudio?.playCue(SoundCue.LOSE)
+        } else if (elapsedTimeMillis != null) {
             gameAudio?.playCue(SoundCue.WIN)
         }
     }
