@@ -1,15 +1,15 @@
 # Witgrid progress
 
-Updated 04 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
+Updated 07 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**251 of 267 task cards are done, 3 are in progress or review, and 41 of 41 games are playable.**
+**255 of 268 task cards are done, 2 are in progress or review, and 41 of 41 games are playable.**
 
 ```mermaid
 pie showData
-    title Task cards (267)
-    "Done" : 251
-    "In progress or review" : 3
-    "Not started" : 13
+    title Task cards (268)
+    "Done" : 255
+    "In progress or review" : 2
+    "Not started" : 11
 ```
 
 ## By area
@@ -17,16 +17,16 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ███████████████████░  94 %  (251 of 267 done, 3 in progress)
+All tasks                         ███████████████████░  95 %  (255 of 268 done, 2 in progress)
 
-Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
+Launch                            ████▒▒▒░░░░░░░░░░░░░  18 %  (2 of 11 done, 2 in progress)
 Expansion foundations             ████████████████████ 100 %  (27 of 27 done)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
 Wave 3 — Word games               ███████████████████░  93 %  (14 of 15 done)
-UX pass — owner feedback          ████████████████████  98 %  (52 of 53 done, 1 in progress)
+UX pass — owner feedback          ████████████████████ 100 %  (53 of 53 done)
 App translations                  ██████████████████░░  90 %  (9 of 10 done)
-How to play                       ██████████████▒▒▒▒▒▒  71 %  (5 of 7 done, 2 in progress)
+How to play                       ████████████████████ 100 %  (8 of 8 done)
 
 Games playable                    ████████████████████ 100 %  (41 of 41 ready)
 ```
@@ -77,18 +77,15 @@ Every index row in `docs/TASKS.md` that is not done.
 | Launch | H1 | Hand-test the bank | Human | — | ready |
 | Launch | H4 | Firebase project, AdMob units, licence tester | Human | H0.1 Play Console and AdMob accounts only | ready |
 | Launch | M6 | Premium purchase and restore | Claude | H4 | blocked |
-| Launch | M7 | Analytics, Crashlytics, Remote Config | Codex | M6, H4 | todo |
-| Launch | S3 | Release build configuration | Codex | M6, M7 | todo |
+| Launch | M7 | Analytics, Crashlytics, Remote Config | Codex | M6, H4 | review (PC 1 code done; PC 2 to build, branch task/M7) |
+| Launch | S3 | Release build configuration | Codex | M6, M7 | review (production-only ad IDs on task/S3; PC 2 to build) |
 | Launch | H5 | Art, keystore, closed test, production access | Human | S3 | todo |
 | Launch | H7 | Hand-test the launch catalog | Human | — | ready |
 | Launch | H6 | Live ad units, staged rollout, weekly review | Human | H5, H7 | todo |
 | Wave 1 — Solo games | H9 | Hand-test Wave 1 games | Human | Wave 1 xC cards | todo |
 | Wave 2 — Against the computer | H10 | Hand-test Wave 2 games | Human | Wave 2 xC cards | todo |
 | Wave 3 — Word games | H11 | Hand-test Wave 3 games | Human | Wave 3 xC cards | todo |
-| UX pass — owner feedback | TST1 | Bring the instrumented UI tests up to date (stale UX8/RN1/FIX10 assertions, board-grid text floor 8 sp, reminder dialog at 2.0x font) so the androidTest suite is green | Codex | — | active (merged into main, compiled; ExpansionSmokeTest passes, 37/54 androidTests pass, 17 failures remain — see SESSION_HANDOFF section 0 item 9) |
 | App translations | H13 | Translate the Play store listing into the six languages | Human | H0.1 | todo |
-| How to play | HTPT | How to play flow test: the sheet opens by itself once on Pet Crowns, Play closes it, it does not reopen, the info button reopens it (plan 6.6) | Claude | TST2 | review (PC 1 code done; PC 2 to run, branch task/HTPT) |
-| How to play | LOCR | Lead language review of the How to play, tip and Settings strings in all six languages | Claude | HTPL | review (PC 1 done for de, ja, fr, ko, es, pt-rBR; PC 2 to build, branch task/LOCR) |
 
 Open human tasks: H0.1, H1, H4, H5, H7, H6, H9, H10, H11, H13.
 
@@ -98,9 +95,9 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
-| `task/HTPT` | 1 | 04 Dec 18:11 HTPT: How to play flow test (opens once, Play closes it, no reopen, info button reopens) | this PC |
 | `task/LOC1` | 1 | 03 Dec 18:21 LOC1: offline language picker with AppCompat per-app locales (code only, not compiled) | GitHub and this PC |
-| `task/LOCR` | 6 | 04 Dec 17:52 LOCR: Brazilian Portuguese review of How to play (labels, checkers and ludo rules, shorter steps) | GitHub and this PC |
+| `task/M7` | 3 | 07 Dec 10:14 M7: lead review fixes | this PC |
+| `task/S3` | 1 | 07 Dec 09:58 S3: live AdMob IDs only in a production bundle built with -PwitgridProductionAds=true | this PC |
 
 ## Computer opponents: strength runs
 

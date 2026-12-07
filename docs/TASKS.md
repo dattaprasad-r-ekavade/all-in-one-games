@@ -19,8 +19,8 @@ The v1 backlog (Phases 0 to 7 and the device-play polish cards, all launch build
 | H1 | Hand-test the bank | Human | — | — | — | ready |
 | H4 | Firebase project, AdMob units, licence tester | Human | — | — | H0.1 Play Console and AdMob accounts only | ready |
 | M6 | Premium purchase and restore | H | Claude | Codex | H4 | blocked |
-| M7 | Analytics, Crashlytics, Remote Config | M | Codex | Claude | M6, H4 | todo |
-| S3 | Release build configuration | M | Codex | Claude | M6, M7 | todo |
+| M7 | Analytics, Crashlytics, Remote Config | M | Codex | Claude | M6, H4 | review (PC 1 code done; PC 2 to build, branch task/M7) |
+| S3 | Release build configuration | M | Codex | Claude | M6, M7 | review (production-only ad IDs on task/S3; PC 2 to build) |
 | H5 | Art, keystore, closed test, production access | Human | — | — | S3 | todo |
 | H7 | Hand-test the launch catalog | Human | — | — | — | ready |
 | H6 | Live ad units, staged rollout, weekly review | Human | — | — | H5, H7 | todo |
@@ -449,6 +449,8 @@ Plan: 11 (phase 0), 8.7, 15.
 **Lead progress note (18 Nov 2026):** An initial USPTO Wordmark query for "Witgrid" returned 0 records on the [official Trademark Search](https://tmsearch.uspto.gov/search/) with all statuses included.
 
 **Owner decision (18 Nov 2026):** No formal trademark check (USPTO, EUIPO, UKIPO) is required. A Google and Play Store search for the name is enough. The GDD section 7 export is dropped: no Witgrid source exists, and `DEVELOPMENT_PLAN.md` is the source of truth. Still open: the name search, Play Console verification and AdMob account.
+
+**Lead progress note (7 Dec 2026):** Name search done. A Google web search for "Witgrid" and a search for a Witgrid puzzle game on Google Play found no app or game with that name. Nearest names: WidgetGrid (iOS widget app, different category), the Play developer "Witaps", and the puzzle games Witty Ways and Quiet Grid. None conflicts. The owner should still type "Witgrid" into the Play Store app once, because web search does not index every listing. The privacy policy now describes the bottom banner (plan 8.1a); the live page matches `docs/privacy-policy.html` (verified 7 Dec 2026). Live `app-ads.txt` lists publisher `pub-2679539736200885`, which matches the AdMob account that holds the Witgrid app (checked 7 Dec 2026). AdMob app and the interstitial, rewarded and banner units exist; their IDs live outside the repository. Still open: Play Console verification and the AdMob account.
 
 ### H1 — Hand-test the bank (Human)
 **Owns:** `docs/reports/bank-hand-test.md`.

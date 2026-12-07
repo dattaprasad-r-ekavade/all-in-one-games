@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Lilita"; src: url("file:///C:/Backup-Admin/Downloads/Downloads/non-work/witgrid-assets/font/LilitaOne-Regular.ttf"); }
+html, body { margin: 0; padding: 0; }
+body { width: 1024px; height: 500px; overflow: hidden; background: #F6F1E7; font-family: "Segoe UI", Roboto, sans-serif; color: #1C1B19; position: relative; }
+.left { position: absolute; left: 64px; top: 0; height: 500px; width: 440px; display: flex; flex-direction: column; justify-content: center; }
+.kicker { font: 700 17px "Segoe UI", sans-serif; letter-spacing: 2px; color: #3B4FA0; margin-bottom: 6px; }
+.title { font-family: "Lilita"; font-size: 104px; line-height: 1; color: #1C1B19; }
+.title span { color: #3B4FA0; }
+.tag { font-weight: 700; font-size: 27px; line-height: 1.25; margin-top: 14px; }
+.chips { display: flex; gap: 12px; margin-top: 26px; }
+.chip { background: #E5E8F5; color: #1C1B19; border-radius: 999px; padding: 9px 18px; font-weight: 600; font-size: 18px; }
+.chip b { color: #3B4FA0; }
+.tile { position: absolute; background: #FFFDF8; border: 2px solid #E3DCCD; border-radius: 22px; box-shadow: 0 6px 0 #E3DCCD, 0 10px 18px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; }
+/* sudoku */
+.sudoku { left: 528px; top: 40px; width: 196px; height: 196px; }
+.sgrid { display: grid; grid-template-columns: repeat(6, 26px); grid-template-rows: repeat(6, 26px); border: 3px solid #1C1B19; }
+.sgrid div { border-right: 1px solid #CFC7B6; border-bottom: 1px solid #CFC7B6; font: 700 17px "Segoe UI"; display: flex; align-items: center; justify-content: center; }
+.sgrid div:nth-child(6n+3) { border-right: 2.5px solid #1C1B19; }
+.sgrid div:nth-child(n+7):nth-child(-n+12), .sgrid div:nth-child(n+19):nth-child(-n+24) { border-bottom: 2.5px solid #1C1B19; }
+.sgrid .g { color: #1C1B19; } .sgrid .p { color: #3B4FA0; } .sgrid .sel { background: #E5E8F5; }
+/* cards */
+.cards { left: 748px; top: 40px; width: 220px; height: 196px; }
+.card { position: absolute; width: 88px; height: 124px; background: #fff; border: 2px solid #1C1B19; border-radius: 10px; font: 800 30px "Segoe UI"; padding: 6px 9px; box-sizing: border-box; box-shadow: 0 3px 0 #CFC7B6; }
+.card .s { display: block; font-size: 40px; text-align: center; margin-top: 4px; }
+.red { color: #C0392B; }
+/* chess */
+.chess { left: 528px; top: 264px; width: 196px; height: 196px; }
+.board { display: grid; grid-template-columns: repeat(4, 38px); grid-template-rows: repeat(4, 38px); border: 3px solid #1C1B19; position: relative; }
+.knight { position: absolute; left: 34px; top: 30px; width: 96px; height: 96px; }
+/* colour sort */
+.sort { left: 748px; top: 264px; width: 220px; height: 196px; gap: 18px; }
+.tube { width: 38px; height: 116px; margin-top: 12px; border: 3px solid #1C1B19; border-top: none; border-radius: 0 0 20px 20px; overflow: hidden; display: flex; flex-direction: column-reverse; background: #fff; }
+.tube i { display: block; height: 28px; }
+.a { background: #E8604C; } .b { background: #3B4FA0; } .c { background: #F2B632; } .d { background: #3FA36B; }
+</style></head>
+<body>
+<div class="left">
+  <div class="kicker">OFFLINE PUZZLES &amp; GAMES</div>
+  <div class="title">Wit<span>grid</span></div>
+  <div class="tag">Logic, card and board games.<br>One quiet place to play.</div>
+  <div class="chips"><div class="chip"><b>●</b> Works offline</div><div class="chip"><b>●</b> No account</div></div>
+</div>
+
+<div class="tile sudoku"><div class="sgrid">
+  <div class="g">3</div><div></div><div class="g">5</div><div></div><div class="p">1</div><div class="g">6</div>
+  <div></div><div class="g">6</div><div></div><div class="g">3</div><div></div><div class="p">5</div>
+  <div class="g">5</div><div class="p">3</div><div></div><div class="g">6</div><div></div><div></div>
+  <div></div><div></div><div class="g">6</div><div class="sel"></div><div class="g">3</div><div></div>
+  <div class="g">6</div><div></div><div class="p">3</div><div></div><div class="g">5</div><div></div>
+  <div></div><div class="g">5</div><div></div><div class="g">1</div><div></div><div class="g">3</div>
+</div></div>
+
+<div class="tile cards">
+  <div class="card" style="left:30px; top:38px; transform: rotate(-12deg);">K<span class="s">♠</span></div>
+  <div class="card red" style="left:66px; top:30px; transform: rotate(0deg);">Q<span class="s">♥</span></div>
+  <div class="card" style="left:102px; top:38px; transform: rotate(12deg);">A<span class="s">♣</span></div>
+</div>
+
+<div class="tile chess"><div class="board">
+  <div style="background:#EFE6D2"></div><div style="background:#B9C2E6"></div><div style="background:#EFE6D2"></div><div style="background:#B9C2E6"></div><div style="background:#B9C2E6"></div><div style="background:#EFE6D2"></div><div style="background:#B9C2E6"></div><div style="background:#EFE6D2"></div><div style="background:#EFE6D2"></div><div style="background:#B9C2E6"></div><div style="background:#EFE6D2"></div><div style="background:#B9C2E6"></div><div style="background:#B9C2E6"></div><div style="background:#EFE6D2"></div><div style="background:#B9C2E6"></div><div style="background:#EFE6D2"></div>
+  <img class="knight" src="knight.svg">
+</div></div>
+
+<div class="tile sort">
+  <div class="tube"><i class="a"></i><i class="b"></i><i class="a"></i><i class="c"></i></div>
+  <div class="tube"><i class="b"></i><i class="b"></i><i class="d"></i></div>
+  <div class="tube"><i class="c"></i><i class="c"></i><i class="a"></i><i class="d"></i></div>
+  <div class="tube"><i class="d"></i><i class="d"></i></div>
+</div>
+</body></html>
