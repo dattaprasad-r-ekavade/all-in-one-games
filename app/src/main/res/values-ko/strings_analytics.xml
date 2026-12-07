@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_analytics_opt_in">사용 및 오류 보고서 공유</string>
+    <string name="settings_analytics_opt_in_summary">기본적으로 꺼져 있습니다. 오류 수정과 퍼즐 개선에 도움이 됩니다. 광고 선택과 별개입니다.</string>
+</resources>

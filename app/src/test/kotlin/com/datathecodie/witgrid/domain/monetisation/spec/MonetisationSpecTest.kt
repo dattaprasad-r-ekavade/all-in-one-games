@@ -321,6 +321,8 @@ class MonetisationSpecTest {
 
         override val playerData: Flow<PlayerData> = mutablePlayerData.asStateFlow()
 
+        override suspend fun setAnalyticsOptIn(enabled: Boolean) { mutablePlayerData.value = mutablePlayerData.value.copy(analyticsOptIn = enabled) }
+
         override suspend fun updateSettings(settings: AppSettings) {
             mutablePlayerData.value = mutablePlayerData.value.copy(settings = settings)
         }

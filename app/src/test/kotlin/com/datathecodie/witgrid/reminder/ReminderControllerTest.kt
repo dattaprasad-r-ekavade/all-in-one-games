@@ -113,6 +113,8 @@ class ReminderControllerTest {
 
         override val playerData: Flow<PlayerData> = state
 
+        override suspend fun setAnalyticsOptIn(enabled: Boolean) { state.value = state.value.copy(analyticsOptIn = enabled) }
+
         override suspend fun updateSettings(settings: AppSettings) {
             state.value = state.value.copy(settings = settings)
         }

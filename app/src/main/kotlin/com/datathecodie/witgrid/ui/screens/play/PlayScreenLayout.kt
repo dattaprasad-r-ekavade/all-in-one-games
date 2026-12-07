@@ -144,7 +144,8 @@ internal fun PlayScreenLayout(
     val isPremium = playerData?.premiumEnabled ?: false
     // Premium comes from DataStore and is unknown for the first frames; deciding then would reserve for Premium players.
     val premiumKnown = app == null || playerData != null
-    val bannersEnabled = DefaultConfig.boolean(ConfigKeys.BANNER_ENABLED)
+    val bannersEnabled = (context.applicationContext as? WitgridApp)?.config
+        ?.boolean(ConfigKeys.BANNER_ENABLED) ?: DefaultConfig.boolean(ConfigKeys.BANNER_ENABLED)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = isLandscapeLayout(maxWidth, maxHeight)
         val screenHeight = maxHeight

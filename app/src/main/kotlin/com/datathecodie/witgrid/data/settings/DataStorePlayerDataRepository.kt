@@ -65,6 +65,7 @@ class DataStorePlayerDataRepository(
     override val playerData: Flow<PlayerData> = dataStore.data.map { preferences ->
         val monetisation = readMonetisationData(preferences)
         PlayerData(
+            analyticsOptIn = preferences[ANALYTICS_OPT_IN] ?: false,
             settings = AppSettings(
                 soundEnabled = preferences[SOUND_ENABLED] ?: true,
                 musicEnabled = preferences[MUSIC_ENABLED] ?: false,
@@ -183,6 +184,10 @@ class DataStorePlayerDataRepository(
 
     override suspend fun setPremiumEnabled(enabled: Boolean) {
         dataStore.edit { preferences -> preferences[PREMIUM_ENABLED] = enabled }
+    }
+
+    override suspend fun setAnalyticsOptIn(enabled: Boolean) {
+        dataStore.edit { preferences -> preferences[ANALYTICS_OPT_IN] = enabled }
     }
 
     override suspend fun setRewardBalance(type: RewardType, balance: Int) {
@@ -341,6 +346,7 @@ class DataStorePlayerDataRepository(
         val AUTO_NOTES_ENABLED = booleanPreferencesKey("auto_notes_enabled")
         val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
         val WELCOME_SEEN = booleanPreferencesKey("welcome_seen")
+        val ANALYTICS_OPT_IN = booleanPreferencesKey("analytics_opt_in")
         val REMINDER_ENABLED = booleanPreferencesKey("reminder_enabled")
         val REMINDER_HOUR_OF_DAY = intPreferencesKey("reminder_hour_of_day")
         val REMINDER_MINUTE = intPreferencesKey("reminder_minute")

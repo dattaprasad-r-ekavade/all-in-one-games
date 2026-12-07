@@ -116,7 +116,7 @@ class GoogleAdService(
         val adSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp)
         // The SDK may call back on a background thread; the slot's state and views belong to the main thread.
         adView.loadAd(
-            BannerAdRequest.Builder(TestAdIds.BANNER, adSize).build(),
+            BannerAdRequest.Builder(AdUnitIds.BANNER, adSize).build(),
             object : AdLoadCallback<BannerAd> {
                 override fun onAdLoaded(ad: BannerAd) {
                     mainHandler.post { if (!destroyed) onLoaded(adSize.getHeightInPixels(activity)) }
@@ -187,7 +187,7 @@ class GoogleAdService(
         return try {
             withContext(Dispatchers.Main.immediate) {
                 if (!refreshPreloadsOnMainThread()) return@withContext AdShowResult.Unavailable
-                val ad = InterstitialAdPreloader.pollAd(TestAdIds.INTERSTITIAL)
+                val ad = InterstitialAdPreloader.pollAd(AdUnitIds.INTERSTITIAL)
                     ?: return@withContext AdShowResult.Unavailable
                 val result = CompletableDeferred<AdShowResult>()
                 val completed = AtomicBoolean(false)
@@ -224,7 +224,7 @@ class GoogleAdService(
         return try {
             withContext(Dispatchers.Main.immediate) {
                 if (!refreshPreloadsOnMainThread()) return@withContext AdShowResult.Unavailable
-                val ad = RewardedAdPreloader.pollAd(TestAdIds.REWARDED)
+                val ad = RewardedAdPreloader.pollAd(AdUnitIds.REWARDED)
                     ?: return@withContext AdShowResult.Unavailable
                 val grantId = UUID.randomUUID().toString()
                 val grantStarted = AtomicBoolean(false)
@@ -286,7 +286,7 @@ class GoogleAdService(
             suspendCancellableCoroutine { continuation ->
                 MobileAds.initialize(
                     applicationContext,
-                    InitializationConfig.Builder(TestAdIds.APPLICATION).build(),
+                    InitializationConfig.Builder(AdUnitIds.APPLICATION).build(),
                 ) {
                     if (continuation.isActive) continuation.resume(Unit)
                 }
@@ -314,14 +314,14 @@ class GoogleAdService(
         }
         if (!preloadAgePolicy.hasStarted()) {
             if (!hasValidatedInternet()) return false
-            val interstitialRequest = AdRequest.Builder(TestAdIds.INTERSTITIAL).build()
-            val rewardedRequest = AdRequest.Builder(TestAdIds.REWARDED).build()
+            val interstitialRequest = AdRequest.Builder(AdUnitIds.INTERSTITIAL).build()
+            val rewardedRequest = AdRequest.Builder(AdUnitIds.REWARDED).build()
             InterstitialAdPreloader.start(
-                TestAdIds.INTERSTITIAL,
+                AdUnitIds.INTERSTITIAL,
                 PreloadConfiguration(interstitialRequest, bufferSize = 1),
             )
             RewardedAdPreloader.start(
-                TestAdIds.REWARDED,
+                AdUnitIds.REWARDED,
                 PreloadConfiguration(rewardedRequest, bufferSize = 1),
             )
             preloadAgePolicy.markStarted(now)
@@ -339,8 +339,8 @@ class GoogleAdService(
 
     private fun dropPreloadedAdsOnMainThread() {
         if (!preloadAgePolicy.hasStarted()) return
-        InterstitialAdPreloader.destroy(TestAdIds.INTERSTITIAL)
-        RewardedAdPreloader.destroy(TestAdIds.REWARDED)
+        InterstitialAdPreloader.destroy(AdUnitIds.INTERSTITIAL)
+        RewardedAdPreloader.destroy(AdUnitIds.REWARDED)
         preloadAgePolicy.clear()
     }
 

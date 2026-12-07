@@ -26,6 +26,7 @@ class DailyProgressCoordinator(
     private val dailyPuzzleCompletionRepository: DailyPuzzleCompletionRepository,
     private val clock: DailyClock,
     private val timeZoneProvider: () -> TimeZone,
+    private val onFreezeUsed: (streakLength: Int) -> Unit = {},
 ) {
     private val mutex = Mutex()
 
@@ -53,7 +54,9 @@ class DailyProgressCoordinator(
         val recovered = completedDays.fold(baseline) { streak, completedEpochDay ->
                 session.policyForEpochDay(completedEpochDay).completeDailyPuzzle(streak).streak
             }
-        val updated = policy.reconcile(recovered).streak
+        val reconciled = policy.reconcile(recovered)
+        val updated = reconciled.streak
+        if (reconciled.freezeUsed) onFreezeUsed(updated.currentDays)
         persistIfChanged(current, updated)
         snapshot(session.day, updated, policy)
     }
@@ -67,6 +70,7 @@ class DailyProgressCoordinator(
         val policy = session.policy()
         val current = playerDataRepository.playerData.first().streak
         val transition = policy.completeDailyPuzzle(current)
+        if (transition.freezeUsed) onFreezeUsed(transition.streak.currentDays)
         persistIfChanged(current, transition.streak)
         snapshot(session.day, transition.streak, policy)
     }

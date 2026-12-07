@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_analytics_opt_in">Compartir uso e informes de errores</string>
+    <string name="settings_analytics_opt_in_summary">Desactivado de forma predeterminada. Nos ayuda a corregir errores y mejorar los rompecabezas. Independiente de las opciones de anuncios.</string>
+</resources>

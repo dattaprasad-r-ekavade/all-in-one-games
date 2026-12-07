@@ -4,6 +4,11 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
 kotlin {
     jvmToolchain(17)
 }
@@ -15,6 +20,33 @@ val uploadStorePassword = providers.gradleProperty("witgridUploadStorePassword")
 val uploadKeyAlias = providers.gradleProperty("witgridUploadKeyAlias").orNull?.takeIf(String::isNotBlank)
 val uploadKeyPassword = providers.gradleProperty("witgridUploadKeyPassword").orNull?.takeIf(String::isNotBlank)
 val releaseVersionCode: Int = providers.gradleProperty("witgridVersionCode").orNull?.toInt() ?: 1
+
+// Live AdMob IDs (AGENTS.md rule 2, S3). Every build uses Google's public test IDs, closed test included,
+// unless the release bundle is built with -PwitgridProductionAds=true on the command line. Then the four live IDs
+// come from the repository's gradle.properties (owner decision, 7 Dec 2026); a missing one stops the build
+// rather than shipping test ads.
+val productionAds = providers.gradleProperty("witgridProductionAds").orNull == "true"
+val testAdIds = mapOf(
+    "witgridAdmobAppId" to "ca-app-pub-3940256099942544~3347511713",
+    "witgridAdmobInterstitial" to "ca-app-pub-3940256099942544/1033173712",
+    "witgridAdmobRewarded" to "ca-app-pub-3940256099942544/5224354917",
+    "witgridAdmobBanner" to "ca-app-pub-3940256099942544/9214589741",
+)
+fun releaseAdId(property: String): String =
+    if (!productionAds) {
+        testAdIds.getValue(property)
+    } else {
+        providers.gradleProperty(property).orNull?.takeIf(String::isNotBlank)
+            ?: throw GradleException("witgridProductionAds=true needs $property in gradle.properties")
+    }
+
+fun com.android.build.api.dsl.VariantDimension.adIds(idFor: (String) -> String) {
+    manifestPlaceholders["admobAppId"] = idFor("witgridAdmobAppId")
+    buildConfigField("String", "ADMOB_APP_ID", "\"${idFor("witgridAdmobAppId")}\"")
+    buildConfigField("String", "ADMOB_INTERSTITIAL", "\"${idFor("witgridAdmobInterstitial")}\"")
+    buildConfigField("String", "ADMOB_REWARDED", "\"${idFor("witgridAdmobRewarded")}\"")
+    buildConfigField("String", "ADMOB_BANNER", "\"${idFor("witgridAdmobBanner")}\"")
+}
 
 android {
     namespace = "com.datathecodie.witgrid"
@@ -49,6 +81,7 @@ android {
     buildTypes {
         debug {
             isPseudoLocalesEnabled = true
+            adIds { property -> testAdIds.getValue(property) }
         }
         release {
             isMinifyEnabled = true
@@ -58,6 +91,7 @@ android {
                 "proguard-rules.pro",
             )
             signingConfigs.findByName("upload")?.let { signingConfig = it }
+            adIds { property -> releaseAdId(property) }
         }
     }
 
@@ -78,6 +112,10 @@ android {
 }
 
 dependencies {
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.config)
     implementation(project(":engine"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

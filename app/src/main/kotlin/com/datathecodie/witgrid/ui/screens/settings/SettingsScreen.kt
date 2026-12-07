@@ -53,6 +53,8 @@ import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import com.datathecodie.witgrid.BuildConfig
 import com.datathecodie.witgrid.R
+import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.analytics.AnalyticsEvent
 import com.datathecodie.witgrid.ads.flow.PremiumOfferDialog
 import com.datathecodie.witgrid.billing.BillingNotice
 import com.datathecodie.witgrid.billing.BillingUiState
@@ -91,6 +93,8 @@ fun SettingsScreen(
     onPurchasePremium: () -> Unit = {},
     onRestorePurchases: () -> Unit = {},
     onResetHowToPlaySeen: suspend () -> Unit = {},
+    analyticsOptIn: Boolean = false,
+    onAnalyticsOptInChange: suspend (Boolean) -> Unit = {},
 ) {
     var editedSettings by remember { mutableStateOf(settings) }
     var pendingSettings by remember { mutableStateOf<AppSettings?>(null) }
@@ -103,6 +107,7 @@ fun SettingsScreen(
     var howToPlayResetDone by remember { mutableStateOf(false) }
     var licenceText by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    val app = context.applicationContext as? WitgridApp
     val supportedLanguages = remember(context) { readSupportedLanguages(context) }
     val selectedLanguage = matchSupportedLanguageTag(
         AppCompatDelegate.getApplicationLocales().toLanguageTags(),
@@ -227,6 +232,7 @@ fun SettingsScreen(
     }
 
     if (showPremium) {
+        LaunchedEffect(showPremium) { app?.analytics?.log(AnalyticsEvent.PremiumOfferShown("settings")) }
         PremiumOfferDialog(premiumEnabled, billingState, onPurchasePremium, { showPremium = false })
     }
     if (showLanguage) {
@@ -416,6 +422,20 @@ fun SettingsScreen(
                         }
                     })
                 }
+                SettingsDivider()
+                ListRow(
+                    title = stringResource(R.string.settings_analytics_opt_in),
+                    subtitle = stringResource(R.string.settings_analytics_opt_in_summary),
+                    checked = analyticsOptIn,
+                    onCheckedChange = { enabled ->
+                        scope.launch {
+                            runCatching { onAnalyticsOptInChange(enabled) }.onFailure { exception ->
+                                if (exception is CancellationException) throw exception
+                                actionError = R.string.settings_action_failed
+                            }
+                        }
+                    },
+                )
                 SettingsDivider()
                 ListRow(stringResource(R.string.settings_licences), onClick = { licenceText = null; showLicences = true })
                 SettingsDivider()
