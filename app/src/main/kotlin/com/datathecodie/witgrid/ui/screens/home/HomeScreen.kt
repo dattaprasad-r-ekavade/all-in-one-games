@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -203,7 +204,12 @@ fun HomeScreen(
         }
     }
 
-    AdaptiveScreen {
+    val configuration = LocalConfiguration.current
+    val gridColumns = homeGridColumns(
+        contentWidthDp = minOf(configuration.screenWidthDp.toFloat(), HOME_MAX_CONTENT_WIDTH.value) - 32f,
+        fontScale = LocalDensity.current.fontScale,
+    )
+    AdaptiveScreen(maxContentWidth = HOME_MAX_CONTENT_WIDTH) {
         Column(Modifier.fillMaxSize()) {
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -216,7 +222,7 @@ fun HomeScreen(
                     onOpenList = { showDailySheet = true },
                     onPlayDaily = onPlayDaily,
                 )
-                state.games.chunked(2).forEach { rowGames ->
+                state.games.chunked(gridColumns).forEach { rowGames ->
                     Row(
                         Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -224,7 +230,7 @@ fun HomeScreen(
                         rowGames.forEach { game ->
                             GameTile(game, Modifier.weight(1f).fillMaxHeight(), onSelectGame)
                         }
-                        if (rowGames.size == 1) Spacer(Modifier.weight(1f))
+                        repeat(gridColumns - rowGames.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -357,6 +363,19 @@ private fun GameTile(game: HomeGameProgress, modifier: Modifier, onSelectGame: (
         }
     }
 }
+
+// Two columns on phones; wide windows (tablets, landscape) get more, smaller tiles instead of two huge ones.
+// Large text counts as less width so names still fit.
+internal fun homeGridColumns(contentWidthDp: Float, fontScale: Float): Int {
+    val effectiveWidth = contentWidthDp / fontScale.coerceAtLeast(1f)
+    return when {
+        effectiveWidth < 560f -> 2
+        effectiveWidth < 800f -> 3
+        else -> 4
+    }
+}
+
+private val HOME_MAX_CONTENT_WIDTH = 1040.dp
 
 internal fun shouldStackDailySummary(availableWidthDp: Float, fontScale: Float): Boolean =
     availableWidthDp / fontScale < 260f

@@ -119,74 +119,77 @@ fun SpiderBoard(
         val dragAnchor = with(density) { Offset(metrics.cardWidthDp.dp.toPx() / 2f, metrics.cardHeightDp.dp.toPx() / 4f) }
         val boardModifier = if (boundedHeight) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
 
-        Box(modifier = boardModifier) {
-            Column(
-                modifier = Modifier.cardRunDrag(
-                    boardKey = state to metrics,
-                    hitAt = { x, y, forDrop -> SpiderBoardLayout.hitAt(x, y, state, metrics, forDrop) },
-                    sourceAt = { hit -> SpiderBoardInput.selectionAt(state, hit) },
-                    onTap = handleHit,
-                    onDrag = { source, position ->
-                        if (dragPosition == null) {
-                            dragOrigin = position
-                            dragAccepted = false
+        Box(modifier = boardModifier, contentAlignment = Alignment.TopCenter) {
+            // Content-sized, so drag overlays (Column-local positions) share the Column's origin when the board is centred.
+            Box {
+                Column(
+                    modifier = Modifier.cardRunDrag(
+                        boardKey = state to metrics,
+                        hitAt = { x, y, forDrop -> SpiderBoardLayout.hitAt(x, y, state, metrics, forDrop) },
+                        sourceAt = { hit -> SpiderBoardInput.selectionAt(state, hit) },
+                        onTap = handleHit,
+                        onDrag = { source, position ->
+                            if (dragPosition == null) {
+                                dragOrigin = position
+                                dragAccepted = false
+                            }
+                            selection = source
+                            hiddenRun = source
+                            dragPosition = position
+                        },
+                        onDrop = { source, destination ->
+                            SpiderBoardInput.dragMove(state, source, destination)?.let { action ->
+                                haptics.placement()
+                                onAction(action)
+                                selection = null
+                                dragAccepted = true
+                            }
+                        },
+                        onDragEnd = {
+                            val source = selection
+                            if (!dragAccepted && source != null && dragPosition != null) {
+                                val cards = SpiderBoardInput.cardsForSelection(state, source)
+                                val origin = dragOrigin ?: dragPosition!!
+                                returnFlight = CardRunFlight(cards, dragPosition!! - dragAnchor, origin - dragAnchor)
+                            }
+                            dragPosition = null
+                            dragOrigin = null
+                        },
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(metrics.rowGapDp.dp),
+                ) {
+                    SpiderTopRow(state, metrics, colors, textMeasurer, handleHit)
+                    Row(horizontalArrangement = Arrangement.spacedBy(metrics.columnGapDp.dp), verticalAlignment = Alignment.Top) {
+                        state.tableau.forEachIndexed { column, pile ->
+                            SpiderTableauColumn(
+                                column = column,
+                                state = state,
+                                selection = selection,
+                                dragging = hiddenRun != null,
+                                metrics = metrics,
+                                colors = colors,
+                                textMeasurer = textMeasurer,
+                                options = options,
+                                onHit = handleHit,
+                            )
                         }
-                        selection = source
-                        hiddenRun = source
-                        dragPosition = position
-                    },
-                    onDrop = { source, destination ->
-                        SpiderBoardInput.dragMove(state, source, destination)?.let { action ->
-                            haptics.placement()
-                            onAction(action)
-                            selection = null
-                            dragAccepted = true
-                        }
-                    },
-                    onDragEnd = {
-                        val source = selection
-                        if (!dragAccepted && source != null && dragPosition != null) {
-                            val cards = SpiderBoardInput.cardsForSelection(state, source)
-                            val origin = dragOrigin ?: dragPosition!!
-                            returnFlight = CardRunFlight(cards, dragPosition!! - dragAnchor, origin - dragAnchor)
-                        }
-                        dragPosition = null
-                        dragOrigin = null
-                    },
-                ),
-                verticalArrangement = Arrangement.spacedBy(metrics.rowGapDp.dp),
-            ) {
-                SpiderTopRow(state, metrics, colors, textMeasurer, handleHit)
-                Row(horizontalArrangement = Arrangement.spacedBy(metrics.columnGapDp.dp), verticalAlignment = Alignment.Top) {
-                    state.tableau.forEachIndexed { column, pile ->
-                        SpiderTableauColumn(
-                            column = column,
-                            state = state,
-                            selection = selection,
-                            dragging = hiddenRun != null,
-                            metrics = metrics,
-                            colors = colors,
-                            textMeasurer = textMeasurer,
-                            options = options,
-                            onHit = handleHit,
-                        )
                     }
                 }
-            }
-            if (dragPosition != null) {
-                CardRunOverlay(
-                    cards = SpiderBoardInput.cardsForSelection(state, selection),
-                    topLeft = { (dragPosition ?: Offset.Zero) - dragAnchor },
-                    metrics = metrics,
-                    colors = colors,
-                    textMeasurer = textMeasurer,
-                    selected = true,
-                )
-            }
-            returnFlight?.let { flight ->
-                FlyCardRunToPile(flight, metrics, colors, textMeasurer, options.reduceMotion, durationMillis = 150) {
-                    returnFlight = null
-                    hiddenRun = null
+                if (dragPosition != null) {
+                    CardRunOverlay(
+                        cards = SpiderBoardInput.cardsForSelection(state, selection),
+                        topLeft = { (dragPosition ?: Offset.Zero) - dragAnchor },
+                        metrics = metrics,
+                        colors = colors,
+                        textMeasurer = textMeasurer,
+                        selected = true,
+                    )
+                }
+                returnFlight?.let { flight ->
+                    FlyCardRunToPile(flight, metrics, colors, textMeasurer, options.reduceMotion, durationMillis = 150) {
+                        returnFlight = null
+                        hiddenRun = null
+                    }
                 }
             }
         }

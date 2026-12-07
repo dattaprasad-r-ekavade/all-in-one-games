@@ -169,7 +169,12 @@ internal fun PlayScreenLayout(
                     PlayHeader(levelRef, gameName, elapsedTimeMillis, gameShowsTimer(levelRef.gameId), enlargedBoardMode,
                         onBack, onRestart = { restartVisible = true }, onZoom = onToggleEnlargedBoard,
                         onRules = { rulesVisible = true })
-                    matchHeaderContent?.invoke()
+                    matchHeaderContent?.let { header ->
+                        // Keeps "You vs Computer" together on wide windows instead of at opposite screen edges.
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                            Box(Modifier.widthIn(max = MATCH_HEADER_MAX_WIDTH)) { header() }
+                        }
+                    }
                 }
             },
             bottomBar = {
@@ -195,10 +200,13 @@ internal fun PlayScreenLayout(
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 if (landscape) {
+                    // The side column has a width cap and the pair is centred: on a tablet an even split left half
+                    // the screen empty next to a height-bound board. A tall board takes all width the column leaves.
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         val boardModifier = if (forceSquare) {
@@ -214,7 +222,7 @@ internal fun PlayScreenLayout(
                         )
                         Column(
                             modifier = Modifier
-                                .weight(1f)
+                                .widthIn(max = LANDSCAPE_SIDE_COLUMN_MAX)
                                 .fillMaxHeight()
                                 .padding(start = 16.dp)
                                 .verticalScroll(rememberScrollState()),
@@ -538,6 +546,8 @@ internal fun gameShowsTimer(gameId: String): Boolean =
 internal fun isLandscapeLayout(maxWidth: Dp, maxHeight: Dp): Boolean = maxWidth - maxHeight >= LANDSCAPE_SIDE_COLUMN_MIN
 
 private val LANDSCAPE_SIDE_COLUMN_MIN = 240.dp
+private val LANDSCAPE_SIDE_COLUMN_MAX = 400.dp
+private val MATCH_HEADER_MAX_WIDTH = 560.dp
 private const val CROWNS_GAME_ID = "crowns"
 
 internal fun playBoardAnchorsToHeader(gameId: String): Boolean = gameId == CROWNS_GAME_ID

@@ -3,6 +3,7 @@ package com.datathecodie.witgrid.games.cards
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class CardPileLayoutTest {
@@ -16,6 +17,28 @@ class CardPileLayoutTest {
         assertNull(CardPileLayout.columnIndexAt(gap, metrics, snapGaps = false))
         assertEquals(8, CardPileLayout.columnIndexAt(gap, metrics, snapGaps = true))
         assertEquals(9, CardPileLayout.columnIndexAt(lastColumnLeft + 1f, metrics, snapGaps = false))
+    }
+
+    @Test
+    fun heightBoundTabletBoardKeepsCardsCardShapedAndNarrowerThanTheArea() {
+        val metrics = CardPileLayout.calculate(848f, 664f, tallestPile = 13, columnCount = 8)
+
+        assertTrue(metrics.contentWidthDp < 848f, "Content ${metrics.contentWidthDp} should leave room to centre")
+        assertTrue(metrics.cardHeightDp / metrics.cardWidthDp >= 1.4f, "Cards are squat: ${metrics.cardWidthDp} x ${metrics.cardHeightDp}")
+        assertTrue(metrics.contentHeightDp <= 664.01f)
+    }
+
+    @Test
+    fun widthBoundPhoneBoardStillFillsTheWidth() {
+        val metrics = CardPileLayout.calculate(360f, 640f, tallestPile = 7, columnCount = 7)
+        assertEquals(360f, metrics.contentWidthDp, 0.01f)
+    }
+
+    @Test
+    fun shortLandscapeBoardKeepsAtLeastThreeQuartersOfTheWidthFit() {
+        val metrics = CardPileLayout.calculate(450f, 300f, tallestPile = 13, columnCount = 7)
+        val widthFit = (450f - 6 * 4f) / 7
+        assertTrue(metrics.cardWidthDp >= widthFit * 0.75f - 0.01f, "Cards ${metrics.cardWidthDp} too narrow")
     }
 
     @Test

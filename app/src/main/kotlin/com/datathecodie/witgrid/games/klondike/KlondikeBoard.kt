@@ -133,75 +133,78 @@ fun KlondikeBoard(
         }
 
         Box(modifier = boxModifier, contentAlignment = Alignment.TopCenter) {
-            Column(
-                modifier = Modifier.cardRunDrag(
-                    boardKey = state to metrics,
-                    hitAt = { x, y, forDrop -> KlondikeBoardLayout.hitAt(x, y, state, metrics, forDrop) },
-                    sourceAt = { hit -> KlondikeBoardInput.selectionAt(state, hit) },
-                    onTap = onHit,
-                    onDrag = { source, position ->
-                        if (dragPosition == null) {
-                            dragOrigin = position
-                            dragAccepted = false
-                        }
-                        selection = source
-                    hiddenRun = source
-                        dragPosition = position
-                    },
-                    onDrop = { source, destination ->
-                        KlondikeBoardInput.dragMove(state, source, destination)?.let { move ->
-                            haptics.placement()
-                            onAction(move)
-                            selection = null
-                            dragAccepted = true
-                        }
-                    },
-                    onDragEnd = {
-                        val source = selection
-                        if (!dragAccepted && source != null && dragPosition != null) {
-                            val cards = KlondikeBoardInput.cardsForSelection(state, source)
-                            val origin = dragOrigin ?: dragPosition!!
-                            returnFlight = CardRunFlight(cards, dragPosition!! - dragAnchor, origin - dragAnchor)
-                        }
-                        dragPosition = null
-                        dragOrigin = null
-                    },
-                ),
-                verticalArrangement = Arrangement.spacedBy(metrics.rowGapDp.dp),
-            ) {
-                TopRow(
-                    state = state,
-                    selection = selection,
-                    hiddenRun = hiddenRun,
-                    metrics = metrics,
-                    colors = colors,
-                    textMeasurer = textMeasurer,
-                    onHit = onHit,
-                )
-                TableauRow(
-                    state = state,
-                    selection = selection,
-                    hiddenRun = hiddenRun,
-                    metrics = metrics,
-                    colors = colors,
-                    textMeasurer = textMeasurer,
-                    onHit = onHit,
-                )
-            }
-            if (dragPosition != null) {
-                CardRunOverlay(
-                    cards = KlondikeBoardInput.cardsForSelection(state, selection),
-                    topLeft = { (dragPosition ?: Offset.Zero) - dragAnchor },
-                    metrics = metrics,
-                    colors = colors,
-                    textMeasurer = textMeasurer,
-                    selected = true,
-                )
-            }
-            returnFlight?.let { flight ->
-                FlyCardRunToPile(flight, metrics, colors, textMeasurer, options.reduceMotion, durationMillis = 150) {
-                    returnFlight = null
-                    hiddenRun = null
+            // Content-sized, so drag overlays (Column-local positions) share the Column's origin when the board is centred.
+            Box {
+                Column(
+                    modifier = Modifier.cardRunDrag(
+                        boardKey = state to metrics,
+                        hitAt = { x, y, forDrop -> KlondikeBoardLayout.hitAt(x, y, state, metrics, forDrop) },
+                        sourceAt = { hit -> KlondikeBoardInput.selectionAt(state, hit) },
+                        onTap = onHit,
+                        onDrag = { source, position ->
+                            if (dragPosition == null) {
+                                dragOrigin = position
+                                dragAccepted = false
+                            }
+                            selection = source
+                        hiddenRun = source
+                            dragPosition = position
+                        },
+                        onDrop = { source, destination ->
+                            KlondikeBoardInput.dragMove(state, source, destination)?.let { move ->
+                                haptics.placement()
+                                onAction(move)
+                                selection = null
+                                dragAccepted = true
+                            }
+                        },
+                        onDragEnd = {
+                            val source = selection
+                            if (!dragAccepted && source != null && dragPosition != null) {
+                                val cards = KlondikeBoardInput.cardsForSelection(state, source)
+                                val origin = dragOrigin ?: dragPosition!!
+                                returnFlight = CardRunFlight(cards, dragPosition!! - dragAnchor, origin - dragAnchor)
+                            }
+                            dragPosition = null
+                            dragOrigin = null
+                        },
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(metrics.rowGapDp.dp),
+                ) {
+                    TopRow(
+                        state = state,
+                        selection = selection,
+                        hiddenRun = hiddenRun,
+                        metrics = metrics,
+                        colors = colors,
+                        textMeasurer = textMeasurer,
+                        onHit = onHit,
+                    )
+                    TableauRow(
+                        state = state,
+                        selection = selection,
+                        hiddenRun = hiddenRun,
+                        metrics = metrics,
+                        colors = colors,
+                        textMeasurer = textMeasurer,
+                        onHit = onHit,
+                    )
+                }
+                if (dragPosition != null) {
+                    CardRunOverlay(
+                        cards = KlondikeBoardInput.cardsForSelection(state, selection),
+                        topLeft = { (dragPosition ?: Offset.Zero) - dragAnchor },
+                        metrics = metrics,
+                        colors = colors,
+                        textMeasurer = textMeasurer,
+                        selected = true,
+                    )
+                }
+                returnFlight?.let { flight ->
+                    FlyCardRunToPile(flight, metrics, colors, textMeasurer, options.reduceMotion, durationMillis = 150) {
+                        returnFlight = null
+                        hiddenRun = null
+                    }
                 }
             }
         }

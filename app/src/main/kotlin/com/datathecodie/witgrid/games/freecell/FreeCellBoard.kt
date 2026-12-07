@@ -126,59 +126,62 @@ fun FreeCellBoard(
         val density = LocalDensity.current
         val dragAnchor = with(density) { Offset(metrics.cardWidthDp.dp.toPx() / 2f, metrics.cardHeightDp.dp.toPx() / 4f) }
         Box(modifier = container, contentAlignment = Alignment.TopCenter) {
-            Column(
-                modifier = Modifier.cardRunDrag(
-                    boardKey = state to metrics,
-                    hitAt = { x, y, forDrop -> FreeCellBoardLayout.hitAt(x, y, state, metrics, forDrop) },
-                    sourceAt = { hit -> FreeCellBoardInput.selectionAt(state, hit) },
-                    onTap = onHit,
-                    onDrag = { source, position ->
-                        if (dragPosition == null) {
-                            dragOrigin = position
-                            dragAccepted = false
-                        }
-                        selection = source
-                        hiddenRun = source
-                        dragPosition = position
-                    },
-                    onDrop = { source, destination ->
-                        FreeCellBoardInput.dragMove(state, source, destination)?.let { action ->
-                            haptics.placement()
-                            onAction(action)
-                            selection = null
-                            dragAccepted = true
-                        }
-                    },
-                    onDragEnd = {
-                        val source = selection
-                        if (!dragAccepted && source != null && dragPosition != null) {
-                            val cards = FreeCellBoardInput.cardsForSelection(state, source)
-                            val origin = dragOrigin ?: dragPosition!!
-                            returnFlight = CardRunFlight(cards, dragPosition!! - dragAnchor, origin - dragAnchor)
-                        }
-                        dragPosition = null
-                        dragOrigin = null
-                    },
-                ),
-                verticalArrangement = Arrangement.spacedBy(metrics.rowGapDp.dp),
-            ) {
-                TopRow(state, selection, hiddenRun, metrics, colors, textMeasurer, onHit, options.reduceMotion)
-                TableauRow(state, selection, hiddenRun, metrics, colors, textMeasurer, onHit, { selection = it }, options.reduceMotion)
-            }
-            if (dragPosition != null) {
-                CardRunOverlay(
-                    cards = FreeCellBoardInput.cardsForSelection(state, selection),
-                    topLeft = { (dragPosition ?: Offset.Zero) - dragAnchor },
-                    metrics = metrics,
-                    colors = colors,
-                    textMeasurer = textMeasurer,
-                    selected = true,
-                )
-            }
-            returnFlight?.let { flight ->
-                FlyCardRunToPile(flight, metrics, colors, textMeasurer, options.reduceMotion, durationMillis = 150) {
-                    returnFlight = null
-                    hiddenRun = null
+            // Content-sized, so drag overlays (Column-local positions) share the Column's origin when the board is centred.
+            Box {
+                Column(
+                    modifier = Modifier.cardRunDrag(
+                        boardKey = state to metrics,
+                        hitAt = { x, y, forDrop -> FreeCellBoardLayout.hitAt(x, y, state, metrics, forDrop) },
+                        sourceAt = { hit -> FreeCellBoardInput.selectionAt(state, hit) },
+                        onTap = onHit,
+                        onDrag = { source, position ->
+                            if (dragPosition == null) {
+                                dragOrigin = position
+                                dragAccepted = false
+                            }
+                            selection = source
+                            hiddenRun = source
+                            dragPosition = position
+                        },
+                        onDrop = { source, destination ->
+                            FreeCellBoardInput.dragMove(state, source, destination)?.let { action ->
+                                haptics.placement()
+                                onAction(action)
+                                selection = null
+                                dragAccepted = true
+                            }
+                        },
+                        onDragEnd = {
+                            val source = selection
+                            if (!dragAccepted && source != null && dragPosition != null) {
+                                val cards = FreeCellBoardInput.cardsForSelection(state, source)
+                                val origin = dragOrigin ?: dragPosition!!
+                                returnFlight = CardRunFlight(cards, dragPosition!! - dragAnchor, origin - dragAnchor)
+                            }
+                            dragPosition = null
+                            dragOrigin = null
+                        },
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(metrics.rowGapDp.dp),
+                ) {
+                    TopRow(state, selection, hiddenRun, metrics, colors, textMeasurer, onHit, options.reduceMotion)
+                    TableauRow(state, selection, hiddenRun, metrics, colors, textMeasurer, onHit, { selection = it }, options.reduceMotion)
+                }
+                if (dragPosition != null) {
+                    CardRunOverlay(
+                        cards = FreeCellBoardInput.cardsForSelection(state, selection),
+                        topLeft = { (dragPosition ?: Offset.Zero) - dragAnchor },
+                        metrics = metrics,
+                        colors = colors,
+                        textMeasurer = textMeasurer,
+                        selected = true,
+                    )
+                }
+                returnFlight?.let { flight ->
+                    FlyCardRunToPile(flight, metrics, colors, textMeasurer, options.reduceMotion, durationMillis = 150) {
+                        returnFlight = null
+                        hiddenRun = null
+                    }
                 }
             }
         }

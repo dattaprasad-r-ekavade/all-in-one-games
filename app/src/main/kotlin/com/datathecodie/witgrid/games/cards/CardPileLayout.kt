@@ -29,6 +29,7 @@ internal object CardPileLayout {
     private const val MIN_GAP_DP = 2f
     private const val FACE_UP_PEEK_FRACTION = 0.34f
     private const val FACE_DOWN_PEEK_FRACTION = 0.16f
+    private const val MIN_WIDTH_SHARE = 0.75f
 
     fun calculate(
         availableWidthDp: Float,
@@ -44,12 +45,16 @@ internal object CardPileLayout {
         val gaps = columnCount - 1
         val preferredRow = columnCount * 40f + gaps * PREFERRED_GAP_DP
         val gap = if (availableWidthDp >= preferredRow) PREFERRED_GAP_DP else MIN_GAP_DP
-        val cardWidth = ((availableWidthDp - gaps * gap) / columnCount).coerceAtLeast(1f)
-        val idealHeight = cardWidth * CARD_ASPECT
+        val widthFit = ((availableWidthDp - gaps * gap) / columnCount).coerceAtLeast(1f)
         // Top row plus the fanned piles share the height. The factor counts two card faces
         // (top row and the top card in a fanned pile) and one peek for each buried card.
         val factor = 2f + FACE_UP_PEEK_FRACTION * (tallestPile - 1)
         val fittedHeight = ((availableHeightDp - gap) / factor).coerceAtLeast(1f)
+        // On wide boards (tablets, landscape) the height runs out first. Narrowing the cards with it keeps
+        // them card-shaped and lets the board centre, instead of stretching squat cards across the width.
+        // The floor keeps ranks readable on short landscape phones.
+        val cardWidth = minOf(widthFit, maxOf(fittedHeight / CARD_ASPECT, widthFit * MIN_WIDTH_SHARE))
+        val idealHeight = cardWidth * CARD_ASPECT
         val cardHeight = minOf(idealHeight, fittedHeight)
         val pileBand = (availableHeightDp - cardHeight - gap).coerceAtLeast(cardHeight)
         return CardPileMetrics(
