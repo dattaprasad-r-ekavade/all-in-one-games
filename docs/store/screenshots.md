@@ -8,8 +8,8 @@ Status: shot list for the closed-test listing, 7 Dec 2026. The owner approves th
 |---|---|---|---|
 | App icon | 512×512 PNG | `art/play-icon-512.png` (draft) | Yes |
 | Feature graphic | 1024×500 PNG or JPEG | `art/feature-graphic.png` (7 Dec; source `art/source/feature-graphic.html`, rendered with headless Edge) | Yes |
-| Phone screenshots | 2 to 8; 1080×1920 here | to capture | Yes, at least 2; take 8 |
-| 10-inch tablet screenshots | up to 8; 1920×1200 here | to capture | No, but needed to be shown well on tablets; take 4 |
+| Phone screenshots | 2 to 8; 1080×1920 here | `screenshots/phone/01.png` to `08.png` (7 Dec, PC 2) | Yes, at least 2; take 8 |
+| 10-inch tablet screenshots | up to 8; 1920×1200 here | `screenshots/tablet/01.png` to `04.png` (7 Dec, PC 2) | No, but needed to be shown well on tablets; take 4 |
 | 7-inch tablet screenshots | up to 8 | optional | No |
 
 ## How to capture (PC 2)
@@ -20,6 +20,15 @@ Status: shot list for the closed-test listing, 7 Dec 2026. The owner approves th
 4. Copy the PNG files into `docs/store/screenshots/phone/` and `docs/store/screenshots/tablet/`, and commit them.
 
 Tips: put each board in an interesting middle state, not empty and not solved. Avoid real names in any text. Use English for the main listing; the same shots can be retaken per language later (H13).
+
+## Captured set (7 Dec, PC 2, Pixel 6a API 35 emulator, debug build at `55c7c030`)
+
+Phone: 01 Home, 02 Killer Sudoku (Medium, half filled, notes, a selected cell), 03 Colour Sort (one tube lifted), 04 Solitaire (mid-game), 05 Chess against the computer (middle game), 06 Pet Crowns first level with the tip, 07 Nuts & Bolts (dark), 08 daily calendar (dark). Tablet: 01 Home, 02 Sudoku, 03 FreeCell, 04 Four in a Row (dark).
+
+- No ads are visible: every shot was taken within 90 s of opening the app. Status bar in demo mode (09:30).
+- Shot 08 shows a **staged demo streak**: completions for 1 to 6 Dec and a 6-day streak were written into the emulator's app data, because an emulator on a Play image cannot change its date.
+- Tablet 04 uses Four in a Row, not Reversi: in dark theme the Reversi black discs are not visible (bug card RVD1).
+- On a 10-inch tablet, Home and the card boards use only part of the width. The shots show the app as it is today.
 
 ## Phone shot list (in this order; the first 3 matter most)
 
