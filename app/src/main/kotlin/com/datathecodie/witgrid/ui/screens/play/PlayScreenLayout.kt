@@ -60,6 +60,7 @@ import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.WitgridApp
 import com.datathecodie.witgrid.domain.config.ConfigKeys
 import com.datathecodie.witgrid.domain.config.DefaultConfig
+import com.datathecodie.witgrid.WitgridApp
 import com.datathecodie.witgrid.domain.monetisation.BannerReservationPolicy
 import com.datathecodie.witgrid.engine.core.Pack
 import com.datathecodie.witgrid.games.LevelRef
@@ -144,7 +145,8 @@ internal fun PlayScreenLayout(
     val isPremium = playerData?.premiumEnabled ?: false
     // Premium comes from DataStore and is unknown for the first frames; deciding then would reserve for Premium players.
     val premiumKnown = app == null || playerData != null
-    val bannersEnabled = DefaultConfig.boolean(ConfigKeys.BANNER_ENABLED)
+    val bannersEnabled = (context.applicationContext as? WitgridApp)?.config
+        ?.boolean(ConfigKeys.BANNER_ENABLED) ?: DefaultConfig.boolean(ConfigKeys.BANNER_ENABLED)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = isLandscapeLayout(maxWidth, maxHeight)
         val screenHeight = maxHeight

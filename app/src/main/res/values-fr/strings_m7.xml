@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_analytics_opt_in">Partager les données d’utilisation et les rapports de plantage</string>
+    <string name="settings_analytics_opt_in_summary">Désactivé par défaut. Nous aide à corriger les plantages et à améliorer les puzzles. Séparé des choix publicitaires.</string>
+</resources>

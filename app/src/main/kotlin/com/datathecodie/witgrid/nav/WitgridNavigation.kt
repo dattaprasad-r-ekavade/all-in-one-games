@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.analytics.AnalyticsEvent
 import com.datathecodie.witgrid.ads.AdShowResult
 import com.datathecodie.witgrid.ads.GoogleAdService
 import com.datathecodie.witgrid.ads.flow.InterstitialAdFlow
@@ -213,7 +214,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
             }
         }
     }
-    val config = remember { DefaultConfig }
+    val config = app?.config ?: DefaultConfig
     val interstitialTracker = remember(playerDataRepository, config) {
         InterstitialTracker(playerDataRepository, config, System::currentTimeMillis)
     }
@@ -239,10 +240,10 @@ fun WitgridNavigation(navigator: AppNavigator) {
         )
     }
     val interstitialAdFlow = remember(adService, interstitialTracker) {
-        InterstitialAdFlow(adService, interstitialTracker)
+        InterstitialAdFlow(adService, interstitialTracker, app?.analytics ?: com.datathecodie.witgrid.analytics.NoOpAnalytics)
     }
     val rewardedAdFlow = remember(adService, rewardLedger) {
-        RewardedAdFlow(adService, rewardLedger)
+        RewardedAdFlow(adService, rewardLedger, app?.analytics ?: com.datathecodie.witgrid.analytics.NoOpAnalytics)
     }
     var firstSessionAfterInstall by rememberSaveable { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(interstitialTracker) {
@@ -604,11 +605,34 @@ fun WitgridNavigation(navigator: AppNavigator) {
                     return@Box
                 }
                 val onPlaySolved: (com.datathecodie.witgrid.play.LevelSolvedEvent) -> Unit = { solved ->
+                    app?.analytics?.log(
+                        AnalyticsEvent.LevelComplete(
+                            game = solved.levelRef.gameId,
+                            pack = solved.levelRef.pack.name.lowercase(),
+                            levelId = solved.levelRef.levelId,
+                            timeSec = solved.elapsedTimeMillis / 1000,
+                            hintsUsed = solved.hintsUsed,
+                            mistakes = solved.mistakesMade,
+                        ),
+                    )
                     if (solved.levelRef.daily) {
                         persistence.scope.launch {
-                            dailyProgress = dailyProgressCoordinator.completeDailyPuzzle(
+                            val completedProgress = dailyProgressCoordinator.completeDailyPuzzle(
                                 gameId = solved.levelRef.gameId,
                                 levelId = solved.levelRef.levelId,
+                            )
+                            dailyProgress = completedProgress
+                            app?.analytics?.log(
+                                AnalyticsEvent.DailyComplete(
+                                    game = solved.levelRef.gameId,
+                                    streakLength = completedProgress.streak.currentDays,
+                                ),
+                            )
+                            app?.analytics?.log(
+                                AnalyticsEvent.StreakChanged(
+                                    game = solved.levelRef.gameId,
+                                    streakLength = completedProgress.streak.currentDays,
+                                ),
                             )
                             interstitialTracker.recordLevelCompleted(solved.levelRef.gameId)
                             if (navigator.destination.value == currentDestination) {
@@ -988,6 +1012,8 @@ fun WitgridNavigation(navigator: AppNavigator) {
                 reminder = playerData.reminder,
                 reminderActionMessage = reminderActionMessage,
                 privacyOptionsAvailable = consentState.privacyOptionsRequired,
+                analyticsOptIn = playerData.analyticsOptIn,
+                onAnalyticsOptInChange = playerDataRepository::setAnalyticsOptIn,
                 onUpdateSettings = playerDataRepository::updateSettings,
                 onResetHowToPlaySeen = playerDataRepository::resetHowToPlaySeen,
                 onEnableReminder = {

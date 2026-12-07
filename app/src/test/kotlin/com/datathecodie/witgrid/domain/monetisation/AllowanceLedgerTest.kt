@@ -418,6 +418,8 @@ class AllowanceLedgerTest {
 
         override val playerData: Flow<PlayerData> = mutableData.asStateFlow()
 
+        override suspend fun setAnalyticsOptIn(enabled: Boolean) { mutableData.value = mutableData.value.copy(analyticsOptIn = enabled) }
+
         override suspend fun updateSettings(settings: AppSettings) {
             mutableData.value = mutableData.value.copy(settings = settings)
         }

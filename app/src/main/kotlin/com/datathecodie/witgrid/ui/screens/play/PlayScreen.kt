@@ -33,6 +33,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.analytics.AnalyticsEvent
 import com.datathecodie.witgrid.audio.SoundCue
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeState
 import com.datathecodie.witgrid.data.progress.ProgressRepository
@@ -119,7 +120,8 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
 ) {
     val firstLevelTip = firstLevelTipResource(levelRef)?.let { stringResource(it) }
     val lifecycleOwner = LocalLifecycleOwner.current
-    val gameAudio = (LocalContext.current.applicationContext as? WitgridApp)?.gameAudio
+    val app = LocalContext.current.applicationContext as? WitgridApp
+    val gameAudio = app?.gameAudio
     val controllerState = remember(levelRef) { mutableStateOf<PlayController<P, S>?>(null) }
     var loadFailed by remember(levelRef) { mutableStateOf(false) }
     var saveFailed by remember(levelRef) { mutableStateOf(false) }
@@ -189,7 +191,39 @@ internal fun <P : Any, S : Any> PlayScreenRoute(
 
     val controller = controllerState.value
     LaunchedEffect(controller) {
-        controller?.solvedEvents?.collect { latestOnSolved(it) }
+        if (controller != null) {
+            app?.analytics?.log(
+                AnalyticsEvent.LevelStart(
+                    game = levelRef.gameId,
+                    pack = levelRef.pack.name.lowercase(),
+                    levelId = levelRef.levelId,
+                    timeSec = 0,
+                    hintsUsed = controller.snapshot.value.hintsUsed,
+                    mistakes = controller.snapshot.value.mistakesMade,
+                ),
+            )
+            controller.solvedEvents.collect { latestOnSolved(it) }
+        }
+    }
+    LaunchedEffect(controller) {
+        if (controller != null) {
+            var previousFailed = controller.snapshot.value.failed
+            controller.snapshot.collect { state ->
+                if (state.failed && !previousFailed) {
+                    app?.analytics?.log(
+                        AnalyticsEvent.LevelFail(
+                            game = levelRef.gameId,
+                            pack = levelRef.pack.name.lowercase(),
+                            levelId = levelRef.levelId,
+                            timeSec = state.elapsedTimeMillis / 1000,
+                            hintsUsed = state.hintsUsed,
+                            mistakes = state.mistakesMade,
+                        ),
+                    )
+                }
+                previousFailed = state.failed
+            }
+        }
     }
     LaunchedEffect(controller) {
         if (controller != null) {

@@ -29,7 +29,6 @@ import com.datathecodie.witgrid.WitgridApp
 import com.datathecodie.witgrid.ads.BannerAdLoader
 import com.datathecodie.witgrid.ads.BannerAdSession
 import com.datathecodie.witgrid.domain.config.ConfigKeys
-import com.datathecodie.witgrid.domain.config.DefaultConfig
 import com.datathecodie.witgrid.domain.monetisation.BannerEligibilityPolicy
 import com.datathecodie.witgrid.domain.monetisation.BannerEligibilityRequest
 import com.datathecodie.witgrid.domain.monetisation.BannerPolicy
@@ -54,8 +53,8 @@ fun BannerSlot(
     val lifecycleOwner = LocalLifecycleOwner.current
     val playerData by app.playerDataRepository.playerData.collectAsState(initial = null)
     val isPremium = premiumEnabled ?: playerData?.premiumEnabled ?: false
-    val minimumUptimeSeconds = DefaultConfig.int(ConfigKeys.BANNER_MIN_UPTIME_SEC)
-    val enabled = DefaultConfig.boolean(ConfigKeys.BANNER_ENABLED)
+    val minimumUptimeSeconds = app.config.int(ConfigKeys.BANNER_MIN_UPTIME_SEC)
+    val enabled = app.config.boolean(ConfigKeys.BANNER_ENABLED)
     var uptimeMillis by remember(app) { mutableIntStateOf(0) }
     val adsReady by loader.ready.collectAsState()
     val online by loader.online.collectAsState()

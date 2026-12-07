@@ -29,6 +29,8 @@ interface PlayerDataRepository {
 
     suspend fun setPremiumEnabled(enabled: Boolean)
 
+    suspend fun setAnalyticsOptIn(enabled: Boolean)
+
     suspend fun setRewardBalance(type: RewardType, balance: Int)
 
     suspend fun markHowToPlaySeen(gameId: String)

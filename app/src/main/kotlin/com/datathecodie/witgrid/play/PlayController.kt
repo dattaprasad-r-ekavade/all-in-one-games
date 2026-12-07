@@ -49,6 +49,7 @@ data class LevelSolvedEvent(
     val elapsedTimeMillis: Long,
     val hintsUsed: Int,
     val bestTimeMillis: Long,
+    val mistakesMade: Int,
 )
 
 sealed interface PlayHintResult<out S : Any> {
@@ -438,6 +439,7 @@ class PlayController<P : Any, S : Any> private constructor(
                     elapsedTimeMillis = elapsed,
                     hintsUsed = hintsUsed,
                     bestTimeMillis = requireNotNull(bestTimeMillis),
+                    mistakesMade = mistakesMade,
                 ),
             )
         }

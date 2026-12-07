@@ -1,24 +1,49 @@
 package com.datathecodie.witgrid
 
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import android.os.SystemClock
 import com.datathecodie.witgrid.ads.BannerAdLoader
 import com.datathecodie.witgrid.ads.GoogleAdService
+import com.datathecodie.witgrid.analytics.Analytics
+import com.datathecodie.witgrid.analytics.AnalyticsEvent
+import com.datathecodie.witgrid.analytics.FirebaseAnalyticsService
+import com.datathecodie.witgrid.analytics.NoOpAnalytics
 import com.datathecodie.witgrid.audio.AndroidGameAudio
 import com.datathecodie.witgrid.billing.PlayBillingService
 import com.datathecodie.witgrid.data.progress.WitgridDatabase
 import com.datathecodie.witgrid.data.settings.DataStorePlayerDataRepository
+import com.datathecodie.witgrid.domain.config.Config
+import com.datathecodie.witgrid.domain.config.DefaultConfig
+import com.datathecodie.witgrid.domain.config.RemoteConfig
 import com.datathecodie.witgrid.domain.monetisation.ForegroundUptimeClock
 import com.datathecodie.witgrid.nav.AppNavigator
 import com.datathecodie.witgrid.ui.screens.play.PlayPersistenceScope
+import com.google.firebase.FirebaseApp
+import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /** Process-scoped navigator, storage, ads and billing so rotation does not rebuild them. */
 class WitgridApp : Application() {
     val navigator by lazy { AppNavigator() }
+    private val appScope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+    private val hasFirebaseApp by lazy { FirebaseApp.getApps(this).isNotEmpty() }
+    val analytics: Analytics by lazy {
+        if (hasFirebaseApp) FirebaseAnalyticsService(FirebaseAnalytics.getInstance(this)) else NoOpAnalytics
+    }
+    val config: Config by lazy {
+        if (hasFirebaseApp) RemoteConfig(FirebaseRemoteConfig.getInstance()) else DefaultConfig
+    }
     val playerDataRepository by lazy { DataStorePlayerDataRepository(this) }
     val gameAudio by lazy { AndroidGameAudio(this, playerDataRepository.playerData.map { it.settings }) }
     val database by lazy { WitgridDatabase.create(this) }
@@ -33,7 +58,21 @@ class WitgridApp : Application() {
     override fun onCreate() {
         super.onCreate()
         gameAudio
+        if (!isOnline()) analytics.log(AnalyticsEvent.OfflineSession)
+        appScope.launch {
+            playerDataRepository.playerData.collect { data ->
+                analytics.setCollectionEnabled(data.analyticsOptIn)
+                if (hasFirebaseApp) FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(data.analyticsOptIn)
+            }
+        }
+        config
         registerActivityLifecycleCallbacks(ForegroundUptimeCallbacks(foregroundUptime))
+    }
+
+    private fun isOnline(): Boolean {
+        val manager = getSystemService(ConnectivityManager::class.java) ?: return false
+        val network = manager.activeNetwork ?: return false
+        return manager.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }
 }
 
