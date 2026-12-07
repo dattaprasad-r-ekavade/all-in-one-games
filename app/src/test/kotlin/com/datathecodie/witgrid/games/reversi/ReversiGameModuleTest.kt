@@ -85,6 +85,8 @@ class ReversiGameModuleTest {
         assertEquals(Color(0xFF161616), reversiDiscColor(ReversiDisc.BLACK))
         assertEquals(Color(0xFFFFFEF8), reversiDiscColor(ReversiDisc.WHITE))
         assertEquals(Color.Transparent, reversiDiscColor(ReversiDisc.EMPTY))
+        assertEquals(Color(0xFF2F5D48), reversiSquareColor(isDark = true, lightSquare = Color.White))
+        assertEquals(Color.White, reversiSquareColor(isDark = false, lightSquare = Color.White))
         assertEquals(2 to 2, ReversiGameModule.scores(state))
     }
 
