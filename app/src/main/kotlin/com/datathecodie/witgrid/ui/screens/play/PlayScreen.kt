@@ -33,6 +33,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.datathecodie.witgrid.R
 import com.datathecodie.witgrid.WitgridApp
+import com.datathecodie.witgrid.audio.MoveCues
 import com.datathecodie.witgrid.audio.SoundCue
 import com.datathecodie.witgrid.engine.numbermerge.NumberMergeState
 import com.datathecodie.witgrid.data.progress.ProgressRepository
@@ -655,7 +656,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
             performBoardInteraction {
                 val before = controller.snapshot.value.state
                 if (controller.applyAction(action)) {
-                    gameAudio?.playCue(boardActionCue(before, controller.snapshot.value.state))
+                    gameAudio?.playCue(boardActionCue(levelRef.gameId, before, controller.snapshot.value.state))
                     firstLevelMoves += 1
                 }
             }
@@ -740,7 +741,7 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
     }
 }
 
-private fun boardActionCue(before: Any, after: Any): SoundCue {
+private fun boardActionCue(gameId: String, before: Any, after: Any): SoundCue {
     if (before is NumberMergeState && after is NumberMergeState) {
         val beforeCount = before.tiles.sumOf { row -> row.count { it != 0 } }
         val afterCount = after.tiles.sumOf { row -> row.count { it != 0 } }
@@ -748,7 +749,7 @@ private fun boardActionCue(before: Any, after: Any): SoundCue {
         val spawnedCount = if (after.randomDrawCount > before.randomDrawCount) 1 else 0
         if (afterCount < beforeCount + spawnedCount) return SoundCue.MERGE
     }
-    return SoundCue.PLACE
+    return MoveCues.forGame(gameId)
 }
 
 private fun hintCellsForAction(action: Any, state: Any): Set<Cell> = when (action) {

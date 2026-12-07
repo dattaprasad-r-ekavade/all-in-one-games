@@ -7,3 +7,5 @@ Display font: Lilita One by Juan Montoreano, SIL Open Font License 1.1 (licence 
 Text font: Inter by The Inter Project Authors, SIL Open Font License 1.1 (licence below).
 
 Icons: Material Symbols by Google, Apache License 2.0. Mine icon: Phosphor Icons, MIT License.
+
+Sound effects: Interface Sounds, Casino Audio and Short Jingles by Kenney (https://kenney.nl), CC0 1.0. Thank you.
