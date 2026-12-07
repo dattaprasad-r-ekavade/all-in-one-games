@@ -336,7 +336,7 @@
     <string name="tactics_black_pawn">黒のポーン</string>
     <string name="play_restart_message">入力を消して、このパズルを最初からやり直しますか?</string>
     <string name="play_cancel">キャンセル</string>
-    <string name="play_crowns_count">ペット %1$d / %2$d 匹を配置</string>
+    <string name="play_crowns_count">王冠 %1$d / %2$d 個を配置</string>
     <string name="play_tactics_status">%1$sの番 · %2$d手詰め</string>
     <string name="play_tactics_white">白</string>
     <string name="play_tactics_black">黒</string>

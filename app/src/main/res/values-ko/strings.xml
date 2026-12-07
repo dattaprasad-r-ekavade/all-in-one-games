@@ -336,7 +336,7 @@
     <string name="tactics_black_pawn">흑 폰</string>
     <string name="play_restart_message">입력한 내용을 지우고 이 퍼즐을 처음부터 다시 시작할까요?</string>
     <string name="play_cancel">취소</string>
-    <string name="play_crowns_count">펫 %1$d / %2$d마리 배치됨</string>
+    <string name="play_crowns_count">왕관 %1$d / %2$d개 배치됨</string>
     <string name="play_tactics_status">%1$s 차례 · %2$d수 메이트</string>
     <string name="play_tactics_white">백</string>
     <string name="play_tactics_black">흑</string>

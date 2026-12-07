@@ -339,7 +339,7 @@
     <string name="tactics_black_pawn">peón negro</string>
     <string name="play_restart_message">¿Borrar tus jugadas y comenzar este acertijo de nuevo?</string>
     <string name="play_cancel">Cancelar</string>
-    <string name="play_crowns_count">%1$d de %2$d mascotas colocadas</string>
+    <string name="play_crowns_count">%1$d de %2$d coronas colocadas</string>
     <string name="play_tactics_status">Mueven %1$s · Mate en %2$d</string>
     <string name="play_tactics_white">Blancas</string>
     <string name="play_tactics_black">Negras</string>

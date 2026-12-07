@@ -339,7 +339,7 @@
     <string name="tactics_black_pawn">schwarzer Bauer</string>
     <string name="play_restart_message">Deine Eingaben löschen und dieses Rätsel neu beginnen?</string>
     <string name="play_cancel">Abbrechen</string>
-    <string name="play_crowns_count">%1$d von %2$d Tieren gesetzt</string>
+    <string name="play_crowns_count">%1$d von %2$d Kronen gesetzt</string>
     <string name="play_tactics_status">%1$s am Zug · Matt in %2$d</string>
     <string name="play_tactics_white">Weiß</string>
     <string name="play_tactics_black">Schwarz</string>
