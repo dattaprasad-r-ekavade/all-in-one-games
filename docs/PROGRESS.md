@@ -2,13 +2,14 @@
 
 Updated 07 Dec 2026. This is the one progress page. It is built from the status column in `docs/TASKS.md`, the `Result:` line of each `docs/reports/ai-*.md`, and the git branches. Rebuild it with `python scripts/progress.py`; do not edit it by hand.
 
-**255 of 268 task cards are done, 0 are in progress or review, and 41 of 41 games are playable.**
+**255 of 268 task cards are done, 2 are in progress or review, and 41 of 41 games are playable.**
 
 ```mermaid
 pie showData
     title Task cards (268)
     "Done" : 255
-    "Not started" : 13
+    "In progress or review" : 2
+    "Not started" : 11
 ```
 
 ## By area
@@ -16,9 +17,9 @@ pie showData
 █ done   ▒ in progress (active or in review)   ░ not started (ready, todo or blocked)
 
 ```text
-All tasks                         ███████████████████░  95 %  (255 of 268 done)
+All tasks                         ███████████████████░  95 %  (255 of 268 done, 2 in progress)
 
-Launch                            ████░░░░░░░░░░░░░░░░  18 %  (2 of 11 done)
+Launch                            ████▒▒▒░░░░░░░░░░░░░  18 %  (2 of 11 done, 2 in progress)
 Expansion foundations             ████████████████████ 100 %  (27 of 27 done)
 Wave 1 — Solo games               ████████████████████  99 %  (68 of 69 done)
 Wave 2 — Against the computer     ████████████████████  99 %  (74 of 75 done)
@@ -76,8 +77,8 @@ Every index row in `docs/TASKS.md` that is not done.
 | Launch | H1 | Hand-test the bank | Human | — | ready |
 | Launch | H4 | Firebase project, AdMob units, licence tester | Human | H0.1 Play Console and AdMob accounts only | ready |
 | Launch | M6 | Premium purchase and restore | Claude | H4 | blocked |
-| Launch | M7 | Analytics, Crashlytics, Remote Config | Codex | M6, H4 | todo |
-| Launch | S3 | Release build configuration | Codex | M6, M7 | todo |
+| Launch | M7 | Analytics, Crashlytics, Remote Config | Codex | M6, H4 | review (PC 1 code done; PC 2 to build, branch task/M7) |
+| Launch | S3 | Release build configuration | Codex | M6, M7 | review (production-only ad IDs on task/S3; PC 2 to build) |
 | Launch | H5 | Art, keystore, closed test, production access | Human | S3 | todo |
 | Launch | H7 | Hand-test the launch catalog | Human | — | ready |
 | Launch | H6 | Live ad units, staged rollout, weekly review | Human | H5, H7 | todo |
@@ -95,6 +96,8 @@ Task and lane branches on this PC or on GitHub (as last fetched) with commits th
 | Branch | Commits not on main | Last commit | Where |
 |---|---:|---|---|
 | `task/LOC1` | 1 | 03 Dec 18:21 LOC1: offline language picker with AppCompat per-app locales (code only, not compiled) | GitHub and this PC |
+| `task/M7` | 3 | 07 Dec 10:14 M7: lead review fixes | this PC |
+| `task/S3` | 1 | 07 Dec 09:58 S3: live AdMob IDs only in a production bundle built with -PwitgridProductionAds=true | this PC |
 
 ## Computer opponents: strength runs
 

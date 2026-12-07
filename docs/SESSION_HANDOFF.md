@@ -13,6 +13,14 @@ This file records the 1–3 Dec 2026 sessions. `docs/handover/HANDOVER.md` is th
 
 **Verified checkpoint.** `3f06a85e` is the code and tracking checkpoint. The 3 Dec gate ran `./gradlew check :app:compileDebugAndroidTestKotlin` and passed in 32 min 49 s. The reports show 1,803 engine tests (9 skipped), 70 bankgen tests and 704 app tests, with zero failures. Lint passed and the validator checked 26,082 puzzles in 162 files. The PC 2 log is `../witgrid-wt/_logs/pc2-gate3.txt`. Android tests were compiled. Device execution and a current debug APK are still pending.
 
+### PC 1, 7 Dec (launch work; for PC 2)
+
+- **Owner:** existing Play Console account (the 12-tester rule applies; the owner's tester service covers it). Updated privacy policy is live (banner wording). AdMob app being added.
+- **`task/S3`** (not compiled): AdMob IDs come from Gradle. Every build uses Google's test IDs unless the release is built with `-PwitgridProductionAds=true`; then `witgridAdmobAppId`, `witgridAdmobInterstitial`, `witgridAdmobRewarded`, `witgridAdmobBanner` must be in `~/.gradle/gradle.properties` or the build stops. Manifest uses `${admobAppId}`; code reads `AdUnitIds` (BuildConfig). `AdUnitIdsTest` guards that `check` builds carry test IDs. No extra R8 rules added for Firebase (its consumer rules cover it); add only if `bundleRelease` warns.
+- **`task/M7`** (not compiled): Firebase BoM 35.2.0, google-services 4.6.0, Crashlytics plugin 3.0.8. The two plugins apply only when `app/google-services.json` exists. Analytics and Crashlytics are off in the manifest and switch on only from the new Settings switch; Remote Config falls back to in-app defaults. All plan-10 events are logged. Run: `./gradlew check :app:bundleRelease` without `google-services.json`, then again with it; then on the emulator turn the Settings switch on and confirm events in Firebase DebugView (`adb shell setprop debug.firebase.analytics.app com.datathecodie.witgrid`).
+- **Merge order:** S3, then M7 (both touch `app/build.gradle.kts` and the manifest; small conflicts expected).
+- **Before the production release:** privacy policy section 5 must describe the opt-in Analytics and Crashlytics and Remote Config; the Data safety form must match.
+
 ### PC 2, 5 Dec (latest)
 
 - **HTPT** merged: the How to play flow test passes on the API 35 emulator.
