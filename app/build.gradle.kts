@@ -17,8 +17,9 @@ val uploadKeyPassword = providers.gradleProperty("witgridUploadKeyPassword").orN
 val releaseVersionCode: Int = providers.gradleProperty("witgridVersionCode").orNull?.toInt() ?: 1
 
 // Live AdMob IDs (AGENTS.md rule 2, S3). Every build uses Google's public test IDs, closed test included,
-// unless the release bundle is built with -PwitgridProductionAds=true on the command line. Then the four IDs
-// must come from ~/.gradle/gradle.properties; a missing one stops the build rather than shipping test ads.
+// unless the release bundle is built with -PwitgridProductionAds=true on the command line. Then the four live IDs
+// come from the repository's gradle.properties (owner decision, 7 Dec 2026); a missing one stops the build
+// rather than shipping test ads.
 val productionAds = providers.gradleProperty("witgridProductionAds").orNull == "true"
 val testAdIds = mapOf(
     "witgridAdmobAppId" to "ca-app-pub-3940256099942544~3347511713",
@@ -31,7 +32,7 @@ fun releaseAdId(property: String): String =
         testAdIds.getValue(property)
     } else {
         providers.gradleProperty(property).orNull?.takeIf(String::isNotBlank)
-            ?: throw GradleException("witgridProductionAds=true needs $property in ~/.gradle/gradle.properties")
+            ?: throw GradleException("witgridProductionAds=true needs $property in gradle.properties")
     }
 
 fun com.android.build.api.dsl.VariantDimension.adIds(idFor: (String) -> String) {
