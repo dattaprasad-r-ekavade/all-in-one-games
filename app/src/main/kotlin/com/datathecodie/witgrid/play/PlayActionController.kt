@@ -408,7 +408,7 @@ class PlayActionController<P : Any, S : Any, A : Any> private constructor(
                     elapsedTimeMillis = elapsed,
                     hintsUsed = hintsUsed,
                     bestTimeMillis = requireNotNull(bestTimeMillis),
-                    mistakesMade = mistakesMade,
+                    mistakesMade = (nextState as? ArrowsState)?.mistakes ?: 0,
                 ),
             )
         }

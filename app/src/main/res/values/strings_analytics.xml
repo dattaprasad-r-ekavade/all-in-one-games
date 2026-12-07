@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_analytics_opt_in">Share usage and crash reports</string>
+    <string name="settings_analytics_opt_in_summary">Off by default. Helps us fix crashes and improve puzzles. Separate from ad choices.</string>
+</resources>

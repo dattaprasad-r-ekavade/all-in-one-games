@@ -267,8 +267,6 @@
     <string name="settings_policy_open_failed">No browser is available to open the privacy policy.</string>
     <string name="settings_privacy_policy_url" translatable="false">https://datathecodie.com/witgrid/privacy-policy.html</string>
     <string name="settings_privacy_options">Privacy choices</string>
-    <string name="settings_analytics_opt_in">Share usage and crash reports</string>
-    <string name="settings_analytics_opt_in_summary">Off by default. Helps us fix crashes and improve puzzles. Separate from ad choices.</string>
     <string name="settings_open">Open</string>
     <string name="settings_licences">Credits and licences</string>
     <string name="settings_licence_loading">Loading licence...</string>

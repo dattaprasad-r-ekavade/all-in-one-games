@@ -183,6 +183,9 @@ fun WitgridNavigation(navigator: AppNavigator) {
         app?.billingService ?: PlayBillingService(applicationContext, playerDataRepository)
     }
     val billingState by billingService.state.collectAsState()
+    fun purchasePremium(activity: android.app.Activity, sourceScreen: String) {
+        app?.launchPremiumPurchase(activity, sourceScreen) ?: billingService.launchPurchase(activity)
+    }
     if (app == null) {
         DisposableEffect(billingService) {
             onDispose { billingService.close() }
@@ -228,6 +231,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
             dailyPuzzleCompletionRepository = dailyCompletionRepository,
             clock = dailyClock,
             timeZoneProvider = { TimeZone.getDefault() },
+            onFreezeUsed = { streakLength -> app?.analytics?.log(AnalyticsEvent.StreakFreezeUsed("daily", streakLength)) },
         )
     }
     val rewardLedger = remember(playerDataRepository, config, applicationContext, dailyProgressCoordinator) {
@@ -414,7 +418,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                 premiumEnabled = playerData.premiumEnabled,
                 billingState = billingState,
                 startupDataReady = catalogLoaded && playerDataLoaded && loadedTodayCompletions != null,
-                onPurchasePremium = { activity?.let(billingService::launchPurchase) },
+                onPurchasePremium = { activity?.let { purchasePremium(it, "home") } },
                 onSelectGame = { navigator.navigate(AppDestination.Game(it)) },
                 onPlayDaily = { gameId ->
                     if (gameId in dailyGameIds) {
@@ -438,7 +442,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                         progressRepository = progressRepository,
                         premiumEnabled = playerData.premiumEnabled,
                         billingState = billingState,
-                        onPurchasePremium = { activity?.let(billingService::launchPurchase) },
+                        onPurchasePremium = { activity?.let { purchasePremium(it, "match_packs") } },
                         onEarnHintCredit = {
                             activity?.let { rewardedAdFlow.grantReward(it, RewardType.HINT) }
                                 ?: AdShowResult.Unavailable
@@ -483,7 +487,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                             dailyCompletedToday = todayCompletions.any { it.gameId == currentDestination.gameId },
                             premiumEnabled = playerData.premiumEnabled,
                             billingState = billingState,
-                            onPurchasePremium = { activity?.let(billingService::launchPurchase) },
+                            onPurchasePremium = { activity?.let { purchasePremium(it, "game_page") } },
                             onEarnHintCredit = {
                                 activity?.let { rewardedAdFlow.grantReward(it, RewardType.HINT) }
                                     ?: AdShowResult.Unavailable
@@ -538,6 +542,8 @@ fun WitgridNavigation(navigator: AppNavigator) {
                         localEpochDay = { dailyProgressCoordinator.today().epochDay },
                         isOnline = { hasValidatedInternet(applicationContext) },
                         freeChecksInEasyPack = levelRef.pack == Pack.EASY,
+                        onHintSpent = { source -> app?.analytics?.log(AnalyticsEvent.HintUsed(levelRef.gameId, source)) },
+                        onCheckSpent = { source -> app?.analytics?.log(AnalyticsEvent.CheckUsed(levelRef.gameId, source)) },
                     )
                 }
                 val matchingRestartRequest = restartRequest?.takeIf { it.levelRef == levelRef }
@@ -907,7 +913,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                     continueCreditAvailable =
                         (playerData.rewardBalances[ContinueReward.typeFor(currentDestination.levelRef.gameId)] ?: 0) > 0,
                     billingState = billingState,
-                    onPurchasePremium = { activity?.let(billingService::launchPurchase) },
+                    onPurchasePremium = { activity?.let { purchasePremium(it, "level_failed") } },
                     onRewardedContinue = {
                         activity?.let {
                             rewardedAdFlow.grantReward(
@@ -930,7 +936,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                 streakRepairCreditAvailable =
                     (playerData.rewardBalances[RewardType.STREAK_REPAIR] ?: 0) > 0,
                 billingState = billingState,
-                onPurchasePremium = { activity?.let(billingService::launchPurchase) },
+                onPurchasePremium = { activity?.let { purchasePremium(it, "calendar") } },
                 onRepairStreak = {
                     var freshProgress = dailyProgressCoordinator.reconcile()
                     dailyProgress = freshProgress
@@ -1040,7 +1046,7 @@ fun WitgridNavigation(navigator: AppNavigator) {
                 },
                 premiumEnabled = playerData.premiumEnabled,
                 billingState = billingState,
-                onPurchasePremium = { activity?.let(billingService::launchPurchase) },
+                onPurchasePremium = { activity?.let { purchasePremium(it, "settings") } },
                 onRestorePurchases = {
                     scope.launch { billingService.restorePurchases() }
                 },

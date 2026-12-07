@@ -554,8 +554,41 @@ internal fun <P : Any, S : Any, A : Any> PlayScreenRoute(
     }
 
     val controller = controllerState.value
+    val analyticsApp = LocalContext.current.applicationContext as? WitgridApp
     LaunchedEffect(controller) {
-        controller?.solvedEvents?.collect { latestOnSolved(it) }
+        if (controller != null) {
+            analyticsApp?.analytics?.log(
+                AnalyticsEvent.LevelStart(
+                    game = levelRef.gameId,
+                    pack = levelRef.pack.name.lowercase(),
+                    levelId = levelRef.levelId,
+                    timeSec = 0,
+                    hintsUsed = controller.snapshot.value.hintsUsed,
+                    mistakes = 0,
+                ),
+            )
+            controller.solvedEvents.collect { latestOnSolved(it) }
+        }
+    }
+    LaunchedEffect(controller) {
+        if (controller != null) {
+            var previousFailed = controller.snapshot.value.failed
+            controller.snapshot.collect { state ->
+                if (state.failed && !previousFailed) {
+                    analyticsApp?.analytics?.log(
+                        AnalyticsEvent.LevelFail(
+                            game = levelRef.gameId,
+                            pack = levelRef.pack.name.lowercase(),
+                            levelId = levelRef.levelId,
+                            timeSec = state.elapsedTimeMillis / 1000,
+                            hintsUsed = state.hintsUsed,
+                            mistakes = 0,
+                        ),
+                    )
+                }
+                previousFailed = state.failed
+            }
+        }
     }
     LaunchedEffect(controller) {
         if (controller != null) {

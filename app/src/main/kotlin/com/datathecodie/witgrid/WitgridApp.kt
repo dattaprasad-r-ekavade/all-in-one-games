@@ -32,6 +32,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import com.datathecodie.witgrid.billing.BillingNotice
 
 /** Process-scoped navigator, storage, ads and billing so rotation does not rebuild them. */
 class WitgridApp : Application() {
@@ -58,15 +62,36 @@ class WitgridApp : Application() {
     override fun onCreate() {
         super.onCreate()
         gameAudio
-        if (!isOnline()) analytics.log(AnalyticsEvent.OfflineSession)
         appScope.launch {
+            var sessionLogged = false
             playerDataRepository.playerData.collect { data ->
                 analytics.setCollectionEnabled(data.analyticsOptIn)
                 if (hasFirebaseApp) FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(data.analyticsOptIn)
+                // Logged once the stored opt-in is applied, so an opted-in player's event is not dropped.
+                if (!sessionLogged) {
+                    sessionLogged = true
+                    if (!isOnline()) analytics.log(AnalyticsEvent.OfflineSession)
+                }
             }
         }
         config
         registerActivityLifecycleCallbacks(ForegroundUptimeCallbacks(foregroundUptime))
+    }
+
+    private var premiumPurchaseWatch: Job? = null
+
+    /** Starts the Play purchase and logs `premium_purchased` with [sourceScreen] if it completes. */
+    fun launchPremiumPurchase(activity: Activity, sourceScreen: String) {
+        premiumPurchaseWatch?.cancel()
+        premiumPurchaseWatch = appScope.launch {
+            val outcome = billingService.state.drop(1).first { state ->
+                !state.isProcessing && state.notice in PURCHASE_OUTCOMES
+            }
+            if (outcome.notice == BillingNotice.PURCHASE_COMPLETE) {
+                analytics.log(AnalyticsEvent.PremiumPurchased(sourceScreen))
+            }
+        }
+        billingService.launchPurchase(activity)
     }
 
     private fun isOnline(): Boolean {
@@ -98,3 +123,12 @@ private class ForegroundUptimeCallbacks(
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
     override fun onActivityDestroyed(activity: Activity) = Unit
 }
+
+private val PURCHASE_OUTCOMES = setOf(
+    BillingNotice.PURCHASE_COMPLETE,
+    BillingNotice.PURCHASE_PENDING,
+    BillingNotice.PURCHASE_CANCELLED,
+    BillingNotice.PURCHASE_FAILED,
+    BillingNotice.PRODUCT_UNAVAILABLE,
+    BillingNotice.STORE_UNAVAILABLE,
+)
