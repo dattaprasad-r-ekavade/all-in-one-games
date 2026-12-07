@@ -24,7 +24,7 @@ This file records the 1–3 Dec 2026 sessions. `docs/handover/HANDOVER.md` is th
   - Rotation: the How to play sheet stays open in landscape and back in portrait.
   - 320 dp at 2.0x text: four Home names broke inside a word ("Nonogra/m", "Mineswe/eper", "Tic-Tac-T/oe", "Dominoe/s") and the turn bar showed "Comput/er". Fixed with `ui/components/WholeWordText.kt`. Sudoku keypad, How to play sheet and Settings fit.
   - 363 dp at 1.15x, dark: Home clean.
-  - Minor, not fixed: at 320 dp and 2.0x text the Hearts hand is below the visible board area; it shows after a scroll.
+  - Fixed by HND1: at 320 dp and 2.0x text the hand was below the visible board in Hearts, Spades and Crazy Eights. Now only the table scrolls; the hand stays at the bottom. At that extreme size the Crazy Eights opponent counts move into the scrolled part.
 - Emulator `emulator-5580` was running another project's app on 7 Dec; PC 2 used a second emulator (`Pixel6a_Play`, port 5584). That image crashed its system twice under two emulators; reruns passed.
 
 ### PC 1, 7 Dec (launch work; for PC 2)
