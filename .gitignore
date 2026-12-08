@@ -33,3 +33,6 @@ Thumbs.db
 
 # Owner notes with live AdMob IDs (AGENTS.md rule 2: never commit)
 admob.md
+
+# Local upload key and its password backup (owner decision, 7 Dec 2026). Never commit.
+.signing/
